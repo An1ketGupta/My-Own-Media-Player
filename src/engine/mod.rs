@@ -16,13 +16,17 @@ use thiserror::Error;
 pub enum EngineError {
     #[error("Playback failed: {0}")]
     Playback(String),
-    #[error("The playback components are missing. Run the documented runtime setup, then retry.")]
+    #[error(
+        "The playback components are missing. Reinstall Hushframe, or extract the complete download again, then retry."
+    )]
     RuntimeMissing,
     #[error("The playback component record is invalid: {0}.")]
     InvalidManifest(&'static str),
     #[error("The playback components could not be read.")]
     RuntimeIo(#[source] std::io::Error),
-    #[error("A playback component failed its integrity check. Run runtime setup again.")]
+    #[error(
+        "A playback component failed its integrity check. Reinstall Hushframe, or extract the complete download again."
+    )]
     Integrity,
     #[error("This preview's playback components require Windows x64.")]
     UnsupportedPlatform,
