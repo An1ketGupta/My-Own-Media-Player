@@ -1,0 +1,159 @@
+# Manual checks for M2, M3 and M4
+
+These are the acceptance checks that automated runs cannot establish. They need a person at the
+machine with a physical keyboard, mouse, speakers or headphones and, for some steps, Narrator and a
+second monitor. Allow about 30–40 minutes. Record what you actually observe; leave a box unticked
+and write a note when something differs. The results feed the M2–M4 evidence records
+([M2](m2/README.md), [M3](m3/README.md), [M4](m4/README.md)).
+
+## Before you start
+
+- Build is current: `cargo build --release --locked`.
+- Do not run benchmark or verification scripts at the same time; they open their own windows.
+- Test files are in `.build\manual\fixtures` (generated, not personal media). Settings, history
+  and playlists for these checks go to `.build\manual\data`, not your normal profile.
+
+Start the player with this command (run from the repository folder). Use the same command for
+every step unless a step says otherwise:
+
+```powershell
+& .\target\release\media-player.exe --runtime-dir "$PWD\runtime\mpv" --data-dir "$PWD\.build\manual\data"
+```
+
+To start with a file, add its full path at the end, for example
+`"$PWD\.build\manual\fixtures\video test.mp4"`.
+
+Result key: tick the box for pass; for a failure, write what happened after the item.
+
+---
+
+## M2: Core interface
+
+### Keyboard and focus (mouse untouched)
+
+Open `video test.mp4` with Ctrl+O, typing the path in the dialog and pressing Enter.
+
+- [ ] Ctrl+O opens the file dialog in front of the player, with focus in the dialog.
+- [ ] Space pauses and resumes; the transport shows the matching state.
+- [ ] Left/Right seek 5 s; Shift+Left/Shift+Right seek 30 s.
+- [ ] Up/Down change volume by 5; M mutes and unmutes, and the volume icon changes.
+- [ ] F enters fullscreen; F or Esc leaves it.
+- [ ] Tab and Shift+Tab move a clearly visible focus ring through every transport control in a
+      sensible order, without getting stuck.
+- [ ] With a transport button focused, Space activates that button (not play/pause).
+- [ ] With the seek or volume slider focused, arrow keys adjust that slider only.
+- [ ] Tab reaches the menu bar; in an open menu, arrow keys move, Enter activates and Esc closes.
+      (There is no Alt/F10 shortcut; note whether you expected one.)
+- [ ] Ctrl+, opens Settings; Esc closes it. Esc closes a popup first, then the panel, then
+      fullscreen.
+- [ ] Typing in a text field (Settings language fields, or the playlist name in the queue panel)
+      does not trigger shortcuts: Space, M, F and arrows type or move the caret only.
+- [ ] While video plays, controls hide after a few seconds; pressing Tab or a shortcut shows them.
+- [ ] Ctrl+Q closes the window promptly.
+
+### Mouse
+
+- [ ] Dragging the seek bar previews the position; releasing seeks there once.
+- [ ] Double-clicking the video toggles fullscreen.
+- [ ] Clicking menus, transport buttons and the volume slider works on the first click.
+- [ ] Hovering controls shows tooltips that describe the action.
+
+### Picture and sound
+
+- [ ] `video test.mp4` shows a moving picture with no tearing or black frames, and sound plays.
+- [ ] `audio test.wav` plays sound; the audio-only screen keeps the transport visible.
+- [ ] `invalid media.bin` shows a clear error message; opening `video test.mp4` afterwards plays.
+
+### Screen reader (Narrator: Ctrl+Win+Enter to start and stop)
+
+- [ ] Tabbing through the transport announces each control by name (Play/Pause, Seek, Volume,
+      Mute, Fullscreen, and so on), not "button" or an empty name.
+- [ ] Toggle states are announced (for example muted/unmuted, paused/playing).
+- [ ] Disabled controls are announced as unavailable when nothing is loaded.
+- [ ] Menu items and Settings controls are announced with their labels.
+
+### Display scaling and monitors
+
+Change scaling in Windows Settings > System > Display > Scale. Check each scale with a video
+playing and with Settings open.
+
+- [ ] 100%: text sharp, nothing clipped or overlapping.
+- [ ] 150%: same.
+- [ ] 200%: same.
+- [ ] Shrinking the window to its minimum size keeps the transport usable and nothing overlaps.
+- [ ] Fullscreen fills the screen; leaving it restores the previous size.
+- [ ] With two monitors at different scales: dragging the window from one to the other re-scales
+      text and controls correctly, and video keeps playing. (Skip and note if only one monitor.)
+
+## M3: Tracks and subtitles
+
+Open `tracks test.mkv`. It has two audio tracks (English 440 Hz tone, Japanese 660 Hz tone) and
+three subtitle tracks (English text, French styled, German bitmap).
+
+- [ ] Audio menu lists two tracks with readable labels. Switching to Japanese gives an audibly
+      **higher** tone; switching back gives the lower tone.
+- [ ] Subtitles menu lists three tracks plus Off. Each one, when selected, shows on the video;
+      Off hides subtitles.
+- [ ] The German bitmap subtitle appears as an image on the picture.
+- [ ] `[` and `]` shift subtitle timing by 0.1 s, with a short message; the delay resets when you
+      open another file.
+- [ ] Ctrl+Shift+O loads `styled.ass` and its styling (colors/position) appears.
+- [ ] Opening `subtitle test.mp4` loads its same-named sidecar subtitles automatically.
+- [ ] Loading `garbage.ass` shows a clear message and playback continues.
+- [ ] `unicode ü 字幕.vtt` loads and displays its text correctly.
+
+Two M3 items need test files that are not generated yet: a Blu-ray PGS subtitle and an MKV with
+an attached font. Leave these unticked until the files are provided.
+
+- [ ] PGS subtitle displays (needs a file).
+- [ ] A subtitle using a font attached to the MKV renders in that font (needs a file).
+
+## M4: Queue, playlists and resume
+
+Use `.build\manual\fixtures` for these files.
+
+### Native file dialogs
+
+- [ ] File > Open files: select `a first.mp4`, `b second.mp3` and `c third.flac` together
+      (Ctrl+click). All three are queued and the first plays.
+- [ ] File > Add to queue: select `ünïcode 曲.mp3`. It is appended without interrupting playback.
+- [ ] File > Export queue: the save dialog suggests `.m3u8`; save to `.build\manual\export.m3u8`.
+      Saving over an existing file asks for confirmation first.
+- [ ] File > Import playlist: choose `export.m3u8`. Its items are appended to the queue.
+- [ ] Cancelling each dialog leaves the queue unchanged.
+
+### Queue panel with the mouse (Ctrl+L)
+
+- [ ] Drag an entry to a new position; the order changes and playback is not interrupted.
+- [ ] Double-click an entry to play it.
+- [ ] The remove (✕) button removes an entry; the file on disk is unchanged.
+- [ ] With 100+ entries (Add to queue several times), scrolling the panel stays smooth.
+- [ ] Widening the window past about 900 pixels docks the panel at the side; narrowing it turns the
+      panel into an overlay.
+
+### Two windows on the same data
+
+Start the player twice with the same command so both use the same data folder.
+
+- [ ] In window A, save a playlist named `Shared`. Close and restart window B; its queue panel
+      lists `Shared`.
+- [ ] Load `Shared` in both windows, change the queue in each, and save `Shared` from each. The
+      second save shows "This playlist was changed in another window" with Reload and Save as new,
+      and nothing is lost.
+- [ ] Change the queue in both windows. The later window shows a message that the saved queue was
+      changed elsewhere, with Load the other queue / Keep this queue.
+
+### Restore and resume
+
+- [ ] Play `long video.mkv` to about 1 minute, then close the window. Restart: the queue is back,
+      stopped, and nothing plays by itself.
+- [ ] Press Play: it continues near 1 minute with `Resumed at …`; Start over goes back to 0.
+- [ ] Settings > History > Clear history removes recent files and resume points but keeps
+      playlists and the queue.
+
+---
+
+## After the checks
+
+Send the result list (ticks and notes) back, and the evidence records, roadmap and changelog will
+be updated with your observations. A failure becomes a tracked defect rather than a pass.
