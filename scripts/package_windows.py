@@ -71,11 +71,73 @@ def license_files(package):
     for sub in ('LICENSES', 'licenses'):
         if (directory / sub).is_dir():
             found += sorted(p for p in (directory / sub).iterdir() if p.is_file())
+    # License texts kept beside bundled assets, e.g. epaint_default_fonts/fonts/OFL.txt.
+    for sub in sorted(p for p in directory.iterdir() if p.is_dir() and p.name not in ('src', 'LICENSES', 'licenses')):
+        for entry in sorted(sub.glob('*.txt')):
+            head = entry.read_text(encoding='utf-8', errors='replace')[:3000].lower()
+            if 'license' in head or 'licence' in head:
+                found.append(entry)
     if package.get('license_file'):
         explicit = directory / package['license_file']
         if explicit.is_file() and explicit not in found:
             found.append(explicit)
     return found
+
+
+MIT_TEXT = """MIT License
+
+Copyright (c) {holders}
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+"""
+
+
+def donor_texts(packages):
+    """Unmodified Apache-2.0 and BSL-1.0 texts taken from crates in the same graph."""
+    texts = {}
+    for package in packages:
+        for file in license_files(package):
+            head = file.read_text(encoding='utf-8', errors='replace')
+            if 'Apache-2.0' not in texts and 'Apache License' in head[:200] and 'Version 2.0' in head[:400]:
+                texts['Apache-2.0'] = head
+            if 'BSL-1.0' not in texts and head.startswith('Boost Software License - Version 1.0'):
+                texts['BSL-1.0'] = head
+    return texts
+
+
+def fallback_licenses(package, target, donors):
+    """For a crate published without license files, write the texts its SPDX expression names."""
+    expression = package.get('license') or ''
+    holders = ', '.join(a.split('<')[0].strip() for a in package.get('authors') or []) or f'the {package["name"]} authors'
+    written = []
+    for spdx in ('MIT', 'Apache-2.0', 'BSL-1.0'):
+        if spdx not in expression.replace('(', ' ').replace(')', ' ').split():
+            continue
+        text = MIT_TEXT.format(holders=holders) if spdx == 'MIT' else donors.get(spdx)
+        if text:
+            name = f'LICENSE-{spdx}.txt'
+            note = (f'{package["name"]} {package["version"]} was published without license files. Its Cargo '
+                    f'metadata declares "{expression}". The {spdx} text below is the standard text'
+                    + (f' with the crate authors ({holders}) as copyright holders.' if spdx == 'MIT' else '.') + '\n\n')
+            (target / name).write_text(note + text, encoding='utf-8')
+            written.append(name)
+    return written
 
 
 def ffmpeg_configuration(library):
@@ -89,14 +151,15 @@ def ffmpeg_configuration(library):
 
 
 def embedded_versions(library):
+    """Version strings that statically linked components embed in the engine DLL."""
     data = library.read_bytes()
     versions = {}
-    for label, marker in (('libbluray', b'libbluray version '), ('libarchive', b'libarchive '),
-                          ('LuaJIT', b'LuaJIT ')):
-        at = data.find(marker)
-        if at >= 0:
-            end = data.find(b'\0', at)
-            versions[label] = data[at:end].decode('ascii', errors='replace')
+    for label, pattern in (('libbluray', rb'libbluray version ([0-9][0-9.]*)'),
+                           ('libarchive', rb'libarchive ([0-9][0-9a-z.]*)\x00'),
+                           ('LuaJIT', rb'LuaJIT ([0-9][0-9.]*)')):
+        match = re.search(pattern, data)
+        if match:
+            versions[label] = match.group(1).decode('ascii')
     return versions
 
 
@@ -150,17 +213,19 @@ def main():
         (configuration or 'Not found in the engine library.') + '\n', encoding='utf-8')
 
     crates = []
-    for package in cargo_packages():
-        if package['name'] == 'media-player':
-            continue
+    shipped = [p for p in cargo_packages() if p['name'] != 'media-player']
+    donors = donor_texts(shipped)
+    for package in shipped:
         files = license_files(package)
         target = licenses / 'rust' / f'{package["name"]}-{package["version"]}'
         target.mkdir()
         for file in files:
             shutil.copy2(file, target / file.name)
+        names = [f.name for f in files]
+        generated = [] if names else fallback_licenses(package, target, donors)
         crates.append({'name': package['name'], 'version': package['version'], 'license': package.get('license'),
                        'source': package.get('source'), 'repository': package.get('repository'),
-                       'license_files': [f.name for f in files]})
+                       'license_files': names + generated, 'generated_from_spdx': generated})
     missing = [c for c in crates if not c['license_files']]
 
     mpv = json.loads((ROOT / 'packaging' / 'mpv-runtime.json').read_text(encoding='utf-8'))
@@ -205,7 +270,8 @@ def main():
 
     artifacts = []
     archive = output / f'{PRODUCT}-{version}-x64.zip'
-    with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as handle:
+    with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=9,
+                         strict_timestamps=False) as handle:  # registry files can predate 1980
         for path in sorted(bundle.rglob('*')):
             if path.is_file():
                 handle.write(path, Path(PRODUCT) / path.relative_to(bundle))

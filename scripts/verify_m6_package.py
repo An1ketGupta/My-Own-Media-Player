@@ -125,7 +125,8 @@ def main():
     installer = next(package.glob('*-setup.exe'), None)
     output = ROOT / '.build' / ('m6-package-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
-    checks, summary = {}, {'status': 'incomplete', 'package': str(package),
+    checks = {}
+    summary = {'status': 'incomplete', 'package': str(package),
                            'artifacts': {p.name: sha256(p) for p in package.iterdir() if p.is_file()},
                            'checks': checks,
                            'limits': ['Runs on the development machine, not a clean Windows install.',
