@@ -167,6 +167,8 @@ impl EngineWorker {
             // Resume point and paused intent wait for FILE_LOADED of their own generation.
             let mut plan: Option<(Generation, Option<Stored>, bool)> = None;
             let mut refresh = false;
+            // An accepted pause command samples engine state immediately.
+            let mut confirm = false;
             let fail = |generation: Generation, message: String| {
                 if let Ok(mut value) = view.lock()
                     && value.state.generation == generation
@@ -227,6 +229,10 @@ impl EngineWorker {
                             {
                                 refresh |= action.tracks;
                                 if event.error >= 0 {
+                                    // Confirm an accepted pause change on this pass instead of
+                                    // waiting for the next periodic sample (up to 250 ms).
+                                    confirm |= action.args.first().is_some_and(|a| a == "set")
+                                        && action.args.get(1).is_some_and(|a| a == "pause");
                                     continue;
                                 }
                                 if action.load {
@@ -656,6 +662,7 @@ impl EngineWorker {
                     .is_ok_and(|value| value.state.phase == Phase::Ready && !value.state.paused);
                 if progress.elapsed() >= Duration::from_millis(250)
                     || (!playing && in_flight.is_none())
+                    || std::mem::take(&mut confirm)
                 {
                     if let Some(generation) = native_generation {
                         let ready = view.lock().is_ok_and(|value| {
