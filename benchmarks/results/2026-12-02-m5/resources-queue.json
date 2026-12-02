@@ -1,0 +1,312 @@
+{
+  "status": "completed",
+  "binary_sha256": "0120ac7bf20bad901acdcc9b7d4e0e7be76f34fccbfe2a8deb0ea399854a3e8c",
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_processors": 20,
+    "python": "3.10.0"
+  },
+  "fixture": {
+    "name": "baseline 1080p.mp4",
+    "sha256": "3b4e18ae0ec5cc0f912d07da1107c0183cb3aa3b38b0913bde0bf3c461980410",
+    "bytes": 367920770
+  },
+  "settings": {
+    "binary": "target\\release\\media-player.exe",
+    "output_dir": ".build\\m5-bench-res",
+    "ffmpeg": "ffmpeg",
+    "runs": 20,
+    "resource_runs": 3,
+    "idle_seconds": 60,
+    "playback_seconds": 300,
+    "warmup": 30,
+    "only": [
+      "queue",
+      "resources"
+    ]
+  },
+  "notes": [
+    "Repeated launches run with warm OS file caches.",
+    "Open/seek use the render-submission time of the first new video frame; this is a proxy, not on-screen presentation.",
+    "Input feedback ends at the UI pass that painted the observed state; it excludes compositor and display latency."
+  ],
+  "idle": {
+    "runs": [
+      {
+        "window_seconds": [
+          2.025969200010877,
+          64.01038100000005
+        ],
+        "cpu_percent_mean": 0.017645565525882607,
+        "cpu_percent_median_interval": 0.0,
+        "working_set_mib_median": 142.02734375,
+        "private_mib_median": 99.1796875,
+        "working_set_mib_last": 94.765625,
+        "handles_first_last": [
+          611,
+          436
+        ],
+        "gdi_user_last": [
+          17,
+          7
+        ],
+        "ui_frames": 10,
+        "working_set_mib_at_end": 94.765625
+      },
+      {
+        "window_seconds": [
+          2.019044100001338,
+          64.012390399992
+        ],
+        "cpu_percent_mean": 0.01008172710948004,
+        "cpu_percent_median_interval": 0.0,
+        "working_set_mib_median": 139.6328125,
+        "private_mib_median": 96.24609375,
+        "working_set_mib_last": 93.21875,
+        "handles_first_last": [
+          611,
+          436
+        ],
+        "gdi_user_last": [
+          17,
+          7
+        ],
+        "ui_frames": 13,
+        "working_set_mib_at_end": 93.21875
+      },
+      {
+        "window_seconds": [
+          2.0269315999903483,
+          64.01207609999983
+        ],
+        "cpu_percent_mean": 0.010083061111520106,
+        "cpu_percent_median_interval": 0.0,
+        "working_set_mib_median": 142.30078125,
+        "private_mib_median": 99.33203125,
+        "working_set_mib_last": 95.328125,
+        "handles_first_last": [
+          611,
+          436
+        ],
+        "gdi_user_last": [
+          17,
+          7
+        ],
+        "ui_frames": 11,
+        "working_set_mib_at_end": 95.328125
+      }
+    ],
+    "working_set_mib_median_of_runs": 94.765625,
+    "cpu_percent_median_of_runs": 0.0
+  },
+  "playback": {
+    "runs": [
+      {
+        "window_seconds": [
+          32.00884290000249,
+          335.0165311000019
+        ],
+        "cpu_percent_mean": 0.5110225120683929,
+        "cpu_percent_median_interval": 0.47133726451443547,
+        "working_set_mib_median": 317.234375,
+        "private_mib_median": 270.36328125,
+        "working_set_mib_last": 88.2421875,
+        "handles_first_last": [
+          826,
+          300
+        ],
+        "gdi_user_last": [
+          0,
+          0
+        ],
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "position": 328.6666666666667,
+        "frame_counters_warm": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "frame_counters_end": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 66
+        },
+        "new_frames_window": 8918
+      },
+      {
+        "window_seconds": [
+          32.006609199990635,
+          334.02137159999984
+        ],
+        "cpu_percent_mean": 0.3269707719426267,
+        "cpu_percent_median_interval": 0.3111962782333809,
+        "working_set_mib_median": 398.07421875,
+        "private_mib_median": 351.4296875,
+        "working_set_mib_last": 92.2890625,
+        "handles_first_last": [
+          800,
+          450
+        ],
+        "gdi_user_last": [
+          17,
+          7
+        ],
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "position": 329.1333333333333,
+        "frame_counters_warm": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 2
+        },
+        "frame_counters_end": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 2
+        },
+        "new_frames_window": 9000
+      },
+      {
+        "window_seconds": [
+          32.02586660000088,
+          334.0017413000023
+        ],
+        "cpu_percent_mean": 0.3272715911434349,
+        "cpu_percent_median_interval": 0.31119713717845754,
+        "working_set_mib_median": 398.16796875,
+        "private_mib_median": 351.60546875,
+        "working_set_mib_last": 91.96484375,
+        "handles_first_last": [
+          802,
+          450
+        ],
+        "gdi_user_last": [
+          17,
+          7
+        ],
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "position": 329.5333333333333,
+        "frame_counters_warm": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "frame_counters_end": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "new_frames_window": 9000
+      }
+    ],
+    "working_set_mib_median_of_runs": 398.07421875,
+    "cpu_percent_median_of_runs": 0.31119713717845754,
+    "dropped_after_warmup": [
+      66,
+      0,
+      0
+    ],
+    "dropped_percent": [
+      0.7400762502803319,
+      0.0,
+      0.0
+    ]
+  },
+  "queue_10k": {
+    "first": {
+      "timings": [
+        {
+          "label": "add 10k",
+          "measure": "painted",
+          "seconds": 0.0032984,
+          "step": 0
+        },
+        {
+          "label": "open queue panel",
+          "measure": "painted",
+          "seconds": 0.0044747,
+          "step": 1
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0340203,
+          "step": 2
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0328701,
+          "step": 3
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0327373,
+          "step": 4
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0318843,
+          "step": 5
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0332929,
+          "step": 6
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0338904,
+          "step": 7
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0328872,
+          "step": 8
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0334922,
+          "step": 9
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0338803,
+          "step": 10
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0319287,
+          "step": 11
+        },
+        {
+          "label": "open last entry",
+          "measure": "ready",
+          "seconds": 0.0645019,
+          "step": 12
+        }
+      ],
+      "loaded": {
+        "phase": "Ready",
+        "repeat": "off"
+      },
+      "queue_length": 10000
+    },
+    "restore": {
+      "queue_length": 10000,
+      "phase": "Empty",
+      "working_set_mib_max": 144.76953125
+    }
+  }
+}

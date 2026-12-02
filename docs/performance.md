@@ -1,6 +1,6 @@
 # Performance plan
 
-Status: provisional engineering targets. M1's [initial baseline](../benchmarks/results/2026-12-02-m1/README.md) records short normal-session CPU/memory/close measurements and sampled load-readiness proxies. The release benchmark protocol and targets below remain unverified; no budget is revised or certified by those initial samples.
+Status: provisional engineering targets. M1's [initial baseline](../benchmarks/results/2026-12-02-m1/README.md) records short normal-session CPU/memory/close measurements and sampled load-readiness proxies. The [M5 local baseline](../benchmarks/results/2026-12-02-m5/README.md) measures most budgets below on one machine; 1080p playback working set, dropped frames in one run and engine-confirmed pause latency exceed them. No budget is revised or certified yet.
 
 ## Measurement environment
 

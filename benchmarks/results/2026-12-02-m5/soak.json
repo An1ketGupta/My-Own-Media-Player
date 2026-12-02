@@ -1,0 +1,274 @@
+{
+  "status": "completed",
+  "binary_sha256": "a750af7f80bf310931ed33640a8559c1e48803856f31912fd8110de28e106ce6",
+  "minutes": 60,
+  "actions": 226,
+  "windows": [
+    {
+      "minute": 0,
+      "working_set_mib": 317.400390625,
+      "private_mib": 270.2421875,
+      "handles": 827.0,
+      "gdi": 24,
+      "user": 32
+    },
+    {
+      "minute": 5,
+      "working_set_mib": 320.02734375,
+      "private_mib": 270.95703125,
+      "handles": 833.0,
+      "gdi": 24,
+      "user": 33
+    },
+    {
+      "minute": 10,
+      "working_set_mib": 320.78515625,
+      "private_mib": 271.4921875,
+      "handles": 832.0,
+      "gdi": 24,
+      "user": 32
+    },
+    {
+      "minute": 15,
+      "working_set_mib": 321.5859375,
+      "private_mib": 272.56640625,
+      "handles": 832.0,
+      "gdi": 24,
+      "user": 32
+    },
+    {
+      "minute": 20,
+      "working_set_mib": 322.44921875,
+      "private_mib": 273.724609375,
+      "handles": 833.0,
+      "gdi": 24,
+      "user": 33
+    },
+    {
+      "minute": 25,
+      "working_set_mib": 307.5234375,
+      "private_mib": 275.5546875,
+      "handles": 832.0,
+      "gdi": 24,
+      "user": 33
+    },
+    {
+      "minute": 30,
+      "working_set_mib": 291.763671875,
+      "private_mib": 275.626953125,
+      "handles": 834.0,
+      "gdi": 25,
+      "user": 35
+    },
+    {
+      "minute": 35,
+      "working_set_mib": 289.77734375,
+      "private_mib": 276.044921875,
+      "handles": 744.0,
+      "gdi": 25,
+      "user": 33
+    },
+    {
+      "minute": 40,
+      "working_set_mib": 288.025390625,
+      "private_mib": 275.59765625,
+      "handles": 743.0,
+      "gdi": 25,
+      "user": 33
+    },
+    {
+      "minute": 45,
+      "working_set_mib": 287.84765625,
+      "private_mib": 276.1953125,
+      "handles": 743.0,
+      "gdi": 25,
+      "user": 32
+    },
+    {
+      "minute": 50,
+      "working_set_mib": 289.845703125,
+      "private_mib": 278.744140625,
+      "handles": 743.0,
+      "gdi": 25,
+      "user": 32
+    },
+    {
+      "minute": 55,
+      "working_set_mib": 286.740234375,
+      "private_mib": 277.21875,
+      "handles": 744.0,
+      "gdi": 25,
+      "user": 33
+    }
+  ],
+  "ui_frames": 74550,
+  "close_seconds": 3.82257080078125,
+  "end": {
+    "phase": "Ready",
+    "decoder": "no",
+    "media": "tone.m4a",
+    "error": null,
+    "warning": null,
+    "frame_counters": null
+  },
+  "records": [
+    {
+      "name": "cycle-0",
+      "phase": "Ready",
+      "media": "tone.m4a",
+      "position": 0.7503153329999996,
+      "error": null
+    },
+    {
+      "name": "cycle-10",
+      "phase": "Ready",
+      "media": "baseline 1080p.mp4",
+      "position": 132.73333333333332,
+      "error": null
+    },
+    {
+      "name": "cycle-20",
+      "phase": "Ready",
+      "media": "baseline 1080p.mp4",
+      "position": 239.0,
+      "error": null
+    },
+    {
+      "name": "cycle-30",
+      "phase": "Ready",
+      "media": "baseline 1080p.mp4",
+      "position": 0.7333333333333333,
+      "error": null
+    },
+    {
+      "name": "cycle-40",
+      "phase": "Ready",
+      "media": "tone.m4a",
+      "position": 0.7503961999999995,
+      "error": null
+    },
+    {
+      "name": "cycle-50",
+      "phase": "Ready",
+      "media": "baseline 1080p.mp4",
+      "position": 122.39999999999999,
+      "error": null
+    },
+    {
+      "name": "cycle-60",
+      "phase": "Ready",
+      "media": "baseline 1080p.mp4",
+      "position": 227.56666666666666,
+      "error": null
+    },
+    {
+      "name": "cycle-70",
+      "phase": "Ready",
+      "media": "tone.m4a",
+      "position": 0.7301924669999995,
+      "error": null
+    },
+    {
+      "name": "cycle-80",
+      "phase": "Ready",
+      "media": "tone.m4a",
+      "position": 0.7312339999999995,
+      "error": null
+    },
+    {
+      "name": "cycle-90",
+      "phase": "Ready",
+      "media": "baseline 1080p.mp4",
+      "position": 200.76666666666665,
+      "error": null
+    },
+    {
+      "name": "cycle-100",
+      "phase": "Ready",
+      "media": "baseline 1080p.mp4",
+      "position": 307.1666666666667,
+      "error": null
+    },
+    {
+      "name": "cycle-110",
+      "phase": "Ready",
+      "media": "tone.m4a",
+      "position": 0.7503336669999996,
+      "error": null
+    },
+    {
+      "name": "cycle-120",
+      "phase": "Ready",
+      "media": "tone.m4a",
+      "position": 0.7503181329999995,
+      "error": null
+    },
+    {
+      "name": "cycle-130",
+      "phase": "Ready",
+      "media": "baseline 1080p.mp4",
+      "position": 297.8666666666667,
+      "error": null
+    },
+    {
+      "name": "cycle-140",
+      "phase": "Ready",
+      "media": "baseline 1080p.mp4",
+      "position": 53.46666666666667,
+      "error": null
+    },
+    {
+      "name": "cycle-150",
+      "phase": "Ready",
+      "media": "tone.m4a",
+      "position": 0.7509764329999995,
+      "error": null
+    },
+    {
+      "name": "cycle-160",
+      "phase": "Ready",
+      "media": "tone.m4a",
+      "position": 0.7304559999999996,
+      "error": null
+    },
+    {
+      "name": "cycle-170",
+      "phase": "Ready",
+      "media": "baseline 1080p.mp4",
+      "position": 35.03333333333333,
+      "error": null
+    },
+    {
+      "name": "cycle-180",
+      "phase": "Ready",
+      "media": "baseline 1080p.mp4",
+      "position": 141.4,
+      "error": null
+    },
+    {
+      "name": "cycle-190",
+      "phase": "Ready",
+      "media": "tone.m4a",
+      "position": 0.7303358669999995,
+      "error": null
+    },
+    {
+      "name": "cycle-200",
+      "phase": "Ready",
+      "media": "tone.m4a",
+      "position": 0.7503431669999996,
+      "error": null
+    },
+    {
+      "name": "end",
+      "phase": "Ready",
+      "media": "tone.m4a",
+      "position": 7.620318567000049,
+      "error": null
+    }
+  ],
+  "growth_after_first_window": {
+    "private_mib": 6.26171875,
+    "handles": -89.0
+  }
+}

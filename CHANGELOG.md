@@ -18,6 +18,12 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Added
 
+- M5 measurement: timing markers and engine frame counters in the developer probe, benchmark,
+  60-minute soak and privacy scripts, and a [first local baseline](benchmarks/results/2026-12-02-m5/README.md).
+  The queue panel now draws only visible rows, so a 10,000-entry queue stays responsive, and a
+  window that cannot start shows a plain message. [M5 evidence](verification/m5/README.md)
+  lists budgets that pass, three that are exceeded and what is not measured.
+
 - M4 queue and persistence: open or drop several files to build a queue that advances at the end
   of each item, skips an unplayable entry once and stops when none can play. Previous/Next
   (PageUp/PageDown), Repeat Off/One/All, add, remove, reorder and clear in a queue panel (Ctrl+L).

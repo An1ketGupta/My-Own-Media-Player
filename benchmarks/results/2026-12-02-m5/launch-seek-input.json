@@ -1,0 +1,640 @@
+{
+  "status": "incomplete",
+  "binary_sha256": "a750af7f80bf310931ed33640a8559c1e48803856f31912fd8110de28e106ce6",
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_processors": 20,
+    "python": "3.10.0"
+  },
+  "fixture": {
+    "name": "baseline 1080p.mp4",
+    "sha256": "3b4e18ae0ec5cc0f912d07da1107c0183cb3aa3b38b0913bde0bf3c461980410",
+    "bytes": 367920770
+  },
+  "settings": {
+    "binary": "target\\release\\media-player.exe",
+    "output_dir": ".build\\m5-bench",
+    "ffmpeg": "ffmpeg",
+    "runs": 20,
+    "resource_runs": 3,
+    "idle_seconds": 60,
+    "playback_seconds": 300,
+    "warmup": 30,
+    "only": [
+      "launch",
+      "queue",
+      "resources",
+      "seek"
+    ]
+  },
+  "notes": [
+    "Repeated launches run with warm OS file caches.",
+    "Open/seek use the render-submission time of the first new video frame; this is a proxy, not on-screen presentation.",
+    "Input feedback ends at the UI pass that painted the observed state; it excludes compositor and display latency."
+  ],
+  "launch": {
+    "samples": [
+      {
+        "run": 1,
+        "launch_seconds": 0.83330078125,
+        "open_seconds": 0.522404,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.91632373046875
+      },
+      {
+        "run": 2,
+        "launch_seconds": 0.25567626953125,
+        "open_seconds": 0.4171875,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.922743896484375
+      },
+      {
+        "run": 3,
+        "launch_seconds": 0.251255615234375,
+        "open_seconds": 0.4159044,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.916810791015625
+      },
+      {
+        "run": 4,
+        "launch_seconds": 0.259189208984375,
+        "open_seconds": 0.4541774,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.907969970703125
+      },
+      {
+        "run": 5,
+        "launch_seconds": 0.234109375,
+        "open_seconds": 0.4275504,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.914794189453125
+      },
+      {
+        "run": 6,
+        "launch_seconds": 0.228757568359375,
+        "open_seconds": 0.422472,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.899638671875
+      },
+      {
+        "run": 7,
+        "launch_seconds": 0.241808837890625,
+        "open_seconds": 0.4153494,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.923637939453125
+      },
+      {
+        "run": 8,
+        "launch_seconds": 0.2355263671875,
+        "open_seconds": 0.4280586,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.906019775390625
+      },
+      {
+        "run": 9,
+        "launch_seconds": 0.24846044921875,
+        "open_seconds": 0.4458759,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.9530791015625
+      },
+      {
+        "run": 10,
+        "launch_seconds": 0.2857021484375,
+        "open_seconds": 0.4402298,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.907529052734375
+      },
+      {
+        "run": 11,
+        "launch_seconds": 0.255729248046875,
+        "open_seconds": 0.8987813,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.915324951171875
+      },
+      {
+        "run": 12,
+        "launch_seconds": 0.2447744140625,
+        "open_seconds": 0.4292017,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.9607119140625
+      },
+      {
+        "run": 13,
+        "launch_seconds": 0.284372802734375,
+        "open_seconds": 0.4992687,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.9058720703125
+      },
+      {
+        "run": 14,
+        "launch_seconds": 0.2521279296875,
+        "open_seconds": 0.4326619,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.64845263671875
+      },
+      {
+        "run": 15,
+        "launch_seconds": 0.24854736328125,
+        "open_seconds": 0.4290771,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.921481689453125
+      },
+      {
+        "run": 16,
+        "launch_seconds": 0.262160888671875,
+        "open_seconds": 0.4382752,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.500750244140625
+      },
+      {
+        "run": 17,
+        "launch_seconds": 0.243735107421875,
+        "open_seconds": 0.3387603,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.986700439453125
+      },
+      {
+        "run": 18,
+        "launch_seconds": 0.242299560546875,
+        "open_seconds": 0.4222585,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.92002490234375
+      },
+      {
+        "run": 19,
+        "launch_seconds": 0.241377197265625,
+        "open_seconds": 0.4312448,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.9176171875
+      },
+      {
+        "run": 20,
+        "launch_seconds": 0.226875244140625,
+        "open_seconds": 0.4258087,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.922132568359375
+      }
+    ],
+    "failed_launches": 0,
+    "launch_seconds": {
+      "n": 20,
+      "median": 0.24850390625,
+      "p95": 0.2857021484375,
+      "min": 0.226875244140625,
+      "max": 0.83330078125
+    },
+    "open_seconds": {
+      "n": 20,
+      "median": 0.4291394,
+      "p95": 0.522404,
+      "min": 0.3387603,
+      "max": 0.8987813
+    },
+    "open_timeouts": 0,
+    "close_seconds": {
+      "n": 20,
+      "median": 0.9165672607421875,
+      "p95": 0.9607119140625,
+      "min": 0.500750244140625,
+      "max": 0.986700439453125
+    }
+  },
+  "seek": {
+    "samples": [
+      {
+        "label": "seek 10.0",
+        "measure": "frame",
+        "seconds": 0.1115851,
+        "step": 2
+      },
+      {
+        "label": "seek 26.8",
+        "measure": "frame",
+        "seconds": 0.0779125,
+        "step": 3
+      },
+      {
+        "label": "seek 43.7",
+        "measure": "frame",
+        "seconds": 0.1099821,
+        "step": 4
+      },
+      {
+        "label": "seek 60.5",
+        "measure": "frame",
+        "seconds": 0.0773548,
+        "step": 5
+      },
+      {
+        "label": "seek 77.4",
+        "measure": "frame",
+        "seconds": 0.1094514,
+        "step": 6
+      },
+      {
+        "label": "seek 94.2",
+        "measure": "frame",
+        "seconds": 0.05952,
+        "step": 7
+      },
+      {
+        "label": "seek 111.1",
+        "measure": "frame",
+        "seconds": 0.0929781,
+        "step": 8
+      },
+      {
+        "label": "seek 127.9",
+        "measure": "frame",
+        "seconds": 0.1091681,
+        "step": 9
+      },
+      {
+        "label": "seek 144.7",
+        "measure": "frame",
+        "seconds": 0.1093267,
+        "step": 10
+      },
+      {
+        "label": "seek 161.6",
+        "measure": "frame",
+        "seconds": 0.1084301,
+        "step": 11
+      },
+      {
+        "label": "seek 178.4",
+        "measure": "frame",
+        "seconds": 0.0923948,
+        "step": 12
+      },
+      {
+        "label": "seek 195.3",
+        "measure": "frame",
+        "seconds": 0.1081386,
+        "step": 13
+      },
+      {
+        "label": "seek 212.1",
+        "measure": "frame",
+        "seconds": 0.0417995,
+        "step": 14
+      },
+      {
+        "label": "seek 228.9",
+        "measure": "frame",
+        "seconds": 0.1090493,
+        "step": 15
+      },
+      {
+        "label": "seek 245.8",
+        "measure": "frame",
+        "seconds": 0.1069459,
+        "step": 16
+      },
+      {
+        "label": "seek 262.6",
+        "measure": "frame",
+        "seconds": 0.0912283,
+        "step": 17
+      },
+      {
+        "label": "seek 279.5",
+        "measure": "frame",
+        "seconds": 0.1067287,
+        "step": 18
+      },
+      {
+        "label": "seek 296.3",
+        "measure": "frame",
+        "seconds": 0.0565932,
+        "step": 19
+      },
+      {
+        "label": "seek 313.2",
+        "measure": "frame",
+        "seconds": 0.1062839,
+        "step": 20
+      },
+      {
+        "label": "seek 330.0",
+        "measure": "frame",
+        "seconds": 0.1053195,
+        "step": 21
+      }
+    ],
+    "seconds": {
+      "n": 20,
+      "median": 0.1065063,
+      "p95": 0.1099821,
+      "min": 0.0417995,
+      "max": 0.1115851
+    },
+    "timeouts": 0,
+    "unfinished": 0
+  },
+  "input": {
+    "pause_toggle_seconds": {
+      "n": 20,
+      "median": 0.1377936,
+      "p95": 0.286792,
+      "min": 0.0190753,
+      "max": 0.2885308
+    },
+    "volume_key_seconds": {
+      "n": 20,
+      "median": 0.01799925,
+      "p95": 0.0190496,
+      "min": 0.0174164,
+      "max": 0.019346
+    },
+    "samples": [
+      {
+        "label": "pause",
+        "measure": "paused",
+        "seconds": 0.2106466,
+        "step": 1
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0213396,
+        "step": 23
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.2650148,
+        "step": 24
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0222002,
+        "step": 25
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.276437,
+        "step": 26
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.021187,
+        "step": 27
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.2885308,
+        "step": 28
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0204627,
+        "step": 29
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.286792,
+        "step": 30
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0203075,
+        "step": 31
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.2738807,
+        "step": 32
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0206789,
+        "step": 33
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.2570932,
+        "step": 34
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0200279,
+        "step": 35
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.2860466,
+        "step": 36
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0202883,
+        "step": 37
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.2780985,
+        "step": 38
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0203862,
+        "step": 39
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.253387,
+        "step": 40
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0190753,
+        "step": 41
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.2854402,
+        "step": 42
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0185953,
+        "step": 43
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0188519,
+        "step": 44
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0186027,
+        "step": 45
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0184129,
+        "step": 46
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.019346,
+        "step": 47
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0186737,
+        "step": 48
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0184208,
+        "step": 49
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0186504,
+        "step": 50
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0177519,
+        "step": 51
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0179712,
+        "step": 52
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0176143,
+        "step": 53
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.017842,
+        "step": 54
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0190496,
+        "step": 55
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0177765,
+        "step": 56
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.01752,
+        "step": 57
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0177891,
+        "step": 58
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0174164,
+        "step": 59
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0180273,
+        "step": 60
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.017939,
+        "step": 61
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.017429,
+        "step": 62
+      }
+    ]
+  }
+}
