@@ -74,6 +74,14 @@ per point. [Contrast measurements](contrast.json) record the text/focus/boundary
 covered by the passing UI test. Disabled controls remain visibly distinct; a full accessibility
 audit, including assistive technology and physical focus, remains manual.
 
+## Desktop-controlled acceptance run
+
+The [2026-12-02 run](../manual-run-2026-12-02.md) drove the release build with OS-level input,
+native dialogs, UI Automation dumps and 100/150/175% scaling. It found and fixed the transport focus
+order, missing accessible names, ignored same-frame seek clicks and a minimum window size that did
+not follow scale changes. Physical devices, Narrator speech, 200% and two monitors are still
+required below.
+
 ## Manual acceptance still required
 
 - Physical mouse/keyboard journeys: menu navigation, Tab/Shift+Tab, focused-button Space, focused

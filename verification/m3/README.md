@@ -5,6 +5,13 @@ generated SRT, ASS, WebVTT and embedded DVD bitmap fixtures. The complete M3 gat
 PGS (Blu-ray) bitmap and attached-font fixtures, plus a listener confirming the audio-track
 difference. Automated engine/framebuffer checks are kept distinct from those observations.
 
+## Desktop-controlled acceptance run
+
+The [2026-12-02 run](../manual-run-2026-12-02.md) measured the output device with loopback capture:
+the Main track produced 440 Hz and Commentary 660 Hz. Attached-font rendering passes with a rebuilt
+fixture (serif with the font attached, fallback without). Every other subtitle item on the manual
+checklist was observed in the player. PGS remains pending.
+
 ## Implemented scope
 
 Audio track and Subtitles menus, a transport Tracks popup, labels combining name, language,

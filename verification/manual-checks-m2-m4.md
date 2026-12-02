@@ -25,6 +25,10 @@ To start with a file, add its full path at the end, for example
 
 Result key: tick the box for pass; for a failure, write what happened after the item.
 
+A desktop-controlled run of most of these items is recorded in
+[manual-run-2026-12-02.md](manual-run-2026-12-02.md). The boxes here stay for a person's own
+observations with physical devices.
+
 ---
 
 ## M2: Core interface
@@ -102,11 +106,12 @@ three subtitle tracks (English text, French styled, German bitmap).
 - [ ] Loading `garbage.ass` shows a clear message and playback continues.
 - [ ] `unicode ü 字幕.vtt` loads and displays its text correctly.
 
-Two M3 items need test files that are not generated yet: a Blu-ray PGS subtitle and an MKV with
-an attached font. Leave these unticked until the files are provided.
+A Blu-ray PGS subtitle file is not generated yet; leave that item unticked until one is provided.
+The attached-font check uses `attached font.mkv` and `no attached font.mkv`: the first renders in a
+serif font, the second in the system sans-serif fallback.
 
 - [ ] PGS subtitle displays (needs a file).
-- [ ] A subtitle using a font attached to the MKV renders in that font (needs a file).
+- [ ] A subtitle using a font attached to the MKV renders in that font.
 
 ## M4: Queue, playlists and resume
 

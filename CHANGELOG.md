@@ -4,6 +4,18 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ## Unreleased
 
+### Fixed
+
+- Tab now moves through the right-hand transport controls in screen order (Tracks, More, Queue,
+  Fullscreen) instead of reverse.
+- Screen readers announce the playlist name field, queue row buttons (for example "Remove *name*
+  from queue") and the speed button ("Playback speed 1×"). Long queue names truncate instead of
+  running under the row buttons.
+- The window keeps its 640×400 minimum size after the display scale changes.
+- A quick tap on the seek bar (press and release in one frame) now seeks.
+- These were found in a [desktop-controlled acceptance run](verification/manual-run-2026-12-02.md)
+  of the M2–M4 manual checklist.
+
 ### Added
 
 - M4 queue and persistence: open or drop several files to build a queue that advances at the end

@@ -6,6 +6,14 @@ isolated data directories. The complete M4 gate is **pending** three manual chec
 reordering, two windows editing the same queue or playlist, and the native multi-select and save
 dialogs. Automated checks are kept distinct from those observations.
 
+## Desktop-controlled acceptance run
+
+The [2026-12-02 run](../manual-run-2026-12-02.md) drove the native multi-select, add, import and
+export dialogs (including overwrite and cancel), pointer drag reordering, and two app processes
+sharing one data folder (queue and playlist conflicts with Reload). It also covered restore,
+resume and Clear history. Input was OS-level rather than a physical device; dropping files from
+Explorer was not exercised.
+
 ## Implemented scope
 
 Opening, dropping or passing several files replaces the queue and plays the first. Add to queue
