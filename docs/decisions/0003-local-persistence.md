@@ -1,6 +1,6 @@
 # ADR 0003: SQLite state and TOML preferences
 
-Date: 2026-12-01. Status: Implementation default; runtime validation pending.
+Date: 2026-12-01. Status: Accepted; implemented in M4 ([ADR 0008](0008-m4-queue-persistence.md)). Old-version upgrade and write-contention tests begin with schema version 2.
 
 ## Context
 

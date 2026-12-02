@@ -3,7 +3,7 @@
 Status: first-release contract. This document owns playback semantics referenced by [product requirements](product.md).
 
 M1 implements one active local file, autoplay, play/pause, stop, exact seek, accumulated five-second
-keyboard seeks, replay and replacement with generation filtering. M2 adds the native single-file dialog, Shift seeks, volume/mute/speed, fullscreen and focus-aware shortcuts. Auto/Software applies on the next open. M3 adds audio/subtitle selection, explicit and sidecar subtitles, subtitle delay and session track preferences ([M3 evidence](../verification/m3/README.md)). Multiple-file queue, resume and persistence are still targets below; M2 transport/appearance settings last for the session. [M1 evidence](../verification/m1/README.md) records the verified subset.
+keyboard seeks, replay and replacement with generation filtering. M2 adds the native single-file dialog, Shift seeks, volume/mute/speed, fullscreen and focus-aware shortcuts. Auto/Software applies on the next open. M3 adds audio/subtitle selection, explicit and sidecar subtitles, subtitle delay and session track preferences ([M3 evidence](../verification/m3/README.md)). M4 adds the multi-file queue, saved playlists, M3U/M3U8 import and M3U8 export, history, video resume and persisted settings ([M4 evidence](../verification/m4/README.md)); everything below is implemented unless marked otherwise. [M1 evidence](../verification/m1/README.md) records the verified subset.
 
 ## State model
 
@@ -73,7 +73,7 @@ Speed is 0.25x to 4x, default 1x. Volume is 0-100, default 70; mute preserves th
 - Recognized sidecar names are `<name>.<ext>`, `<name>.<language>.<ext>`, `<name>.<flag>.<ext>` and `<name>.<language>.<flag>.<ext>`, where language is a 2-3 letter code with optional region and flag is forced, sdh, cc or default. Attach explicit subtitles and sidecars only after their own item loads. Explicit subtitles win. Otherwise, unless the mode is Off, select a sidecar in the first preferred language that has one; keep an engine-selected embedded subtitle already in an earlier preferred language; else select the plain sidecar (sorted first).
 - Target SRT, ASS/SSA, WebVTT, and embedded text/image subtitle samples as described in [compatibility](compatibility.md). Let libmpv/libass perform composition and ASS styling.
 - Delay increments are 0.1 seconds; positive delay displays subtitles later. Clamp user delay to -60 to +60 seconds and provide Reset. Reset to zero on each different media item; switching tracks within an item preserves the current delay.
-- Persist preferred languages and subtitle mode (M3 keeps them for the session; persistence is M4). Session-specific numeric track IDs and subtitle delay do not become preferences for unrelated files.
+- Persist preferred languages and subtitle mode. Session-specific numeric track IDs and subtitle delay do not become preferences for unrelated files.
 - Missing saved language preferences fall back gracefully. A selected track disappearing updates the view and gives a concise message.
 
 ## Queue and saved playlists

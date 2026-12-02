@@ -1,6 +1,6 @@
 # Test and verification strategy
 
-Status: 37 Rust tests pass locally after M3 (36 library tests and one UI contrast test). [M3 evidence](../verification/m3/README.md) adds native track switching, text/DVD-bitmap subtitle rendering, external/sidecar subtitles, delay direction and failure checks; PGS, attached fonts and audible track confirmation remain pending. M0 native/setup checks and M1 real playback/render exercises passed, including software/Auto, pause/seek, replacement, invalid-file recovery and five timed close cases. The user confirmed picture and sound. See [M1 evidence](../verification/m1/README.md); M2 adds native interface captures, egui input-path checks, native picker selection/cancel/close and empty-window idle sampling; see [M2 evidence](../verification/m2/README.md). Full codec, device-loss, physical input/screen-reader/cross-monitor DPI, storage and release coverage remains pending. Documentation checks are separate from application validation.
+Status: 71 Rust tests pass locally after M4 (70 library tests and one UI contrast test). [M4 evidence](../verification/m4/README.md) adds native queue advance/failure/repeat/removal, saved playlists, M3U8 import/export, restore across restarts, resume with Start over, history off and broken-storage checks with isolated data directories; pointer drag, two-window conflicts and native dialogs remain manual. [M3 evidence](../verification/m3/README.md) adds native track switching, text/DVD-bitmap subtitle rendering, external/sidecar subtitles, delay direction and failure checks; PGS, attached fonts and audible track confirmation remain pending. M0 native/setup checks and M1 real playback/render exercises passed, including software/Auto, pause/seek, replacement, invalid-file recovery and five timed close cases. The user confirmed picture and sound. See [M1 evidence](../verification/m1/README.md); M2 adds native interface captures, egui input-path checks, native picker selection/cancel/close and empty-window idle sampling; see [M2 evidence](../verification/m2/README.md). Full codec, device-loss, physical input/screen-reader/cross-monitor DPI, storage and release coverage remains pending. Documentation checks are separate from application validation.
 
 ## Layers
 
@@ -84,7 +84,7 @@ cargo test --workspace --locked
 cargo build --release --locked
 ```
 
-For M3 track/subtitle checks, run `python scripts/verify_m3.py` after building release; it generates its fixtures with FFmpeg under `.build`. For M1's real GUI/native exercises, run `python scripts/verify_m1.py` after building release and
+For M4 queue/persistence checks, run `python scripts/verify_m4.py` after building release; it uses isolated `--data-dir` directories under `.build`. For M3 track/subtitle checks, run `python scripts/verify_m3.py` after building release; it generates its fixtures with FFmpeg under `.build`. For M1's real GUI/native exercises, run `python scripts/verify_m1.py` after building release and
 acquiring the runtime. It needs FFmpeg on PATH and an interactive desktop/audio device. Missing
 runtime, timeout, absent reports or failed assertions are failures. Generated media/raw captures
 stay under ignored `.build`; the evidence record retains JSON and application-owned PNGs only.

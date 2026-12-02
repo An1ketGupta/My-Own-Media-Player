@@ -1,0 +1,90 @@
+
+running 70 tests
+test controller::tests::rapid_replace_ignores_obsolete_loads_and_progress ... ok
+test controller::tests::stop_and_shutdown_cannot_be_undone_by_late_events ... ok
+test controller::tests::keyboard_seek_repeats_accumulate_and_clamp ... ok
+test controller::tests::unpause_can_be_confirmed_before_position_and_rejects_replaced_generations ... ok
+test controller::tests::rejects_invalid_timestamps_and_preserves_unknown_duration ... ok
+test engine::ffi::tests::failed_option_and_initialization_destroy_the_core_once ... ok
+test diagnostics::tests::oversized_record_has_bounded_storage ... ok
+test engine::ffi::tests::refuses_old_minor_and_different_major_apis ... ok
+test engine::ffi::dialog::tests::multiselect_buffers_split_into_full_paths ... ok
+test diagnostics::tests::full_queue_drops_diagnostics_without_blocking ... ok
+test engine::runtime::tests::rejects_traversal_absolute_paths_and_windows_streams ... ok
+test engine::worker::tests::native_path_conversion_preserves_unicode_and_rejects_nul ... ok
+test engine::worker::tests::open_item_returns_its_generation_and_carries_resume_and_pause_intent ... ok
+test engine::worker::tests::replacing_a_queued_open_is_atomic_even_when_snapshot_is_busy ... ok
+test engine::worker::tests::settings_coalesce_atomically_and_survive_open_and_stop ... ok
+test engine::ffi::tests::successful_core_uses_app_owned_configuration_and_destroys_once ... ok
+test engine::runtime::tests::rejects_wrong_archive_missing_main_and_duplicate_entries ... ok
+test engine::worker::tests::unpaired_windows_surrogates_are_rejected_without_lossy_replacement ... ok
+test interaction::tests::hiding_is_bounded_and_pinned_controls_do_not_schedule_idle_frames ... ok
+test engine::worker::tests::subtitles_attach_only_to_a_loaded_item_and_preferences_persist_for_the_session ... ok
+test engine::worker::tests::subtitle_delay_coalesces_clamps_and_resets_on_open_and_stop ... ok
+test interaction::tests::transport_rejects_nonfinite_and_out_of_range_values ... ok
+test engine::worker::tests::track_selection_requires_an_observed_id_of_the_same_kind ... ok
+test engine::worker::tests::repeated_seeks_are_coalesced_and_stop_survives_a_full_queue ... ok
+test interaction::tests::unknown_and_invalid_times_are_never_invented_durations ... ok
+test persistence::tests::coalescing_keeps_latest_saves_and_all_lifecycle_requests ... ok
+test platform::tests::runtime_override_never_implicitly_searches_the_working_directory ... ok
+test playlist::tests::export_refuses_paths_that_are_not_valid_unicode ... ok
+test playlist::tests::export_round_trips_relative_and_absolute_paths ... ok
+test playlist::tests::parses_relative_absolute_comments_and_rejections ... ok
+test preferences::tests::invalid_values_fall_back_per_key_and_unknown_keys_are_ignored ... ok
+test queue::tests::failures_try_each_candidate_once_and_terminate ... ok
+test queue::tests::duplicates_have_distinct_entries_and_boundaries_are_quiet ... ok
+test queue::tests::natural_end_follows_repeat_modes ... ok
+test engine::worker::tests::shutdown_is_not_lost_with_pending_retries ... ok
+test queue::tests::removing_active_selects_next_then_previous_then_empties ... ok
+test preferences::tests::defaults_round_trip_through_serialization ... ok
+test queue::tests::restore_validates_active_and_duplicate_ids ... ok
+test resume::tests::natural_end_clears_even_early_positions ... ok
+test resume::tests::apply_rejects_changed_files_user_seeks_and_invalid_points ... ok
+test resume::tests::eligibility_boundaries_match_the_contract ... ok
+test resume::tests::invalid_unknown_audio_and_unseekable_values_are_ignored ... ok
+test resume::tests::conversions_and_capture_cadence ... ok
+test tracks::tests::always_mode_prefers_language_then_flags_and_respects_existing_selection ... ok
+test tracks::tests::delay_is_stepped_clamped_and_resets_invalid_values ... ok
+test engine::runtime::tests::detects_component_changes_before_native_loading ... ok
+test tracks::tests::discovery_is_bounded_sorted_and_same_directory ... ok
+test tracks::tests::labels_use_metadata_and_fallbacks_without_list_position_ids ... ok
+test queue::tests::reorder_preserves_active_identity_and_bounds ... ok
+test tracks::tests::languages_are_validated_and_cannot_inject_option_syntax ... ok
+test tracks::tests::non_unicode_names_are_ignored_without_lossy_matching ... ok
+test tracks::tests::sidecar_choice_follows_mode_languages_and_embedded_preference ... ok
+test tracks::tests::sidecars_match_basename_language_and_flags_only ... ok
+test tracks::tests::track_list_is_bounded ... ok
+test storage::tests::native_paths_round_trip_without_lossy_identity ... ok
+test storage::tests::playlists_keep_duplicates_order_and_detect_conflicts ... ok
+test storage::tests::clearing_history_keeps_playlists_and_queue ... ok
+test preferences::tests::broken_file_is_kept_aside_before_replacement ... ok
+test playlist::tests::limits_and_encoding_are_enforced ... ok
+test storage::tests::future_schema_and_corrupt_files_are_preserved ... ok
+test persistence::tests::import_and_export_report_people_facing_failures ... ok
+test preferences::tests::save_is_atomic_keeps_backup_and_never_overwrites_future_schema ... ok
+test preferences::tests::merge_keeps_other_process_changes ... ok
+test storage::tests::read_only_storage_reports_errors_without_panicking ... ok
+test storage::tests::fresh_creation_is_versioned_idempotent_and_enforces_foreign_keys ... ok
+test storage::tests::queue_draft_round_trips_validates_active_and_detects_conflicts ... ok
+test diagnostics::tests::rotation_keeps_five_bounded_files ... ok
+test persistence::tests::second_window_queue_conflict_is_reported_not_overwritten ... ok
+test persistence::tests::worker_restores_saves_and_validates_resume_identity ... ok
+test storage::tests::progress_newer_wins_clears_and_retention_is_bounded ... ok
+
+test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+
+
+running 1 test
+test ui::tests::text_and_meaningful_boundaries_meet_design_contrast ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.55s
+     Running unittests src\lib.rs (target\debug\deps\media_player-e1bb820fd31cc43d.exe)
+     Running unittests src\main.rs (target\debug\deps\media_player-ba7e3eb700341947.exe)
+   Doc-tests media_player

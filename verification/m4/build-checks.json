@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-02",
+  "status": "passed",
+  "commands": [
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.45454780000727624
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.7591546000039671
+    },
+    {
+      "name": "tests",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 2.1868495999951847
+    },
+    {
+      "name": "release",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.6320200999907684
+    },
+    {
+      "name": "docs",
+      "command": [
+        "python",
+        "scripts/check_docs.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.156920599998557
+    }
+  ],
+  "commit_parent": "1a80a316bd70f7bc794e9a010d643ab7e50ccade",
+  "release_binary_sha256": "5bf08b6f6b5854662d78edd088ae6ef555ce1668b321afd2da2b4e8a0bf44248",
+  "source_sha256": {
+    "src/app.rs": "70cd4f4f4a04c0e221734dd2e81e97c9d62fe3e8253cf89c972897df600a8452",
+    "src/app_queue.rs": "c99b80ff56774592a5bc334c0b4ed0d251b6da60b5597882fca122ffac3bbc39",
+    "src/app_ui.rs": "a0094321cd4ffefe5d158145837230581660db09007e5ae90803a4a3d945b24e",
+    "src/controller.rs": "0aa9d573e00ab22b001126523921267c6ab7666b2053e9f30880779bf420e234",
+    "src/diagnostics.rs": "728b631fedf4f26e9caaaaa3ab3204a339bdb63436a958e2c81a57c52d6f4793",
+    "src/engine/ffi/dialog.rs": "e68ccd4d9aa9de8611c78fde38ae41dd02233989a2cfac7252f52275259adade",
+    "src/engine/ffi/playback.rs": "f4069ed59cd80301541058a6fc686bb70169dcd7fa63081d3ba1645b7bf02581",
+    "src/engine/ffi.rs": "6541a4c12eaea52d29bf40bad330fc9384d80a8bcd21a35720b4b9f79abe03fc",
+    "src/engine/mod.rs": "86e8e58bfd498cc516fb9e15475e5923ffbcf14416c510cd5173d71e2f5a796f",
+    "src/engine/runtime.rs": "2b53f974ef5338a6431daeb7b3d879c2d7f0ce9a55b5c0c4008c94dfb565def7",
+    "src/engine/worker.rs": "66d0401967173c9e8bd502956abb71e11c58a4363cfc9d9275aed594990e61a9",
+    "src/interaction.rs": "a6dea066b15d92f285715bbcbaceb800335022f3d1541a46766fc821b55cb2aa",
+    "src/interface_probe.rs": "51d8cfb9e883975d9db61042b1d22c3ab85dc6d1d51df1f7d2e91dcc9e1f856b",
+    "src/lib.rs": "2bbf868bbaf706f21db7816191043dc50e33cdaf10db14a59a4c5333b9712e9c",
+    "src/main.rs": "16ee759f16c4fe4e68d6ea834838ba256c45841b29f0be84b8edc94fa72b305a",
+    "src/persistence.rs": "78aa541239d9578b633ccc6348f31f4fae5006e6f4266fb9917951f35c705f12",
+    "src/platform.rs": "fbaa8da67b740bc2123d152e3800d4a558263c7ab8df0e2500bcd819ec82aa28",
+    "src/playlist.rs": "dd49d8933e8cd8e9b6a446aa983d21870698405a76f97278ef5e3fbf57730ac8",
+    "src/preferences.rs": "297a1ea5a7f1bf3578ebf4a7fe211089d08988088ac3e9df4f1aa838bbe69de1",
+    "src/queue.rs": "5a8f92a16cf428e68ec4dc03e41a80b8366d3b6d0070505a3f32631bca1d62c0",
+    "src/resume.rs": "5a9b62911cc10a629fb832143c47d4df5223a5ac1613d8e126c8b62294326e10",
+    "src/storage.rs": "0d07e4d9e0135242853f2438b8a6088692b909fa1d2ea37fe7fef70e9d4c3211",
+    "src/tracks.rs": "99f46fd5d2c784b0fd954b259e8258fdedc87ab2f4652746bb03a27c6596977f",
+    "src/ui.rs": "11657ad9e3605d616b60b59d2086dc2b0d0a2d30f378729ac5f161d1faaf8a2a"
+  }
+}

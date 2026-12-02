@@ -6,6 +6,15 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Added
 
+- M4 queue and persistence: open or drop several files to build a queue that advances at the end
+  of each item, skips an unplayable entry once and stops when none can play. Previous/Next
+  (PageUp/PageDown), Repeat Off/One/All, add, remove, reorder and clear in a queue panel (Ctrl+L).
+  Saved playlists with revision conflict handling, M3U/M3U8 import and M3U8 export, recent files,
+  video resume with `Resumed at` and Start over, History settings (record, resume, clear), and
+  saved settings. A SQLite store and versioned TOML preferences live on a bounded storage worker;
+  newer, corrupt or read-only data is preserved and playback continues. `--data-dir` isolates
+  state. ADR 0008 and [M4 evidence](verification/m4/README.md) record native checks.
+
 - M3 tracks and subtitles: Audio track and Subtitles menus plus a transport Tracks popup with
   meaningful labels, subtitles Off, explicit subtitle loading (Ctrl+Shift+O, menu or drop),
   bounded same-name sidecar discovery, 0.1-second subtitle delay (`[`/`]`, reset per item) and

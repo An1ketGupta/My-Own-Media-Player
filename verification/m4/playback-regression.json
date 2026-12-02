@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "binary_sha256": "5bf08b6f6b5854662d78edd088ae6ef555ce1668b321afd2da2b4e8a0bf44248",
+  "fixtures": [
+    {
+      "id": "video test.mp4",
+      "sha256": "6305f63b41d3dc4359a8b1a5054d112558e1fe21a634ed4546891beec11a2310",
+      "bytes": 53100519
+    },
+    {
+      "id": "audio test.wav",
+      "sha256": "39b83683b72109cb8dd848c5c010cd4cdb976b0f5237cde019072038a920065d",
+      "bytes": 2880078
+    },
+    {
+      "id": "invalid media.bin",
+      "sha256": "6ac17b839614d84c28baf6d24397a8474d080e8ed27f8eb7f4cec85dcdaf351c",
+      "bytes": 60
+    }
+  ],
+  "fixture_source": "Generated locally from FFmpeg lavfi testsrc2/drawbox/sine; no personal media",
+  "ffmpeg_version": "ffmpeg version 9.0-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "sessions": {
+    "software": {
+      "decoders": [
+        "no"
+      ],
+      "audio_outputs": [
+        "wasapi"
+      ],
+      "loads": 4,
+      "shutdown_seconds": 0.0326067,
+      "app_start_to_ready_sample_seconds": 1.4138829,
+      "open_to_ready_sample_proxy_seconds": 0.6525700999999999,
+      "timing_limits": "200ms snapshot sampling; readiness proxy, not first presented frame; one run per mode",
+      "capture": {
+        "framebuffer": [
+          1375,
+          809
+        ],
+        "content_bounds_gl": [
+          0,
+          18,
+          1374,
+          790
+        ],
+        "content_aspect": 1.778783958602846,
+        "corner_rgb": [
+          [
+            255,
+            25,
+            0
+          ],
+          [
+            0,
+            108,
+            0
+          ],
+          [
+            0,
+            15,
+            255
+          ],
+          [
+            254,
+            254,
+            254
+          ]
+        ],
+        "nonblack_pixels": 1062875
+      },
+      "process_wall_seconds": 23.044399799997336
+    },
+    "auto": {
+      "decoders": [
+        "d3d11va-copy",
+        "no"
+      ],
+      "audio_outputs": [
+        "wasapi"
+      ],
+      "loads": 4,
+      "shutdown_seconds": 0.0227811,
+      "app_start_to_ready_sample_seconds": 1.0381194,
+      "open_to_ready_sample_proxy_seconds": 0.23900319999999997,
+      "timing_limits": "200ms snapshot sampling; readiness proxy, not first presented frame; one run per mode",
+      "capture": {
+        "framebuffer": [
+          1375,
+          809
+        ],
+        "content_bounds_gl": [
+          0,
+          18,
+          1374,
+          790
+        ],
+        "content_aspect": 1.778783958602846,
+        "corner_rgb": [
+          [
+            255,
+            25,
+            0
+          ],
+          [
+            0,
+            108,
+            0
+          ],
+          [
+            0,
+            15,
+            255
+          ],
+          [
+            254,
+            254,
+            254
+          ]
+        ],
+        "nonblack_pixels": 1062875
+      },
+      "process_wall_seconds": 23.08290360000683
+    },
+    "recovery": {
+      "decoders": [
+        "no"
+      ],
+      "audio_outputs": [
+        "wasapi"
+      ],
+      "loads": 3,
+      "shutdown_seconds": 0.022524,
+      "app_start_to_ready_sample_seconds": 3.7163205,
+      "open_to_ready_sample_proxy_seconds": 2.9278119,
+      "timing_limits": "200ms snapshot sampling; readiness proxy, not first presented frame; one run per mode",
+      "capture": {
+        "framebuffer": [
+          1375,
+          809
+        ],
+        "content_bounds_gl": [
+          0,
+          18,
+          1374,
+          790
+        ],
+        "content_aspect": 1.778783958602846,
+        "corner_rgb": [
+          [
+            255,
+            25,
+            0
+          ],
+          [
+            0,
+            108,
+            0
+          ],
+          [
+            0,
+            15,
+            255
+          ],
+          [
+            254,
+            254,
+            254
+          ]
+        ],
+        "nonblack_pixels": 1062875
+      },
+      "process_wall_seconds": 25.457681100000627
+    }
+  },
+  "close_stress": [
+    {
+      "close_after_ms": 0,
+      "wall_seconds": 0.5641151000017999,
+      "shutdown_seconds": 0.0967584
+    },
+    {
+      "close_after_ms": 100,
+      "wall_seconds": 0.6306715999962762,
+      "shutdown_seconds": 0.0500309
+    },
+    {
+      "close_after_ms": 600,
+      "wall_seconds": 1.3864058000035584,
+      "shutdown_seconds": 0.0263931
+    },
+    {
+      "close_after_ms": 2200,
+      "wall_seconds": 3.5025152000016533,
+      "shutdown_seconds": 0.2456959
+    },
+    {
+      "close_after_ms": 4000,
+      "wall_seconds": 5.0618607999931555,
+      "shutdown_seconds": 0.0383179
+    }
+  ],
+  "status": "passed"
+}

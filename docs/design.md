@@ -1,6 +1,6 @@
 # Interface and interaction design
 
-Status: product design specification with M2 core interface implemented: native title bar, menus, empty/loading/video/audio/error screens, overlay transport, session settings, native file picker and fullscreen. [M2 evidence](../verification/m2/README.md) separates native automated input/capture checks from pending physical keyboard, screen-reader and cross-monitor DPI acceptance. M3 adds the Subtitles menu, audio track list, transport Tracks popup, subtitle picker and session subtitle/language settings ([M3 evidence](../verification/m3/README.md)). Queue/history/persistent preferences below remain M4 targets. Dimensions are logical pixels unless stated otherwise.
+Status: product design specification with M2 core interface implemented: native title bar, menus, empty/loading/video/audio/error screens, overlay transport, session settings, native file picker and fullscreen. [M2 evidence](../verification/m2/README.md) separates native automated input/capture checks from pending physical keyboard, screen-reader and cross-monitor DPI acceptance. M3 adds the Subtitles menu, audio track list, transport Tracks popup, subtitle picker and session subtitle/language settings ([M3 evidence](../verification/m3/README.md)). M4 adds the queue panel (docked from 900 pixels wide, an overlay below), recent files, the resume message with Start over, the History settings section and persisted settings ([M4 evidence](../verification/m4/README.md)). Dimensions are logical pixels unless stated otherwise.
 
 ## Visual direction
 
@@ -98,7 +98,7 @@ Useful messages include `This file could not be opened`, `The file has moved. Lo
 
 ## Settings
 
-M2 implements session-only decoding, speed, Reduced motion and Always show controls, plus diagnostics. M3 adds session-only subtitle mode and preferred audio/subtitle languages. Persistence and the history/language controls below belong to M4/M3. Only one application panel is open at a time; Esc closes a popup, then that panel, then fullscreen.
+M2 implements session-only decoding, speed, Reduced motion and Always show controls, plus diagnostics. M3 adds subtitle mode and preferred audio/subtitle languages. M4 saves these settings and adds the History section; Diagnostics log-level controls remain a target. Only one application panel is open at a time; Esc closes a popup, then that panel, then fullscreen.
 
 Use a compact settings panel with clear section labels and immediate application of valid changes. Show persistence failure without discarding the current usable settings.
 

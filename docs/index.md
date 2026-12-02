@@ -1,6 +1,6 @@
 # Documentation index
 
-Status: M0 and M1 complete locally, updated 2026-12-02. See [M1 evidence](../verification/m1/README.md). M2 and M3 are implemented with local automated evidence ([M2](../verification/m2/README.md), [M3](../verification/m3/README.md)); their manual gates and later product/release gates remain pending.
+Status: M0 and M1 complete locally, updated 2026-12-02. See [M1 evidence](../verification/m1/README.md). M2, M3 and M4 are implemented with local automated evidence ([M2](../verification/m2/README.md), [M3](../verification/m3/README.md), [M4](../verification/m4/README.md)); their manual gates and later product/release gates remain pending.
 
 ## How to read this set
 

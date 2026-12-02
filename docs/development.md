@@ -103,7 +103,7 @@ development uses the absolute override above. Loading is scoped to the DLL direc
 The GUI shows setup/readiness/error and offers retry. --check-engine runs the same native verification,
 initialization and destruction without a window. Pass one local file argument to autoplay, add
 --software to force software decoding, use Open file / Ctrl+O, File > Open path, or drop one file.
-Multiple media files in one startup/drop are rejected until M4 queue support. Subtitle files dropped with one media file, or onto a playing item, attach to it; Ctrl+Shift+O loads one. Settings are session-only.
+Several startup/dropped media files form the queue and the first plays; one `.m3u`/`.m3u8` imports. Subtitle files dropped with media attach to the first item, or to a playing item. Ctrl+Shift+O loads one. Settings, history, the queue and saved playlists persist in the per-user locations; `--data-dir ABSOLUTE_DIRECTORY` keeps them elsewhere, and developer verification modes use memory unless it is given.
 The native picker runs on an owned thread; closing the app cancels and joins it.
 
 For a built checkout, powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Run-Player.ps1 launches the release player with the private runtime path. Pass one optional media path and/or -Software. This changes no saved execution policy.
@@ -150,6 +150,7 @@ After building release, run:
 python scripts/verify_m1.py --output-dir .build/m2-playback
 python scripts/verify_m2.py --fixtures .build/m2-playback --output-dir .build/m2-interface
 python scripts/verify_m3.py --output-dir .build/m3-evidence
+python scripts/verify_m4.py --output-dir .build/m4-evidence
 ```
 
 Outputs must be new directories. The M2 runner uses stdlib Python, real libmpv/OpenGL and explicit

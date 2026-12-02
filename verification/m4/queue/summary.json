@@ -1,0 +1,1630 @@
+{
+  "binary_sha256": "5bf08b6f6b5854662d78edd088ae6ef555ce1668b321afd2da2b4e8a0bf44248",
+  "fixtures": {
+    "a first.mp4": "e49c6f469f0cd94d7323daeb65053bed41b1463e64acc4505e3bd085eb177515",
+    "long video.mkv": "93eaf46e1c8a1806132de47fc67711d94924b2e227ed234cff018b1fbe191380",
+    "b second.mp3": "35188a075920324672b060784dacc9d463701da47b291f06a6f0f837895a8772",
+    "c third.flac": "9b1bb6bcafca19c96def69ef8bfc26fd82ad61e9fe19b3400af757fd67378485",
+    "ünïcode 曲.mp3": "689548d16c9f2e8f84714c55fc59f8dabf6a04a9d0f1341d9af331c52e16f4d4",
+    "broken.mp4": "c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193",
+    "lists/list.m3u8": "d291a7ab5e56b808e621b6b3e7cd283a07c9615da880df6e300131f2d9ed26be"
+  },
+  "sessions": {
+    "queue": [
+      {
+        "duration": 8.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "a first.mp4",
+        "muted": false,
+        "name": "first",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 1.0,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "a first.mp4"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "broken.mp4"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "b second.mp3"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "off",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 5.001035,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "h264",
+            "external": false,
+            "id": 1,
+            "kind": "Video",
+            "label": "Video 1 — Default",
+            "selected": true
+          },
+          {
+            "codec": "aac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — AAC, Default",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 50,
+        "video": true,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "duration": 3.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "b second.mp3",
+        "muted": false,
+        "name": "ended",
+        "notice": null,
+        "path_open": false,
+        "paused": true,
+        "phase": "Ended",
+        "playlists": [],
+        "position": 2.514532116553287,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": false,
+            "failed": false,
+            "name": "a first.mp4"
+          },
+          {
+            "active": false,
+            "failed": true,
+            "name": "broken.mp4"
+          },
+          {
+            "active": true,
+            "failed": false,
+            "name": "b second.mp3"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "b second.mp3",
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "off",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 17.0005784,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "mp3",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — MP3",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 262,
+        "video": false,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "duration": 8.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "a first.mp4",
+        "muted": false,
+        "name": "selected",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 1.3,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "a first.mp4"
+          },
+          {
+            "active": false,
+            "failed": true,
+            "name": "broken.mp4"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "b second.mp3"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "a first.mp4",
+          "b second.mp3"
+        ],
+        "reduced_motion": false,
+        "repeat": "off",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 19.0213746,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "h264",
+            "external": false,
+            "id": 1,
+            "kind": "Video",
+            "label": "Video 1 — Default",
+            "selected": true
+          },
+          {
+            "codec": "aac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — AAC, Default",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 307,
+        "video": true,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "duration": 3.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "b second.mp3",
+        "muted": false,
+        "name": "next",
+        "notice": "Skipped broken.mp4: it could not be played",
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 1.234555116553289,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": false,
+            "failed": false,
+            "name": "a first.mp4"
+          },
+          {
+            "active": false,
+            "failed": true,
+            "name": "broken.mp4"
+          },
+          {
+            "active": true,
+            "failed": false,
+            "name": "b second.mp3"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "b second.mp3",
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "off",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 21.0008205,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "mp3",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — MP3",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 337,
+        "video": false,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "duration": 3.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "b second.mp3",
+        "muted": false,
+        "name": "repeat-one",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 1.9945404835532896,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": false,
+            "failed": false,
+            "name": "a first.mp4"
+          },
+          {
+            "active": false,
+            "failed": true,
+            "name": "broken.mp4"
+          },
+          {
+            "active": true,
+            "failed": false,
+            "name": "b second.mp3"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "b second.mp3",
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "one",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 25.0004914,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "mp3",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — MP3",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 376,
+        "video": false,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "duration": 3.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "b second.mp3",
+        "muted": false,
+        "name": "removed",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 2.514900583553287,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": false,
+            "failed": false,
+            "name": "a first.mp4"
+          },
+          {
+            "active": true,
+            "failed": false,
+            "name": "b second.mp3"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "b second.mp3",
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "one",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 25.5006431,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "mp3",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — MP3",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 382,
+        "video": false,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "duration": 8.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "a first.mp4",
+        "muted": false,
+        "name": "wrapped",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 1.5,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "a first.mp4"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "b second.mp3"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "a first.mp4",
+          "b second.mp3"
+        ],
+        "reduced_motion": false,
+        "repeat": "all",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 31.0283236,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "h264",
+            "external": false,
+            "id": 1,
+            "kind": "Video",
+            "label": "Video 1 — Default",
+            "selected": true
+          },
+          {
+            "codec": "aac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — AAC, Default",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 459,
+        "video": true,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "duration": 3.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "b second.mp3",
+        "muted": false,
+        "name": "removed-active",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 0.9805350165532883,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "b second.mp3"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "b second.mp3",
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "all",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 32.5009169,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "mp3",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — MP3",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 478,
+        "video": false,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "duration": 3.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "b second.mp3",
+        "muted": false,
+        "name": "added",
+        "notice": "Added 2 items to the queue",
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 1.5107755165532901,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "b second.mp3"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "c third.flac"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "ünïcode 曲.mp3"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "b second.mp3",
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "all",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 33.0006561,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "mp3",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — MP3",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 486,
+        "video": false,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "duration": 3.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "c third.flac",
+        "muted": false,
+        "name": "saved",
+        "notice": "Saved playlist “Road trip”",
+        "path_open": false,
+        "paused": true,
+        "phase": "Ready",
+        "playlists": [
+          {
+            "entries": 3,
+            "name": "Road trip"
+          }
+        ],
+        "position": null,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": false,
+            "failed": false,
+            "name": "b second.mp3"
+          },
+          {
+            "active": true,
+            "failed": false,
+            "name": "c third.flac"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "ünïcode 曲.mp3"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "c third.flac",
+          "b second.mp3",
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "all",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 34.5008319,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "flac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — FLAC",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 511,
+        "video": false,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "duration": 3.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "c third.flac",
+        "muted": false,
+        "name": "queue-shown",
+        "notice": "Saved playlist “Road trip”",
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [
+          {
+            "entries": 3,
+            "name": "Road trip"
+          }
+        ],
+        "position": 0.4847853000000002,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": false,
+            "failed": false,
+            "name": "b second.mp3"
+          },
+          {
+            "active": true,
+            "failed": false,
+            "name": "c third.flac"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "ünïcode 曲.mp3"
+          }
+        ],
+        "queue_open": true,
+        "recent": [
+          "c third.flac",
+          "b second.mp3",
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "all",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 35.2007271,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "flac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — FLAC",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 522,
+        "video": false,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "layout": [
+          819.8125,
+          647.0
+        ],
+        "name": "capture:queue-panel",
+        "pixels_per_point": 1.25,
+        "viewport": [
+          1100.0,
+          700.0
+        ]
+      },
+      {
+        "duration": 3.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "c third.flac",
+        "muted": false,
+        "name": "volume",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [
+          {
+            "entries": 3,
+            "name": "Road trip"
+          }
+        ],
+        "position": 1.764663800000002,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": false,
+            "failed": false,
+            "name": "b second.mp3"
+          },
+          {
+            "active": true,
+            "failed": false,
+            "name": "c third.flac"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "ünïcode 曲.mp3"
+          }
+        ],
+        "queue_open": true,
+        "recent": [
+          "c third.flac",
+          "b second.mp3",
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "all",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 36.5010867,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "flac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — FLAC",
+            "selected": true
+          }
+        ],
+        "transport_volume": 65.0,
+        "ui_frames": 543,
+        "video": false,
+        "volume": 65.0,
+        "warning": null
+      }
+    ],
+    "restore": [
+      {
+        "duration": null,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": null,
+        "muted": false,
+        "name": "restored",
+        "notice": null,
+        "path_open": false,
+        "paused": true,
+        "phase": "Empty",
+        "playlists": [
+          {
+            "entries": 3,
+            "name": "Road trip"
+          }
+        ],
+        "position": null,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": false,
+            "failed": false,
+            "name": "b second.mp3"
+          },
+          {
+            "active": true,
+            "failed": false,
+            "name": "c third.flac"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "ünïcode 曲.mp3"
+          }
+        ],
+        "queue_open": true,
+        "recent": [
+          "c third.flac",
+          "b second.mp3",
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "all",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 3.0005722,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [],
+        "transport_volume": 65.0,
+        "ui_frames": 10,
+        "video": false,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "layout": [
+          800.59375,
+          647.0
+        ],
+        "name": "capture:restored",
+        "pixels_per_point": 1.25,
+        "viewport": [
+          1100.0,
+          700.0
+        ]
+      },
+      {
+        "duration": null,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": null,
+        "muted": false,
+        "name": "imported",
+        "notice": "Imported 2 items; 2 lines were skipped",
+        "path_open": false,
+        "paused": true,
+        "phase": "Empty",
+        "playlists": [
+          {
+            "entries": 3,
+            "name": "Road trip"
+          }
+        ],
+        "position": null,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": false,
+            "failed": false,
+            "name": "b second.mp3"
+          },
+          {
+            "active": true,
+            "failed": false,
+            "name": "c third.flac"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "ünïcode 曲.mp3"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "b second.mp3"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "c third.flac"
+          }
+        ],
+        "queue_open": true,
+        "recent": [
+          "c third.flac",
+          "b second.mp3",
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "all",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 5.5003706,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [],
+        "transport_volume": 65.0,
+        "ui_frames": 18,
+        "video": false,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "duration": null,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": null,
+        "muted": false,
+        "name": "mixed-drop",
+        "notice": "Imported 2 items; 2 lines were skipped",
+        "path_open": false,
+        "paused": true,
+        "phase": "Empty",
+        "playlists": [
+          {
+            "entries": 3,
+            "name": "Road trip"
+          }
+        ],
+        "position": null,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": false,
+            "failed": false,
+            "name": "b second.mp3"
+          },
+          {
+            "active": true,
+            "failed": false,
+            "name": "c third.flac"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "ünïcode 曲.mp3"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "b second.mp3"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "c third.flac"
+          }
+        ],
+        "queue_open": true,
+        "recent": [
+          "c third.flac",
+          "b second.mp3",
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "all",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 6.0006192,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [],
+        "transport_volume": 65.0,
+        "ui_frames": 22,
+        "video": false,
+        "volume": 70.0,
+        "warning": "Import one playlist at a time, separately from media files."
+      },
+      {
+        "duration": 3.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "b second.mp3",
+        "muted": false,
+        "name": "loaded-playlist",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [
+          {
+            "entries": 3,
+            "name": "Road trip"
+          }
+        ],
+        "position": 1.9946861165532899,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "b second.mp3"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "c third.flac"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "ünïcode 曲.mp3"
+          }
+        ],
+        "queue_open": true,
+        "recent": [
+          "b second.mp3",
+          "c third.flac",
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "all",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 9.0006077,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "mp3",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — MP3",
+            "selected": true
+          }
+        ],
+        "transport_volume": 65.0,
+        "ui_frames": 52,
+        "video": false,
+        "volume": 65.0,
+        "warning": null
+      }
+    ],
+    "resume-save": [
+      {
+        "duration": 150.023,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "long video.mkv",
+        "muted": false,
+        "name": "paused",
+        "notice": null,
+        "path_open": false,
+        "paused": true,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 61.9,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "long video.mkv"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "long video.mkv"
+        ],
+        "reduced_motion": false,
+        "repeat": "off",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 9.0009147,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "h264",
+            "external": false,
+            "id": 1,
+            "kind": "Video",
+            "label": "Video 1",
+            "selected": true
+          },
+          {
+            "codec": "aac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — AAC",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 143,
+        "video": true,
+        "volume": 70.0,
+        "warning": null
+      }
+    ],
+    "resume-apply": [
+      {
+        "duration": 150.023,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "long video.mkv",
+        "muted": false,
+        "name": "resumed",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 64.6,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "long video.mkv"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "long video.mkv"
+        ],
+        "reduced_motion": false,
+        "repeat": "off",
+        "resume_video": true,
+        "resumed": 61.9,
+        "seconds": 6.5055393,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "h264",
+            "external": false,
+            "id": 1,
+            "kind": "Video",
+            "label": "Video 1",
+            "selected": true
+          },
+          {
+            "codec": "aac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — AAC",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 96,
+        "video": true,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "layout": [
+          1100.0,
+          647.0
+        ],
+        "name": "capture:resumed",
+        "pixels_per_point": 1.25,
+        "viewport": [
+          1100.0,
+          700.0
+        ]
+      },
+      {
+        "duration": 150.023,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "long video.mkv",
+        "muted": false,
+        "name": "start-over",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 1.4,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "long video.mkv"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "long video.mkv"
+        ],
+        "reduced_motion": false,
+        "repeat": "off",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 8.5400283,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "h264",
+            "external": false,
+            "id": 1,
+            "kind": "Video",
+            "label": "Video 1",
+            "selected": true
+          },
+          {
+            "codec": "aac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — AAC",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 152,
+        "video": true,
+        "volume": 70.0,
+        "warning": null
+      }
+    ],
+    "resume-cleared": [
+      {
+        "duration": 150.023,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "long video.mkv",
+        "muted": false,
+        "name": "after-start-over",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 2.3,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "long video.mkv"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "long video.mkv"
+        ],
+        "reduced_motion": false,
+        "repeat": "off",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 6.0124841,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "h264",
+            "external": false,
+            "id": 1,
+            "kind": "Video",
+            "label": "Video 1",
+            "selected": true
+          },
+          {
+            "codec": "aac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — AAC",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 82,
+        "video": true,
+        "volume": 70.0,
+        "warning": null
+      },
+      {
+        "duration": 150.023,
+        "error": null,
+        "fullscreen": false,
+        "history": false,
+        "media": "long video.mkv",
+        "muted": false,
+        "name": "history-off",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 41.5,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "long video.mkv"
+          }
+        ],
+        "queue_open": false,
+        "recent": [],
+        "reduced_motion": false,
+        "repeat": "off",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 8.0369883,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "h264",
+            "external": false,
+            "id": 1,
+            "kind": "Video",
+            "label": "Video 1",
+            "selected": true
+          },
+          {
+            "codec": "aac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — AAC",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 137,
+        "video": true,
+        "volume": 70.0,
+        "warning": null
+      }
+    ],
+    "history-off": [
+      {
+        "duration": 150.023,
+        "error": null,
+        "fullscreen": false,
+        "history": false,
+        "media": "long video.mkv",
+        "muted": false,
+        "name": "no-resume",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 2.3,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "long video.mkv"
+          }
+        ],
+        "queue_open": false,
+        "recent": [],
+        "reduced_motion": false,
+        "repeat": "off",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 6.0005895,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "h264",
+            "external": false,
+            "id": 1,
+            "kind": "Video",
+            "label": "Video 1",
+            "selected": true
+          },
+          {
+            "codec": "aac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — AAC",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 78,
+        "video": true,
+        "volume": 70.0,
+        "warning": null
+      }
+    ],
+    "broken-storage": [
+      {
+        "duration": null,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": null,
+        "muted": false,
+        "name": "opened",
+        "notice": null,
+        "path_open": false,
+        "paused": true,
+        "phase": "Empty",
+        "playlists": [],
+        "position": null,
+        "preference_error": null,
+        "queue": [],
+        "queue_open": false,
+        "recent": [],
+        "reduced_motion": false,
+        "repeat": "off",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 3.0007694,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [],
+        "transport_volume": 70.0,
+        "ui_frames": 37,
+        "video": false,
+        "volume": 70.0,
+        "warning": "Your saved playlists and history could not be opened. Playback can continue."
+      },
+      {
+        "duration": 8.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "a first.mp4",
+        "muted": false,
+        "name": "plays",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 1.3,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "a first.mp4"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "off",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 6.0008251,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "h264",
+            "external": false,
+            "id": 1,
+            "kind": "Video",
+            "label": "Video 1 — Default",
+            "selected": true
+          },
+          {
+            "codec": "aac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — AAC, Default",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 88,
+        "video": true,
+        "volume": 70.0,
+        "warning": null
+      }
+    ],
+    "cli": [
+      {
+        "duration": 8.0,
+        "error": null,
+        "fullscreen": false,
+        "history": true,
+        "media": "a first.mp4",
+        "muted": false,
+        "name": "cli",
+        "notice": null,
+        "path_open": false,
+        "paused": false,
+        "phase": "Ready",
+        "playlists": [],
+        "position": 3.3000000000000003,
+        "preference_error": null,
+        "queue": [
+          {
+            "active": true,
+            "failed": false,
+            "name": "a first.mp4"
+          },
+          {
+            "active": false,
+            "failed": false,
+            "name": "b second.mp3"
+          }
+        ],
+        "queue_open": false,
+        "recent": [
+          "a first.mp4"
+        ],
+        "reduced_motion": false,
+        "repeat": "off",
+        "resume_video": true,
+        "resumed": null,
+        "seconds": 5.0209737,
+        "settings_open": false,
+        "software": false,
+        "speed": 1.0,
+        "storage_started": true,
+        "subtitle_delay": 0.0,
+        "tracks": [
+          {
+            "codec": "h264",
+            "external": false,
+            "id": 1,
+            "kind": "Video",
+            "label": "Video 1 — Default",
+            "selected": true
+          },
+          {
+            "codec": "aac",
+            "external": false,
+            "id": 1,
+            "kind": "Audio",
+            "label": "Audio 1 — AAC, Default",
+            "selected": true
+          }
+        ],
+        "transport_volume": 70.0,
+        "ui_frames": 105,
+        "video": true,
+        "volume": 70.0,
+        "warning": null
+      }
+    ]
+  },
+  "status": "passed",
+  "limits": "Generated synthetic fixtures and isolated data directories; confirmed engine state, app records and app-owned captures. Drag reordering by pointer, two simultaneous windows, audible output and the native file dialogs are not exercised here."
+}

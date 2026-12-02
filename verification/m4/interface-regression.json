@@ -1,0 +1,1184 @@
+{
+  "binary_sha256": "5bf08b6f6b5854662d78edd088ae6ef555ce1668b321afd2da2b4e8a0bf44248",
+  "fixtures": {
+    "video test.mp4": "6305f63b41d3dc4359a8b1a5054d112558e1fe21a634ed4546891beec11a2310",
+    "audio test.wav": "39b83683b72109cb8dd848c5c010cd4cdb976b0f5237cde019072038a920065d",
+    "invalid media.bin": "6ac17b839614d84c28baf6d24397a8474d080e8ed27f8eb7f4cec85dcdaf351c"
+  },
+  "sessions": {
+    "interface": {
+      "records": [
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:empty",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "duration": null,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": null,
+          "muted": false,
+          "name": "idle-start",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Empty",
+          "playlists": [],
+          "position": null,
+          "preference_error": null,
+          "queue": [],
+          "queue_open": false,
+          "recent": [],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 5.00105,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.0,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [],
+          "transport_volume": 70.0,
+          "ui_frames": 13,
+          "video": false,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "duration": null,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": null,
+          "muted": false,
+          "name": "idle-end",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Empty",
+          "playlists": [],
+          "position": null,
+          "preference_error": null,
+          "queue": [],
+          "queue_open": false,
+          "recent": [],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 8.000681,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.0,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [],
+          "transport_volume": 70.0,
+          "ui_frames": 14,
+          "video": false,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "duration": 30.0,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": "video test.mp4",
+          "muted": false,
+          "name": "playing",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 3.9,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "video test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "video test.mp4"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 13.0313854,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.0,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 \u2014 Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 \u2014 AAC, Default",
+              "selected": true
+            }
+          ],
+          "transport_volume": 70.0,
+          "ui_frames": 146,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:playing",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "duration": 30.0,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": "video test.mp4",
+          "muted": false,
+          "name": "paused",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 4.5,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "video test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "video test.mp4"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 14.0008266,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.0,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 \u2014 Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 \u2014 AAC, Default",
+              "selected": true
+            }
+          ],
+          "transport_volume": 70.0,
+          "ui_frames": 179,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:paused",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "duration": 30.0,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": "video test.mp4",
+          "muted": false,
+          "name": "seek",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 9.5,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "video test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "video test.mp4"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 15.004367,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.0,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 \u2014 Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 \u2014 AAC, Default",
+              "selected": true
+            }
+          ],
+          "transport_volume": 70.0,
+          "ui_frames": 201,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "duration": 30.0,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": "video test.mp4",
+          "muted": false,
+          "name": "shift-seek",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 0.0,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "video test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "video test.mp4"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 16.0005972,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.0,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 \u2014 Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 \u2014 AAC, Default",
+              "selected": true
+            }
+          ],
+          "transport_volume": 70.0,
+          "ui_frames": 227,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "duration": 30.0,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": "video test.mp4",
+          "muted": true,
+          "name": "transport",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 0.0,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "video test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "video test.mp4"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 17.5026164,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.5,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 \u2014 Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 \u2014 AAC, Default",
+              "selected": true
+            }
+          ],
+          "transport_volume": 75.0,
+          "ui_frames": 245,
+          "video": true,
+          "volume": 75.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1536.0,
+            864.0
+          ],
+          "name": "capture:fullscreen",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1536.0,
+            864.0
+          ]
+        },
+        {
+          "duration": 30.0,
+          "error": null,
+          "fullscreen": true,
+          "history": true,
+          "media": "video test.mp4",
+          "muted": true,
+          "name": "fullscreen",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 0.0,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "video test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "video test.mp4"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 20.5531756,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.5,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 \u2014 Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 \u2014 AAC, Default",
+              "selected": true
+            }
+          ],
+          "transport_volume": 75.0,
+          "ui_frames": 261,
+          "video": true,
+          "volume": 75.0,
+          "warning": null
+        },
+        {
+          "duration": 30.0,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": "video test.mp4",
+          "muted": true,
+          "name": "windowed",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 0.0,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "video test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "video test.mp4"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 22.479152,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.5,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 \u2014 Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 \u2014 AAC, Default",
+              "selected": true
+            }
+          ],
+          "transport_volume": 75.0,
+          "ui_frames": 264,
+          "video": true,
+          "volume": 75.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:settings",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "duration": 30.0,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": "video test.mp4",
+          "muted": true,
+          "name": "panel-shortcuts",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 0.0,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "video test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "video test.mp4"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 23.0087711,
+          "settings_open": true,
+          "software": false,
+          "speed": 1.5,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 \u2014 Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 \u2014 AAC, Default",
+              "selected": true
+            }
+          ],
+          "transport_volume": 75.0,
+          "ui_frames": 287,
+          "video": true,
+          "volume": 75.0,
+          "warning": null
+        },
+        {
+          "duration": 30.0,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": "video test.mp4",
+          "muted": true,
+          "name": "panel-closed",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 0.0,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "video test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "video test.mp4"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 23.5094161,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.5,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 \u2014 Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 \u2014 AAC, Default",
+              "selected": true
+            }
+          ],
+          "transport_volume": 75.0,
+          "ui_frames": 317,
+          "video": true,
+          "volume": 75.0,
+          "warning": null
+        },
+        {
+          "duration": 30.0,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": "audio test.wav",
+          "muted": true,
+          "name": "audio",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 3.732353050499999,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "audio test.wav"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "audio test.wav",
+            "video test.mp4"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 27.0003599,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.5,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "pcm_s16le",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 \u2014 PCM",
+              "selected": true
+            }
+          ],
+          "transport_volume": 75.0,
+          "ui_frames": 407,
+          "video": false,
+          "volume": 75.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:audio",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "duration": null,
+          "error": "This file could not be played. Open another file or retry.",
+          "fullscreen": false,
+          "history": true,
+          "media": "invalid media.bin",
+          "muted": true,
+          "name": "failed",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Failed",
+          "playlists": [],
+          "position": null,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": true,
+              "name": "invalid media.bin"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "audio test.wav",
+            "video test.mp4"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 30.0006392,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.5,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [],
+          "transport_volume": 75.0,
+          "ui_frames": 425,
+          "video": false,
+          "volume": 75.0,
+          "warning": "None of the remaining queue items could be played. Check the files, then choose one in the queue."
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:failed",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "duration": 30.0,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": "video test.mp4",
+          "muted": true,
+          "name": "recovered",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 3.466666666666667,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "video test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "video test.mp4",
+            "audio test.wav"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 33.0109506,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.5,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 \u2014 Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 \u2014 AAC, Default",
+              "selected": true
+            }
+          ],
+          "transport_volume": 75.0,
+          "ui_frames": 542,
+          "video": true,
+          "volume": 75.0,
+          "warning": null
+        },
+        {
+          "duration": null,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": null,
+          "muted": true,
+          "name": "stopped",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Empty",
+          "playlists": [],
+          "position": null,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "video test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "video test.mp4",
+            "audio test.wav"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 35.0006424,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.5,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [],
+          "transport_volume": 75.0,
+          "ui_frames": 591,
+          "video": false,
+          "volume": 75.0,
+          "warning": null
+        }
+      ],
+      "captures": [
+        {
+          "height": 875,
+          "name": "empty",
+          "width": 1375
+        },
+        {
+          "height": 875,
+          "name": "playing",
+          "width": 1375
+        },
+        {
+          "height": 875,
+          "name": "paused",
+          "width": 1375
+        },
+        {
+          "height": 1080,
+          "name": "fullscreen",
+          "width": 1920
+        },
+        {
+          "height": 875,
+          "name": "settings",
+          "width": 1375
+        },
+        {
+          "height": 875,
+          "name": "audio",
+          "width": 1375
+        },
+        {
+          "height": 875,
+          "name": "failed",
+          "width": 1375
+        }
+      ],
+      "picker": []
+    },
+    "layout": {
+      "records": [
+        {
+          "layout": [
+            640.0,
+            347.0
+          ],
+          "name": "capture:minimum",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            640.0,
+            400.0
+          ]
+        },
+        {
+          "layout": [
+            1280.0,
+            747.0
+          ],
+          "name": "capture:scale-100",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1280.0,
+            800.0
+          ]
+        },
+        {
+          "layout": [
+            853.34375,
+            480.34375
+          ],
+          "name": "capture:scale-150",
+          "pixels_per_point": 1.875,
+          "viewport": [
+            853.34375,
+            533.34375
+          ]
+        },
+        {
+          "layout": [
+            640.0,
+            347.0
+          ],
+          "name": "capture:scale-200",
+          "pixels_per_point": 2.5,
+          "viewport": [
+            640.0,
+            400.0
+          ]
+        },
+        {
+          "layout": [
+            640.0,
+            347.0
+          ],
+          "name": "capture:settings-200",
+          "pixels_per_point": 2.5,
+          "viewport": [
+            640.0,
+            400.0
+          ]
+        }
+      ],
+      "captures": [
+        {
+          "height": 500,
+          "name": "minimum",
+          "width": 800
+        },
+        {
+          "height": 1000,
+          "name": "scale-100",
+          "width": 1600
+        },
+        {
+          "height": 1000,
+          "name": "scale-150",
+          "width": 1600
+        },
+        {
+          "height": 1000,
+          "name": "scale-200",
+          "width": 1600
+        },
+        {
+          "height": 1000,
+          "name": "settings-200",
+          "width": 1600
+        }
+      ],
+      "picker": []
+    },
+    "picker": {
+      "records": [
+        {
+          "duration": 30.0,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": "video test.mp4",
+          "muted": false,
+          "name": "picked",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 2.6,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "video test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "video test.mp4"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 10.0157018,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.0,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 \u2014 Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 \u2014 AAC, Default",
+              "selected": true
+            }
+          ],
+          "transport_volume": 70.0,
+          "ui_frames": 113,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "duration": 30.0,
+          "error": null,
+          "fullscreen": false,
+          "history": true,
+          "media": "video test.mp4",
+          "muted": false,
+          "name": "cancelled",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 6.7,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "video test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "video test.mp4"
+          ],
+          "reduced_motion": false,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 14.0155515,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.0,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 \u2014 Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 \u2014 AAC, Default",
+              "selected": true
+            }
+          ],
+          "transport_volume": 70.0,
+          "ui_frames": 233,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        }
+      ],
+      "captures": [],
+      "picker": [
+        {
+          "action": "select",
+          "status": "closed",
+          "environment_notices": []
+        },
+        {
+          "action": "cancel",
+          "status": "closed",
+          "environment_notices": []
+        }
+      ]
+    },
+    "close-picker": {
+      "records": [],
+      "captures": [],
+      "picker": []
+    }
+  },
+  "status": "passed",
+  "limits": "Raw egui key events, app framebuffer captures and egui zoom factors. Actual Windows input/focus, screen reader and monitor DPI checks remain manual."
+}

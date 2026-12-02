@@ -1,6 +1,6 @@
 # Local data model
 
-Status: proposed schema version 1 and persistence contract. The SQL below is an executable specification; it has not been deployed by an application.
+Status: schema version 1 is implemented by `src/storage.rs` (embedded as migration 1) and preferences by `src/preferences.rs`. Unit tests and [M4 evidence](../verification/m4/README.md) cover creation, constraints, future-schema refusal, corrupt/read-only files, conflicts, native paths, retention and history deletion. No older schema exists yet, so upgrade tests start with version 2.
 
 ## Storage boundaries
 

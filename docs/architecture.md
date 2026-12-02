@@ -1,6 +1,6 @@
 # Architecture
 
-Status: M0/M1 build, native playback and OpenGL lifecycle checks passed locally. The worker, generation-aware reducer and render bridge are implemented; the M2 core product UI is implemented, while storage remains a target. Native interface checks and remaining desktop acceptance are recorded in [M2 evidence](../verification/m2/README.md). See [M1 evidence](../verification/m1/README.md) and [ADR 0005](decisions/0005-m1-playback-lifecycle.md).
+Status: M0/M1 build, native playback and OpenGL lifecycle checks passed locally. The worker, generation-aware reducer and render bridge are implemented; the M2 core product UI, M3 tracks and M4 storage worker, queue and resume are implemented ([ADR 0008](decisions/0008-m4-queue-persistence.md)). Native interface checks and remaining desktop acceptance are recorded in [M2 evidence](../verification/m2/README.md). See [M1 evidence](../verification/m1/README.md) and [ADR 0005](decisions/0005-m1-playback-lifecycle.md).
 
 ## System boundary
 
@@ -39,6 +39,8 @@ flowchart LR
 | `storage/` | SQLite repository, migration runner and TOML persistence |
 | `media/` | Native path identity, track models and local playlist parsing |
 | `tracks.rs` | Implemented M3 track labels, selection policy, delay clamping and bounded sidecar matching; may move under `media/` |
+| `queue.rs`, `resume.rs`, `playlist.rs` | Implemented M4 queue policy, resume rules and M3U/M3U8 parsing/export; pure, no I/O |
+| `storage.rs`, `preferences.rs`, `persistence.rs` | Implemented M4 SQLite repository, TOML preferences and the bounded storage worker; may move under `storage/` |
 | `platform/` | Platform paths, file dialogs, fullscreen and loader differences |
 | `diagnostics/` | Local logging, engine metadata and benchmark markers |
 
