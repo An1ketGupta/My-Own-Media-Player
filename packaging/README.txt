@@ -1,0 +1,63 @@
+Hushframe {version}
+====================
+
+Hushframe is a focused media player for local video and audio files on Windows. It plays files
+from your computer, keeps a queue and saved playlists, and remembers where you stopped. It works
+offline: there is no account, no telemetry and no online lookup.
+
+This is a preview release. It is not code-signed, so Windows may show an "unknown publisher"
+warning the first time you run it.
+
+Requirements
+------------
+- Windows 11 x64 (Windows 10 x64 may work but is not tested).
+- A graphics driver with OpenGL 3.x support.
+- Nothing else to install: the playback engine is included in the runtime folder.
+
+Getting started
+---------------
+- Portable ZIP: extract the whole Hushframe folder anywhere and run hushframe.exe. Keep the
+  runtime folder next to hushframe.exe.
+- Installer: run Hushframe-{version}-x64-setup.exe. It installs for your account only, in
+  %LOCALAPPDATA%\Programs\Hushframe, and does not need administrator rights.
+
+Open a file with Open, by dropping files on the window, or from the command line:
+  hushframe.exe "C:\Videos\My film.mkv"
+Several files become a queue. A .m3u or .m3u8 playlist is imported as the queue.
+
+Keyboard
+--------
+Ctrl+O open files          Space play/pause
+Left/Right seek 5 s        Shift+Left/Right seek 30 s
+Up/Down volume             M mute
+F fullscreen               Esc close a panel, or leave fullscreen
+Ctrl+L show/hide queue     PageUp/PageDown previous/next item
+Ctrl+Shift+O load subtitle [ / ] subtitle delay -0.1/+0.1 s
+Ctrl+, settings            Ctrl+Q close
+Tab moves between controls; Enter or Space activates the focused control.
+
+Where your data is kept
+-----------------------
+- Settings: %APPDATA%\Hushframe\settings.toml
+- History, resume points, queue and playlists: %LOCALAPPDATA%\Hushframe\player.sqlite3
+- Local diagnostic logs (no file names or paths): %LOCALAPPDATA%\Hushframe\logs
+Hushframe never changes your media files. Deleting the program folder does not delete this data.
+
+Uninstall
+---------
+Installer: use Settings > Apps > Installed apps > Hushframe > Uninstall. Your settings and
+playlists stay unless you tick "Also delete my settings, history and playlists".
+Portable ZIP: delete the folder; delete the data folders above if you no longer want them.
+
+File associations
+-----------------
+Hushframe does not make itself the default player. To use it for a file type, right-click a file,
+choose Open with > Choose another app, and pick hushframe.exe.
+
+License and source
+------------------
+Hushframe is free software under the GNU General Public License, version 3 or later
+(licenses\Hushframe-GPL-3.0-or-later.txt). The included playback engine (libmpv with FFmpeg) is
+LGPL-licensed; see THIRD_PARTY_NOTICES.txt and the licenses folder. BUILD_INFO.json names the exact
+source commit and component checksums for this build.
+Source: https://github.com/An1ketGupta/My-Own-Media-Player

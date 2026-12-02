@@ -1,0 +1,235 @@
+"""Assemble the Windows x64 release bundle, portable ZIP and NSIS installer. Windows only.
+
+Output (under .build/package/<version>/):
+  Hushframe/                 the bundle described in docs/releasing.md
+  Hushframe-<v>-x64.zip      portable archive of that bundle
+  Hushframe-<v>-x64-setup.exe  per-user installer built from the same files (needs makensis)
+  SHA256SUMS.txt             checksums of the distributed archive/installer
+
+The bundle contains only the release executable, the pinned engine DLL and its acquisition receipt,
+license texts gathered from the resolved dependency graph, generated notices, build metadata and the
+user README. It refuses to package an engine whose files do not match the receipt.
+Standard library only; runs `cargo` and `makensis` without a shell.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import zipfile
+
+ROOT = Path(__file__).resolve().parent.parent
+PRODUCT = 'Hushframe'
+TARGET = 'x86_64-pc-windows-msvc'
+LICENSE_NAMES = ('license', 'licence', 'copying', 'notice', 'unlicense', 'copyright', 'authors')
+MAKENSIS = [Path(os.environ.get('ProgramFiles(x86)', r'C:\Program Files (x86)')) / 'NSIS' / 'makensis.exe',
+            Path(os.environ.get('ProgramFiles', r'C:\Program Files')) / 'NSIS' / 'makensis.exe']
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as handle:
+        for block in iter(lambda: handle.read(1 << 20), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def run(*args, **kwargs):
+    return subprocess.run(list(args), check=True, capture_output=True, text=True, cwd=ROOT, **kwargs).stdout
+
+
+def cargo_packages():
+    """Packages in the normal (shipped) dependency graph for the Windows target, root first."""
+    metadata = json.loads(run('cargo', 'metadata', '--format-version', '1', '--locked', '--filter-platform', TARGET))
+    packages = {p['id']: p for p in metadata['packages']}
+    nodes = {n['id']: n for n in metadata['resolve']['nodes']}
+    root = metadata['resolve']['root']
+    seen, stack = [], [root]
+    while stack:
+        current = stack.pop()
+        if current in seen:
+            continue
+        seen.append(current)
+        for dependency in nodes[current]['deps']:
+            # Only normal dependencies are linked into the executable; build/dev ones are not shipped.
+            if any(kind['kind'] is None for kind in dependency['dep_kinds']):
+                stack.append(dependency['pkg'])
+    return [packages[i] for i in seen]
+
+
+def license_files(package):
+    directory = Path(package['manifest_path']).parent
+    found = []
+    for entry in sorted(directory.iterdir()):
+        stem = entry.name.lower()
+        if entry.is_file() and any(stem.startswith(name) for name in LICENSE_NAMES):
+            found.append(entry)
+    for sub in ('LICENSES', 'licenses'):
+        if (directory / sub).is_dir():
+            found += sorted(p for p in (directory / sub).iterdir() if p.is_file())
+    if package.get('license_file'):
+        explicit = directory / package['license_file']
+        if explicit.is_file() and explicit not in found:
+            found.append(explicit)
+    return found
+
+
+def ffmpeg_configuration(library):
+    """The FFmpeg configure line embedded in the engine DLL, if present."""
+    data = library.read_bytes()
+    start = data.find(b'--prefix=/opt/ffbuild')
+    if start < 0:
+        return None
+    end = data.find(b'\0', start)
+    return data[start:end].decode('ascii', errors='replace')
+
+
+def embedded_versions(library):
+    data = library.read_bytes()
+    versions = {}
+    for label, marker in (('libbluray', b'libbluray version '), ('libarchive', b'libarchive '),
+                          ('LuaJIT', b'LuaJIT ')):
+        at = data.find(marker)
+        if at >= 0:
+            end = data.find(b'\0', at)
+            versions[label] = data[at:end].decode('ascii', errors='replace')
+    return versions
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--skip-build', action='store_true', help='package the existing release build')
+    parser.add_argument('--no-installer', action='store_true')
+    parser.add_argument('--allow-dirty', action='store_true', help='record and allow uncommitted changes')
+    args = parser.parse_args()
+    assert os.name == 'nt', 'Windows packaging only'
+
+    # The [package] version is the first `version = "..."` line in Cargo.toml.
+    version = re.search(r'^version = "([^"]+)"', (ROOT / 'Cargo.toml').read_text(encoding='utf-8'), re.M).group(1)
+    status = run('git', 'status', '--porcelain')
+    if status.strip() and not args.allow_dirty:
+        sys.exit('Working tree has uncommitted changes; commit first or pass --allow-dirty.')
+    if not args.skip_build:
+        subprocess.run(['cargo', 'build', '--release', '--locked'], check=True, cwd=ROOT)
+
+    output = ROOT / '.build' / 'package' / version
+    if output.exists():
+        shutil.rmtree(output)
+    bundle = output / PRODUCT
+    (bundle / 'runtime' / 'mpv').mkdir(parents=True)
+    (bundle / 'licenses' / 'rust').mkdir(parents=True)
+
+    executable = ROOT / 'target' / 'release' / 'hushframe.exe'
+    shutil.copy2(executable, bundle / 'hushframe.exe')
+
+    # Engine: only the receipt-listed files, verified against the receipt before copying.
+    runtime = ROOT / 'runtime' / 'mpv'
+    receipt = json.loads((runtime / 'acquisition.json').read_text(encoding='utf-8-sig'))
+    engine_files = []
+    for entry in receipt['files']:
+        source = runtime / entry['path']
+        if sha256(source) != entry['sha256'] or source.stat().st_size != entry['size']:
+            sys.exit(f'Engine file {entry["path"]} does not match its acquisition receipt.')
+        shutil.copy2(source, bundle / 'runtime' / 'mpv' / entry['path'])
+        engine_files.append(entry)
+    shutil.copy2(runtime / 'acquisition.json', bundle / 'runtime' / 'mpv' / 'acquisition.json')
+    library = runtime / receipt['library_relative_path']
+
+    # Licenses: the project, the engine, the UI fonts and every shipped Rust crate.
+    licenses = bundle / 'licenses'
+    shutil.copy2(ROOT / 'LICENSE', licenses / 'Hushframe-GPL-3.0-or-later.txt')
+    shutil.copy2(runtime / 'LICENSE.LGPL', licenses / 'mpv-libmpv-LGPL-3.0.txt')
+    for font_notice in sorted((ROOT / 'packaging' / 'fonts').glob('*.txt')):
+        shutil.copy2(font_notice, licenses / f'font-{font_notice.name}')
+    configuration = ffmpeg_configuration(library)
+    (licenses / 'ffmpeg-build-configuration.txt').write_text(
+        (configuration or 'Not found in the engine library.') + '\n', encoding='utf-8')
+
+    crates = []
+    for package in cargo_packages():
+        if package['name'] == 'media-player':
+            continue
+        files = license_files(package)
+        target = licenses / 'rust' / f'{package["name"]}-{package["version"]}'
+        target.mkdir()
+        for file in files:
+            shutil.copy2(file, target / file.name)
+        crates.append({'name': package['name'], 'version': package['version'], 'license': package.get('license'),
+                       'source': package.get('source'), 'repository': package.get('repository'),
+                       'license_files': [f.name for f in files]})
+    missing = [c for c in crates if not c['license_files']]
+
+    mpv = json.loads((ROOT / 'packaging' / 'mpv-runtime.json').read_text(encoding='utf-8'))
+    commit = run('git', 'rev-parse', 'HEAD').strip()
+    native = {'mpv': mpv['version'], 'archive_url': mpv['archive_url'], 'archive_sha256': mpv['archive_sha256'],
+              'source_url': mpv['source_url'], 'files': engine_files,
+              'ffmpeg_configure_detected': configuration is not None, 'embedded_versions': embedded_versions(library)}
+    build_info = {
+        'product': PRODUCT, 'version': version, 'target': TARGET,
+        'commit': commit, 'dirty': bool(status.strip()), 'dirty_paths': status.split('\n') if status.strip() else [],
+        'rustc': run('rustc', '-V').strip(), 'cargo': run('cargo', '-V').strip(),
+        'cargo_lock_sha256': sha256(ROOT / 'Cargo.lock'), 'profile': 'release',
+        'executable_sha256': sha256(bundle / 'hushframe.exe'), 'native_runtime': native,
+        'rust_crates': len(crates), 'rust_crates_without_license_files': [c['name'] for c in missing],
+        'license': 'GPL-3.0-or-later',
+    }
+    (bundle / 'BUILD_INFO.json').write_text(json.dumps(build_info, indent=2) + '\n', encoding='utf-8')
+    (licenses / 'rust-crates.json').write_text(json.dumps(crates, indent=2) + '\n', encoding='utf-8')
+
+    lines = [f'{PRODUCT} {version} third-party notices', '=' * 40, '',
+             f'{PRODUCT} is free software under the GNU General Public License, version 3 or (at your option)',
+             'any later version. See licenses/Hushframe-GPL-3.0-or-later.txt.',
+             f'Corresponding source: https://github.com/An1ketGupta/My-Own-Media-Player/tree/{commit}', '',
+             'Playback engine', '---------------',
+             f'libmpv {mpv["version"]} ({receipt["library_relative_path"]}), unmodified upstream binary:',
+             f'  {mpv["archive_url"]}', f'  archive SHA-256 {mpv["archive_sha256"]}',
+             f'  source: {mpv["source_url"]}',
+             'Upstream builds this variant with -Dgpl=false against an LGPL FFmpeg build (configure line in',
+             'licenses/ffmpeg-build-configuration.txt; --enable-version3 makes it LGPL-3.0-or-later). The DLL',
+             'statically contains FFmpeg and the libraries named on that line (for example libass, FreeType,',
+             'HarfBuzz, FriBidi, dav1d, libplacebo, libvpx, Opus, Vorbis, LAME and zlib). License:',
+             'licenses/mpv-libmpv-LGPL-3.0.txt. You may replace runtime/mpv/libmpv-2.dll with a compatible build',
+             'of your own; source for mpv is at the URL above and for FFmpeg at https://ffmpeg.org/download.html.',
+             '', 'Fonts', '-----', 'Ubuntu Light, Hack and egui\'s icon subset are embedded via egui; their',
+             'licenses are in licenses/font-*.txt.', '', 'Rust crates', '-----------',
+             'The executable statically links these crates; their license texts are in licenses/rust/.', '']
+    for crate in sorted(crates, key=lambda c: c['name']):
+        lines.append(f'  {crate["name"]} {crate["version"]}: {crate["license"] or "see license files"}')
+    (bundle / 'THIRD_PARTY_NOTICES.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    readme = (ROOT / 'packaging' / 'README.txt').read_text(encoding='utf-8').replace('{version}', version)
+    (bundle / 'README.txt').write_text(readme, encoding='utf-8')
+
+    artifacts = []
+    archive = output / f'{PRODUCT}-{version}-x64.zip'
+    with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as handle:
+        for path in sorted(bundle.rglob('*')):
+            if path.is_file():
+                handle.write(path, Path(PRODUCT) / path.relative_to(bundle))
+    artifacts.append(archive)
+
+    if not args.no_installer:
+        makensis = next((p for p in MAKENSIS if p.is_file()), None)
+        if makensis is None:
+            sys.exit('makensis.exe was not found; install NSIS or pass --no-installer.')
+        installer = output / f'{PRODUCT}-{version}-x64-setup.exe'
+        numeric = version.split('-')[0]
+        subprocess.run([str(makensis), '/V2', '/INPUTCHARSET', 'UTF8', f'/DVERSION={version}',
+                        f'/DVERSION_NUMERIC={numeric}.0', f'/DSOURCE_DIR={bundle}', f'/DOUTFILE={installer}',
+                        f'/DICON={ROOT / "packaging" / "icon" / "hushframe.ico"}',
+                        str(ROOT / 'packaging' / 'installer' / 'hushframe.nsi')], check=True)
+        artifacts.append(installer)
+
+    sums = ''.join(f'{sha256(a)}  {a.name}\n' for a in artifacts)
+    (output / 'SHA256SUMS.txt').write_text(sums, encoding='utf-8')
+    print(sums, end='')
+    print(f'Bundle: {bundle}')
+    if missing:
+        print('Crates without license files: ' + ', '.join(c['name'] for c in missing))
+
+
+if __name__ == '__main__':
+    main()
