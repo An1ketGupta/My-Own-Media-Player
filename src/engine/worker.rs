@@ -1031,7 +1031,10 @@ fn local_path(path: &std::path::Path) -> Result<String, String> {
                 .any(|item| extension.eq_ignore_ascii_case(item))
         })
     {
-        return Err("This prototype opens individual audio and video files. Playlist import is not available yet.".into());
+        return Err(
+            "This is a playlist file. Import M3U or M3U8 playlists with File > Import playlist."
+                .into(),
+        );
     }
     native_path_text(&path)
 }
@@ -1435,6 +1438,27 @@ mod tests {
         let path = PathBuf::from(std::ffi::OsString::from_wide(&units));
         assert!(native_path_text(&path).is_err());
         assert_eq!(path.as_os_str().encode_wide().collect::<Vec<_>>(), units);
+    }
+
+    #[test]
+    fn playlist_files_are_refused_with_import_guidance() {
+        let directory =
+            std::env::temp_dir().join(format!("mediaplayer-playlist-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        for name in ["list.m3u8", "LIST.PLS"] {
+            let path = directory.join(name);
+            std::fs::write(
+                &path, "#EXTM3U
+",
+            )
+            .unwrap();
+            let error = local_path(&path).unwrap_err();
+            assert!(error.contains("Import playlist"), "{error}");
+        }
+        let media = directory.join("clip.mp4");
+        std::fs::write(&media, b"").unwrap();
+        assert!(local_path(&media).is_ok());
+        std::fs::remove_dir_all(&directory).unwrap();
     }
 
     #[test]
