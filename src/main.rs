@@ -7,6 +7,7 @@ use std::{path::PathBuf, process::ExitCode};
 
 use media_player::{
     diagnostics, engine,
+    persistence::Locations,
     platform::{self, AppPaths},
 };
 
@@ -20,6 +21,7 @@ struct Options {
     verify: Option<PathBuf>,
     close_after_ms: Option<u64>,
     interface: Option<app::InterfaceProbe>,
+    data_dir: Option<PathBuf>,
 }
 
 fn options() -> Result<Options, String> {
@@ -39,6 +41,15 @@ fn options() -> Result<Options, String> {
                 .ok_or("--verify-interface requires a script JSON path")?
                 .into();
             result.interface = Some(app::InterfaceProbe::read(&path).map_err(|e| e.to_string())?);
+        } else if argument == "--data-dir" {
+            let path: PathBuf = arguments
+                .next()
+                .ok_or("--data-dir requires an absolute directory")?
+                .into();
+            if !path.is_absolute() {
+                return Err("--data-dir requires an absolute directory".into());
+            }
+            result.data_dir = Some(path);
         } else if argument == "--check-engine" {
             result.check_engine = true;
         } else if argument == "--software" {
@@ -74,12 +85,6 @@ fn options() -> Result<Options, String> {
     if result.close_after_ms.is_some() && result.verify.is_none() {
         return Err("--verify-close-after-ms requires --verify-session".into());
     }
-    if result.files.len() > 1 && result.verify.is_none() {
-        return Err(
-            "Open one startup file at a time. Multiple files will be supported with the queue."
-                .into(),
-        );
-    }
     Ok(result)
 }
 
@@ -97,12 +102,25 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let options = options().map_err(std::io::Error::other)?;
     if options.help {
         println!(
-            "MediaPlayer\n\nUsage: media-player [--runtime-dir ABSOLUTE_DIRECTORY] [--software] [FILE]\n\n--check-engine Verify native initialization without a window.\n--software Use software decoding; default Auto.\n--verify-session OUTPUT.json Run the developer pause/seek/resize/replace/stop exercise with the supplied files.\n--verify-interface SCRIPT.json Run explicit developer interface captures/input checks."
+            "MediaPlayer\n\nUsage: media-player [--runtime-dir ABSOLUTE_DIRECTORY] [--software] [--data-dir ABSOLUTE_DIRECTORY] [FILE...]\n\nSeveral files form the queue and the first one plays. One .m3u/.m3u8 file is imported as the queue.\n--check-engine Verify native initialization without a window.\n--software Use software decoding for this run; default Auto.\n--data-dir Keep settings, history and playlists in this directory instead of the per-user locations.\n--verify-session OUTPUT.json Run the developer pause/seek/resize/replace/stop exercise with the supplied files.\n--verify-interface SCRIPT.json Run explicit developer interface captures/input checks."
         );
         return Ok(());
     }
     let runtime = platform::runtime_directory(options.runtime.as_deref())?;
     let paths = AppPaths::resolve();
+    // Developer verification never touches the person's saved state unless a directory is given.
+    let locations = match (&options.data_dir, &paths) {
+        (Some(dir), _) => Locations {
+            database: Some(dir.join("player.sqlite3")),
+            preferences: Some(dir.join("settings.toml")),
+        },
+        _ if options.verify.is_some() || options.interface.is_some() => Locations::default(),
+        (None, Ok(paths)) => Locations {
+            database: Some(paths.database.clone()),
+            preferences: Some(paths.preferences.clone()),
+        },
+        (None, Err(_)) => Locations::default(),
+    };
     let (log_guard, log_warning) = match &paths {
         Ok(paths) => match diagnostics::start(&paths.logs) {
             Ok(guard) => (Some(guard), None),
@@ -112,7 +130,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     };
     tracing::info!(
         app_version = env!("CARGO_PKG_VERSION"),
-        milestone = "M2",
+        milestone = "M4",
         "application_start"
     );
     let result = if options.check_engine {
@@ -159,6 +177,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     options.verify,
                     options.close_after_ms,
                     options.interface,
+                    locations,
                 )?))
             }),
         )

@@ -67,9 +67,16 @@ impl FoundationApp {
             Action::ResetSubtitleDelay => self.set_delay(0.0),
             Action::TogglePlay => {
                 if self.snapshot.state.phase == Phase::Ended {
-                    if let Some(path) = self.snapshot.state.media.clone() {
+                    // Replay reloads the same entry at zero without an old resume point.
+                    if self.library.queue.active().is_some() {
+                        self.open_active(Vec::new(), false, false);
+                    } else if let Some(path) = self.snapshot.state.media.clone() {
                         self.open(path);
                     }
+                } else if self.snapshot.state.phase == Phase::Empty
+                    && !self.library.queue.is_empty()
+                {
+                    self.dispatch(Action::PlayQueue, ctx);
                 } else if self.snapshot.state.phase == Phase::Ready {
                     let paused = !self
                         .requested_pause
@@ -82,12 +89,9 @@ impl FoundationApp {
                 }
             }
             Action::Stop => {
-                if let Some(worker) = &self.worker {
-                    worker.stop();
-                }
-                self.seek_preview = None;
-                self.keyboard_seek = None;
-                self.requested_pause = None;
+                // Stop saves eligible progress and keeps the queue available.
+                self.capture(false);
+                self.stop_playback();
             }
             Action::Seek(target) => {
                 if self
@@ -135,6 +139,87 @@ impl FoundationApp {
                 }
             }
             Action::Close => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+            Action::PlayFiles(paths, subtitles) => {
+                self.library.source = None;
+                self.play_paths(paths, subtitles, ctx);
+            }
+            Action::AddFiles(paths) => self.add_paths(paths),
+            Action::AddDialog => self.start_picker(media_player::engine::PickerKind::AddMedia, ctx),
+            Action::ImportDialog => {
+                self.start_picker(media_player::engine::PickerKind::ImportPlaylist, ctx)
+            }
+            Action::ExportDialog => {
+                if self.library.queue.is_empty() {
+                    self.warning = Some("Add items to the queue before exporting.".into());
+                } else {
+                    self.start_picker(media_player::engine::PickerKind::ExportPlaylist, ctx);
+                }
+            }
+            Action::Import(path) => {
+                self.library.play_import = self.library.queue.is_empty();
+                if self.library.persistence.is_none() {
+                    self.warning = Some("Playlists are unavailable right now.".into());
+                } else {
+                    self.library_request(media_player::persistence::Request::Import(path));
+                }
+            }
+            Action::Export(path) => {
+                let entries = self.queue_labels();
+                self.library_request(media_player::persistence::Request::Export { path, entries });
+            }
+            Action::Next => self.step(true),
+            Action::Previous => self.step(false),
+            Action::SelectEntry(id) => self.select_entry(id),
+            Action::RemoveEntry(id) => self.remove_entry(id),
+            Action::MoveEntry(id, to) => {
+                if self.library.queue.move_entry(id, to) {
+                    self.library.queue_dirty = true;
+                }
+            }
+            Action::ClearQueue => self.clear_queue(),
+            Action::SetRepeat(repeat) => {
+                self.library.queue.set_repeat(repeat);
+                self.library.queue_dirty = true;
+            }
+            Action::ToggleQueue => self.library.queue_open = !self.library.queue_open,
+            Action::PlayQueue => {
+                if self.library.queue.active().is_none()
+                    && let Some(first) = self.library.queue.entries().first().map(|e| e.id)
+                {
+                    self.library.queue.select(first);
+                }
+                self.open_active(Vec::new(), false, true);
+            }
+            Action::StartOver => self.start_over(),
+            Action::SavePlaylist(as_new) => self.save_playlist(as_new),
+            Action::LoadPlaylist(id) => {
+                self.library_request(media_player::persistence::Request::LoadPlaylist(id));
+            }
+            Action::DeletePlaylist(id) => {
+                if self
+                    .library
+                    .source
+                    .as_ref()
+                    .is_some_and(|(source, ..)| *source == id)
+                {
+                    self.library.source = None;
+                }
+                self.library_request(media_player::persistence::Request::DeletePlaylist(id));
+            }
+            Action::ResolveQueue(keep) => {
+                let latest = self.library.queue_conflict.take().flatten();
+                self.library_request(media_player::persistence::Request::ReloadQueue);
+                if keep {
+                    self.library.queue_dirty = true;
+                } else if let Some(snapshot) = latest {
+                    self.capture(false);
+                    self.stop_playback();
+                    self.library
+                        .queue
+                        .restore(snapshot.entries, snapshot.active, snapshot.repeat);
+                    self.library.source = None;
+                }
+            }
         }
     }
     fn start_picker(&mut self, kind: media_player::engine::PickerKind, ctx: &egui::Context) {
@@ -333,6 +418,9 @@ impl FoundationApp {
             if ctx.input_mut(|i| i.consume_key(egui::Modifiers::CTRL, egui::Key::Comma)) {
                 self.toggle_panel(ui::Panel::Settings);
             }
+            if ctx.input_mut(|i| i.consume_key(egui::Modifiers::CTRL, egui::Key::L)) {
+                self.actions.push(Action::ToggleQueue);
+            }
         }
         // Focused buttons consume Space; sliders consume arrows; text fields own characters.
         // Native input bindings are disabled in mpv, so each key has exactly one owner.
@@ -357,6 +445,8 @@ impl FoundationApp {
                     egui::Key::CloseBracket,
                     Action::SubtitleDelay(tracks::DELAY_STEP),
                 ),
+                (egui::Key::PageUp, Action::Previous),
+                (egui::Key::PageDown, Action::Next),
             ] {
                 if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, key)) {
                     self.actions.push(action);
@@ -383,26 +473,8 @@ impl FoundationApp {
                 .collect::<Vec<_>>()
         });
         if !files.is_empty() {
-            let (subtitles, media): (Vec<_>, Vec<_>) = files
-                .into_iter()
-                .partition(|path| tracks::is_subtitle_path(path));
-            match media.as_slice() {
-                [] if self.snapshot.state.phase == Phase::Ready => {
-                    for path in subtitles {
-                        self.actions.push(Action::AddSubtitle(path));
-                    }
-                }
-                [] => self.warning = Some("Open a video first, then add subtitles.".into()),
-                [path] => self
-                    .actions
-                    .push(Action::OpenWithSubtitles(path.clone(), subtitles)),
-                _ => {
-                    self.warning = Some(
-                        "Open one media file at a time. Multiple files will be supported with the queue."
-                            .into(),
-                    )
-                }
-            }
+            // Media replaces the queue; subtitles attach to the first item; one playlist imports.
+            self.route_paths(files, ctx);
         }
     }
     pub(super) fn speed_menu(&mut self, ui: &mut egui::Ui) {
@@ -432,7 +504,7 @@ impl FoundationApp {
                             if ui
                                 .add_enabled(
                                     self.engine_available && self.picker.is_none(),
-                                    egui::Button::new("Open file…    Ctrl+O"),
+                                    egui::Button::new("Open files…    Ctrl+O"),
                                 )
                                 .clicked()
                             {
@@ -440,10 +512,41 @@ impl FoundationApp {
                                 ui.close();
                             }
                             if ui
+                                .add_enabled(
+                                    self.engine_available && self.picker.is_none(),
+                                    egui::Button::new("Add to queue…"),
+                                )
+                                .clicked()
+                            {
+                                self.enqueue(Action::AddDialog, &ctx);
+                                ui.close();
+                            }
+                            if ui
                                 .add_enabled(self.engine_available, egui::Button::new("Open path…"))
                                 .clicked()
                             {
                                 self.toggle_panel(ui::Panel::Path);
+                                ui.close();
+                            }
+                            ui.separator();
+                            if ui
+                                .add_enabled(
+                                    self.picker.is_none(),
+                                    egui::Button::new("Import playlist…"),
+                                )
+                                .clicked()
+                            {
+                                self.enqueue(Action::ImportDialog, &ctx);
+                                ui.close();
+                            }
+                            if ui
+                                .add_enabled(
+                                    self.picker.is_none() && !self.library.queue.is_empty(),
+                                    egui::Button::new("Export queue as playlist…"),
+                                )
+                                .clicked()
+                            {
+                                self.enqueue(Action::ExportDialog, &ctx);
                                 ui.close();
                             }
                             ui.separator();
@@ -471,6 +574,39 @@ impl FoundationApp {
                                 self.enqueue(Action::Stop, &ctx);
                                 ui.close();
                             }
+                            let queued = self.library.queue.len() > 1;
+                            if ui
+                                .add_enabled(queued, egui::Button::new("Previous    PageUp"))
+                                .clicked()
+                            {
+                                self.enqueue(Action::Previous, &ctx);
+                                ui.close();
+                            }
+                            if ui
+                                .add_enabled(queued, egui::Button::new("Next    PageDown"))
+                                .clicked()
+                            {
+                                self.enqueue(Action::Next, &ctx);
+                                ui.close();
+                            }
+                            ui.menu_button("Repeat", |ui| {
+                                for (repeat, label) in [
+                                    (media_player::queue::Repeat::Off, "Off"),
+                                    (media_player::queue::Repeat::One, "Repeat one"),
+                                    (media_player::queue::Repeat::All, "Repeat all"),
+                                ] {
+                                    if ui
+                                        .selectable_label(
+                                            self.library.queue.repeat() == repeat,
+                                            label,
+                                        )
+                                        .clicked()
+                                    {
+                                        self.enqueue(Action::SetRepeat(repeat), &ctx);
+                                        ui.close();
+                                    }
+                                }
+                            });
                             ui.menu_button("Speed", |ui| self.speed_menu(ui));
                         });
                         ui.menu_button("Audio", |ui| {
@@ -504,6 +640,13 @@ impl FoundationApp {
                                 self.enqueue(Action::Fullscreen, &ctx);
                                 ui.close();
                             }
+                            if ui
+                                .checkbox(&mut self.library.queue_open.clone(), "Queue    Ctrl+L")
+                                .clicked()
+                            {
+                                self.enqueue(Action::ToggleQueue, &ctx);
+                                ui.close();
+                            }
                             if ui.button("Keyboard shortcuts").clicked() {
                                 self.toggle_panel(ui::Panel::Help);
                                 ui.close();
@@ -518,6 +661,16 @@ impl FoundationApp {
                         }
                     });
                 });
+        }
+        // Wide windows dock the queue; narrow windows show it as a dismissible overlay.
+        let docked = ctx.content_rect().width() >= 900.0;
+        if self.library.queue_open && !self.fullscreen && docked {
+            egui::Panel::right("queue")
+                .resizable(true)
+                .default_size(280.0)
+                .size_range(220.0..=(ctx.content_rect().width() * 0.5).max(240.0))
+                .frame(egui::Frame::new().fill(ui::PANEL).inner_margin(12.0))
+                .show(root, |ui| self.queue_panel(ui));
         }
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(egui::Color32::BLACK))
@@ -594,8 +747,9 @@ impl FoundationApp {
                                     }
                                     ui.colored_label(
                                         ui::SECONDARY,
-                                        "Drop a file here · Ctrl+O to browse",
+                                        "Drop files here · Ctrl+O to browse",
                                     );
+                                    self.recent_list(ui);
                                 }
                                 Phase::Loading => {
                                     ui.heading("Opening file…");
@@ -608,10 +762,14 @@ impl FoundationApp {
                                         "Check that the file is available, or choose another file.",
                                     );
                                     ui.horizontal_wrapped(|ui| {
-                                        if ui.button("Retry file").clicked()
-                                            && let Some(path) = self.snapshot.state.media.clone()
-                                        {
-                                            self.enqueue(Action::Open(path), &ctx);
+                                        if ui.button("Retry file").clicked() {
+                                            if self.library.queue.active().is_some() {
+                                                self.enqueue(Action::PlayQueue, &ctx);
+                                            } else if let Some(path) =
+                                                self.snapshot.state.media.clone()
+                                            {
+                                                self.enqueue(Action::Open(path), &ctx);
+                                            }
                                         }
                                         if ui.button("Locate file…").clicked() {
                                             self.enqueue(Action::OpenDialog, &ctx);
@@ -672,6 +830,36 @@ impl FoundationApp {
                                 if ui.button("Dismiss").clicked() {
                                     self.warning = None;
                                 }
+                            });
+                    });
+                } else if let Some((_, seconds, _)) = self.library.resumed {
+                    let rect = egui::Rect::from_min_size(
+                        viewport.min + egui::vec2(16.0, 16.0),
+                        egui::vec2((viewport.width() - 32.0).min(640.0), 60.0),
+                    );
+                    ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                        egui::Frame::new()
+                            .fill(ui::PANEL)
+                            .inner_margin(12.0)
+                            .corner_radius(8)
+                            .show(ui, |ui| {
+                                ui.horizontal(|ui| {
+                                    ui.label(format!(
+                                        "Resumed at {}",
+                                        interaction::timestamp(Some(seconds))
+                                    ));
+                                    let start_over = ui.button("Start over");
+                                    if start_over.clicked() {
+                                        self.enqueue(Action::StartOver, &ctx);
+                                    }
+                                    // Keep the action reachable while it has keyboard focus.
+                                    if start_over.has_focus() {
+                                        self.library.resumed = self
+                                            .library
+                                            .resumed
+                                            .map(|(g, s, _)| (g, s, Instant::now()));
+                                    }
+                                });
                             });
                     });
                 } else if let Some((notice, _)) = &self.notice {
@@ -812,7 +1000,10 @@ impl FoundationApp {
                     Icon::Pause
                 },
                 label,
-                ready || ended,
+                ready
+                    || ended
+                    || (self.snapshot.state.phase == Phase::Empty
+                        && !self.library.queue.is_empty()),
             )
             .clicked()
             {
@@ -887,8 +1078,15 @@ impl FoundationApp {
                 {
                     self.enqueue(Action::Fullscreen, &ctx);
                 }
+                if ui
+                    .selectable_label(self.library.queue_open, "Queue")
+                    .on_hover_text("Show or hide the queue (Ctrl+L)")
+                    .clicked()
+                {
+                    self.enqueue(Action::ToggleQueue, &ctx);
+                }
                 ui.menu_button("More", |ui| {
-                    if ui.button("Open file…").clicked() {
+                    if ui.button("Open files…").clicked() {
                         self.enqueue(Action::OpenDialog, &ctx);
                         ui.close();
                     }
@@ -916,12 +1114,28 @@ impl FoundationApp {
         });
     }
     pub(super) fn panels(&mut self, ctx: &egui::Context) {
+        if self.library.queue_open && !self.fullscreen && ctx.content_rect().width() < 900.0 {
+            let mut open = true;
+            egui::Window::new("Queue")
+                .open(&mut open)
+                .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-8.0, 48.0))
+                .default_width(280.0)
+                .max_height((ctx.content_rect().height() - 120.0).max(200.0))
+                .collapsible(false)
+                .show(ctx, |ui| self.queue_panel(ui));
+            self.library.queue_open &= open;
+        }
         let mut settings = self.settings_open;
         egui::Window::new("Settings").open(&mut settings).collapsible(false).resizable(true).default_width(380.0).show(ctx, |ui| {
             egui::ScrollArea::vertical().max_height((ctx.content_rect().height()-100.0).clamp(120.0,320.0)).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible).show(ui, |ui| {
-                ui.label("Changes apply for this session.");
+                ui.label(if self.library.persistence.is_some() { "Changes are saved automatically." } else { "Changes apply for this session." });
                 ui.heading("Playback");
-                ui.checkbox(&mut self.software, "Use software decoding").on_hover_text("Applies when you open or retry a file. Leave off for Auto.");
+                ui.add_enabled_ui(!self.library.forced_software, |ui| {
+                    ui.checkbox(&mut self.software, "Use software decoding").on_hover_text("Applies when you open or retry a file. Leave off for Auto.");
+                });
+                if self.library.forced_software {
+                    ui.colored_label(ui::SECONDARY, "Software decoding was requested when MediaPlayer started.");
+                }
                 ui.label("Decoding changes apply on the next open.");
                 ui.menu_button(format!("Speed: {}×",self.transport.speed), |ui| self.speed_menu(ui));
                 ui.label("Preferred audio languages");
@@ -949,6 +1163,22 @@ impl FoundationApp {
                     ui.colored_label(ui::ERROR, error);
                 }
                 ui.label("Track preferences apply when you open a file. Your choices in the Tracks menu always win for the current file.");
+                ui.separator();
+                ui.heading("History");
+                let mut history = self.library.history_enabled;
+                if ui.checkbox(&mut history, "Record history").on_hover_text("Remember recently played files and where you stopped watching").changed() {
+                    self.set_history(history);
+                }
+                ui.add_enabled_ui(self.library.history_enabled, |ui| {
+                    ui.checkbox(&mut self.library.resume_video, "Resume videos").on_hover_text("Continue videos from where you stopped. Audio always starts at the beginning.");
+                });
+                if !self.library.history_enabled {
+                    ui.colored_label(ui::SECONDARY, "Resume videos needs Record history. Turning history off removed recent files and resume points.");
+                }
+                if ui.button("Clear history").clicked() {
+                    self.clear_history();
+                }
+                ui.label("Clearing history removes recent files and resume points. Saved playlists and the queue keep their items.");
                 ui.separator();
                 ui.heading("Appearance");
                 ui.checkbox(&mut self.always_controls, "Always show controls");
@@ -990,7 +1220,7 @@ impl FoundationApp {
         let mut help = self.help_open;
         egui::Window::new("Keyboard shortcuts").open(&mut help).default_width(360.0).show(ctx, |ui| {
             egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
-                for (key,action) in [("Ctrl+O","Open file"),("Space","Play / pause / replay"),("Left / Right","Seek 5 seconds"),("Shift+Left / Right","Seek 30 seconds"),("Up / Down","Change volume by 5%"),("M","Mute / unmute"),("F","Toggle fullscreen"),("Ctrl+Shift+O","Load subtitle file"),("[ / ]","Subtitles 0.1 seconds earlier / later"),("Esc","Close popup or panel; leave fullscreen"),("Ctrl+,","Settings"),("Ctrl+Q","Close window"),("Tab / Shift+Tab","Move keyboard focus")] {
+                for (key,action) in [("Ctrl+O","Open files"),("Ctrl+L","Show / hide queue"),("PageUp / PageDown","Previous / next queue item"),("Space","Play / pause / replay"),("Left / Right","Seek 5 seconds"),("Shift+Left / Right","Seek 30 seconds"),("Up / Down","Change volume by 5%"),("M","Mute / unmute"),("F","Toggle fullscreen"),("Ctrl+Shift+O","Load subtitle file"),("[ / ]","Subtitles 0.1 seconds earlier / later"),("Esc","Close popup or panel; leave fullscreen"),("Ctrl+,","Settings"),("Ctrl+Q","Close window"),("Tab / Shift+Tab","Move keyboard focus")] {
                     ui.horizontal_wrapped(|ui| { ui.strong(key); ui.label(action); });
                 }
                 ui.label("Focused buttons use Space. Focused sliders use arrow keys. Click the viewing area or press Esc to return to playback shortcuts.");

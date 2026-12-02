@@ -2,6 +2,7 @@ use super::{EngineError, EngineInfo, VideoSurface, ffi::playback::Backend, verif
 use crate::{
     controller::{Generation, Phase, PlaybackEvent, PlaybackState},
     interaction::TransportSettings,
+    resume::{self, Stored},
     tracks::{self, SubtitleMode, Track, TrackInfo, TrackKind, TrackPreferences},
 };
 use std::ffi::CString;
@@ -46,6 +47,20 @@ pub struct PlaybackSnapshot {
     pub subtitle_delay: f64,
     /// Session language/subtitle preferences captured before each load.
     pub preferences: TrackPreferences,
+    /// Saved position (seconds) applied to the current generation before it unpaused.
+    pub resumed: Option<(Generation, f64)>,
+}
+
+/// One media open. `start` is a saved point whose file identity the caller already verified;
+/// it is applied only after FILE_LOADED confirms a seekable video of sufficient duration.
+#[derive(Clone, Debug, Default)]
+pub struct OpenRequest {
+    pub path: PathBuf,
+    pub software: bool,
+    pub subtitles: Vec<PathBuf>,
+    pub start: Option<Stored>,
+    /// Keep the item paused after loading (e.g. replacing a paused active queue entry).
+    pub paused: bool,
 }
 enum Command {
     Open {
@@ -53,6 +68,8 @@ enum Command {
         path: PathBuf,
         software: bool,
         subtitles: Vec<PathBuf>,
+        start: Option<Stored>,
+        paused: bool,
     },
     Pause(Generation, bool),
     Seek(Generation, f64),
@@ -137,6 +154,8 @@ impl EngineWorker {
             let mut progress = Instant::now();
             // Explicit subtitles and sidecars wait for FILE_LOADED of their own generation only.
             let mut pending: Option<(Generation, Vec<String>, Vec<Sidecar>)> = None;
+            // Resume point and paused intent wait for FILE_LOADED of their own generation.
+            let mut plan: Option<(Generation, Option<Stored>, bool)> = None;
             let mut refresh = false;
             let fail = |generation: Generation, message: String| {
                 if let Ok(mut value) = view.lock()
@@ -303,7 +322,38 @@ impl EngineWorker {
                                         );
                                     }
                                     value.tracks = observed;
-                                    follow.push(Action::new(generation, &["set", "pause", "no"]));
+                                    let (start, paused) = plan
+                                        .take()
+                                        .filter(|(owner, ..)| *owner == generation)
+                                        .map(|(_, start, paused)| (start, paused))
+                                        .unwrap_or_default();
+                                    // Apply the saved position before unpausing, never after.
+                                    let sample = resume::Sample {
+                                        has_video,
+                                        seekable,
+                                        duration,
+                                        position: Some(0.0),
+                                        ended: false,
+                                    };
+                                    if let Some(stored) = start
+                                        && let Some(seconds) = resume::apply(
+                                            stored,
+                                            stored.size,
+                                            stored.modified_ms,
+                                            sample,
+                                            false,
+                                        )
+                                    {
+                                        follow.push(Action::new(
+                                            generation,
+                                            &["seek", &seconds.to_string(), "absolute+exact"],
+                                        ));
+                                        value.resumed = Some((generation, seconds));
+                                    }
+                                    if !paused {
+                                        follow
+                                            .push(Action::new(generation, &["set", "pause", "no"]));
+                                    }
                                     for action in follow.into_iter().rev() {
                                         actions.push_front(action);
                                     }
@@ -366,6 +416,8 @@ impl EngineWorker {
                                 path,
                                 software,
                                 subtitles,
+                                start,
+                                paused,
                             } => match local_path(&path) {
                                 Ok(native) => {
                                     let (settings, preferences) = view
@@ -388,6 +440,7 @@ impl EngineWorker {
                                         ));
                                     }
                                     pending = Some((generation, explicit_paths, sidecars));
+                                    plan = Some((generation, start, paused));
                                     let setup = [
                                         vec!["set".to_owned(), "aid".into(), "auto".into()],
                                         vec![
@@ -730,11 +783,29 @@ impl EngineWorker {
         software: bool,
         subtitles: Vec<PathBuf>,
     ) -> bool {
+        self.open_item(OpenRequest {
+            path,
+            software,
+            subtitles,
+            ..OpenRequest::default()
+        })
+        .is_some()
+    }
+    /// Open one item; returns the generation that owns it so the caller can match later
+    /// end/failure observations to the queue entry it opened.
+    pub fn open_item(&self, request: OpenRequest) -> Option<Generation> {
+        let OpenRequest {
+            path,
+            software,
+            subtitles,
+            start,
+            paused,
+        } = request;
         if self.shutdown.load(Ordering::Acquire) {
-            return false;
+            return None;
         }
         let Ok(mut queue) = self.commands.try_lock() else {
-            return false;
+            return None;
         };
         if queue
             .items
@@ -743,14 +814,12 @@ impl EngineWorker {
             .count()
             >= 128
         {
-            return false;
+            return None;
         }
         let Ok(mut value) = self.snapshot.try_lock() else {
-            return false;
+            return None;
         };
-        let Some(generation) = value.state.open(path.clone()) else {
-            return false;
-        };
+        let generation = value.state.open(path.clone())?;
         queue
             .items
             .retain(|command| !matches!(command, Command::Open { .. }));
@@ -762,16 +831,19 @@ impl EngineWorker {
         value.artist.clear();
         value.tracks.clear();
         value.subtitle_delay = 0.0;
+        value.resumed = None;
         queue.items.push_back(Command::Open {
             generation,
             path,
             software,
             subtitles,
+            start,
+            paused,
         });
         drop(value);
         drop(queue);
         self.wake();
-        true
+        Some(generation)
     }
     pub fn set_transport(&self, settings: TransportSettings) -> bool {
         if !settings.valid() {
@@ -907,6 +979,7 @@ impl EngineWorker {
                 value.artist.clear();
                 value.tracks.clear();
                 value.subtitle_delay = 0.0;
+                value.resumed = None;
             }
         }
         self.stop_playback.store(true, Ordering::Release);
@@ -1293,6 +1366,46 @@ mod tests {
         assert_eq!(worker.snapshot().unwrap().preferences, preferences);
         worker.stop();
         assert_eq!(worker.snapshot().unwrap().preferences, preferences);
+    }
+
+    #[test]
+    fn open_item_returns_its_generation_and_carries_resume_and_pause_intent() {
+        let worker = isolated_worker();
+        let stored = Stored {
+            position_ms: 30_000,
+            duration_ms: 600_000,
+            size: 1,
+            modified_ms: 2,
+        };
+        let first = worker
+            .open_item(OpenRequest {
+                path: "a.mkv".into(),
+                start: Some(stored),
+                paused: true,
+                ..OpenRequest::default()
+            })
+            .unwrap();
+        worker.snapshot.lock().unwrap().resumed = Some((first, 30.0));
+        let second = worker
+            .open_item(OpenRequest {
+                path: "b.mkv".into(),
+                ..OpenRequest::default()
+            })
+            .unwrap();
+        assert_ne!(first, second);
+        assert_eq!(
+            worker.snapshot().unwrap().resumed,
+            None,
+            "a resume message never carries over to another item"
+        );
+        let queue = worker.commands.lock().unwrap();
+        assert!(
+            matches!(
+                queue.items.as_slices().0,
+                [Command::Open { generation, start: None, paused: false, .. }] if *generation == second
+            ),
+            "the superseded open and its resume point are dropped"
+        );
     }
 
     #[test]

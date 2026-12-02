@@ -1,4 +1,5 @@
 use eframe::egui::{self, Color32, Pos2, Stroke, Vec2};
+use media_player::queue::{EntryId, Repeat};
 use media_player::tracks::TrackKind;
 use std::path::PathBuf;
 
@@ -40,6 +41,32 @@ pub enum Action {
     Fullscreen,
     Retry,
     Close,
+    /// Replace the queue with these media files and play the first; subtitles attach to it.
+    PlayFiles(Vec<PathBuf>, Vec<PathBuf>),
+    /// Append to the queue without interrupting playback.
+    AddFiles(Vec<PathBuf>),
+    AddDialog,
+    ImportDialog,
+    ExportDialog,
+    Import(PathBuf),
+    Export(PathBuf),
+    Next,
+    Previous,
+    SelectEntry(EntryId),
+    RemoveEntry(EntryId),
+    MoveEntry(EntryId, usize),
+    ClearQueue,
+    SetRepeat(Repeat),
+    ToggleQueue,
+    /// Play the restored queue's active (or first) entry.
+    PlayQueue,
+    StartOver,
+    /// Save the queue as a named playlist; `true` always creates a new one.
+    SavePlaylist(bool),
+    LoadPlaylist(i64),
+    DeletePlaylist(i64),
+    /// Queue conflict with another window: `true` keeps this window's draft.
+    ResolveQueue(bool),
 }
 
 pub fn configure(ctx: &egui::Context) {

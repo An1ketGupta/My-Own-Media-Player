@@ -7,13 +7,56 @@ use std::sync::{
 };
 use std::thread::{self, JoinHandle};
 
-type Selection = Result<Option<PathBuf>, String>;
+/// Chosen paths; empty when the person cancelled.
+type Selection = Result<Vec<PathBuf>, String>;
 
-/// Which file types the picker offers. Both return one local path.
+/// Which dialog to show. Media pickers allow several files; the others return at most one.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PickerKind {
+    /// Replace the queue with the chosen files.
     Media,
+    /// Append the chosen files to the queue.
+    AddMedia,
     Subtitle,
+    ImportPlaylist,
+    /// Save dialog for an M3U8 export.
+    ExportPlaylist,
+}
+impl PickerKind {
+    #[cfg_attr(not(windows), allow(dead_code))]
+    fn multiple(self) -> bool {
+        matches!(self, Self::Media | Self::AddMedia)
+    }
+}
+
+/// Parse an OFN_ALLOWMULTISELECT|OFN_EXPLORER buffer: either one full path, or a directory
+/// followed by file names, each NUL-terminated, ending with an empty string.
+#[cfg(windows)]
+fn split_selection(buffer: &[u16]) -> Result<Vec<PathBuf>, String> {
+    use std::{ffi::OsString, os::windows::ffi::OsStringExt};
+    let too_long = || "The selected paths are too long.".to_string();
+    let mut parts = Vec::new();
+    let mut start = 0;
+    loop {
+        let end = buffer
+            .get(start..)
+            .and_then(|rest| rest.iter().position(|unit| *unit == 0))
+            .map(|offset| start + offset)
+            .ok_or_else(too_long)?;
+        if end == start {
+            break;
+        }
+        parts.push(OsString::from_wide(&buffer[start..end]));
+        start = end + 1;
+    }
+    Ok(match parts.split_first() {
+        None => Vec::new(),
+        Some((only, [])) => vec![PathBuf::from(only)],
+        Some((directory, names)) => names
+            .iter()
+            .map(|name| PathBuf::from(directory).join(name))
+            .collect(),
+    })
 }
 
 /// One owned dialog thread. Closing the application cancels its dialog and joins this owner.
@@ -99,22 +142,26 @@ fn cancel_dialog(thread_id: u32) {
 fn cancel_dialog(_: u32) {}
 
 #[cfg(windows)]
-pub fn choose(kind: PickerKind) -> Result<Option<PathBuf>, String> {
+pub fn choose(kind: PickerKind) -> Selection {
     use std::{
         ffi::OsString,
         os::windows::ffi::{OsStrExt, OsStringExt},
     };
     use windows_sys::Win32::UI::Controls::Dialogs::*;
+    const MEDIA: &str = "Audio and video\0*.mp4;*.mkv;*.webm;*.avi;*.mov;*.m4v;*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac\0All files\0*.*\0\0";
+    const PLAYLISTS: &str = "Playlists\0*.m3u8;*.m3u\0\0";
     let (filter, title) = match kind {
-        PickerKind::Media => (
-            "Audio and video\0*.mp4;*.mkv;*.webm;*.avi;*.mov;*.m4v;*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac\0All files\0*.*\0\0",
-            "Open audio or video\0",
-        ),
+        PickerKind::Media => (MEDIA, "Open audio or video\0"),
+        PickerKind::AddMedia => (MEDIA, "Add to queue\0"),
         PickerKind::Subtitle => (
             "Subtitles\0*.srt;*.ass;*.ssa;*.vtt\0All files\0*.*\0\0",
             "Load subtitle file\0",
         ),
+        PickerKind::ImportPlaylist => (PLAYLISTS, "Import playlist\0"),
+        PickerKind::ExportPlaylist => ("M3U8 playlist\0*.m3u8\0\0", "Export playlist\0"),
     };
+    let saving = kind == PickerKind::ExportPlaylist;
+    let extension: Vec<u16> = "m3u8\0".encode_utf16().collect();
     let filter: Vec<u16> = filter.encode_utf16().collect();
     let title: Vec<u16> = title.encode_utf16().collect();
     let initial_directory: Vec<u16> = std::env::current_dir()
@@ -129,28 +176,53 @@ pub fn choose(kind: PickerKind) -> Result<Option<PathBuf>, String> {
         lpstrInitialDir: initial_directory.as_ptr(),
         lpstrFile: path.as_mut_ptr(),
         nMaxFile: path.len() as u32,
+        lpstrDefExt: if saving {
+            extension.as_ptr()
+        } else {
+            std::ptr::null()
+        },
         Flags: OFN_EXPLORER
-            | OFN_FILEMUSTEXIST
             | OFN_PATHMUSTEXIST
             | OFN_NOCHANGEDIR
-            | OFN_DONTADDTORECENT,
+            | OFN_DONTADDTORECENT
+            | if saving {
+                OFN_OVERWRITEPROMPT
+            } else {
+                OFN_FILEMUSTEXIST
+            }
+            | if kind.multiple() {
+                OFN_ALLOWMULTISELECT
+            } else {
+                0
+            },
         ..Default::default()
     };
     // SAFETY: This dedicated dialog thread owns all buffers and the zero-initialized structure.
-    // The synchronous API retains nothing after return; filter/title are double/single terminated.
-    // No hooks, native owner handles or callback userdata are supplied. NOCHANGEDIR preserves
-    // process path resolution, DONTADDTORECENT avoids writing user media into Windows history.
-    if unsafe { GetOpenFileNameW(&mut dialog) } != 0 {
+    // The synchronous API retains nothing after return; filter/title/extension are
+    // double/single terminated and outlive the call. No hooks, native owner handles or
+    // callback userdata are supplied. NOCHANGEDIR preserves process path resolution,
+    // DONTADDTORECENT avoids writing user media into Windows history.
+    let accepted = unsafe {
+        if saving {
+            GetSaveFileNameW(&mut dialog)
+        } else {
+            GetOpenFileNameW(&mut dialog)
+        }
+    };
+    if accepted != 0 {
+        if kind.multiple() {
+            return split_selection(&path);
+        }
         let end = path
             .iter()
             .position(|unit| *unit == 0)
             .ok_or("The selected path is too long.")?;
-        Ok(Some(PathBuf::from(OsString::from_wide(&path[..end]))))
+        Ok(vec![PathBuf::from(OsString::from_wide(&path[..end]))])
     } else {
         // SAFETY: Called immediately after the dialog on its owning thread; takes no pointers.
         let code = unsafe { CommDlgExtendedError() };
         if code == 0 {
-            Ok(None)
+            Ok(Vec::new())
         } else {
             Err(format!(
                 "The file picker could not open (code {code}). Try Open path instead."
@@ -160,6 +232,39 @@ pub fn choose(kind: PickerKind) -> Result<Option<PathBuf>, String> {
 }
 
 #[cfg(not(windows))]
-pub fn choose(_: PickerKind) -> Result<Option<PathBuf>, String> {
+pub fn choose(_: PickerKind) -> Selection {
     Err("The native file picker is currently available on Windows. Use Open path instead.".into())
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    fn wide(parts: &[&str]) -> Vec<u16> {
+        let mut out = Vec::new();
+        for part in parts {
+            out.extend(part.encode_utf16());
+            out.push(0);
+        }
+        out.push(0);
+        out
+    }
+
+    #[test]
+    fn multiselect_buffers_split_into_full_paths() {
+        assert_eq!(
+            split_selection(&wide(&["C:/Media/a.mkv"])).unwrap(),
+            vec![PathBuf::from("C:/Media/a.mkv")]
+        );
+        assert_eq!(
+            split_selection(&wide(&["C:/Media", "a.mkv", "हिन्दी.mp3"])).unwrap(),
+            vec![
+                PathBuf::from("C:/Media").join("a.mkv"),
+                PathBuf::from("C:/Media").join("हिन्दी.mp3")
+            ]
+        );
+        assert!(split_selection(&wide(&[])).unwrap().is_empty());
+        let unterminated: Vec<u16> = "C:/x".encode_utf16().collect();
+        assert!(split_selection(&unterminated).is_err());
+    }
 }

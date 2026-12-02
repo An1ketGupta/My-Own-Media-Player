@@ -4,6 +4,7 @@ use media_player::interaction::{self, TransportSettings};
 use media_player::{
     controller::Phase,
     engine::{EngineStatus, EngineWorker, GlResolver, PlaybackSnapshot, VideoSurface},
+    persistence::{Locations, Persistence},
     platform::AppPaths,
     tracks::TrackPreferences,
 };
@@ -25,7 +26,7 @@ pub struct FoundationApp {
     runtime: PathBuf,
     paths: Option<AppPaths>,
     warning: Option<String>,
-    startup: Option<PathBuf>,
+    startup: Option<Vec<PathBuf>>,
     verify: Option<PathBuf>,
     files: Vec<PathBuf>,
     started: Instant,
@@ -66,6 +67,8 @@ pub struct FoundationApp {
     audio_languages: String,
     subtitle_languages: String,
     preference_error: Option<String>,
+    library: Library,
+    close_flushed: bool,
 }
 impl FoundationApp {
     #[allow(clippy::too_many_arguments)]
@@ -79,6 +82,7 @@ impl FoundationApp {
         verify: Option<PathBuf>,
         close_after_ms: Option<u64>,
         probe: Option<InterfaceProbe>,
+        locations: Locations,
     ) -> Result<Self, std::io::Error> {
         ui::configure(&context.egui_ctx);
         let resolver = context
@@ -88,6 +92,16 @@ impl FoundationApp {
         let repaint = context.egui_ctx.clone();
         let worker = EngineWorker::start(runtime.clone(), move || repaint.request_repaint())
             .map_err(std::io::Error::other)?;
+        let repaint = context.egui_ctx.clone();
+        // Storage problems never block playback: without a worker the app runs in memory.
+        let persistence = Persistence::start(locations, move || repaint.request_repaint())
+            .map_err(|_| tracing::warn!("storage_worker_start_failed"))
+            .ok();
+        let startup = if verify.is_some() {
+            files.first().cloned().map(|path| vec![path])
+        } else {
+            Some(files.clone()).filter(|files| !files.is_empty())
+        };
         Ok(Self {
             worker: Some(worker),
             surface: None,
@@ -101,7 +115,7 @@ impl FoundationApp {
             runtime,
             paths,
             warning,
-            startup: files.first().cloned(),
+            startup,
             verify,
             files,
             started: Instant::now(),
@@ -140,32 +154,27 @@ impl FoundationApp {
             audio_languages: String::new(),
             subtitle_languages: String::new(),
             preference_error: None,
+            library: Library {
+                started: persistence.is_none(),
+                persistence,
+                history_enabled: true,
+                resume_video: true,
+                forced_software: software,
+                ..Library::default()
+            },
+            close_flushed: false,
         })
     }
+    /// Open one file as a new single-item queue.
     fn open(&mut self, path: PathBuf) {
         self.open_with(path, Vec::new());
     }
     fn open_with(&mut self, path: PathBuf, subtitles: Vec<PathBuf>) {
-        self.warning = None;
-        self.requested_delay = None;
-        self.keyboard_seek = None;
-        self.seek_preview = None;
-        self.requested_pause = None;
-        self.last_interaction = Instant::now();
-        if self.surface.is_none() {
-            self.warning = Some("Playback components are unavailable. Retry setup first.".into());
-            return;
-        }
-        if let Some(worker) = &self.worker {
-            if worker.open_with_subtitles(path, self.software, subtitles) {
-                if self.verify.is_some() {
-                    self.opened_seconds
-                        .push(self.started.elapsed().as_secs_f64());
-                }
-            } else {
-                self.warning = Some("Playback is busy. Try again.".into());
-            }
-        }
+        self.capture(false);
+        self.library.source = None;
+        self.library.queue.replace([path]);
+        self.library.queue_dirty = true;
+        self.open_active(subtitles, false, true);
     }
     fn exercise(&mut self, ctx: &egui::Context) {
         ctx.request_repaint_after(Duration::from_millis(50));
@@ -320,12 +329,22 @@ impl eframe::App for FoundationApp {
             if let Some(error) = surface.error() {
                 self.warning = Some(error);
             }
+            // Startup files wait for saved settings so the first open uses them.
             if surface.ready()
-                && let Some(path) = self.startup.take()
+                && self.library.started
+                && let Some(paths) = self.startup.take()
             {
-                self.open(path);
+                if self.verify.is_some() {
+                    for path in paths {
+                        self.open(path);
+                    }
+                } else {
+                    self.route_paths(paths, ctx);
+                }
             }
         }
+        self.storage_tick(ctx);
+        self.queue_tick(ctx);
         if self.snapshot.state.phase != Phase::Ready
             || self.keyboard_seek.is_some_and(|target| {
                 self.snapshot
@@ -347,12 +366,22 @@ impl eframe::App for FoundationApp {
                     let kind = picker.kind();
                     self.picker = None;
                     ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+                    use media_player::engine::PickerKind;
                     match result {
-                        Ok(Some(path)) if kind == media_player::engine::PickerKind::Subtitle => {
-                            self.actions.push(Action::AddSubtitle(path))
-                        }
-                        Ok(Some(path)) => self.actions.push(Action::Open(path)),
-                        Ok(None) => {}
+                        Ok(paths) if paths.is_empty() => {}
+                        Ok(mut paths) => match kind {
+                            PickerKind::Subtitle => {
+                                self.actions.push(Action::AddSubtitle(paths.remove(0)))
+                            }
+                            PickerKind::Media => self.route_paths(paths, ctx),
+                            PickerKind::AddMedia => self.actions.push(Action::AddFiles(paths)),
+                            PickerKind::ImportPlaylist => {
+                                self.actions.push(Action::Import(paths.remove(0)))
+                            }
+                            PickerKind::ExportPlaylist => {
+                                self.actions.push(Action::Export(paths.remove(0)))
+                            }
+                        },
                         Err(error) => self.warning = Some(error),
                     }
                 }
@@ -401,11 +430,15 @@ impl eframe::App for FoundationApp {
         if self.verify.is_some() {
             self.exercise(ctx);
         }
-        if ctx.input(|i| i.viewport().close_requested())
-            && let Some(worker) = &self.worker
-        {
-            self.close_started.get_or_insert(Instant::now());
-            worker.request_shutdown();
+        if ctx.input(|i| i.viewport().close_requested()) {
+            if !self.close_flushed {
+                self.close_flushed = true;
+                self.flush_on_close();
+            }
+            if let Some(worker) = &self.worker {
+                self.close_started.get_or_insert(Instant::now());
+                worker.request_shutdown();
+            }
         }
     }
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -413,6 +446,10 @@ impl eframe::App for FoundationApp {
         self.draw_ui(root);
     }
     fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
+        if !self.close_flushed {
+            self.close_flushed = true;
+            self.flush_on_close();
+        }
         if let Some(worker) = &self.worker {
             worker.request_shutdown();
         }
@@ -426,6 +463,8 @@ impl Drop for FoundationApp {
         // on_exit has freed the current-context renderer. Join and report I/O happen outside painting.
         self.worker.take();
         self.picker.take();
+        // Drains queued saves (bounded, small) and joins the storage thread after painting ended.
+        self.library.persistence.take();
         if let Some(probe) = self.probe.take() {
             probe.finish(self.ui_frames);
         }
@@ -454,6 +493,10 @@ impl Drop for FoundationApp {
 
 #[path = "app_ui.rs"]
 mod view;
+
+#[path = "app_queue.rs"]
+mod library;
+use library::Library;
 
 #[path = "interface_probe.rs"]
 mod probe;

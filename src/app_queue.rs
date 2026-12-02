@@ -1,0 +1,958 @@
+//! M4 queue, history, resume and persisted-settings integration for the application shell.
+//! All storage work goes through the bounded storage worker; this file only decides.
+use super::*;
+use media_player::controller::Generation;
+use media_player::engine::OpenRequest;
+use media_player::persistence::{self, Progress, Reply, Request};
+use media_player::preferences::{Decoding, Preferences};
+use media_player::queue::{Advance, EntryId, Removal, Repeat};
+use media_player::resume::{self, Decision, Sample, Stored};
+use media_player::storage::{PlaylistSummary, QueueSnapshot, Recent};
+use media_player::tracks;
+
+/// Preference saves are throttled; the final state is always flushed on close.
+const PREFERENCE_SAVE_INTERVAL: Duration = Duration::from_millis(750);
+/// A resume lookup that takes longer than this opens from the start instead of waiting.
+const PREPARE_TIMEOUT: Duration = Duration::from_millis(1500);
+
+/// An open waiting for its resume lookup.
+pub(super) struct Preparing {
+    token: u64,
+    entry: EntryId,
+    path: PathBuf,
+    subtitles: Vec<PathBuf>,
+    paused: bool,
+    since: Instant,
+}
+
+/// Everything M4 adds to the application state.
+#[derive(Default)]
+pub(super) struct Library {
+    pub persistence: Option<persistence::Persistence>,
+    pub started: bool,
+    pub queue: media_player::queue::Queue,
+    /// The engine generation that owns the active entry.
+    pub playing: Option<(Generation, EntryId)>,
+    /// Generation whose load, end or failure has been handled.
+    pub loaded: Option<Generation>,
+    pub finished: Option<Generation>,
+    pub preparing: Option<Preparing>,
+    pub token: u64,
+    pub queue_dirty: bool,
+    pub queue_open: bool,
+    pub history_enabled: bool,
+    pub resume_video: bool,
+    pub log_level: media_player::preferences::LogLevel,
+    pub sent_preferences: Option<Preferences>,
+    pub last_preference_save: Option<Instant>,
+    pub last_capture: Option<Instant>,
+    pub was_paused: bool,
+    pub recent: Vec<Recent>,
+    pub playlists: Vec<PlaylistSummary>,
+    /// Saved playlist the queue was loaded from: (id, revision, name).
+    pub source: Option<(i64, i64, String)>,
+    pub playlist_name: String,
+    pub resumed: Option<(Generation, f64, Instant)>,
+    pub resume_shown: Option<Generation>,
+    pub queue_conflict: Option<Option<QueueSnapshot>>,
+    pub playlist_conflict: bool,
+    pub storage_warning: Option<String>,
+    /// CLI --software forces software decoding regardless of the saved preference.
+    pub forced_software: bool,
+    /// Playlist import that should start playing when it arrives.
+    pub play_import: bool,
+}
+
+impl FoundationApp {
+    // ---------------------------------------------------------------- storage replies
+
+    pub(super) fn storage_tick(&mut self, ctx: &egui::Context) {
+        let Some(storage) = &self.library.persistence else {
+            return;
+        };
+        let mut replies = Vec::new();
+        while let Some(reply) = storage.try_reply() {
+            replies.push(reply);
+        }
+        for reply in replies {
+            self.storage_reply(reply, ctx);
+        }
+        if let Some(preparing) = &self.library.preparing
+            && preparing.since.elapsed() >= PREPARE_TIMEOUT
+            && let Some(preparing) = self.library.preparing.take()
+        {
+            tracing::warn!("resume_lookup_timeout");
+            self.launch(preparing, None);
+        }
+        if self.library.preparing.is_some() {
+            ctx.request_repaint_after(Duration::from_millis(50));
+        }
+        // Storage messages wait until any playback message is dismissed; neither is lost.
+        if self.warning.is_none()
+            && let Some(message) = self.library.storage_warning.take()
+        {
+            self.warning = Some(message);
+        }
+    }
+
+    fn storage_reply(&mut self, reply: Reply, ctx: &egui::Context) {
+        match reply {
+            Reply::Started {
+                preferences,
+                queue,
+                recent,
+                playlists,
+                warnings,
+                preferences_locked: _,
+            } => {
+                self.library.started = true;
+                self.adopt_preferences(&preferences.preferences);
+                self.library.recent = recent;
+                self.library.playlists = playlists;
+                if let Some(warning) = warnings.into_iter().next() {
+                    self.library.storage_warning = Some(warning);
+                }
+                if self.startup.is_none()
+                    && self.library.queue.is_empty()
+                    && let Some(snapshot) = queue
+                {
+                    // Restore stopped: never autoplay on launch without a file or action.
+                    self.library
+                        .queue
+                        .restore(snapshot.entries, snapshot.active, snapshot.repeat);
+                }
+            }
+            Reply::Prepared { token, start } => {
+                if let Some(preparing) = self.library.preparing.take() {
+                    if preparing.token == token {
+                        self.launch(preparing, start);
+                    } else {
+                        self.library.preparing = Some(preparing);
+                    }
+                }
+            }
+            Reply::Recent(recent) => self.library.recent = recent,
+            Reply::Playlists(list) => self.library.playlists = list,
+            Reply::Playlist(saved) => {
+                let paths: Vec<PathBuf> = saved.entries.into_iter().map(|(path, _)| path).collect();
+                self.library.source = Some((saved.id, saved.revision, saved.name.clone()));
+                self.library.playlist_name = saved.name;
+                self.play_paths(paths, Vec::new(), ctx);
+            }
+            Reply::PlaylistSaved { id, revision, name } => {
+                self.library.source = Some((id, revision, name.clone()));
+                self.library.playlist_conflict = false;
+                self.notice = Some((format!("Saved playlist “{name}”"), Instant::now()));
+            }
+            Reply::PlaylistConflict => self.library.playlist_conflict = true,
+            Reply::QueueConflict(latest) => self.library.queue_conflict = Some(latest),
+            Reply::Imported { path, import } => {
+                let skipped = import.skipped.len();
+                let count = import.entries.len();
+                let name = path
+                    .file_stem()
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                if count == 0 {
+                    self.warning = Some("This playlist has no local files to play.".into());
+                } else {
+                    self.library.source = None;
+                    self.library.playlist_name = name;
+                    if std::mem::take(&mut self.library.play_import) {
+                        self.play_paths(import.entries, Vec::new(), ctx);
+                    } else {
+                        self.add_paths(import.entries);
+                    }
+                    self.notice = Some((
+                        if skipped == 0 {
+                            format!("Imported {count} items")
+                        } else {
+                            format!("Imported {count} items; {skipped} lines were skipped")
+                        },
+                        Instant::now(),
+                    ));
+                }
+            }
+            Reply::Exported(path) => {
+                self.notice = Some((
+                    format!(
+                        "Exported {}",
+                        path.file_name().unwrap_or_default().to_string_lossy()
+                    ),
+                    Instant::now(),
+                ));
+            }
+            Reply::Failure(message) => self.library.storage_warning = Some(message),
+            Reply::Notice(message) => self.notice = Some((message, Instant::now())),
+        }
+    }
+
+    pub(super) fn library_request(&mut self, request: Request) -> bool {
+        let sent = self
+            .library
+            .persistence
+            .as_ref()
+            .is_some_and(|storage| storage.send(request));
+        if !sent && self.library.persistence.is_some() {
+            self.library.storage_warning =
+                Some("Your history could not be saved. Playback can continue.".into());
+        }
+        sent
+    }
+
+    // ---------------------------------------------------------------- preferences
+
+    pub(super) fn current_preferences(&self) -> Preferences {
+        Preferences {
+            transport: self.transport,
+            decoding: if self.software && !self.library.forced_software {
+                Decoding::Software
+            } else {
+                Decoding::Auto
+            },
+            tracks: self.preferences.clone(),
+            history_enabled: self.library.history_enabled,
+            resume_video: self.library.resume_video,
+            reduced_motion: self.reduced_motion,
+            always_show_controls: self.always_controls,
+            queue_visible: self.library.queue_open,
+            log_level: self.library.log_level,
+        }
+    }
+
+    fn adopt_preferences(&mut self, preferences: &Preferences) {
+        self.apply_transport(preferences.transport);
+        self.software = self.library.forced_software || preferences.decoding == Decoding::Software;
+        self.preferences = preferences.tracks.clone();
+        self.audio_languages = preferences.tracks.audio_languages.join(", ");
+        self.subtitle_languages = preferences.tracks.subtitle_languages.join(", ");
+        if let Some(worker) = &self.worker {
+            worker.set_preferences(self.preferences.clone());
+        }
+        self.library.history_enabled = preferences.history_enabled;
+        self.library.resume_video = preferences.resume_video;
+        self.reduced_motion = preferences.reduced_motion;
+        self.always_controls = preferences.always_show_controls;
+        self.library.queue_open = preferences.queue_visible;
+        self.library.log_level = preferences.log_level;
+        self.library.sent_preferences = Some(self.current_preferences());
+    }
+
+    /// Send changed preferences, throttled; `force` flushes immediately (close).
+    pub(super) fn save_preferences(&mut self, force: bool) {
+        if !self.library.started {
+            return;
+        }
+        let current = self.current_preferences();
+        if self.library.sent_preferences.as_ref() == Some(&current) {
+            return;
+        }
+        if !force
+            && self
+                .library
+                .last_preference_save
+                .is_some_and(|time| time.elapsed() < PREFERENCE_SAVE_INTERVAL)
+        {
+            return;
+        }
+        if self.library_request(Request::SavePreferences(Box::new(current.clone()))) {
+            self.library.sent_preferences = Some(current);
+            self.library.last_preference_save = Some(Instant::now());
+        }
+    }
+
+    pub(super) fn set_history(&mut self, enabled: bool) {
+        self.library.history_enabled = enabled;
+        if !enabled {
+            // Turning history off deletes recent and resume records; playlists and queue stay.
+            self.library_request(Request::ClearHistory);
+            self.library.recent.clear();
+        }
+    }
+
+    pub(super) fn clear_history(&mut self) {
+        if self.library_request(Request::ClearHistory) {
+            self.library.recent.clear();
+            self.notice = Some(("History cleared".into(), Instant::now()));
+        }
+    }
+
+    // ---------------------------------------------------------------- opening
+
+    /// Replace the queue and play the first item. Subtitles attach to that first item only.
+    pub(super) fn play_paths(
+        &mut self,
+        paths: Vec<PathBuf>,
+        subtitles: Vec<PathBuf>,
+        _ctx: &egui::Context,
+    ) {
+        if paths.is_empty() {
+            return;
+        }
+        self.capture(false);
+        let accepted = self.library.queue.replace(paths.iter().cloned());
+        if accepted < paths.len() {
+            self.notice = Some((
+                format!(
+                    "The queue holds up to {} items; the rest were not added.",
+                    media_player::queue::MAX_ENTRIES
+                ),
+                Instant::now(),
+            ));
+        }
+        self.library.queue_dirty = true;
+        self.open_active(subtitles, false, true);
+    }
+
+    /// Append without interrupting playback.
+    pub(super) fn add_paths(&mut self, paths: Vec<PathBuf>) {
+        let wanted = paths.len();
+        let accepted = self.library.queue.append(paths);
+        self.library.queue_dirty = true;
+        self.notice = Some((
+            if accepted < wanted {
+                format!("Added {accepted} items; the queue is full")
+            } else if accepted == 1 {
+                "Added 1 item to the queue".into()
+            } else {
+                format!("Added {accepted} items to the queue")
+            },
+            Instant::now(),
+        ));
+    }
+
+    /// Open the active entry. `resume` looks up a saved point first (videos only apply it).
+    pub(super) fn open_active(&mut self, subtitles: Vec<PathBuf>, paused: bool, resume: bool) {
+        let Some(entry) = self.library.queue.active_entry().cloned() else {
+            return;
+        };
+        self.warning = None;
+        self.requested_delay = None;
+        self.keyboard_seek = None;
+        self.seek_preview = None;
+        self.requested_pause = None;
+        self.library.resumed = None;
+        self.last_interaction = Instant::now();
+        if self.surface.is_none() {
+            self.warning = Some("Playback components are unavailable. Retry setup first.".into());
+            return;
+        }
+        self.library.token = self.library.token.wrapping_add(1);
+        let preparing = Preparing {
+            token: self.library.token,
+            entry: entry.id,
+            path: entry.path.clone(),
+            subtitles,
+            paused,
+            since: Instant::now(),
+        };
+        let lookup = resume
+            && self.library.history_enabled
+            && self.library.resume_video
+            && self.library.persistence.is_some();
+        if lookup
+            && self.library_request(Request::Prepare {
+                token: preparing.token,
+                path: preparing.path.clone(),
+            })
+        {
+            self.library.preparing = Some(preparing);
+        } else {
+            self.library.preparing = None;
+            self.launch(preparing, None);
+        }
+    }
+
+    fn launch(&mut self, preparing: Preparing, start: Option<Stored>) {
+        let Some(worker) = &self.worker else {
+            return;
+        };
+        let request = OpenRequest {
+            path: preparing.path,
+            software: self.software,
+            subtitles: preparing.subtitles,
+            start,
+            paused: preparing.paused,
+        };
+        match worker.open_item(request) {
+            Some(generation) => {
+                self.library.playing = Some((generation, preparing.entry));
+                self.library.last_capture = None;
+                self.library.was_paused = preparing.paused;
+                if self.verify.is_some() {
+                    self.opened_seconds
+                        .push(self.started.elapsed().as_secs_f64());
+                }
+            }
+            None => self.warning = Some("Playback is busy. Try again.".into()),
+        }
+    }
+
+    // ---------------------------------------------------------------- progress
+
+    /// Capture the active item's progress now. `ended` marks natural EOF (clears the point).
+    pub(super) fn capture(&mut self, ended: bool) {
+        if !self.library.history_enabled || !self.library.resume_video {
+            return;
+        }
+        let state = &self.snapshot.state;
+        let Some((generation, _)) = self.library.playing else {
+            return;
+        };
+        let live = state.generation == generation
+            && (state.phase == Phase::Ready || (ended && state.phase == Phase::Ended));
+        let Some(path) = state.media.clone().filter(|_| live) else {
+            return;
+        };
+        self.library.last_capture = Some(Instant::now());
+        let sample = Sample {
+            has_video: self.snapshot.has_video,
+            seekable: state.seekable,
+            duration: state.duration,
+            position: state.position,
+            ended,
+        };
+        let progress = match resume::decide(sample) {
+            Decision::Save {
+                position_ms,
+                duration_ms,
+            } => Progress::Save {
+                position_ms,
+                duration_ms,
+            },
+            Decision::Clear => Progress::Clear,
+            Decision::Ignore => return,
+        };
+        self.library_request(Request::Progress(path, progress));
+    }
+
+    // ---------------------------------------------------------------- per-frame policy
+
+    pub(super) fn queue_tick(&mut self, ctx: &egui::Context) {
+        let state = self.snapshot.state.clone();
+        if let Some((generation, entry)) = self.library.playing
+            && state.generation == generation
+        {
+            match state.phase {
+                Phase::Ready => {
+                    if self.library.loaded != Some(generation) {
+                        self.library.loaded = Some(generation);
+                        self.library.queue.loaded(entry);
+                        if self.library.history_enabled
+                            && let Some(path) = state.media.clone()
+                        {
+                            self.library_request(Request::Opened(path));
+                        }
+                    }
+                    let paused = state.paused;
+                    // Immediately on pause; at most every 5 seconds while playing.
+                    let just_paused = paused && !self.library.was_paused;
+                    let periodic = !paused
+                        && resume::periodic_due(self.library.last_capture.map(|t| t.elapsed()));
+                    if just_paused || periodic {
+                        self.capture(false);
+                    }
+                    self.library.was_paused = paused;
+                    if !paused {
+                        ctx.request_repaint_after(resume::CAPTURE_INTERVAL);
+                    }
+                }
+                Phase::Ended if self.library.finished != Some(generation) => {
+                    self.library.finished = Some(generation);
+                    self.capture(true);
+                    let advance = self.library.queue.natural_end();
+                    self.library.queue_dirty = true;
+                    self.follow(advance, false);
+                }
+                Phase::Failed if self.library.finished != Some(generation) => {
+                    self.library.finished = Some(generation);
+                    let name = display_name(&state.media.clone().unwrap_or_default());
+                    let advance = self.library.queue.failed(entry);
+                    self.library.queue_dirty = true;
+                    match advance {
+                        Advance::Play(_) => {
+                            self.follow(advance, false);
+                            self.notice = Some((
+                                format!("Skipped {name}: it could not be played"),
+                                Instant::now(),
+                            ));
+                        }
+                        Advance::Exhausted => {
+                            self.warning = Some(
+                                "None of the remaining queue items could be played. Check the files, then choose one in the queue."
+                                    .into(),
+                            );
+                        }
+                        _ => {}
+                    }
+                }
+                _ => {}
+            }
+        }
+        if let Some((generation, seconds)) = self.snapshot.resumed
+            && generation == state.generation
+            && self.library.resume_shown != Some(generation)
+        {
+            // Shown once per load; Start over or expiry never brings it back.
+            self.library.resume_shown = Some(generation);
+            self.library.resumed = Some((generation, seconds, Instant::now()));
+        }
+        if let Some((generation, _, shown)) = self.library.resumed {
+            let remaining = resume::MESSAGE_TIME.saturating_sub(shown.elapsed());
+            if generation != state.generation || remaining.is_zero() {
+                self.library.resumed = None;
+            } else {
+                ctx.request_repaint_after(remaining);
+            }
+        }
+        if self.library.queue_dirty && self.library.started && self.library.queue_conflict.is_none()
+        {
+            let entries = self
+                .library
+                .queue
+                .entries()
+                .iter()
+                .map(|entry| (entry.id, entry.path.clone()))
+                .collect();
+            let request = Request::SaveQueue {
+                entries,
+                active: self.library.queue.active(),
+                repeat: self.library.queue.repeat(),
+            };
+            if self.library_request(request) {
+                self.library.queue_dirty = false;
+            }
+        }
+        self.save_preferences(false);
+    }
+
+    /// Act on a queue decision. `explicit` is a user Next/Previous (boundary feedback).
+    pub(super) fn follow(&mut self, advance: Advance, explicit: bool) {
+        match advance {
+            Advance::Play(_) => self.open_active(Vec::new(), false, true),
+            Advance::Replay(_) => self.open_active(Vec::new(), false, false),
+            Advance::Boundary if explicit => {
+                self.notice = Some(("No more items in that direction".into(), Instant::now()));
+            }
+            Advance::Boundary | Advance::Ended => {}
+            Advance::Exhausted => {
+                self.warning = Some("None of the queue items could be played.".into());
+            }
+        }
+    }
+
+    pub(super) fn step(&mut self, forward: bool) {
+        if self.library.queue.is_empty() {
+            return;
+        }
+        self.capture(false);
+        let advance = if forward {
+            self.library.queue.select_next()
+        } else {
+            self.library.queue.select_previous()
+        };
+        self.library.queue_dirty = true;
+        self.follow(advance, true);
+    }
+
+    pub(super) fn select_entry(&mut self, id: EntryId) {
+        self.capture(false);
+        if self.library.queue.select(id) {
+            self.library.queue_dirty = true;
+            self.open_active(Vec::new(), false, true);
+        }
+    }
+
+    pub(super) fn remove_entry(&mut self, id: EntryId) {
+        let active = self.library.queue.active() == Some(id);
+        if active {
+            self.capture(false);
+        }
+        let paused = self.snapshot.state.phase != Phase::Ready || self.snapshot.state.paused;
+        let removal = self.library.queue.remove(id);
+        self.library.queue_dirty = true;
+        match removal {
+            Removal::Replaced(_) => {
+                // Continue playing only if the removed item was playing.
+                self.open_active(Vec::new(), paused, true);
+            }
+            Removal::Emptied => self.stop_playback(),
+            Removal::Inactive | Removal::NotFound => {}
+        }
+    }
+
+    pub(super) fn clear_queue(&mut self) {
+        self.capture(false);
+        self.library.queue.clear();
+        self.library.source = None;
+        self.library.queue_dirty = true;
+        self.stop_playback();
+    }
+
+    pub(super) fn stop_playback(&mut self) {
+        self.library.preparing = None;
+        if let Some(worker) = &self.worker {
+            worker.stop();
+        }
+        self.seek_preview = None;
+        self.keyboard_seek = None;
+        self.requested_pause = None;
+        self.library.resumed = None;
+    }
+
+    pub(super) fn start_over(&mut self) {
+        if let Some(worker) = &self.worker {
+            worker.seek(0.0);
+        }
+        if let Some(path) = self.snapshot.state.media.clone() {
+            self.library_request(Request::Progress(path, Progress::Clear));
+        }
+        self.library.resumed = None;
+    }
+
+    /// Final flush before the storage worker drains and exits.
+    pub(super) fn flush_on_close(&mut self) {
+        self.capture(false);
+        if self.library.started && self.library.queue_conflict.is_none() {
+            self.library.queue_dirty = true;
+            let entries = self
+                .library
+                .queue
+                .entries()
+                .iter()
+                .map(|entry| (entry.id, entry.path.clone()))
+                .collect();
+            self.library_request(Request::SaveQueue {
+                entries,
+                active: self.library.queue.active(),
+                repeat: self.library.queue.repeat(),
+            });
+        }
+        self.save_preferences(true);
+    }
+
+    // ---------------------------------------------------------------- playlists
+
+    pub(super) fn queue_labels(&self) -> Vec<(PathBuf, String)> {
+        self.library
+            .queue
+            .entries()
+            .iter()
+            .map(|entry| (entry.path.clone(), display_name(&entry.path)))
+            .collect()
+    }
+
+    pub(super) fn save_playlist(&mut self, as_new: bool) {
+        let name = self.library.playlist_name.trim().to_string();
+        if name.is_empty() {
+            self.warning = Some("Name the playlist first.".into());
+            return;
+        }
+        let existing = self
+            .library
+            .source
+            .as_ref()
+            .filter(|(_, _, source)| !as_new && *source == name)
+            .map(|(id, revision, _)| (*id, *revision));
+        let entries = self.queue_labels();
+        self.library_request(Request::SavePlaylist {
+            name,
+            entries,
+            existing,
+        });
+    }
+
+    /// Route opened/dropped paths: media replaces the queue, a single playlist imports.
+    pub(super) fn route_paths(&mut self, paths: Vec<PathBuf>, ctx: &egui::Context) {
+        let (playlists, rest): (Vec<_>, Vec<_>) = paths.into_iter().partition(|p| is_playlist(p));
+        let (subtitles, media): (Vec<_>, Vec<_>) =
+            rest.into_iter().partition(|p| tracks::is_subtitle_path(p));
+        match (playlists.as_slice(), media.is_empty()) {
+            ([], true) if self.snapshot.state.phase == Phase::Ready => {
+                for path in subtitles {
+                    self.actions.push(Action::AddSubtitle(path));
+                }
+            }
+            ([], true) => self.warning = Some("Open a video first, then add subtitles.".into()),
+            ([], false) => self.play_paths(media, subtitles, ctx),
+            ([playlist], true) if subtitles.is_empty() => {
+                self.library.play_import = true;
+                self.library_request(Request::Import(playlist.clone()));
+            }
+            _ => {
+                self.warning =
+                    Some("Import one playlist at a time, separately from media files.".into());
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- queue panel
+
+    pub(super) fn queue_panel(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        let count = self.library.queue.len();
+        ui.horizontal(|ui| {
+            ui.heading("Queue");
+            ui.colored_label(ui::SECONDARY, format!("{count} items"));
+        });
+        ui.horizontal_wrapped(|ui| {
+            ui.label("Repeat");
+            for (repeat, label) in [
+                (Repeat::Off, "Off"),
+                (Repeat::One, "One"),
+                (Repeat::All, "All"),
+            ] {
+                if ui
+                    .selectable_label(self.library.queue.repeat() == repeat, label)
+                    .clicked()
+                {
+                    self.enqueue(Action::SetRepeat(repeat), &ctx);
+                }
+            }
+        });
+        ui.horizontal_wrapped(|ui| {
+            if ui
+                .add_enabled(self.picker.is_none(), egui::Button::new("Add files…"))
+                .clicked()
+            {
+                self.enqueue(Action::AddDialog, &ctx);
+            }
+            if ui
+                .add_enabled(count > 0, egui::Button::new("Clear queue"))
+                .on_hover_text("Removes items from the queue only. Files are not deleted.")
+                .clicked()
+            {
+                self.enqueue(Action::ClearQueue, &ctx);
+            }
+        });
+        if let Some(latest) = self.library.queue_conflict.clone() {
+            egui::Frame::new()
+                .fill(ui::RAISED)
+                .inner_margin(8.0)
+                .corner_radius(6)
+                .show(ui, |ui| {
+                    ui.colored_label(
+                        ui::ERROR,
+                        "Another MediaPlayer window changed the saved queue. This window's queue is kept but no longer saved.",
+                    );
+                    ui.horizontal_wrapped(|ui| {
+                        if latest.is_some() && ui.button("Load the other queue").clicked() {
+                            self.enqueue(Action::ResolveQueue(false), &ctx);
+                        }
+                        if ui.button("Keep this queue").clicked() {
+                            self.enqueue(Action::ResolveQueue(true), &ctx);
+                        }
+                    });
+                });
+        }
+        ui.separator();
+        let active = self.library.queue.active();
+        let entries: Vec<(EntryId, String, bool)> = self
+            .library
+            .queue
+            .entries()
+            .iter()
+            .map(|entry| (entry.id, display_name(&entry.path), entry.failed))
+            .collect();
+        let list_height = (ui.available_height() - 210.0).max(120.0);
+        egui::ScrollArea::vertical()
+            .id_salt("queue-entries")
+            .max_height(list_height)
+            .auto_shrink([false, true])
+            .show(ui, |ui| {
+                if entries.is_empty() {
+                    ui.colored_label(ui::SECONDARY, "Open or drop files to build a queue.");
+                }
+                let mut dropped: Option<(EntryId, usize)> = None;
+                for (index, (id, name, failed)) in entries.iter().enumerate() {
+                    let current = active == Some(*id);
+                    let row = ui.horizontal(|ui| {
+                        let text = format!(
+                            "{}{}. {}{}",
+                            if current { "▶ " } else { "" },
+                            index + 1,
+                            name,
+                            if *failed { " — couldn't play" } else { "" }
+                        );
+                        let label = ui
+                            .add(
+                                egui::Button::selectable(current, text)
+                                    .truncate()
+                                    .sense(egui::Sense::click_and_drag()),
+                            )
+                            .on_hover_text("Double-click or press Enter to play. Drag to reorder.");
+                        label.dnd_set_drag_payload(*id);
+                        if label.double_clicked()
+                            || (label.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))
+                        {
+                            self.enqueue(Action::SelectEntry(*id), &ctx);
+                        }
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui
+                                .small_button("✕")
+                                .on_hover_text("Remove from queue (the file is kept)")
+                                .clicked()
+                            {
+                                self.enqueue(Action::RemoveEntry(*id), &ctx);
+                            }
+                            if ui
+                                .add_enabled(
+                                    index + 1 < entries.len(),
+                                    egui::Button::new("↓").small(),
+                                )
+                                .on_hover_text("Move down")
+                                .clicked()
+                            {
+                                self.enqueue(Action::MoveEntry(*id, index + 1), &ctx);
+                            }
+                            if ui
+                                .add_enabled(index > 0, egui::Button::new("↑").small())
+                                .on_hover_text("Move up")
+                                .clicked()
+                            {
+                                self.enqueue(Action::MoveEntry(*id, index - 1), &ctx);
+                            }
+                        });
+                        label
+                    });
+                    if let Some(payload) = row.inner.dnd_release_payload::<EntryId>() {
+                        dropped = Some((*payload, index));
+                    }
+                }
+                if let Some((id, to)) = dropped {
+                    self.enqueue(Action::MoveEntry(id, to), &ctx);
+                }
+            });
+        ui.separator();
+        ui.strong("Saved playlists");
+        ui.horizontal(|ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut self.library.playlist_name)
+                    .hint_text("Playlist name")
+                    .char_limit(120)
+                    .desired_width(150.0),
+            );
+            let updates = self
+                .library
+                .source
+                .as_ref()
+                .is_some_and(|(_, _, name)| *name == self.library.playlist_name.trim());
+            if ui
+                .add_enabled(
+                    count > 0,
+                    egui::Button::new(if updates { "Save" } else { "Save as playlist" }),
+                )
+                .clicked()
+            {
+                self.enqueue(Action::SavePlaylist(false), &ctx);
+            }
+        });
+        if self.library.playlist_conflict {
+            ui.colored_label(
+                ui::ERROR,
+                "This playlist was changed in another window. Reload it or save this queue as a new playlist.",
+            );
+            ui.horizontal(|ui| {
+                if let Some((id, ..)) = self.library.source
+                    && ui.button("Reload").clicked()
+                {
+                    self.library.playlist_conflict = false;
+                    self.enqueue(Action::LoadPlaylist(id), &ctx);
+                }
+                if ui.button("Save as new").clicked() {
+                    self.library.playlist_conflict = false;
+                    self.library.playlist_name =
+                        format!("{} (copy)", self.library.playlist_name.trim());
+                    self.library.source = None;
+                    self.enqueue(Action::SavePlaylist(true), &ctx);
+                }
+            });
+        }
+        ui.horizontal_wrapped(|ui| {
+            if ui
+                .add_enabled(self.picker.is_none(), egui::Button::new("Import…"))
+                .on_hover_text("Add an M3U or M3U8 playlist to the queue")
+                .clicked()
+            {
+                self.enqueue(Action::ImportDialog, &ctx);
+            }
+            if ui
+                .add_enabled(
+                    self.picker.is_none() && count > 0,
+                    egui::Button::new("Export…"),
+                )
+                .on_hover_text("Save the queue as an M3U8 playlist file")
+                .clicked()
+            {
+                self.enqueue(Action::ExportDialog, &ctx);
+            }
+        });
+        let playlists = self.library.playlists.clone();
+        egui::ScrollArea::vertical()
+            .id_salt("saved-playlists")
+            .max_height(120.0)
+            .show(ui, |ui| {
+                if playlists.is_empty() {
+                    ui.colored_label(ui::SECONDARY, "No saved playlists yet.");
+                }
+                for playlist in playlists {
+                    ui.horizontal(|ui| {
+                        if ui
+                            .button(format!("{} ({})", playlist.name, playlist.entries))
+                            .on_hover_text("Replace the queue with this playlist and play")
+                            .clicked()
+                        {
+                            self.enqueue(Action::LoadPlaylist(playlist.id), &ctx);
+                        }
+                        if ui
+                            .small_button("Delete")
+                            .on_hover_text("Delete this saved playlist. Media files are kept.")
+                            .clicked()
+                        {
+                            self.enqueue(Action::DeletePlaylist(playlist.id), &ctx);
+                        }
+                    });
+                }
+            });
+    }
+
+    /// Recent files on the empty screen when history is on.
+    pub(super) fn recent_list(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        if self.library.history_enabled && !self.library.recent.is_empty() {
+            ui.add_space(12.0);
+            ui.strong("Recent");
+            for item in self.library.recent.clone().into_iter().take(5) {
+                if ui
+                    .link(display_name(&item.path))
+                    .on_hover_text(item.display.clone())
+                    .clicked()
+                {
+                    self.enqueue(Action::PlayFiles(vec![item.path], Vec::new()), &ctx);
+                }
+            }
+        }
+        if !self.library.queue.is_empty() {
+            ui.add_space(8.0);
+            if ui
+                .button(format!("Resume queue ({} items)", self.library.queue.len()))
+                .clicked()
+            {
+                self.enqueue(Action::PlayQueue, &ctx);
+            }
+        }
+    }
+}
+
+pub(super) fn display_name(path: &std::path::Path) -> String {
+    path.file_name()
+        .unwrap_or(path.as_os_str())
+        .to_string_lossy()
+        .into_owned()
+}
+
+pub(super) fn is_playlist(path: &std::path::Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("m3u") || e.eq_ignore_ascii_case("m3u8"))
+}

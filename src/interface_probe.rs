@@ -2,6 +2,7 @@
 use super::FoundationApp;
 use crate::ui::Action;
 use eframe::egui;
+use media_player::queue::{EntryId, Repeat};
 use media_player::tracks::{SubtitleMode, TrackKind};
 use serde::Deserialize;
 use std::{
@@ -88,6 +89,57 @@ enum Operation {
     },
     Stop,
     Close,
+    /// M4: replace the queue with these files and play the first.
+    PlayFiles {
+        paths: Vec<PathBuf>,
+    },
+    AddFiles {
+        paths: Vec<PathBuf>,
+    },
+    /// Route paths exactly as a file drop would.
+    Drop {
+        paths: Vec<PathBuf>,
+    },
+    Seek {
+        seconds: f64,
+    },
+    Repeat {
+        mode: String,
+    },
+    /// 1-based queue position.
+    Select {
+        index: usize,
+    },
+    Remove {
+        index: usize,
+    },
+    Move {
+        index: usize,
+        to: usize,
+    },
+    Import {
+        path: PathBuf,
+    },
+    Export {
+        path: PathBuf,
+    },
+    SavePlaylist {
+        name: String,
+    },
+    LoadPlaylist {
+        name: String,
+    },
+    History {
+        enabled: bool,
+        #[serde(default = "enabled")]
+        resume: bool,
+    },
+    ClearHistory,
+    StartOver,
+    PlayQueue,
+}
+fn enabled() -> bool {
+    true
 }
 type Captures = Arc<Mutex<Vec<(String, Arc<egui::ColorImage>)>>>;
 pub struct InterfaceProbe {
@@ -100,6 +152,9 @@ pub struct InterfaceProbe {
     captures: Captures,
     /// Frames to wait after injected input so the next step observes its handling.
     settle: u8,
+    restoring_since: Option<f64>,
+    /// Times the window was found minimized before a step and restored.
+    restores: u32,
 }
 impl InterfaceProbe {
     pub fn read(path: &Path) -> Result<Self, Box<dyn std::error::Error>> {
@@ -147,6 +202,8 @@ impl InterfaceProbe {
             started: Instant::now(),
             index: 0,
             settle: 0,
+            restoring_since: None,
+            restores: 0,
             records: Vec::new(),
             captures: Arc::new(Mutex::new(Vec::new())),
         })
@@ -160,6 +217,22 @@ impl InterfaceProbe {
             ctx.request_repaint();
             return;
         }
+        // A minimized window skips the UI pass, so injected input would be lost. The shared
+        // desktop can minimize this developer window; restore it before any step (bounded).
+        if let Some(step) = self.script.steps.get(self.index)
+            && elapsed >= step.at
+            && elapsed < step.at + 3.0
+            && ctx.input(|i| i.viewport().minimized == Some(true))
+        {
+            if self.restoring_since.is_none() {
+                self.restoring_since = Some(elapsed);
+                self.restores += 1;
+            }
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+            ctx.request_repaint_after(Duration::from_millis(100));
+            return;
+        }
+        self.restoring_since = None;
         if let Some(step) = self.script.steps.get(self.index)
             && elapsed >= step.at
         {
@@ -192,7 +265,7 @@ impl InterfaceProbe {
                         let captures = self.captures.clone(); let name = name.clone();
                         ctx.request_screenshot(move |image| { if let Ok(mut captures) = captures.lock() { captures.push((name, image)); } });
                     }
-                    Operation::Record { name } => self.records.push(serde_json::json!({"name":name,"seconds":elapsed,"ui_frames":app.ui_frames,"phase":format!("{:?}",app.snapshot.state.phase),"paused":app.snapshot.state.paused,"position":app.snapshot.state.position,"volume":app.snapshot.confirmed_transport.volume,"muted":app.snapshot.confirmed_transport.muted,"speed":app.snapshot.confirmed_transport.speed,"fullscreen":app.fullscreen,"settings_open":app.settings_open,"path_open":app.path_open,"video":app.snapshot.has_video,"error":app.snapshot.error,"warning":app.warning,"preference_error":app.preference_error,"notice":app.notice.as_ref().map(|(text,_)|text),"subtitle_delay":app.snapshot.subtitle_delay,"tracks":app.snapshot.tracks.iter().map(|t|serde_json::json!({"id":t.id,"kind":format!("{:?}",t.kind),"label":t.label(),"selected":t.selected,"external":t.info.external,"codec":t.info.codec})).collect::<Vec<_>>()})),
+                    Operation::Record { name } => self.records.push(serde_json::json!({"name":name,"seconds":elapsed,"ui_frames":app.ui_frames,"phase":format!("{:?}",app.snapshot.state.phase),"paused":app.snapshot.state.paused,"position":app.snapshot.state.position,"volume":app.snapshot.confirmed_transport.volume,"muted":app.snapshot.confirmed_transport.muted,"speed":app.snapshot.confirmed_transport.speed,"fullscreen":app.fullscreen,"settings_open":app.settings_open,"path_open":app.path_open,"video":app.snapshot.has_video,"error":app.snapshot.error,"warning":app.warning,"preference_error":app.preference_error,"notice":app.notice.as_ref().map(|(text,_)|text),"subtitle_delay":app.snapshot.subtitle_delay,"tracks":app.snapshot.tracks.iter().map(|t|serde_json::json!({"id":t.id,"kind":format!("{:?}",t.kind),"label":t.label(),"selected":t.selected,"external":t.info.external,"codec":t.info.codec})).collect::<Vec<_>>(),"media":app.snapshot.state.media.as_ref().and_then(|p|p.file_name()).map(|n|n.to_string_lossy().into_owned()),"duration":app.snapshot.state.duration,"queue":app.library.queue.entries().iter().map(|e|serde_json::json!({"name":e.path.file_name().map(|n|n.to_string_lossy().into_owned()),"failed":e.failed,"active":app.library.queue.active()==Some(e.id)})).collect::<Vec<_>>(),"repeat":app.library.queue.repeat().as_str(),"queue_open":app.library.queue_open,"resumed":app.library.resumed.map(|(_,s,_)|s),"recent":app.library.recent.iter().map(|r|r.path.file_name().map(|n|n.to_string_lossy().into_owned())).collect::<Vec<_>>(),"playlists":app.library.playlists.iter().map(|p|serde_json::json!({"name":p.name,"entries":p.entries})).collect::<Vec<_>>(),"history":app.library.history_enabled,"resume_video":app.library.resume_video,"storage_started":app.library.started,"transport_volume":app.transport.volume,"reduced_motion":app.reduced_motion,"software":app.software})),
                     Operation::Size { width, height } => ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(*width,*height))),
                     Operation::Scale { value } => ctx.set_zoom_factor(*value),
                     Operation::Settings => app.toggle_panel(crate::ui::Panel::Settings),
@@ -222,6 +295,36 @@ impl InterfaceProbe {
                         }
                     }
                     Operation::Close => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+                    Operation::PlayFiles { paths } => app.actions.push(Action::PlayFiles(paths.clone(), Vec::new())),
+                    Operation::AddFiles { paths } => app.actions.push(Action::AddFiles(paths.clone())),
+                    Operation::Drop { paths } => app.route_paths(paths.clone(), ctx),
+                    Operation::Seek { seconds } => app.actions.push(Action::Seek(*seconds)),
+                    Operation::Repeat { mode } => app.actions.push(Action::SetRepeat(Repeat::parse(mode).unwrap_or_default())),
+                    Operation::Select { index } | Operation::Remove { index } | Operation::Move { index, .. } => {
+                        let id = app.library.queue.entries().get(index.saturating_sub(1)).map(|e| e.id).unwrap_or(EntryId(u64::MAX));
+                        app.actions.push(match &step.action {
+                            Operation::Select { .. } => Action::SelectEntry(id),
+                            Operation::Move { to, .. } => Action::MoveEntry(id, to.saturating_sub(1)),
+                            _ => Action::RemoveEntry(id),
+                        });
+                    }
+                    Operation::Import { path } => app.actions.push(Action::Import(path.clone())),
+                    Operation::Export { path } => app.actions.push(Action::Export(path.clone())),
+                    Operation::SavePlaylist { name } => {
+                        app.library.playlist_name = name.clone();
+                        app.actions.push(Action::SavePlaylist(false));
+                    }
+                    Operation::LoadPlaylist { name } => {
+                        let id = app.library.playlists.iter().find(|p| &p.name == name).map_or(-1, |p| p.id);
+                        app.actions.push(Action::LoadPlaylist(id));
+                    }
+                    Operation::History { enabled, resume } => {
+                        app.set_history(*enabled);
+                        app.library.resume_video = *resume;
+                    }
+                    Operation::ClearHistory => app.clear_history(),
+                    Operation::StartOver => app.actions.push(Action::StartOver),
+                    Operation::PlayQueue => app.actions.push(Action::PlayQueue),
                 }
             self.index += 1;
         }
@@ -242,7 +345,7 @@ impl InterfaceProbe {
                     captures_info.push(serde_json::json!({"name":name,"width":image.width(),"height":image.height()}));
                 }
             }
-            let report = serde_json::json!({"completed_steps":self.index,"expected_steps":self.script.steps.len(),"ui_frames":frames,"records":self.records,"captures":captures_info});
+            let report = serde_json::json!({"completed_steps":self.index,"expected_steps":self.script.steps.len(),"ui_frames":frames,"window_restores":self.restores,"records":self.records,"captures":captures_info});
             std::fs::write(
                 self.script.output.join("report.json"),
                 serde_json::to_vec_pretty(&report)?,
@@ -271,6 +374,9 @@ fn key_value(name: &str) -> Option<egui::Key> {
         "Comma" => egui::Key::Comma,
         "OpenBracket" => egui::Key::OpenBracket,
         "CloseBracket" => egui::Key::CloseBracket,
+        "L" => egui::Key::L,
+        "PageUp" => egui::Key::PageUp,
+        "PageDown" => egui::Key::PageDown,
         _ => return None,
     })
 }
