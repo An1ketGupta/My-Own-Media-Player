@@ -747,32 +747,39 @@ impl FoundationApp {
         }
         ui.separator();
         let active = self.library.queue.active();
-        let entries: Vec<(EntryId, String, bool)> = self
-            .library
-            .queue
-            .entries()
-            .iter()
-            .map(|entry| (entry.id, display_name(&entry.path), entry.failed))
-            .collect();
         let list_height = (ui.available_height() - 210.0).max(120.0);
+        if count == 0 {
+            ui.colored_label(ui::SECONDARY, "Open or drop files to build a queue.");
+        }
+        // Rows are virtualized: only visible entries are named and laid out each frame, so a
+        // 10,000-item queue costs the same per frame as a short one.
+        let row_height = ui
+            .spacing()
+            .interact_size
+            .y
+            .max(ui.text_style_height(&egui::TextStyle::Button));
+        let mut dropped: Option<(EntryId, usize)> = None;
         egui::ScrollArea::vertical()
             .id_salt("queue-entries")
             .max_height(list_height)
             .auto_shrink([false, true])
-            .show(ui, |ui| {
-                if entries.is_empty() {
-                    ui.colored_label(ui::SECONDARY, "Open or drop files to build a queue.");
-                }
-                let mut dropped: Option<(EntryId, usize)> = None;
-                for (index, (id, name, failed)) in entries.iter().enumerate() {
-                    let current = active == Some(*id);
+            .show_rows(ui, row_height, count, |ui, rows| {
+                let visible: Vec<(usize, EntryId, String, bool)> = self.library.queue.entries()
+                    [rows.clone()]
+                .iter()
+                .zip(rows)
+                .map(|(entry, index)| (index, entry.id, display_name(&entry.path), entry.failed))
+                .collect();
+                for (index, id, name, failed) in visible {
+                    let current = active == Some(id);
                     let row = ui.horizontal(|ui| {
+                        ui.set_height(row_height);
                         let text = format!(
                             "{}{}. {}{}",
                             if current { "▶ " } else { "" },
                             index + 1,
                             name,
-                            if *failed { " — couldn't play" } else { "" }
+                            if failed { " — couldn't play" } else { "" }
                         );
                         let label = ui
                             .add(
@@ -781,11 +788,11 @@ impl FoundationApp {
                                     .sense(egui::Sense::click_and_drag()),
                             )
                             .on_hover_text("Double-click or press Enter to play. Drag to reorder.");
-                        label.dnd_set_drag_payload(*id);
+                        label.dnd_set_drag_payload(id);
                         if label.double_clicked()
                             || (label.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))
                         {
-                            self.enqueue(Action::SelectEntry(*id), &ctx);
+                            self.enqueue(Action::SelectEntry(id), &ctx);
                         }
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             if ui
@@ -793,24 +800,21 @@ impl FoundationApp {
                                 .on_hover_text("Remove from queue (the file is kept)")
                                 .clicked()
                             {
-                                self.enqueue(Action::RemoveEntry(*id), &ctx);
+                                self.enqueue(Action::RemoveEntry(id), &ctx);
                             }
                             if ui
-                                .add_enabled(
-                                    index + 1 < entries.len(),
-                                    egui::Button::new("↓").small(),
-                                )
+                                .add_enabled(index + 1 < count, egui::Button::new("↓").small())
                                 .on_hover_text("Move down")
                                 .clicked()
                             {
-                                self.enqueue(Action::MoveEntry(*id, index + 1), &ctx);
+                                self.enqueue(Action::MoveEntry(id, index + 1), &ctx);
                             }
                             if ui
                                 .add_enabled(index > 0, egui::Button::new("↑").small())
                                 .on_hover_text("Move up")
                                 .clicked()
                             {
-                                self.enqueue(Action::MoveEntry(*id, index - 1), &ctx);
+                                self.enqueue(Action::MoveEntry(id, index - 1), &ctx);
                             }
                         });
                         label
@@ -819,10 +823,10 @@ impl FoundationApp {
                         dropped = Some((*payload, index));
                     }
                 }
-                if let Some((id, to)) = dropped {
-                    self.enqueue(Action::MoveEntry(id, to), &ctx);
-                }
             });
+        if let Some((id, to)) = dropped {
+            self.enqueue(Action::MoveEntry(id, to), &ctx);
+        }
         ui.separator();
         ui.strong("Saved playlists");
         ui.horizontal(|ui| {
