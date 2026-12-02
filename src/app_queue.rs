@@ -781,12 +781,20 @@ impl FoundationApp {
                             name,
                             if failed { " — couldn't play" } else { "" }
                         );
+                        // Reserve the row controls' width before laying out the name, so a long
+                        // name truncates instead of running under the buttons.
+                        let spacing = ui.spacing().item_spacing.x;
+                        let controls = 3.0 * (row_height + spacing);
+                        let name_width = (ui.available_width() - controls).max(row_height);
                         let label = ui
-                            .add(
-                                egui::Button::selectable(current, text)
-                                    .truncate()
-                                    .sense(egui::Sense::click_and_drag()),
-                            )
+                            .allocate_ui(egui::vec2(name_width, row_height), |ui| {
+                                ui.add(
+                                    egui::Button::selectable(current, text)
+                                        .truncate()
+                                        .sense(egui::Sense::click_and_drag()),
+                                )
+                            })
+                            .inner
                             .on_hover_text("Double-click or press Enter to play. Drag to reorder.");
                         label.dnd_set_drag_payload(id);
                         if label.double_clicked()
@@ -794,29 +802,50 @@ impl FoundationApp {
                         {
                             self.enqueue(Action::SelectEntry(id), &ctx);
                         }
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui
-                                .small_button("✕")
-                                .on_hover_text("Remove from queue (the file is kept)")
-                                .clicked()
-                            {
-                                self.enqueue(Action::RemoveEntry(id), &ctx);
-                            }
-                            if ui
-                                .add_enabled(index + 1 < count, egui::Button::new("↓").small())
-                                .on_hover_text("Move down")
-                                .clicked()
-                            {
-                                self.enqueue(Action::MoveEntry(id, index + 1), &ctx);
-                            }
-                            if ui
-                                .add_enabled(index > 0, egui::Button::new("↑").small())
-                                .on_hover_text("Move up")
-                                .clicked()
-                            {
-                                self.enqueue(Action::MoveEntry(id, index - 1), &ctx);
-                            }
-                        });
+                        // Controls follow the name in visual and focus order; each carries an
+                        // accessible name that says which entry it acts on.
+                        let named = |response: egui::Response, enabled: bool, action: String| {
+                            response.widget_info(|| {
+                                egui::WidgetInfo::labeled(
+                                    egui::accesskit::Role::Button,
+                                    enabled,
+                                    &action,
+                                )
+                            });
+                            response
+                        };
+                        let up = index > 0;
+                        if named(
+                            ui.add_enabled(up, egui::Button::new("↑").small()),
+                            up,
+                            format!("Move {name} up"),
+                        )
+                        .on_hover_text("Move up")
+                        .clicked()
+                        {
+                            self.enqueue(Action::MoveEntry(id, index - 1), &ctx);
+                        }
+                        let down = index + 1 < count;
+                        if named(
+                            ui.add_enabled(down, egui::Button::new("↓").small()),
+                            down,
+                            format!("Move {name} down"),
+                        )
+                        .on_hover_text("Move down")
+                        .clicked()
+                        {
+                            self.enqueue(Action::MoveEntry(id, index + 1), &ctx);
+                        }
+                        if named(
+                            ui.small_button("✕"),
+                            true,
+                            format!("Remove {name} from queue"),
+                        )
+                        .on_hover_text("Remove from queue (the file is kept)")
+                        .clicked()
+                        {
+                            self.enqueue(Action::RemoveEntry(id), &ctx);
+                        }
                         label
                     });
                     if let Some(payload) = row.inner.dnd_release_payload::<EntryId>() {
@@ -830,12 +859,18 @@ impl FoundationApp {
         ui.separator();
         ui.strong("Saved playlists");
         ui.horizontal(|ui| {
-            ui.add(
+            let field = ui.add(
                 egui::TextEdit::singleline(&mut self.library.playlist_name)
                     .hint_text("Playlist name")
                     .char_limit(120)
                     .desired_width(150.0),
             );
+            // The hint is only a placeholder; screen readers need a name for the field.
+            let value = self.library.playlist_name.clone();
+            field.widget_info(|| egui::WidgetInfo {
+                label: Some("Playlist name".to_owned()),
+                ..egui::WidgetInfo::text_edit(true, &value, &value, "Playlist name")
+            });
             let updates = self
                 .library
                 .source

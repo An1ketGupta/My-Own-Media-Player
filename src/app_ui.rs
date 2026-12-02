@@ -1051,9 +1051,16 @@ impl FoundationApp {
                 self.enqueue(Action::Volume(volume - self.transport.volume), &ctx);
             }
             ui.label(format!("{:.0}%", self.transport.volume));
-            ui.menu_button(format!("{}×", self.transport.speed), |ui| {
-                self.speed_menu(ui)
+            let speed = ui
+                .menu_button(format!("{}×", self.transport.speed), |ui| {
+                    self.speed_menu(ui)
+                })
+                .response;
+            let speed_name = format!("Playback speed {}×", self.transport.speed);
+            speed.widget_info(|| {
+                egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, &speed_name)
             });
+            speed.on_hover_text("Playback speed");
             ui.menu_button("Tracks", |ui| {
                 ui.strong("Audio");
                 self.track_list(ui, TrackKind::Audio);
@@ -1063,27 +1070,28 @@ impl FoundationApp {
             })
             .response
             .on_hover_text("Audio and subtitle tracks");
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui::icon_button(
-                    ui,
-                    Icon::Fullscreen,
-                    if self.fullscreen {
-                        "Leave fullscreen (F)"
-                    } else {
-                        "Fullscreen (F)"
-                    },
-                    true,
-                )
-                .clicked()
-                {
-                    self.enqueue(Action::Fullscreen, &ctx);
-                }
-                if ui
-                    .selectable_label(self.library.queue_open, "Queue")
-                    .on_hover_text("Show or hide the queue (Ctrl+L)")
-                    .clicked()
-                {
-                    self.enqueue(Action::ToggleQueue, &ctx);
+            // Right-align the trailing group while creating its widgets in visual order, so
+            // keyboard focus moves left to right. The group's width comes from the previous
+            // frame; a change discards the frame so the alignment settles before display.
+            let status = if ended {
+                "Finished"
+            } else if !ready {
+                ""
+            } else if paused {
+                "Paused"
+            } else {
+                "Playing"
+            };
+            let show_status = !status.is_empty() && ui.available_width() > 300.0;
+            let group_id = ui.scope_id().with("transport_trailing_width");
+            let reserved = ui
+                .ctx()
+                .data(|data| data.get_temp::<f32>(group_id))
+                .unwrap_or(0.0);
+            ui.add_space((ui.available_width() - reserved).max(0.0));
+            let group = ui.horizontal(|ui| {
+                if show_status {
+                    ui.label(status);
                 }
                 ui.menu_button("More", |ui| {
                     if ui.button("Open files…").clicked() {
@@ -1099,18 +1107,33 @@ impl FoundationApp {
                         ui.close();
                     }
                 });
-                if ui.available_width() > 110.0 {
-                    ui.label(if ended {
-                        "Finished"
-                    } else if !ready {
-                        ""
-                    } else if paused {
-                        "Paused"
+                if ui
+                    .selectable_label(self.library.queue_open, "Queue")
+                    .on_hover_text("Show or hide the queue (Ctrl+L)")
+                    .clicked()
+                {
+                    self.enqueue(Action::ToggleQueue, &ctx);
+                }
+                if ui::icon_button(
+                    ui,
+                    Icon::Fullscreen,
+                    if self.fullscreen {
+                        "Leave fullscreen (F)"
                     } else {
-                        "Playing"
-                    });
+                        "Fullscreen (F)"
+                    },
+                    true,
+                )
+                .clicked()
+                {
+                    self.enqueue(Action::Fullscreen, &ctx);
                 }
             });
+            let width = group.response.rect.width();
+            if (width - reserved).abs() > 0.5 {
+                ui.ctx().data_mut(|data| data.insert_temp(group_id, width));
+                ui.ctx().request_discard("transport trailing group resized");
+            }
         });
     }
     pub(super) fn panels(&mut self, ctx: &egui::Context) {
