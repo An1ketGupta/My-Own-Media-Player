@@ -8,4 +8,5 @@ pub mod interaction;
 #[allow(unsafe_code)]
 pub mod engine;
 pub mod platform;
+pub mod queue;
 pub mod tracks;
