@@ -1,4 +1,5 @@
 use super::*;
+use media_player::tracks::{self, TrackKind};
 
 impl FoundationApp {
     pub(super) fn toggle_panel(&mut self, panel: ui::Panel) {
@@ -27,19 +28,43 @@ impl FoundationApp {
     pub(super) fn dispatch(&mut self, action: Action, ctx: &egui::Context) {
         match action {
             Action::Open(path) => self.open(path),
-            Action::OpenDialog => {
-                if self.picker.is_some() || !self.engine_available {
-                    return;
-                }
-                let repaint = ctx.clone();
-                match media_player::engine::MediaPicker::start(move || repaint.request_repaint()) {
-                    Ok(picker) => self.picker = Some(picker),
-                    Err(_) => {
-                        self.warning =
-                            Some("The file picker could not start. Try Open path.".into())
-                    }
+            Action::OpenWithSubtitles(path, subtitles) => self.open_with(path, subtitles),
+            Action::OpenDialog => self.start_picker(media_player::engine::PickerKind::Media, ctx),
+            Action::SubtitleDialog => {
+                if self.snapshot.state.phase == Phase::Ready {
+                    self.start_picker(media_player::engine::PickerKind::Subtitle, ctx);
+                } else {
+                    self.warning = Some("Open a video first, then load subtitles.".into());
                 }
             }
+            Action::AddSubtitle(path) => {
+                if self.snapshot.state.phase != Phase::Ready {
+                    self.warning = Some("Open a video first, then load subtitles.".into());
+                } else if !self
+                    .worker
+                    .as_ref()
+                    .is_some_and(|worker| worker.add_subtitle(path))
+                {
+                    self.warning = Some("Playback is busy. Try loading the subtitle again.".into());
+                }
+            }
+            Action::SelectTrack(kind, id) => {
+                if !self
+                    .worker
+                    .as_ref()
+                    .is_some_and(|worker| worker.select_track(kind, id))
+                {
+                    self.warning = Some("That track is no longer available.".into());
+                }
+            }
+            Action::SubtitleDelay(delta) => {
+                let base = self
+                    .requested_delay
+                    .filter(|(generation, _)| *generation == self.snapshot.state.generation)
+                    .map_or(self.snapshot.subtitle_delay, |(_, delay)| delay);
+                self.set_delay(tracks::clamp_delay(base + delta));
+            }
+            Action::ResetSubtitleDelay => self.set_delay(0.0),
             Action::TogglePlay => {
                 if self.snapshot.state.phase == Phase::Ended {
                     if let Some(path) = self.snapshot.state.media.clone() {
@@ -112,6 +137,144 @@ impl FoundationApp {
             Action::Close => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
         }
     }
+    fn start_picker(&mut self, kind: media_player::engine::PickerKind, ctx: &egui::Context) {
+        if self.picker.is_some() || !self.engine_available {
+            return;
+        }
+        let repaint = ctx.clone();
+        match media_player::engine::MediaPicker::start(kind, move || repaint.request_repaint()) {
+            Ok(picker) => self.picker = Some(picker),
+            Err(_) => self.warning = Some("The file picker could not start. Try Open path.".into()),
+        }
+    }
+    fn set_delay(&mut self, delay: f64) {
+        if self.snapshot.state.phase != Phase::Ready {
+            return;
+        }
+        if self
+            .worker
+            .as_ref()
+            .is_some_and(|worker| worker.set_subtitle_delay(delay))
+        {
+            self.requested_delay = Some((self.snapshot.state.generation, delay));
+            self.notice = Some((
+                format!("Subtitle delay {}", tracks::delay_label(delay)),
+                Instant::now(),
+            ));
+        } else {
+            self.warning = Some("Playback is busy. Try the delay again.".into());
+        }
+    }
+    /// Delay shown to the user: the pending request, otherwise the confirmed value.
+    pub(super) fn shown_delay(&self) -> f64 {
+        self.requested_delay
+            .filter(|(generation, _)| *generation == self.snapshot.state.generation)
+            .map_or(self.snapshot.subtitle_delay, |(_, delay)| delay)
+    }
+    pub(super) fn apply_preferences(&mut self) {
+        match (
+            tracks::parse_languages(&self.audio_languages),
+            tracks::parse_languages(&self.subtitle_languages),
+        ) {
+            (Ok(audio), Ok(subtitles)) => {
+                let next = TrackPreferences {
+                    audio_languages: audio,
+                    subtitle_languages: subtitles,
+                    subtitle_mode: self.preferences.subtitle_mode,
+                };
+                if self
+                    .worker
+                    .as_ref()
+                    .is_some_and(|worker| worker.set_preferences(next.clone()))
+                {
+                    self.preferences = next;
+                    self.preference_error = None;
+                } else {
+                    self.preference_error = Some("Settings are busy. Try again.".into());
+                }
+            }
+            (Err(error), _) | (_, Err(error)) => self.preference_error = Some(error),
+        }
+    }
+    /// Audio or subtitle choices for the current item. IDs come from the engine, never positions.
+    pub(super) fn track_list(&mut self, ui: &mut egui::Ui, kind: TrackKind) {
+        let ctx = ui.ctx().clone();
+        let ready = self.snapshot.state.phase == Phase::Ready;
+        let items: Vec<(i64, String, bool)> = self
+            .snapshot
+            .tracks
+            .iter()
+            .filter(|track| track.kind == kind)
+            .map(|track| (track.id, track.label(), track.selected))
+            .collect();
+        ui.add_enabled_ui(ready, |ui| {
+            if kind == TrackKind::Subtitle {
+                let off = !items.iter().any(|(_, _, selected)| *selected);
+                if ui.selectable_label(off, "Off").clicked() && !off {
+                    self.enqueue(Action::SelectTrack(kind, None), &ctx);
+                    ui.close();
+                }
+            }
+            if items.is_empty() {
+                ui.colored_label(
+                    ui::SECONDARY,
+                    match (kind, ready) {
+                        (_, false) => "Open a file to choose tracks",
+                        (TrackKind::Audio, true) => "No audio tracks",
+                        _ => "No subtitles in this file",
+                    },
+                );
+            }
+            for (id, label, selected) in items {
+                if ui.selectable_label(selected, label).clicked() && !selected {
+                    self.enqueue(Action::SelectTrack(kind, Some(id)), &ctx);
+                    ui.close();
+                }
+            }
+        });
+    }
+    pub(super) fn subtitle_menu(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        let ready = self.snapshot.state.phase == Phase::Ready;
+        self.track_list(ui, TrackKind::Subtitle);
+        ui.separator();
+        if ui
+            .add_enabled(
+                ready && self.picker.is_none(),
+                egui::Button::new("Load subtitle file…    Ctrl+Shift+O"),
+            )
+            .clicked()
+        {
+            self.enqueue(Action::SubtitleDialog, &ctx);
+            ui.close();
+        }
+        ui.separator();
+        ui.label(format!(
+            "Delay: {}",
+            tracks::delay_label(self.shown_delay())
+        ));
+        ui.add_enabled_ui(ready, |ui| {
+            ui.horizontal(|ui| {
+                if ui
+                    .button("Earlier  [")
+                    .on_hover_text("Show subtitles 0.1 seconds earlier")
+                    .clicked()
+                {
+                    self.enqueue(Action::SubtitleDelay(-tracks::DELAY_STEP), &ctx);
+                }
+                if ui
+                    .button("Later  ]")
+                    .on_hover_text("Show subtitles 0.1 seconds later")
+                    .clicked()
+                {
+                    self.enqueue(Action::SubtitleDelay(tracks::DELAY_STEP), &ctx);
+                }
+                if ui.button("Reset").clicked() {
+                    self.enqueue(Action::ResetSubtitleDelay, &ctx);
+                }
+            });
+        });
+    }
     pub(super) fn apply_transport(&mut self, settings: TransportSettings) {
         if self
             .worker
@@ -155,6 +318,12 @@ impl FoundationApp {
             return;
         }
         if !popup_open {
+            // Check the Shift variant first: logical matching would let Ctrl+O claim it.
+            if ctx.input_mut(|i| {
+                i.consume_key(egui::Modifiers::CTRL | egui::Modifiers::SHIFT, egui::Key::O)
+            }) {
+                self.actions.push(Action::SubtitleDialog);
+            }
             if ctx.input_mut(|i| i.consume_key(egui::Modifiers::CTRL, egui::Key::O)) {
                 self.actions.push(Action::OpenDialog);
             }
@@ -180,6 +349,14 @@ impl FoundationApp {
                 (egui::Key::F, Action::Fullscreen),
                 (egui::Key::ArrowUp, Action::Volume(5.0)),
                 (egui::Key::ArrowDown, Action::Volume(-5.0)),
+                (
+                    egui::Key::OpenBracket,
+                    Action::SubtitleDelay(-tracks::DELAY_STEP),
+                ),
+                (
+                    egui::Key::CloseBracket,
+                    Action::SubtitleDelay(tracks::DELAY_STEP),
+                ),
             ] {
                 if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, key)) {
                     self.actions.push(action);
@@ -205,12 +382,27 @@ impl FoundationApp {
                 .map(|file| file.path().to_path_buf())
                 .collect::<Vec<_>>()
         });
-        if files.len() == 1 {
-            self.actions.push(Action::Open(files[0].clone()));
-        } else if files.len() > 1 {
-            self.warning = Some(
-                "Open one file at a time. Multiple files will be supported with the queue.".into(),
-            );
+        if !files.is_empty() {
+            let (subtitles, media): (Vec<_>, Vec<_>) = files
+                .into_iter()
+                .partition(|path| tracks::is_subtitle_path(path));
+            match media.as_slice() {
+                [] if self.snapshot.state.phase == Phase::Ready => {
+                    for path in subtitles {
+                        self.actions.push(Action::AddSubtitle(path));
+                    }
+                }
+                [] => self.warning = Some("Open a video first, then add subtitles.".into()),
+                [path] => self
+                    .actions
+                    .push(Action::OpenWithSubtitles(path.clone(), subtitles)),
+                _ => {
+                    self.warning = Some(
+                        "Open one media file at a time. Multiple files will be supported with the queue."
+                            .into(),
+                    )
+                }
+            }
         }
     }
     pub(super) fn speed_menu(&mut self, ui: &mut egui::Ui) {
@@ -295,7 +487,11 @@ impl FoundationApp {
                             {
                                 self.enqueue(Action::Volume(volume - self.transport.volume), &ctx);
                             }
+                            ui.separator();
+                            ui.label("Audio track");
+                            self.track_list(ui, TrackKind::Audio);
                         });
+                        ui.menu_button("Subtitles", |ui| self.subtitle_menu(ui));
                         ui.menu_button("View", |ui| {
                             if ui
                                 .button(if self.fullscreen {
@@ -478,6 +674,21 @@ impl FoundationApp {
                                 }
                             });
                     });
+                } else if let Some((notice, _)) = &self.notice {
+                    let rect = egui::Rect::from_min_size(
+                        viewport.min + egui::vec2(16.0, 16.0),
+                        egui::vec2((viewport.width() - 32.0).min(640.0), 48.0),
+                    );
+                    let notice = notice.clone();
+                    ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                        egui::Frame::new()
+                            .fill(ui::PANEL)
+                            .inner_margin(12.0)
+                            .corner_radius(8)
+                            .show(ui, |ui| {
+                                ui.label(notice);
+                            });
+                    });
                 }
                 let pinned = phase != Phase::Ready
                     || self.snapshot.state.paused
@@ -652,6 +863,15 @@ impl FoundationApp {
             ui.menu_button(format!("{}×", self.transport.speed), |ui| {
                 self.speed_menu(ui)
             });
+            ui.menu_button("Tracks", |ui| {
+                ui.strong("Audio");
+                self.track_list(ui, TrackKind::Audio);
+                ui.separator();
+                ui.strong("Subtitles");
+                self.subtitle_menu(ui);
+            })
+            .response
+            .on_hover_text("Audio and subtitle tracks");
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui::icon_button(
                     ui,
@@ -704,6 +924,31 @@ impl FoundationApp {
                 ui.checkbox(&mut self.software, "Use software decoding").on_hover_text("Applies when you open or retry a file. Leave off for Auto.");
                 ui.label("Decoding changes apply on the next open.");
                 ui.menu_button(format!("Speed: {}×",self.transport.speed), |ui| self.speed_menu(ui));
+                ui.label("Preferred audio languages");
+                let audio = ui.add(egui::TextEdit::singleline(&mut self.audio_languages).hint_text("e.g. en, ja").desired_width(f32::INFINITY));
+                ui.separator();
+                ui.heading("Subtitles");
+                ui.horizontal_wrapped(|ui| {
+                    for (mode, label, hint) in [
+                        (tracks::SubtitleMode::Auto, "Auto", "Use preferred languages and the file's forced/default subtitles"),
+                        (tracks::SubtitleMode::Off, "Off", "Start without subtitles"),
+                        (tracks::SubtitleMode::Always, "Always", "Show a subtitle whenever one is available"),
+                    ] {
+                        if ui.radio(self.preferences.subtitle_mode == mode, label).on_hover_text(hint).clicked() {
+                            self.preferences.subtitle_mode = mode;
+                            self.apply_preferences();
+                        }
+                    }
+                });
+                ui.label("Preferred subtitle languages");
+                let subtitles = ui.add(egui::TextEdit::singleline(&mut self.subtitle_languages).hint_text("e.g. en, fr").desired_width(f32::INFINITY));
+                if audio.lost_focus() || subtitles.lost_focus() {
+                    self.apply_preferences();
+                }
+                if let Some(error) = &self.preference_error {
+                    ui.colored_label(ui::ERROR, error);
+                }
+                ui.label("Track preferences apply when you open a file. Your choices in the Tracks menu always win for the current file.");
                 ui.separator();
                 ui.heading("Appearance");
                 ui.checkbox(&mut self.always_controls, "Always show controls");
@@ -745,7 +990,7 @@ impl FoundationApp {
         let mut help = self.help_open;
         egui::Window::new("Keyboard shortcuts").open(&mut help).default_width(360.0).show(ctx, |ui| {
             egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
-                for (key,action) in [("Ctrl+O","Open file"),("Space","Play / pause / replay"),("Left / Right","Seek 5 seconds"),("Shift+Left / Right","Seek 30 seconds"),("Up / Down","Change volume by 5%"),("M","Mute / unmute"),("F","Toggle fullscreen"),("Esc","Close popup or panel; leave fullscreen"),("Ctrl+,","Settings"),("Ctrl+Q","Close window"),("Tab / Shift+Tab","Move keyboard focus")] {
+                for (key,action) in [("Ctrl+O","Open file"),("Space","Play / pause / replay"),("Left / Right","Seek 5 seconds"),("Shift+Left / Right","Seek 30 seconds"),("Up / Down","Change volume by 5%"),("M","Mute / unmute"),("F","Toggle fullscreen"),("Ctrl+Shift+O","Load subtitle file"),("[ / ]","Subtitles 0.1 seconds earlier / later"),("Esc","Close popup or panel; leave fullscreen"),("Ctrl+,","Settings"),("Ctrl+Q","Close window"),("Tab / Shift+Tab","Move keyboard focus")] {
                     ui.horizontal_wrapped(|ui| { ui.strong(key); ui.label(action); });
                 }
                 ui.label("Focused buttons use Space. Focused sliders use arrow keys. Click the viewing area or press Esc to return to playback shortcuts.");

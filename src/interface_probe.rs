@@ -2,6 +2,7 @@
 use super::FoundationApp;
 use crate::ui::Action;
 use eframe::egui;
+use media_player::tracks::{SubtitleMode, TrackKind};
 use serde::Deserialize;
 use std::{
     path::{Path, PathBuf},
@@ -51,6 +52,40 @@ enum Operation {
     Speed {
         value: f64,
     },
+    /// Open media with explicit subtitles, as a drop of both would.
+    OpenWith {
+        path: PathBuf,
+        subtitles: Vec<PathBuf>,
+    },
+    Subtitle {
+        path: PathBuf,
+    },
+    /// Relative subtitle delay in seconds, or a reset with `reset: true`.
+    Delay {
+        #[serde(default)]
+        delta: f64,
+        #[serde(default)]
+        reset: bool,
+    },
+    /// Select the n-th observed track of a kind (1-based), or subtitles off with 0.
+    Track {
+        kind: String,
+        index: usize,
+    },
+    Preferences {
+        mode: String,
+        #[serde(default)]
+        subtitle_languages: String,
+        #[serde(default)]
+        audio_languages: String,
+    },
+    /// Move the pointer to logical coordinates; `click` also presses and releases there.
+    Pointer {
+        x: f32,
+        y: f32,
+        #[serde(default)]
+        click: bool,
+    },
     Stop,
     Close,
 }
@@ -63,6 +98,8 @@ pub struct InterfaceProbe {
     index: usize,
     records: Vec<serde_json::Value>,
     captures: Captures,
+    /// Frames to wait after injected input so the next step observes its handling.
+    settle: u8,
 }
 impl InterfaceProbe {
     pub fn read(path: &Path) -> Result<Self, Box<dyn std::error::Error>> {
@@ -109,15 +146,29 @@ impl InterfaceProbe {
             script,
             started: Instant::now(),
             index: 0,
+            settle: 0,
             records: Vec::new(),
             captures: Arc::new(Mutex::new(Vec::new())),
         })
     }
     pub fn tick(&mut self, app: &mut FoundationApp, ctx: &egui::Context) {
         let elapsed = self.started.elapsed().as_secs_f64();
+        // Injected events reach egui in the next frame and are handled after this tick. When
+        // frames stall, delayed steps would otherwise run before the earlier input is handled.
+        if !self.input.is_empty() || self.settle > 0 {
+            self.settle = self.settle.saturating_sub(u8::from(self.input.is_empty()));
+            ctx.request_repaint();
+            return;
+        }
         if let Some(step) = self.script.steps.get(self.index)
             && elapsed >= step.at
         {
+            if matches!(
+                step.action,
+                Operation::Key { .. } | Operation::Pointer { .. }
+            ) {
+                self.settle = 1;
+            }
             match &step.action {
                     Operation::Key { key, ctrl, shift } => {
                         let modifiers = egui::Modifiers { ctrl: *ctrl, command: *ctrl, shift: *shift, ..Default::default() };
@@ -126,18 +177,50 @@ impl InterfaceProbe {
                         for pressed in [true, false] { self.input.push(egui::Event::Key { key, physical_key: Some(key), pressed, repeat: false, modifiers }); }
                     }
                     Operation::Open { path } => app.actions.push(Action::Open(path.clone())),
+                    // A minimized/zero-sized framebuffer cannot be read back. On a shared desktop,
+                    // restore this developer window and retry for 3 s before recording a skip.
+                    Operation::Capture { name } if ctx.input(|i| i.viewport().minimized == Some(true)) || ctx.viewport_rect().width() < 1.0 || ctx.viewport_rect().height() < 1.0 => {
+                        if elapsed < step.at + 3.0 {
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+                            ctx.request_repaint_after(Duration::from_millis(100));
+                            return;
+                        }
+                        self.records.push(serde_json::json!({"name":format!("capture-skipped:{name}"),"viewport":[ctx.viewport_rect().width(),ctx.viewport_rect().height()]}));
+                    }
                     Operation::Capture { name } => {
                         self.records.push(serde_json::json!({"name":format!("capture:{name}"),"viewport":[ctx.viewport_rect().width(),ctx.viewport_rect().height()],"layout":[self.viewport_size.x,self.viewport_size.y],"pixels_per_point":ctx.pixels_per_point()}));
                         let captures = self.captures.clone(); let name = name.clone();
                         ctx.request_screenshot(move |image| { if let Ok(mut captures) = captures.lock() { captures.push((name, image)); } });
                     }
-                    Operation::Record { name } => self.records.push(serde_json::json!({"name":name,"seconds":elapsed,"ui_frames":app.ui_frames,"phase":format!("{:?}",app.snapshot.state.phase),"paused":app.snapshot.state.paused,"position":app.snapshot.state.position,"volume":app.snapshot.confirmed_transport.volume,"muted":app.snapshot.confirmed_transport.muted,"speed":app.snapshot.confirmed_transport.speed,"fullscreen":app.fullscreen,"settings_open":app.settings_open,"path_open":app.path_open,"video":app.snapshot.has_video,"error":app.snapshot.error})),
+                    Operation::Record { name } => self.records.push(serde_json::json!({"name":name,"seconds":elapsed,"ui_frames":app.ui_frames,"phase":format!("{:?}",app.snapshot.state.phase),"paused":app.snapshot.state.paused,"position":app.snapshot.state.position,"volume":app.snapshot.confirmed_transport.volume,"muted":app.snapshot.confirmed_transport.muted,"speed":app.snapshot.confirmed_transport.speed,"fullscreen":app.fullscreen,"settings_open":app.settings_open,"path_open":app.path_open,"video":app.snapshot.has_video,"error":app.snapshot.error,"warning":app.warning,"preference_error":app.preference_error,"notice":app.notice.as_ref().map(|(text,_)|text),"subtitle_delay":app.snapshot.subtitle_delay,"tracks":app.snapshot.tracks.iter().map(|t|serde_json::json!({"id":t.id,"kind":format!("{:?}",t.kind),"label":t.label(),"selected":t.selected,"external":t.info.external,"codec":t.info.codec})).collect::<Vec<_>>()})),
                     Operation::Size { width, height } => ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(*width,*height))),
                     Operation::Scale { value } => ctx.set_zoom_factor(*value),
                     Operation::Settings => app.toggle_panel(crate::ui::Panel::Settings),
                     Operation::Path => app.toggle_panel(crate::ui::Panel::Path),
                     Operation::Speed { value } => app.actions.push(Action::Speed(*value)),
+                    Operation::OpenWith { path, subtitles } => app.actions.push(Action::OpenWithSubtitles(path.clone(), subtitles.clone())),
+                    Operation::Subtitle { path } => app.actions.push(Action::AddSubtitle(path.clone())),
+                    Operation::Delay { delta, reset } => app.actions.push(if *reset { Action::ResetSubtitleDelay } else { Action::SubtitleDelay(*delta) }),
+                    Operation::Track { kind, index } => {
+                        let kind = if kind == "audio" { TrackKind::Audio } else { TrackKind::Subtitle };
+                        let id = app.snapshot.tracks.iter().filter(|t| t.kind == kind).nth(index.saturating_sub(1)).map(|t| t.id);
+                        // Index 0 means Off; an unmatched index sends an unknown ID to exercise rejection.
+                        app.actions.push(Action::SelectTrack(kind, if *index == 0 { None } else { Some(id.unwrap_or(9999)) }));
+                    }
+                    Operation::Preferences { mode, subtitle_languages, audio_languages } => {
+                        app.preferences.subtitle_mode = match mode.as_str() { "off" => SubtitleMode::Off, "always" => SubtitleMode::Always, _ => SubtitleMode::Auto };
+                        app.subtitle_languages = subtitle_languages.clone();
+                        app.audio_languages = audio_languages.clone();
+                        app.apply_preferences();
+                    }
                     Operation::Stop => app.actions.push(Action::Stop),
+                    Operation::Pointer { x, y, click } => {
+                        let pos = egui::pos2(*x, *y);
+                        self.input.push(egui::Event::PointerMoved(pos));
+                        if *click {
+                            for pressed in [true, false] { self.input.push(egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE }); }
+                        }
+                    }
                     Operation::Close => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
                 }
             self.index += 1;
@@ -186,6 +269,8 @@ fn key_value(name: &str) -> Option<egui::Key> {
         "Tab" => egui::Key::Tab,
         "Enter" => egui::Key::Enter,
         "Comma" => egui::Key::Comma,
+        "OpenBracket" => egui::Key::OpenBracket,
+        "CloseBracket" => egui::Key::CloseBracket,
         _ => return None,
     })
 }

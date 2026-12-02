@@ -295,32 +295,58 @@ pub fn is_subtitle_path(path: &Path) -> bool {
 /// True when `candidate` is `<stem>.<ext>` or `<stem>.<language>[.<flag>].<ext>` beside media.
 /// Comparison ignores ASCII case like Windows filenames; the original path is retained.
 pub fn is_sidecar(media: &Path, candidate: &Path) -> bool {
-    let (Some(stem), Some(name)) = (
-        media.file_stem().and_then(OsStr::to_str),
-        candidate.file_name().and_then(OsStr::to_str),
-    ) else {
-        return false;
-    };
+    sidecar_language(media, candidate).is_some()
+}
+
+/// `None` when `candidate` is not a sidecar of `media`; otherwise its language suffix, if any.
+pub fn sidecar_language(media: &Path, candidate: &Path) -> Option<Option<String>> {
+    let stem = media.file_stem().and_then(OsStr::to_str)?;
+    let name = candidate.file_name().and_then(OsStr::to_str)?;
     if media.file_name() == candidate.file_name() || !is_subtitle_path(candidate) {
-        return false;
+        return None;
     }
-    let Some(head) = name.get(..stem.len()) else {
-        return false;
-    };
-    if !head.eq_ignore_ascii_case(stem) {
-        return false;
+    if !name.get(..stem.len())?.eq_ignore_ascii_case(stem) {
+        return None;
     }
-    let rest = &name[stem.len()..];
-    let Some(rest) = rest.strip_prefix('.') else {
-        return false;
-    };
+    let rest = name[stem.len()..].strip_prefix('.')?;
     let parts: Vec<_> = rest.split('.').collect();
     match parts.as_slice() {
-        [_extension] => true,
-        [language, _extension] => is_language_suffix(language) || is_flag_suffix(language),
-        [language, flag, _extension] => is_language_suffix(language) && is_flag_suffix(flag),
-        _ => false,
+        [_extension] => Some(None),
+        [flag, _extension] if is_flag_suffix(flag) => Some(None),
+        [language, _extension] if is_language_suffix(language) => Some(Some(language.to_string())),
+        [language, flag, _extension] if is_language_suffix(language) && is_flag_suffix(flag) => {
+            Some(Some(language.to_string()))
+        }
+        _ => None,
     }
+}
+
+/// Which discovered sidecar (by index) to select after load. Off selects none. A sidecar in a
+/// preferred language wins; an engine-selected embedded subtitle in an earlier-preferred
+/// language is kept; otherwise the first sidecar is shown, as external files usually are.
+pub fn sidecar_choice(
+    languages: &[Option<String>],
+    observed: &[Track],
+    preferences: &TrackPreferences,
+) -> Option<usize> {
+    if languages.is_empty() || preferences.subtitle_mode == SubtitleMode::Off {
+        return None;
+    }
+    for wanted in &preferences.subtitle_languages {
+        let matches =
+            |language: Option<&str>| language.is_some_and(|l| language_matches(l, wanted));
+        if let Some(index) = languages.iter().position(|l| matches(l.as_deref())) {
+            return Some(index);
+        }
+        if observed.iter().any(|track| {
+            track.kind == TrackKind::Subtitle
+                && track.selected
+                && matches(track.info.language.as_deref())
+        }) {
+            return None;
+        }
+    }
+    Some(0)
 }
 
 fn is_language_suffix(value: &str) -> bool {
@@ -509,6 +535,30 @@ mod tests {
     }
 
     #[test]
+    fn sidecar_choice_follows_mode_languages_and_embedded_preference() {
+        let langs = vec![None, Some("fr".to_string()), Some("eng".to_string())];
+        let mut preferences = TrackPreferences::default();
+        assert_eq!(sidecar_choice(&langs, &[], &preferences), Some(0));
+        assert_eq!(sidecar_choice(&[], &[], &preferences), None);
+        preferences.subtitle_languages = vec!["en".into(), "fr".into()];
+        assert_eq!(sidecar_choice(&langs, &[], &preferences), Some(2));
+        let embedded = vec![track(
+            3,
+            TrackKind::Subtitle,
+            TrackInfo {
+                language: Some("eng".into()),
+                ..Default::default()
+            },
+            true,
+        )];
+        assert_eq!(sidecar_choice(&langs[..2], &embedded, &preferences), None);
+        preferences.subtitle_languages = vec!["de".into()];
+        assert_eq!(sidecar_choice(&langs, &embedded, &preferences), Some(0));
+        preferences.subtitle_mode = SubtitleMode::Off;
+        assert_eq!(sidecar_choice(&langs, &embedded, &preferences), None);
+    }
+
+    #[test]
     fn sidecars_match_basename_language_and_flags_only() {
         let media = Path::new("C:/Films/Movie Night.mkv");
         let yes = [
@@ -539,6 +589,18 @@ mod tests {
                 "{name}"
             );
         }
+        let language = |name: &str| sidecar_language(media, &Path::new("C:/Films").join(name));
+        assert_eq!(language("Movie Night.srt"), Some(None));
+        assert_eq!(language("Movie Night.sdh.srt"), Some(None));
+        assert_eq!(
+            language("Movie Night.pt-BR.vtt"),
+            Some(Some("pt-BR".into()))
+        );
+        assert_eq!(
+            language("Movie Night.eng.forced.srt"),
+            Some(Some("eng".into()))
+        );
+        assert_eq!(language("Movie Night 2.srt"), None);
         assert!(is_subtitle_path(Path::new("a.VTT")));
         assert!(!is_subtitle_path(Path::new("a.sub")));
     }

@@ -2,7 +2,9 @@ use super::{EngineError, EngineInfo, VideoSurface, ffi::playback::Backend, verif
 use crate::{
     controller::{Generation, Phase, PlaybackEvent, PlaybackState},
     interaction::TransportSettings,
+    tracks::{self, SubtitleMode, Track, TrackInfo, TrackKind, TrackPreferences},
 };
+use std::ffi::CString;
 use std::{
     collections::VecDeque,
     path::PathBuf,
@@ -22,6 +24,8 @@ pub enum EngineStatus {
     Surface(Arc<VideoSurface>),
     Unavailable(EngineError),
     Failure(String),
+    /// Informational message that does not indicate a failure.
+    Notice(String),
     Stopped,
 }
 #[derive(Clone, Debug, Default)]
@@ -36,23 +40,56 @@ pub struct PlaybackSnapshot {
     pub confirmed_transport: TransportSettings,
     pub title: String,
     pub artist: String,
+    /// Confirmed tracks of the active generation, in engine order.
+    pub tracks: Vec<Track>,
+    /// Confirmed subtitle delay in seconds; positive displays subtitles later.
+    pub subtitle_delay: f64,
+    /// Session language/subtitle preferences captured before each load.
+    pub preferences: TrackPreferences,
 }
 enum Command {
     Open {
         generation: Generation,
         path: PathBuf,
         software: bool,
+        subtitles: Vec<PathBuf>,
     },
     Pause(Generation, bool),
     Seek(Generation, f64),
     Settings(TransportSettings),
+    Track(Generation, TrackKind, Option<i64>),
+    AddSubtitle(Generation, PathBuf),
+    SubtitleDelay(Generation, f64),
 }
 struct Action {
     generation: Generation,
     args: Vec<String>,
     load: bool,
     fatal: bool,
+    /// Product message for a rejected command; otherwise a generic code is reported.
+    message: Option<&'static str>,
+    /// Re-read the track list after the engine replies.
+    tracks: bool,
 }
+impl Action {
+    fn new(generation: Generation, args: &[&str]) -> Self {
+        Self {
+            generation,
+            args: args.iter().map(|value| (*value).to_owned()).collect(),
+            load: false,
+            fatal: false,
+            message: None,
+            tracks: false,
+        }
+    }
+    fn tracks(mut self, message: &'static str) -> Self {
+        self.tracks = true;
+        self.message = Some(message);
+        self
+    }
+}
+const SUBTITLE_FAILED: &str = "This subtitle file could not be loaded. Check that it is a readable SRT, ASS/SSA or WebVTT file.";
+const TRACK_FAILED: &str = "That track could not be selected. Choose another track.";
 struct Queue {
     items: VecDeque<Command>,
 }
@@ -98,6 +135,9 @@ impl EngineWorker {
             let mut native_generation: Option<Generation> = None;
             let mut entry: Option<i64> = None;
             let mut progress = Instant::now();
+            // Explicit subtitles and sidecars wait for FILE_LOADED of their own generation only.
+            let mut pending: Option<(Generation, Vec<String>, Vec<Sidecar>)> = None;
+            let mut refresh = false;
             let fail = |generation: Generation, message: String| {
                 if let Ok(mut value) = view.lock()
                     && value.state.generation == generation
@@ -155,13 +195,19 @@ impl EngineWorker {
                                 .as_ref()
                                 .is_some_and(|(id, _)| *id == event.request)
                                 && let Some((_, action)) = in_flight.take()
-                                && event.error < 0
                             {
+                                refresh |= action.tracks;
+                                if event.error >= 0 {
+                                    continue;
+                                }
                                 if action.load {
                                     loading = None
                                 }
-                                let message =
-                                    format!("Playback command failed (code {}).", event.error);
+                                let message = action.message.map_or_else(
+                                    || format!("Playback command failed (code {}).", event.error),
+                                    str::to_owned,
+                                );
+                                tracing::warn!(code = event.error, "engine_command_rejected");
                                 if action.fatal {
                                     fail(action.generation, message);
                                 } else {
@@ -186,6 +232,8 @@ impl EngineWorker {
                                 let title = engine.text(c"media-title").unwrap_or_default();
                                 let artist =
                                     engine.text(c"metadata/by-key/artist").unwrap_or_default();
+                                let observed = read_tracks(engine);
+                                let delay = engine.number(c"sub-delay").unwrap_or(0.0);
                                 if let Ok(mut value) = view.lock()
                                     && value.state.apply(
                                         generation,
@@ -197,13 +245,69 @@ impl EngineWorker {
                                     value.loads += 1;
                                     value.title = title;
                                     value.artist = artist;
-                                    actions.push_front(Action {
-                                        generation,
-                                        args: vec!["set".into(), "pause".into(), "no".into()],
-                                        load: false,
-                                        fatal: false,
-                                    });
-                                    tracing::info!("media_loaded");
+                                    value.subtitle_delay = tracks::clamp_delay(delay);
+                                    let mut follow = Vec::new();
+                                    let (subtitles, found) = pending
+                                        .take()
+                                        .filter(|(owner, ..)| *owner == generation)
+                                        .map(|(_, paths, found)| (paths, found))
+                                        .unwrap_or_default();
+                                    // Explicit subtitles take precedence over discovered sidecars.
+                                    let languages: Vec<_> =
+                                        found.iter().map(|item| item.language.clone()).collect();
+                                    let chosen = if subtitles.is_empty() {
+                                        tracks::sidecar_choice(
+                                            &languages,
+                                            &observed,
+                                            &value.preferences,
+                                        )
+                                    } else {
+                                        None
+                                    };
+                                    for (index, item) in found.iter().enumerate() {
+                                        let flag = if chosen == Some(index) {
+                                            "select"
+                                        } else {
+                                            "auto"
+                                        };
+                                        let mut args =
+                                            vec!["sub-add", &item.path, flag, &item.title];
+                                        if let Some(language) = &item.language {
+                                            args.push(language);
+                                        }
+                                        follow.push(
+                                            Action::new(generation, &args).tracks(SUBTITLE_FAILED),
+                                        );
+                                    }
+                                    for (index, path) in subtitles.iter().enumerate() {
+                                        let flag = if index == 0 { "select" } else { "auto" };
+                                        follow.push(
+                                            Action::new(generation, &["sub-add", path, flag])
+                                                .tracks(SUBTITLE_FAILED),
+                                        );
+                                    }
+                                    if subtitles.is_empty()
+                                        && chosen.is_none()
+                                        && value.preferences.subtitle_mode == SubtitleMode::Always
+                                        && let Some(id) = tracks::always_choice(
+                                            &observed,
+                                            &value.preferences.subtitle_languages,
+                                        )
+                                    {
+                                        follow.push(
+                                            Action::new(
+                                                generation,
+                                                &["set", "sid", &id.to_string()],
+                                            )
+                                            .tracks(TRACK_FAILED),
+                                        );
+                                    }
+                                    value.tracks = observed;
+                                    follow.push(Action::new(generation, &["set", "pause", "no"]));
+                                    for action in follow.into_iter().rev() {
+                                        actions.push_front(action);
+                                    }
+                                    tracing::info!(tracks = value.tracks.len(), "media_loaded");
                                 }
                                 notify();
                             }
@@ -261,10 +365,63 @@ impl EngineWorker {
                                 generation,
                                 path,
                                 software,
+                                subtitles,
                             } => match local_path(&path) {
-                                Ok(path) => {
-                                    let settings =
-                                        view.lock().map(|v| v.transport).unwrap_or_default();
+                                Ok(native) => {
+                                    let (settings, preferences) = view
+                                        .lock()
+                                        .map(|v| (v.transport, v.preferences.clone()))
+                                        .unwrap_or_default();
+                                    let explicit_paths: Vec<String> = subtitles
+                                        .iter()
+                                        .filter_map(|path| subtitle_path(path).ok())
+                                        .take(tracks::MAX_SIDECARS)
+                                        .collect();
+                                    if explicit_paths.len() < subtitles.len() {
+                                        publish(EngineStatus::Failure(SUBTITLE_FAILED.into()));
+                                    }
+                                    let (sidecars, truncated) =
+                                        sidecars(std::path::Path::new(&native), &explicit_paths);
+                                    if truncated {
+                                        publish(EngineStatus::Notice(
+                                            "This folder has many files, so matching subtitles were not searched. Use Subtitles > Load subtitle file.".into(),
+                                        ));
+                                    }
+                                    pending = Some((generation, explicit_paths, sidecars));
+                                    let setup = [
+                                        vec!["set".to_owned(), "aid".into(), "auto".into()],
+                                        vec![
+                                            "set".into(),
+                                            "sid".into(),
+                                            if preferences.subtitle_mode == SubtitleMode::Off {
+                                                "no".into()
+                                            } else {
+                                                "auto".into()
+                                            },
+                                        ],
+                                        // Validated language codes cannot contain list separators.
+                                        vec![
+                                            "set".into(),
+                                            "alang".into(),
+                                            preferences.audio_languages.join(","),
+                                        ],
+                                        vec![
+                                            "set".into(),
+                                            "slang".into(),
+                                            preferences.subtitle_languages.join(","),
+                                        ],
+                                        vec!["set".into(), "sub-delay".into(), "0".into()],
+                                    ];
+                                    for args in setup {
+                                        actions.push_back(Action {
+                                            generation,
+                                            args,
+                                            load: false,
+                                            fatal: false,
+                                            message: None,
+                                            tracks: false,
+                                        });
+                                    }
                                     for args in [
                                         vec!["set".into(), "pause".into(), "yes".into()],
                                         vec![
@@ -291,7 +448,7 @@ impl EngineWorker {
                                             "speed".into(),
                                             settings.speed.to_string(),
                                         ],
-                                        vec!["loadfile".into(), path, "replace".into()],
+                                        vec!["loadfile".into(), native, "replace".into()],
                                     ] {
                                         let load = args[0] == "loadfile";
                                         actions.push_back(Action {
@@ -299,6 +456,8 @@ impl EngineWorker {
                                             args,
                                             load,
                                             fatal: true,
+                                            message: None,
+                                            tracks: false,
                                         });
                                     }
                                 }
@@ -307,16 +466,62 @@ impl EngineWorker {
                                     fail(generation, message);
                                 }
                             },
-                            Command::Pause(generation, paused) => actions.push_back(Action {
+                            Command::Pause(generation, paused) => actions.push_back(Action::new(
                                 generation,
-                                args: vec![
-                                    "set".into(),
-                                    "pause".into(),
-                                    if paused { "yes".into() } else { "no".into() },
-                                ],
-                                load: false,
-                                fatal: false,
-                            }),
+                                &["set", "pause", if paused { "yes" } else { "no" }],
+                            )),
+                            Command::Track(generation, kind, id) => {
+                                let valid = view.lock().is_ok_and(|value| {
+                                    value.state.generation == generation
+                                        && value.state.phase == Phase::Ready
+                                        && id.is_none_or(|id| {
+                                            tracks::contains(&value.tracks, kind, id)
+                                        })
+                                });
+                                let property = match kind {
+                                    TrackKind::Audio => Some("aid"),
+                                    TrackKind::Subtitle => Some("sid"),
+                                    TrackKind::Video => None,
+                                };
+                                match property {
+                                    Some(property) if valid => {
+                                        let value =
+                                            id.map_or_else(|| "no".into(), |id| id.to_string());
+                                        actions.push_back(
+                                            Action::new(generation, &["set", property, &value])
+                                                .tracks(TRACK_FAILED),
+                                        );
+                                    }
+                                    _ => {
+                                        publish(EngineStatus::Failure(
+                                            "That track is no longer available.".into(),
+                                        ));
+                                    }
+                                }
+                            }
+                            Command::AddSubtitle(generation, path) => {
+                                let current = view.lock().is_ok_and(|value| {
+                                    value.state.generation == generation
+                                        && value.state.phase == Phase::Ready
+                                });
+                                match subtitle_path(&path) {
+                                    Ok(path) if current => actions.push_back(
+                                        Action::new(generation, &["sub-add", &path, "select"])
+                                            .tracks(SUBTITLE_FAILED),
+                                    ),
+                                    Ok(_) => {}
+                                    Err(message) => {
+                                        publish(EngineStatus::Failure(message));
+                                    }
+                                }
+                            }
+                            Command::SubtitleDelay(generation, seconds) => {
+                                let value = tracks::clamp_delay(seconds);
+                                actions.push_back(Action::new(
+                                    generation,
+                                    &["set", "sub-delay", &format!("{value:.1}")],
+                                ));
+                            }
                             Command::Settings(settings) => {
                                 let generation = view.lock().map(|v| v.state.generation).ok();
                                 if let Some(generation) = generation {
@@ -332,12 +537,10 @@ impl EngineWorker {
                                         ),
                                         ("speed", settings.speed.to_string()),
                                     ] {
-                                        actions.push_back(Action {
+                                        actions.push_back(Action::new(
                                             generation,
-                                            args: vec!["set".into(), name.into(), value],
-                                            load: false,
-                                            fatal: false,
-                                        });
+                                            &["set", name, &value],
+                                        ));
                                     }
                                 }
                             }
@@ -348,16 +551,10 @@ impl EngineWorker {
                                         && value.state.seekable
                                 });
                                 if seekable {
-                                    actions.push_back(Action {
+                                    actions.push_back(Action::new(
                                         generation,
-                                        args: vec![
-                                            "seek".into(),
-                                            seconds.to_string(),
-                                            "absolute+exact".into(),
-                                        ],
-                                        load: false,
-                                        fatal: false,
-                                    });
+                                        &["seek", &seconds.to_string(), "absolute+exact"],
+                                    ));
                                 }
                             }
                         }
@@ -414,6 +611,10 @@ impl EngineWorker {
                                 muted: engine.flag(c"mute"),
                                 speed: engine.number(c"speed").unwrap_or(1.0),
                             };
+                            let delay = engine.number(c"sub-delay").unwrap_or(0.0);
+                            let count = engine.number(c"track-list/count").map_or(0, |count| {
+                                (count.max(0.0) as usize).min(tracks::MAX_TRACKS)
+                            });
                             // Reads above can overlap a newer UI open. Gate every sampled field
                             // under the current generation/phase, including pause without time-pos.
                             if let Ok(mut value) = view.lock()
@@ -431,11 +632,40 @@ impl EngineWorker {
                                 value.has_video = has_video;
                                 value.audio_output = audio_output;
                                 value.confirmed_transport = confirmed_transport;
+                                value.subtitle_delay = tracks::clamp_delay(delay);
+                                refresh |= value.tracks.len() != count;
                             }
                             notify();
                         }
                     }
                     progress = Instant::now();
+                }
+                if refresh && in_flight.is_none() {
+                    refresh = false;
+                    if let Some(generation) = native_generation {
+                        let observed = read_tracks(engine);
+                        if let Ok(mut value) = view.lock()
+                            && value.state.generation == generation
+                            && value.state.phase == Phase::Ready
+                        {
+                            let lost =
+                                [TrackKind::Audio, TrackKind::Subtitle]
+                                    .into_iter()
+                                    .any(|kind| {
+                                        tracks::selected(&value.tracks, kind).is_some_and(|id| {
+                                            !tracks::contains(&observed, kind, id)
+                                        })
+                                    });
+                            value.tracks = observed;
+                            drop(value);
+                            if lost {
+                                publish(EngineStatus::Notice(
+                                    "The selected track is no longer available.".into(),
+                                ));
+                            }
+                            notify();
+                        }
+                    }
                 }
                 // A property sample above can confirm unpause. Recompute before parking:
                 // using the pre-sample paused state could sleep indefinitely without observers.
@@ -449,6 +679,7 @@ impl EngineWorker {
                     || loading.is_some()
                     || in_flight.is_some()
                     || pending
+                    || refresh
                     || !actions.is_empty()
                 {
                     thread::park_timeout(Duration::from_millis(if playing { 25 } else { 10 }));
@@ -490,6 +721,15 @@ impl EngineWorker {
         }
     }
     pub fn open(&self, path: PathBuf, software: bool) -> bool {
+        self.open_with_subtitles(path, software, Vec::new())
+    }
+    /// Open media and attach explicit subtitles once this generation has loaded.
+    pub fn open_with_subtitles(
+        &self,
+        path: PathBuf,
+        software: bool,
+        subtitles: Vec<PathBuf>,
+    ) -> bool {
         if self.shutdown.load(Ordering::Acquire) {
             return false;
         }
@@ -520,10 +760,13 @@ impl EngineWorker {
         value.audio_output.clear();
         value.title.clear();
         value.artist.clear();
+        value.tracks.clear();
+        value.subtitle_delay = 0.0;
         queue.items.push_back(Command::Open {
             generation,
             path,
             software,
+            subtitles,
         });
         drop(value);
         drop(queue);
@@ -544,6 +787,50 @@ impl EngineWorker {
             return false;
         }
         self.push(Command::Pause(value.state.generation, paused))
+    }
+    /// Select an audio or subtitle track of the current item; `None` turns subtitles off.
+    pub fn select_track(&self, kind: TrackKind, id: Option<i64>) -> bool {
+        let Some(value) = self.snapshot() else {
+            return false;
+        };
+        let known = id.map_or(kind == TrackKind::Subtitle, |id| {
+            tracks::contains(&value.tracks, kind, id)
+        });
+        if value.state.phase != Phase::Ready || kind == TrackKind::Video || !known {
+            return false;
+        }
+        self.push(Command::Track(value.state.generation, kind, id))
+    }
+    /// Load and select an external subtitle for the current item only.
+    pub fn add_subtitle(&self, path: PathBuf) -> bool {
+        let Some(value) = self.snapshot() else {
+            return false;
+        };
+        if value.state.phase != Phase::Ready {
+            return false;
+        }
+        self.push(Command::AddSubtitle(value.state.generation, path))
+    }
+    /// Request an absolute subtitle delay, clamped to +/-60 s in 0.1 s steps.
+    pub fn set_subtitle_delay(&self, seconds: f64) -> bool {
+        let Some(value) = self.snapshot() else {
+            return false;
+        };
+        if value.state.phase != Phase::Ready || !seconds.is_finite() {
+            return false;
+        }
+        self.push(Command::SubtitleDelay(
+            value.state.generation,
+            tracks::clamp_delay(seconds),
+        ))
+    }
+    /// Session preferences apply to the next open; they never change the current item.
+    pub fn set_preferences(&self, preferences: TrackPreferences) -> bool {
+        let Ok(mut value) = self.snapshot.try_lock() else {
+            return false;
+        };
+        value.preferences = preferences;
+        true
     }
     pub fn seek(&self, seconds: f64) -> bool {
         if !seconds.is_finite() || seconds < 0.0 {
@@ -583,6 +870,12 @@ impl EngineWorker {
             Command::Pause(generation, _) => queue
                 .items
                 .retain(|item| !matches!(item,Command::Pause(other,_) if generation==other)),
+            Command::Track(generation, kind, _) => queue.items.retain(
+                |item| !matches!(item, Command::Track(other, k, _) if generation == other && kind == k),
+            ),
+            Command::SubtitleDelay(generation, _) => queue.items.retain(
+                |item| !matches!(item, Command::SubtitleDelay(other, _) if generation == other),
+            ),
             Command::Settings(_) => queue
                 .items
                 .retain(|item| !matches!(item, Command::Settings(_))),
@@ -612,6 +905,8 @@ impl EngineWorker {
                 value.has_video = false;
                 value.title.clear();
                 value.artist.clear();
+                value.tracks.clear();
+                value.subtitle_delay = 0.0;
             }
         }
         self.stop_playback.store(true, Ordering::Release);
@@ -676,6 +971,97 @@ fn native_path_text(path: &std::path::Path) -> Result<String, String> {
         return Err("This filename contains an unsupported NUL character.".into());
     }
     Ok(value.to_owned())
+}
+
+/// Validate an explicit subtitle path on the worker: an existing, recognized local file.
+fn subtitle_path(path: &std::path::Path) -> Result<String, String> {
+    let path = std::fs::canonicalize(path).map_err(|_| SUBTITLE_FAILED.to_owned())?;
+    if !path.is_file() || !tracks::is_subtitle_path(&path) {
+        return Err("Choose an SRT, ASS/SSA or WebVTT subtitle file.".into());
+    }
+    native_path_text(&path)
+}
+
+/// A discovered same-basename subtitle, attached after its own generation loads.
+struct Sidecar {
+    path: String,
+    /// Display-only file name; identity remains the native path above.
+    title: String,
+    language: Option<String>,
+}
+
+/// Bounded same-directory discovery. Never recursive; unreadable directories find nothing.
+fn sidecars(media: &std::path::Path, explicit: &[String]) -> (Vec<Sidecar>, bool) {
+    let Some(directory) = media.parent() else {
+        return (Vec::new(), false);
+    };
+    let Ok(entries) = std::fs::read_dir(directory) else {
+        return (Vec::new(), false);
+    };
+    let listing = entries
+        .take(tracks::SIDECAR_SCAN_LIMIT + 1)
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()));
+    let found = tracks::discover(media, listing);
+    let sidecars = found
+        .sidecars
+        .iter()
+        .filter(|path| path.is_file())
+        .filter_map(|path| {
+            let native = native_path_text(path).ok()?;
+            (!explicit.contains(&native)).then(|| Sidecar {
+                path: native,
+                title: path
+                    .file_name()
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .unwrap_or_default(),
+                language: tracks::sidecar_language(media, path).flatten(),
+            })
+        })
+        .collect();
+    (sidecars, found.truncated)
+}
+
+/// Read the engine's track list on the worker. Property names are built from bounded indices.
+fn read_tracks(engine: &Backend) -> Vec<Track> {
+    let count = engine
+        .number(c"track-list/count")
+        .map_or(0, |count| (count.max(0.0) as usize).min(tracks::MAX_TRACKS));
+    let property = |index: usize, name: &str| {
+        CString::new(format!("track-list/{index}/{name}")).expect("ASCII property name")
+    };
+    let mut result = Vec::with_capacity(count);
+    for index in 0..count {
+        let Some(kind) = engine
+            .text(&property(index, "type"))
+            .and_then(|kind| TrackKind::parse(&kind))
+        else {
+            continue;
+        };
+        let Some(id) = engine.number(&property(index, "id")) else {
+            continue;
+        };
+        let text = |name| {
+            engine
+                .text(&property(index, name))
+                .filter(|value| !value.is_empty())
+        };
+        result.push(Track {
+            id: id as i64,
+            kind,
+            info: TrackInfo {
+                title: text("title"),
+                language: text("lang"),
+                codec: text("codec"),
+                default: engine.flag(&property(index, "default")),
+                forced: engine.flag(&property(index, "forced")),
+                external: engine.flag(&property(index, "external")),
+            },
+            selected: engine.flag(&property(index, "selected")),
+            ordinal: 0,
+        });
+    }
+    tracks::assign_ordinals(&mut result);
+    result
 }
 
 #[cfg(test)]
@@ -779,6 +1165,134 @@ mod tests {
                 paused: false
             }
         ));
+    }
+
+    fn loaded_with_tracks(worker: &EngineWorker) -> Generation {
+        let mut value = worker.snapshot.lock().unwrap();
+        let generation = value.state.open("video.mkv".into()).unwrap();
+        value.state.apply(
+            generation,
+            PlaybackEvent::Loaded {
+                duration: Some(60.0),
+                seekable: true,
+            },
+        );
+        value.tracks = [
+            (1, TrackKind::Audio),
+            (2, TrackKind::Audio),
+            (5, TrackKind::Subtitle),
+        ]
+        .into_iter()
+        .map(|(id, kind)| Track {
+            id,
+            kind,
+            info: TrackInfo::default(),
+            selected: id == 1,
+            ordinal: 0,
+        })
+        .collect();
+        generation
+    }
+
+    #[test]
+    fn track_selection_requires_an_observed_id_of_the_same_kind() {
+        let worker = isolated_worker();
+        assert!(
+            !worker.select_track(TrackKind::Audio, Some(1)),
+            "nothing loaded"
+        );
+        let generation = loaded_with_tracks(&worker);
+        assert!(
+            !worker.select_track(TrackKind::Audio, Some(5)),
+            "subtitle ID as audio"
+        );
+        assert!(
+            !worker.select_track(TrackKind::Subtitle, Some(2)),
+            "audio ID as subtitle"
+        );
+        assert!(
+            !worker.select_track(TrackKind::Audio, None),
+            "audio cannot be turned off"
+        );
+        assert!(!worker.select_track(TrackKind::Video, Some(1)));
+        assert!(
+            !worker.select_track(TrackKind::Subtitle, Some(99)),
+            "unknown ID"
+        );
+        assert!(worker.commands.lock().unwrap().items.is_empty());
+        assert!(worker.select_track(TrackKind::Audio, Some(2)));
+        assert!(worker.select_track(TrackKind::Audio, Some(1)));
+        assert!(worker.select_track(TrackKind::Subtitle, Some(5)));
+        assert!(worker.select_track(TrackKind::Subtitle, None));
+        let queue = worker.commands.lock().unwrap();
+        assert_eq!(queue.items.len(), 2, "latest choice per kind is kept");
+        assert!(matches!(
+            queue.items.front(),
+            Some(Command::Track(g, TrackKind::Audio, Some(1))) if *g == generation
+        ));
+        assert!(matches!(
+            queue.items.back(),
+            Some(Command::Track(_, TrackKind::Subtitle, None))
+        ));
+    }
+
+    #[test]
+    fn subtitle_delay_coalesces_clamps_and_resets_on_open_and_stop() {
+        let worker = isolated_worker();
+        assert!(!worker.set_subtitle_delay(0.5), "nothing loaded");
+        loaded_with_tracks(&worker);
+        for step in 1..=1000 {
+            assert!(worker.set_subtitle_delay(step as f64 * 0.1));
+        }
+        assert!(!worker.set_subtitle_delay(f64::NAN));
+        {
+            let queue = worker.commands.lock().unwrap();
+            assert_eq!(queue.items.len(), 1);
+            assert!(
+                matches!(queue.items.front(), Some(Command::SubtitleDelay(_, value)) if *value == 60.0)
+            );
+        }
+        worker.snapshot.lock().unwrap().subtitle_delay = 3.0;
+        assert!(worker.open("next.mkv".into(), false));
+        let value = worker.snapshot().unwrap();
+        assert_eq!(value.subtitle_delay, 0.0);
+        assert!(
+            value.tracks.is_empty(),
+            "tracks never carry over to another item"
+        );
+        worker.stop();
+        assert!(worker.snapshot().unwrap().tracks.is_empty());
+    }
+
+    #[test]
+    fn subtitles_attach_only_to_a_loaded_item_and_preferences_persist_for_the_session() {
+        let worker = isolated_worker();
+        assert!(!worker.add_subtitle("movie.srt".into()));
+        let generation = loaded_with_tracks(&worker);
+        assert!(worker.add_subtitle("movie.srt".into()));
+        let preferences = TrackPreferences {
+            audio_languages: vec!["ja".into()],
+            subtitle_languages: vec!["en".into()],
+            subtitle_mode: SubtitleMode::Always,
+        };
+        assert!(worker.set_preferences(preferences.clone()));
+        assert!(worker.open_with_subtitles("next.mkv".into(), false, vec!["next.srt".into()]));
+        let queue = worker.commands.lock().unwrap();
+        assert!(
+            queue
+                .items
+                .iter()
+                .any(|command| matches!(command, Command::AddSubtitle(g, _) if *g == generation)),
+            "stale generation is rejected later by the worker, not attached to the new item"
+        );
+        assert!(queue.items.iter().any(|command| matches!(
+            command,
+            Command::Open { subtitles, .. } if subtitles == &[PathBuf::from("next.srt")]
+        )));
+        drop(queue);
+        assert_eq!(worker.snapshot().unwrap().preferences, preferences);
+        worker.stop();
+        assert_eq!(worker.snapshot().unwrap().preferences, preferences);
     }
 
     #[test]

@@ -5,6 +5,7 @@ use media_player::{
     controller::Phase,
     engine::{EngineStatus, EngineWorker, GlResolver, PlaybackSnapshot, VideoSurface},
     platform::AppPaths,
+    tracks::TrackPreferences,
 };
 use std::{
     path::PathBuf,
@@ -57,6 +58,14 @@ pub struct FoundationApp {
     probe: Option<InterfaceProbe>,
     minimized: bool,
     restored: bool,
+    /// Informational message and when it appeared; it expires after a few seconds.
+    notice: Option<(String, Instant)>,
+    /// Accumulated delay request for the current item before the engine confirms it.
+    requested_delay: Option<(media_player::controller::Generation, f64)>,
+    preferences: TrackPreferences,
+    audio_languages: String,
+    subtitle_languages: String,
+    preference_error: Option<String>,
 }
 impl FoundationApp {
     #[allow(clippy::too_many_arguments)]
@@ -125,10 +134,20 @@ impl FoundationApp {
             probe,
             minimized: false,
             restored: false,
+            notice: None,
+            requested_delay: None,
+            preferences: TrackPreferences::default(),
+            audio_languages: String::new(),
+            subtitle_languages: String::new(),
+            preference_error: None,
         })
     }
     fn open(&mut self, path: PathBuf) {
+        self.open_with(path, Vec::new());
+    }
+    fn open_with(&mut self, path: PathBuf, subtitles: Vec<PathBuf>) {
         self.warning = None;
+        self.requested_delay = None;
         self.keyboard_seek = None;
         self.seek_preview = None;
         self.requested_pause = None;
@@ -138,7 +157,7 @@ impl FoundationApp {
             return;
         }
         if let Some(worker) = &self.worker {
-            if worker.open(path, self.software) {
+            if worker.open_with_subtitles(path, self.software, subtitles) {
                 if self.verify.is_some() {
                     self.opened_seconds
                         .push(self.started.elapsed().as_secs_f64());
@@ -286,6 +305,7 @@ impl eframe::App for FoundationApp {
                         self.initializing = false;
                     }
                     EngineStatus::Failure(error) => self.warning = Some(error),
+                    EngineStatus::Notice(text) => self.notice = Some((text, Instant::now())),
                     EngineStatus::Stopped => self.status = "Playback components stopped.".into(),
                 }
             }
@@ -324,9 +344,13 @@ impl eframe::App for FoundationApp {
         if let Some(picker) = &self.picker {
             match picker.try_recv() {
                 Ok(result) => {
+                    let kind = picker.kind();
                     self.picker = None;
                     ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
                     match result {
+                        Ok(Some(path)) if kind == media_player::engine::PickerKind::Subtitle => {
+                            self.actions.push(Action::AddSubtitle(path))
+                        }
                         Ok(Some(path)) => self.actions.push(Action::Open(path)),
                         Ok(None) => {}
                         Err(error) => self.warning = Some(error),
@@ -347,6 +371,20 @@ impl eframe::App for FoundationApp {
             generation != self.snapshot.state.generation || paused == self.snapshot.state.paused
         }) {
             self.requested_pause = None;
+        }
+        if self.requested_delay.is_some_and(|(generation, delay)| {
+            generation != self.snapshot.state.generation
+                || (delay - self.snapshot.subtitle_delay).abs() < 0.05
+        }) {
+            self.requested_delay = None;
+        }
+        if let Some((_, shown)) = &self.notice {
+            let remaining = Duration::from_secs(3).saturating_sub(shown.elapsed());
+            if remaining.is_zero() {
+                self.notice = None;
+            } else {
+                ctx.request_repaint_after(remaining);
+            }
         }
         let title = self
             .snapshot

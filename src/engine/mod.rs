@@ -3,7 +3,7 @@ mod ffi;
 mod runtime;
 mod worker;
 
-pub use ffi::dialog::MediaPicker;
+pub use ffi::dialog::{MediaPicker, PickerKind};
 pub use ffi::playback::{GlResolver, VideoSurface};
 pub use runtime::{RuntimeManifest, VerifiedRuntime, verify_runtime};
 pub use worker::{EngineStatus, EngineWorker, PlaybackSnapshot};

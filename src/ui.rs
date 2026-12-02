@@ -1,4 +1,5 @@
 use eframe::egui::{self, Color32, Pos2, Stroke, Vec2};
+use media_player::tracks::TrackKind;
 use std::path::PathBuf;
 
 pub const BACKGROUND: Color32 = Color32::from_rgb(17, 19, 24);
@@ -21,6 +22,14 @@ pub enum Panel {
 pub enum Action {
     OpenDialog,
     Open(PathBuf),
+    /// Open one media file and attach explicit subtitles after it loads.
+    OpenWithSubtitles(PathBuf, Vec<PathBuf>),
+    SubtitleDialog,
+    AddSubtitle(PathBuf),
+    SelectTrack(TrackKind, Option<i64>),
+    /// Relative subtitle delay change in seconds.
+    SubtitleDelay(f64),
+    ResetSubtitleDelay,
     TogglePlay,
     Stop,
     Seek(f64),

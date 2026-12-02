@@ -9,14 +9,25 @@ use std::thread::{self, JoinHandle};
 
 type Selection = Result<Option<PathBuf>, String>;
 
+/// Which file types the picker offers. Both return one local path.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PickerKind {
+    Media,
+    Subtitle,
+}
+
 /// One owned dialog thread. Closing the application cancels its dialog and joins this owner.
 pub struct MediaPicker {
+    kind: PickerKind,
     receiver: Receiver<Selection>,
     thread: Option<JoinHandle<()>>,
     native_thread: Arc<AtomicU32>,
 }
 impl MediaPicker {
-    pub fn start(notify: impl FnOnce() + Send + 'static) -> std::io::Result<Self> {
+    pub fn start(
+        kind: PickerKind,
+        notify: impl FnOnce() + Send + 'static,
+    ) -> std::io::Result<Self> {
         let (sender, receiver) = mpsc::sync_channel(1);
         let native_thread = Arc::new(AtomicU32::new(0));
         let id = native_thread.clone();
@@ -31,14 +42,18 @@ impl MediaPicker {
                 );
                 #[cfg(not(windows))]
                 let _ = id;
-                let _ = sender.send(choose_media());
+                let _ = sender.send(choose(kind));
                 notify();
             })?;
         Ok(Self {
+            kind,
             receiver,
             thread: Some(thread),
             native_thread,
         })
+    }
+    pub fn kind(&self) -> PickerKind {
+        self.kind
     }
     pub fn try_recv(&self) -> Result<Selection, TryRecvError> {
         self.receiver.try_recv()
@@ -84,14 +99,24 @@ fn cancel_dialog(thread_id: u32) {
 fn cancel_dialog(_: u32) {}
 
 #[cfg(windows)]
-pub fn choose_media() -> Result<Option<PathBuf>, String> {
+pub fn choose(kind: PickerKind) -> Result<Option<PathBuf>, String> {
     use std::{
         ffi::OsString,
         os::windows::ffi::{OsStrExt, OsStringExt},
     };
     use windows_sys::Win32::UI::Controls::Dialogs::*;
-    let filter: Vec<u16> = "Audio and video\0*.mp4;*.mkv;*.webm;*.avi;*.mov;*.m4v;*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac\0All files\0*.*\0\0".encode_utf16().collect();
-    let title: Vec<u16> = "Open audio or video\0".encode_utf16().collect();
+    let (filter, title) = match kind {
+        PickerKind::Media => (
+            "Audio and video\0*.mp4;*.mkv;*.webm;*.avi;*.mov;*.m4v;*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac\0All files\0*.*\0\0",
+            "Open audio or video\0",
+        ),
+        PickerKind::Subtitle => (
+            "Subtitles\0*.srt;*.ass;*.ssa;*.vtt\0All files\0*.*\0\0",
+            "Load subtitle file\0",
+        ),
+    };
+    let filter: Vec<u16> = filter.encode_utf16().collect();
+    let title: Vec<u16> = title.encode_utf16().collect();
     let initial_directory: Vec<u16> = std::env::current_dir()
         .ok()
         .map(|path| path.as_os_str().encode_wide().chain(Some(0)).collect())
@@ -135,6 +160,6 @@ pub fn choose_media() -> Result<Option<PathBuf>, String> {
 }
 
 #[cfg(not(windows))]
-pub fn choose_media() -> Result<Option<PathBuf>, String> {
+pub fn choose(_: PickerKind) -> Result<Option<PathBuf>, String> {
     Err("The native file picker is currently available on Windows. Use Open path instead.".into())
 }
