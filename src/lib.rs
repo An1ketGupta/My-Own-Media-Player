@@ -7,6 +7,7 @@ pub mod interaction;
 // All native loading, pointers and unsafe operations are confined to this adapter.
 #[allow(unsafe_code)]
 pub mod engine;
+pub mod persistence;
 pub mod platform;
 pub mod playlist;
 pub mod preferences;
