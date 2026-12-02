@@ -16,6 +16,7 @@ from pathlib import Path
 import platform
 import statistics
 import subprocess
+import threading
 import time
 import uuid
 
@@ -64,6 +65,22 @@ class Sampler:
         kernel32.CloseHandle(self.handle)
 
 
+def gpu_memory(pid):
+    """Sum per-process dedicated and shared GPU memory across adapters (bytes), or None."""
+    command = ("$s=(Get-Counter '\\GPU Process Memory(pid_%d_*)\\Dedicated Usage','\\GPU Process Memory(pid_%d_*)"
+               "\\Shared Usage' -ErrorAction SilentlyContinue).CounterSamples;"
+               "$d=($s|?{$_.Path -like '*dedicated usage'}|Measure-Object CookedValue -Sum).Sum;"
+               "$h=($s|?{$_.Path -like '*shared usage'}|Measure-Object CookedValue -Sum).Sum;"
+               "Write-Output \"$d $h\"") % (pid, pid)
+    result = subprocess.run(['powershell', '-NoProfile', '-NonInteractive', '-Command', command],
+                            capture_output=True, text=True, timeout=60, creationflags=subprocess.CREATE_NO_WINDOW)
+    parts = result.stdout.split()
+    try:
+        return {'dedicated': float(parts[0] or 0), 'shared': float(parts[1] or 0)}
+    except (IndexError, ValueError):
+        return None
+
+
 def sha256(path):
     digest = hashlib.sha256()
     with open(path, 'rb') as handle:
@@ -91,7 +108,7 @@ class Runner:
         self.output = output
         self.count = 0
 
-    def session(self, name, steps, data=None, sample_every=None, extra=()):
+    def session(self, name, steps, data=None, sample_every=None, extra=(), gpu_at=None):
         """Run one probe session; return (report, samples, timing dict)."""
         self.count += 1
         directory = self.output / 'sessions' / f'{self.count:03d}-{name}'
@@ -109,6 +126,7 @@ class Runner:
         started = time.perf_counter()
         deadline = steps[-1]['at'] + 60
         due = 0.0
+        gpu, reader = {}, None
         try:
             # Poll exit every 20 ms so close-to-exit timing is not limited by the sample interval.
             while process.poll() is None and time.perf_counter() - started < deadline:
@@ -118,6 +136,9 @@ class Runner:
                     sample['seconds'] = now
                     samples.append(sample)
                     due += sample_every
+                if gpu_at is not None and reader is None and now >= gpu_at:
+                    reader = threading.Thread(target=lambda: gpu.update(value=gpu_memory(process.pid)))
+                    reader.start()
                 time.sleep(0.02)
             exited_ms = time.time() * 1000
             code = process.wait(timeout=30)
@@ -125,13 +146,15 @@ class Runner:
             sampler.close()
             if process.poll() is None:
                 process.kill()
+            if reader:
+                reader.join(timeout=90)
         if code != 0:
             detail = (directory / 'stderr.txt').read_text(encoding='utf-8', errors='replace').strip()
             raise SessionFailed(f'{name}: exit {code}: {detail.splitlines()[0] if detail else "no output"}')
         report = json.loads((directory / 'probe' / 'report.json').read_text(encoding='utf-8'))
         assert report['completed_steps'] == report['expected_steps'], f'{name}: probe incomplete'
         (directory / 'samples.json').write_text(json.dumps(samples), encoding='utf-8')
-        return report, samples, {'launched_ms': launched_ms, 'exited_ms': exited_ms}
+        return report, samples, {'launched_ms': launched_ms, 'exited_ms': exited_ms, 'gpu': gpu.get('value')}
 
 
 def fixtures(directory, ffmpeg):
@@ -224,8 +247,12 @@ def resources(runner, video, runs, idle_seconds, playback_seconds, warmup):
         steps = [dict(at=2.0, action='open', path=str(video)), dict(at=2 + warmup, action='record', name='warm')]
         steps += [dict(at=2 + warmup + t, action='record', name=f'play-{t}') for t in range(60, playback_seconds + 1, 60)]
         steps.append(dict(at=end + 0.3, action='close'))
-        report, samples, _ = runner.session(f'playback-{index + 1}', steps, sample_every=1.0)
+        report, samples, times = runner.session(f'playback-{index + 1}', steps, sample_every=1.0,
+                                                gpu_at=2 + warmup + playback_seconds / 2)
         row = summarize(samples, 2 + warmup)
+        if times['gpu']:
+            row['gpu_dedicated_mib_mid'] = times['gpu']['dedicated'] / MIB
+            row['gpu_shared_mib_mid'] = times['gpu']['shared'] / MIB
         warm, last = report['records'][0], report['records'][-1]
         row.update({'decoder': last['decoder'], 'phase': last['phase'], 'position': last['position'],
                     'frame_counters_warm': warm['frame_counters'], 'frame_counters_end': last['frame_counters'],
@@ -257,7 +284,7 @@ def large_queue(runner, video, entries):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/media-player.exe')
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/hushframe.exe')
     parser.add_argument('--output-dir', type=Path)
     parser.add_argument('--ffmpeg', default='ffmpeg')
     parser.add_argument('--runs', type=int, default=20)

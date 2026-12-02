@@ -52,6 +52,11 @@ pub struct PlaybackSnapshot {
     /// Per-file engine counters for video: frames dropped at output, frames dropped by the
     /// decoder, and frames shown late. `None` until sampled (or without video).
     pub frame_counters: Option<FrameCounters>,
+    /// Engine-reported audio/video difference in seconds (`avsync`). Diagnostic only: it is the
+    /// engine's own estimate, not an observed on-screen/loudspeaker offset.
+    pub av_offset: Option<f64>,
+    /// Engine description of the active video codec, for verification records.
+    pub video_codec: String,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -690,6 +695,8 @@ impl EngineWorker {
                                 decoder_dropped: counter(c"decoder-frame-drop-count"),
                                 delayed: counter(c"vo-delayed-frame-count"),
                             });
+                            let av_offset = has_video.then(|| engine.number(c"avsync")).flatten();
+                            let video_codec = engine.text(c"video-codec").unwrap_or_default();
                             let count = engine.number(c"track-list/count").map_or(0, |count| {
                                 (count.max(0.0) as usize).min(tracks::MAX_TRACKS)
                             });
@@ -712,6 +719,8 @@ impl EngineWorker {
                                 value.confirmed_transport = confirmed_transport;
                                 value.subtitle_delay = tracks::clamp_delay(delay);
                                 value.frame_counters = frame_counters;
+                                value.av_offset = av_offset;
+                                value.video_codec = video_codec;
                                 refresh |= value.tracks.len() != count;
                             }
                             notify();
@@ -859,6 +868,7 @@ impl EngineWorker {
         value.subtitle_delay = 0.0;
         value.resumed = None;
         value.frame_counters = None;
+        value.av_offset = None;
         queue.items.push_back(Command::Open {
             generation,
             path,
@@ -1008,6 +1018,7 @@ impl EngineWorker {
                 value.subtitle_delay = 0.0;
                 value.resumed = None;
                 value.frame_counters = None;
+                value.av_offset = None;
             }
         }
         self.stop_playback.store(true, Ordering::Release);
