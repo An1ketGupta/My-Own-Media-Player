@@ -2,7 +2,7 @@
 
 ## Scope and present state
 
-This repository implements a Windows-first, open-source media player. M0 and M1 are verified locally: locked builds, native setup, local video/audio, OpenGL composition, software/Auto decoding, transport, replacement and shutdown checks passed. See [M0 evidence](verification/m0/README.md) and [M1 evidence](verification/m1/README.md). M2 core interface is implemented, with local automated evidence in [M2 verification](verification/m2/README.md); physical input, screen-reader and cross-monitor DPI acceptance remain pending. Tracks (M3), queue/persistence (M4) and release gates remain outstanding. Keep authored code distinct from verified product behavior.
+This repository implements a Windows-first, open-source media player. M0 and M1 are verified locally: locked builds, native setup, local video/audio, OpenGL composition, software/Auto decoding, transport, replacement and shutdown checks passed. See [M0 evidence](verification/m0/README.md) and [M1 evidence](verification/m1/README.md). M2 core interface is implemented, with local automated evidence in [M2 verification](verification/m2/README.md); physical input, screen-reader and cross-monitor DPI acceptance remain pending. M3 tracks/subtitles are implemented with local evidence in [M3 verification](verification/m3/README.md); PGS, attached-font and audible-track checks remain pending. Queue/persistence (M4) and release gates remain outstanding. Keep authored code distinct from verified product behavior.
 
 Read [product](docs/product.md), [architecture](docs/architecture.md), and the relevant behavior document before making an implementation change. Read [design](docs/design.md) for UI work and [playback](docs/playback.md) for player behavior.
 

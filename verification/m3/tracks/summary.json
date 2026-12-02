@@ -1,0 +1,1725 @@
+{
+  "binary_sha256": "ecd170b6a932ab75170206a72a5cee3e15ea7d23f7e3dfdd1b9614c3e82f59d0",
+  "fixtures": {
+    "tracks test.mkv": "35fdba870612935e2f2a5f5d155d9aec329c9f74df0072f348a10de8bdc2a653",
+    "subtitle test.mp4": "3aa01ab21859f86fd1d885434442beecf6d68f38c5eda6d6a3b60cab9d6092f5",
+    "subtitle test.srt": "846a5c4cf3f2eb2fa4ca3750f641fd0556fff60059fd46f3126dd467a2e75442",
+    "subtitle test.en.vtt": "32378458723dcdbbd10d2218df26d86d60f0634bd4586509c7696cf59b85ef40",
+    "other.srt": "3dd085c9ecfd19c6c159b6f9f89a4350fef8574872b68bd7abc254a7c30f9f0a",
+    "styled.ass": "f16b477c84b73e1c95a78ed20e2bdb3eedff45d138ffb47660388e34366ed49c",
+    "unicode ü 字幕.vtt": "6be821d8e8f3213643227f5f0accb7f36f9c5f212bc527ea4efc6b6983af923c",
+    "garbage.ass": "10fc3c51a152e90e5b90319b601d92ccf37290ef53c35ff92507687d8a911a08",
+    "bitmap.idx": "ecb31190f06cff5a93475c4563ee0843bd45d9b90cc1a54020106edafa513aef",
+    "bitmap.sub": "91eec0bbe025cf06ac1adf25cd9846b11da20bcc79b8aa23648793845ddb22fb",
+    "eng.srt": "3698e07ebeeb341044b18a762d92fa1ee602ec7acb5914aa218b940fb49e9d95",
+    "fre.ass": "24bbf987c164be67ddf9ffa1d36958983d76af330d05c9c6595d7fb0c379bb0c"
+  },
+  "sessions": {
+    "embedded": {
+      "records": [
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "loaded",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 3.44,
+          "preference_error": null,
+          "seconds": 7.0114953,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Main — English, AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 2,
+              "kind": "Audio",
+              "label": "Commentary — Japanese, AAC",
+              "selected": false
+            },
+            {
+              "codec": "subrip",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Subtitle 1 — English, SRT",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": false,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "Styled — French, ASS, Default",
+              "selected": true
+            },
+            {
+              "codec": "dvd_subtitle",
+              "external": false,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "Subtitle 3 — German, DVD image",
+              "selected": false
+            }
+          ],
+          "ui_frames": 51,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:sub-off",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "off",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 7.52,
+          "preference_error": null,
+          "seconds": 11.2027251,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Main — English, AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 2,
+              "kind": "Audio",
+              "label": "Commentary — Japanese, AAC",
+              "selected": false
+            },
+            {
+              "codec": "subrip",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Subtitle 1 — English, SRT",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": false,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "Styled — French, ASS, Default",
+              "selected": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "external": false,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "Subtitle 3 — German, DVD image",
+              "selected": false
+            }
+          ],
+          "ui_frames": 57,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "audio-2",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 8.959999999999999,
+          "preference_error": null,
+          "seconds": 12.5019753,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Main — English, AAC, Default",
+              "selected": false
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 2,
+              "kind": "Audio",
+              "label": "Commentary — Japanese, AAC",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Subtitle 1 — English, SRT",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": false,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "Styled — French, ASS, Default",
+              "selected": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "external": false,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "Subtitle 3 — German, DVD image",
+              "selected": false
+            }
+          ],
+          "ui_frames": 90,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:sub-text",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "text",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 13.04,
+          "preference_error": null,
+          "seconds": 16.7056083,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Main — English, AAC, Default",
+              "selected": false
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 2,
+              "kind": "Audio",
+              "label": "Commentary — Japanese, AAC",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Subtitle 1 — English, SRT",
+              "selected": true
+            },
+            {
+              "codec": "ass",
+              "external": false,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "Styled — French, ASS, Default",
+              "selected": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "external": false,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "Subtitle 3 — German, DVD image",
+              "selected": false
+            }
+          ],
+          "ui_frames": 195,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:sub-bitmap",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "bitmap",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 17.68,
+          "preference_error": null,
+          "seconds": 21.226043400000002,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Main — English, AAC, Default",
+              "selected": false
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 2,
+              "kind": "Audio",
+              "label": "Commentary — Japanese, AAC",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Subtitle 1 — English, SRT",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": false,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "Styled — French, ASS, Default",
+              "selected": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "external": false,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "Subtitle 3 — German, DVD image",
+              "selected": true
+            }
+          ],
+          "ui_frames": 308,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:sub-styled",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "styled",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 22.279999999999998,
+          "preference_error": null,
+          "seconds": 25.707115,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Main — English, AAC, Default",
+              "selected": false
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 2,
+              "kind": "Audio",
+              "label": "Commentary — Japanese, AAC",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Subtitle 1 — English, SRT",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": false,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "Styled — French, ASS, Default",
+              "selected": true
+            },
+            {
+              "codec": "dvd_subtitle",
+              "external": false,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "Subtitle 3 — German, DVD image",
+              "selected": false
+            }
+          ],
+          "ui_frames": 420,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "invalid",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 23.56,
+          "preference_error": null,
+          "seconds": 27.025938,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Main — English, AAC, Default",
+              "selected": false
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 2,
+              "kind": "Audio",
+              "label": "Commentary — Japanese, AAC",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Subtitle 1 — English, SRT",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": false,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "Styled — French, ASS, Default",
+              "selected": true
+            },
+            {
+              "codec": "dvd_subtitle",
+              "external": false,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "Subtitle 3 — German, DVD image",
+              "selected": false
+            }
+          ],
+          "ui_frames": 453,
+          "video": true,
+          "volume": 70.0,
+          "warning": "That track is no longer available."
+        }
+      ],
+      "bright_pixels": {
+        "sub-off": 0,
+        "sub-text": 2885,
+        "sub-bitmap": 32805,
+        "sub-styled": 10321
+      }
+    },
+    "external": {
+      "records": [
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "sidecars",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 3.36,
+          "preference_error": null,
+          "seconds": 7.015738,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 — Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 — AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": true,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "subtitle test.srt — SRT, External",
+              "selected": true
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "subtitle test.en.vtt — English, WebVTT, External",
+              "selected": false
+            }
+          ],
+          "ui_frames": 119,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:before-cue",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:delay-earlier",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "delay",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 7.48,
+          "preference_error": null,
+          "seconds": 11.0162141,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": -8.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 — Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 — AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": true,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "subtitle test.srt — SRT, External",
+              "selected": true
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "subtitle test.en.vtt — English, WebVTT, External",
+              "selected": false
+            }
+          ],
+          "ui_frames": 229,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "delay-key",
+          "notice": "Subtitle delay -7.9 s",
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 8.48,
+          "preference_error": null,
+          "seconds": 12.0161879,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": -7.9,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 — Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 — AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": true,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "subtitle test.srt — SRT, External",
+              "selected": true
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "subtitle test.en.vtt — English, WebVTT, External",
+              "selected": false
+            }
+          ],
+          "ui_frames": 255,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "delay-reset",
+          "notice": "Subtitle delay 0.0 s",
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 9.28,
+          "preference_error": null,
+          "seconds": 13.0166858,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 — Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 — AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": true,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "subtitle test.srt — SRT, External",
+              "selected": true
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "subtitle test.en.vtt — English, WebVTT, External",
+              "selected": false
+            }
+          ],
+          "ui_frames": 280,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:explicit-ass",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "explicit",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 14.16,
+          "preference_error": null,
+          "seconds": 17.7005775,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 — Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 — AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": true,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "subtitle test.srt — SRT, External",
+              "selected": false
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "subtitle test.en.vtt — English, WebVTT, External",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": true,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "styled.ass — ASS, External",
+              "selected": true
+            }
+          ],
+          "ui_frames": 422,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:unicode-vtt",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "unicode",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 18.52,
+          "preference_error": null,
+          "seconds": 22.2167971,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 — Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 — AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": true,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "subtitle test.srt — SRT, External",
+              "selected": false
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "subtitle test.en.vtt — English, WebVTT, External",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": true,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "styled.ass — ASS, External",
+              "selected": false
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 4,
+              "kind": "Subtitle",
+              "label": "unicode ü 字幕.vtt — WebVTT, External",
+              "selected": true
+            }
+          ],
+          "ui_frames": 539,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "missing",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 19.28,
+          "preference_error": null,
+          "seconds": 23.0168582,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 — Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 — AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": true,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "subtitle test.srt — SRT, External",
+              "selected": false
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "subtitle test.en.vtt — English, WebVTT, External",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": true,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "styled.ass — ASS, External",
+              "selected": false
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 4,
+              "kind": "Subtitle",
+              "label": "unicode ü 字幕.vtt — WebVTT, External",
+              "selected": true
+            }
+          ],
+          "ui_frames": 562,
+          "video": true,
+          "volume": 70.0,
+          "warning": "This subtitle file could not be loaded. Check that it is a readable SRT, ASS/SSA or WebVTT file."
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "garbage",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 21.32,
+          "preference_error": null,
+          "seconds": 25.0157722,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 — Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 — AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": true,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "subtitle test.srt — SRT, External",
+              "selected": false
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "subtitle test.en.vtt — English, WebVTT, External",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": true,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "styled.ass — ASS, External",
+              "selected": false
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 4,
+              "kind": "Subtitle",
+              "label": "unicode ü 字幕.vtt — WebVTT, External",
+              "selected": true
+            }
+          ],
+          "ui_frames": 616,
+          "video": true,
+          "volume": 70.0,
+          "warning": "This subtitle file could not be loaded. Check that it is a readable SRT, ASS/SSA or WebVTT file."
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "delay-before-replace",
+          "notice": "Subtitle delay +1.0 s",
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 22.36,
+          "preference_error": null,
+          "seconds": 26.0165235,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 1.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 — Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 — AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": true,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "subtitle test.srt — SRT, External",
+              "selected": false
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "subtitle test.en.vtt — English, WebVTT, External",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": true,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "styled.ass — ASS, External",
+              "selected": false
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 4,
+              "kind": "Subtitle",
+              "label": "unicode ü 字幕.vtt — WebVTT, External",
+              "selected": true
+            }
+          ],
+          "ui_frames": 643,
+          "video": true,
+          "volume": 70.0,
+          "warning": "This subtitle file could not be loaded. Check that it is a readable SRT, ASS/SSA or WebVTT file."
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "replaced",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 3.5999999999999996,
+          "preference_error": null,
+          "seconds": 30.0304462,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Main — English, AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 2,
+              "kind": "Audio",
+              "label": "Commentary — Japanese, AAC",
+              "selected": false
+            },
+            {
+              "codec": "subrip",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Subtitle 1 — English, SRT",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": false,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "Styled — French, ASS, Default",
+              "selected": true
+            },
+            {
+              "codec": "dvd_subtitle",
+              "external": false,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "Subtitle 3 — German, DVD image",
+              "selected": false
+            }
+          ],
+          "ui_frames": 746,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "superseded",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 4.28,
+          "preference_error": null,
+          "seconds": 35.0179359,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Main — English, AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 2,
+              "kind": "Audio",
+              "label": "Commentary — Japanese, AAC",
+              "selected": false
+            },
+            {
+              "codec": "subrip",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Subtitle 1 — English, SRT",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": false,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "Styled — French, ASS, Default",
+              "selected": true
+            },
+            {
+              "codec": "dvd_subtitle",
+              "external": false,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "Subtitle 3 — German, DVD image",
+              "selected": false
+            }
+          ],
+          "ui_frames": 788,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "dropped-pair",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 3.72,
+          "preference_error": null,
+          "seconds": 40.0756622,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1 — Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 — AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": true,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "subtitle test.srt — SRT, External",
+              "selected": false
+            },
+            {
+              "codec": "webvtt",
+              "external": true,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "subtitle test.en.vtt — English, WebVTT, External",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": true,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "styled.ass — ASS, External",
+              "selected": true
+            }
+          ],
+          "ui_frames": 788,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        }
+      ],
+      "bright_pixels": {
+        "before-cue": 0,
+        "delay-earlier": 1997,
+        "explicit-ass": 9047,
+        "unicode-vtt": 1883
+      }
+    },
+    "menus": {
+      "records": [
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:subtitles-menu",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:tracks-menu",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "clicked",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Ready",
+          "position": 3.76,
+          "preference_error": null,
+          "seconds": 13.5006192,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Main — English, AAC, Default",
+              "selected": false
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 2,
+              "kind": "Audio",
+              "label": "Commentary — Japanese, AAC",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Subtitle 1 — English, SRT",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": false,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "Styled — French, ASS, Default",
+              "selected": true
+            },
+            {
+              "codec": "dvd_subtitle",
+              "external": false,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "Subtitle 3 — German, DVD image",
+              "selected": false
+            }
+          ],
+          "ui_frames": 229,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        }
+      ],
+      "bright_pixels": {
+        "subtitles-menu": 11191,
+        "tracks-menu": 10001
+      }
+    },
+    "preferences": {
+      "records": [
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "empty-subtitle",
+          "notice": null,
+          "path_open": false,
+          "paused": true,
+          "phase": "Empty",
+          "position": null,
+          "preference_error": null,
+          "seconds": 2.8008801,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [],
+          "ui_frames": 12,
+          "video": false,
+          "volume": 70.0,
+          "warning": "Open a video first, then load subtitles."
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "off",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 3.32,
+          "preference_error": null,
+          "seconds": 7.0118082,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Main — English, AAC, Default",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 2,
+              "kind": "Audio",
+              "label": "Commentary — Japanese, AAC",
+              "selected": false
+            },
+            {
+              "codec": "subrip",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Subtitle 1 — English, SRT",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": false,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "Styled — French, ASS, Default",
+              "selected": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "external": false,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "Subtitle 3 — German, DVD image",
+              "selected": false
+            }
+          ],
+          "ui_frames": 106,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "always",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 3.28,
+          "preference_error": null,
+          "seconds": 11.0270512,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Main — English, AAC, Default",
+              "selected": false
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 2,
+              "kind": "Audio",
+              "label": "Commentary — Japanese, AAC",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Subtitle 1 — English, SRT",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": false,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "Styled — French, ASS, Default",
+              "selected": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "external": false,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "Subtitle 3 — German, DVD image",
+              "selected": true
+            }
+          ],
+          "ui_frames": 168,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "error": null,
+          "fullscreen": false,
+          "muted": false,
+          "name": "invalid-language",
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "position": 3.6799999999999997,
+          "preference_error": "Use language codes such as en, eng or pt-BR. “xx1” is not recognized.",
+          "seconds": 11.4713566,
+          "settings_open": false,
+          "speed": 1.0,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Main — English, AAC, Default",
+              "selected": false
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 2,
+              "kind": "Audio",
+              "label": "Commentary — Japanese, AAC",
+              "selected": true
+            },
+            {
+              "codec": "subrip",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Subtitle 1 — English, SRT",
+              "selected": false
+            },
+            {
+              "codec": "ass",
+              "external": false,
+              "id": 2,
+              "kind": "Subtitle",
+              "label": "Styled — French, ASS, Default",
+              "selected": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "external": false,
+              "id": 3,
+              "kind": "Subtitle",
+              "label": "Subtitle 3 — German, DVD image",
+              "selected": true
+            }
+          ],
+          "ui_frames": 168,
+          "video": true,
+          "volume": 70.0,
+          "warning": null
+        }
+      ],
+      "bright_pixels": {}
+    }
+  },
+  "status": "passed",
+  "limits": "Generated synthetic fixtures; app framebuffer captures and confirmed engine properties. Audible track difference, PGS, attached fonts and complex-script shaping quality are not judged automatically."
+}

@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Status as of 2026-12-02: M0 and M1 complete locally. See [M0 evidence](../verification/m0/README.md), [M1 evidence](../verification/m1/README.md) and the [initial baseline](../benchmarks/results/2026-12-02-m1/README.md). Milestones are ordered by dependencies, not calendar promises.
+Status as of 2026-12-02: M0 and M1 complete locally; M2 and M3 implemented with local automated evidence ([M2](../verification/m2/README.md), [M3](../verification/m3/README.md)). See [M0 evidence](../verification/m0/README.md), [M1 evidence](../verification/m1/README.md) and the [initial baseline](../benchmarks/results/2026-12-02-m1/README.md). Milestones are ordered by dependencies, not calendar promises.
 
 ## Milestones
 
@@ -9,7 +9,7 @@ Status as of 2026-12-02: M0 and M1 complete locally. See [M0 evidence](../verifi
 | M0: Reproducible foundation | Cargo project, pinned Rust/dependencies, libmpv acquisition and adapter decision, local diagnostics | Fresh Windows checkout builds a window, native runtime initialization succeeds/fails cleanly, exact versions and commands recorded | Complete locally: locked build/checks, native success/failure and desktop setup/error/retry/close verified |
 | M1: Playback/render proof | One local video and audio file, shared OpenGL render path, event model, safe shutdown | Software decode and Auto evaluated; first frame, resize, pause, seek, close/reopen and actual sound verified; initial performance baseline recorded | Complete locally: real synthetic video/audio, software/Auto, render capture, transport/replacement/recovery, close stress and initial resource/timing samples; picture/sound confirmed |
 | M2: Core product interface | Design tokens, empty/player/audio/error screens, transport, shortcuts, fullscreen, focus | P01/P02/P07 journeys work; DPI and input checks pass; no polling loop while idle | Implemented; native transport/interface captures and idle checks pass locally; physical keyboard, screen-reader and cross-monitor DPI gate pending |
-| M3: Tracks and compatibility | Audio/subtitle menus, external subtitles, timing, fixture matrix | P03/P04 pass with text and bitmap fixtures, switching and failure recovery verified | Not started |
+| M3: Tracks and compatibility | Audio/subtitle menus, external subtitles, timing, fixture matrix | P03/P04 pass with text and bitmap fixtures, switching and failure recovery verified | Implemented; native switching, SRT/ASS/WebVTT/DVD-bitmap rendering, sidecars, delay and failure checks pass locally; PGS, attached-font and audible-track checks pending |
 | M4: Queue and persistence | Queue, saved playlists, M3U8, history, resume, settings and migrations | P05/P06 pass including stale events, thresholds, conflicts, changed files and failed storage | Not started |
 | M5: Reliability and performance | Full baseline matrix, GPU checks, resource tuning and soak tests | P08-P11 evidence complete; budgets pass or are revised with evidence; no release-blocking core defects | Not started |
 | M6: Windows release | Portable archive and installer, notices, source provenance and user docs | P12 clean-machine/upgrade/uninstall checks pass; license/identity decisions resolved; release evidence assembled | Not started |
@@ -55,4 +55,4 @@ Network streams, media-library indexing/search, single-instance handoff, custom 
 | SQLite locks/conflicts cause silent playlist loss | M4 revision checks and failure-mode tests |
 | Future macOS/Linux graphics requirements differ | M7 dedicated prototypes; avoid early support claims |
 
-M2's core interface is implemented. See [M2 evidence](../verification/m2/README.md) for actual checks and the remaining manual acceptance gate. Track/subtitle work stays M3; multi-file queue, saved playlists, history and persistent settings stay M4. No calendar estimate is committed.
+M2's core interface is implemented. See [M2 evidence](../verification/m2/README.md) for actual checks and the remaining manual acceptance gate. M3 track/subtitle support is implemented; [M3 evidence](../verification/m3/README.md) lists what passed and what remains. Multi-file queue, saved playlists, history and persistent settings stay M4. No calendar estimate is committed.

@@ -4,7 +4,9 @@ Status: first-release specification. See [roadmap](roadmap.md) for implementatio
 
 M0 and M1 are verified locally, including video/audio, basic transport and safe render teardown.
 M2 adds the core product interface, native single-file picker, volume/mute/speed and fullscreen.
-P01/P02/P07/P08 still have partial release evidence: multi-file queue, track controls, physical
+M3 adds audio/subtitle selection and external subtitles; P03/P04 pass locally with generated text and
+DVD bitmap fixtures, while PGS, attached fonts and audible track checks remain ([M3 evidence](../verification/m3/README.md)).
+P01/P02/P07/P08 still have partial release evidence: multi-file queue, physical
 input/DPI/accessibility and broad recovery coverage remain pending. See [M2 evidence](../verification/m2/README.md).
 See [M1 evidence](../verification/m1/README.md) for the exact checks and limitations.
 

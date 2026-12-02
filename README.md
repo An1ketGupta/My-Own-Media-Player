@@ -4,7 +4,7 @@ A planned open-source desktop media player built with Rust, egui/eframe, and lib
 
 Project repository: [An1ketGupta/My-Own-Media-Player](https://github.com/An1ketGupta/My-Own-Media-Player). Follow the [incremental delivery workflow](docs/development.md#repository-and-incremental-delivery) to commit and push each coherent, checked change as work progresses.
 
-**Current status: M0/M1 complete locally; M2 core interface implemented.** The Windows player now has native file selection, menus, playback/audio/error screens, overlay controls, volume/mute/speed, fullscreen, focus-aware shortcuts and session appearance settings. All 25 Rust tests pass. [M2 evidence](verification/m2/README.md) distinguishes automated native checks from pending physical input, screen-reader and cross-monitor DPI acceptance. [M1 evidence](verification/m1/README.md) records the original playback proof. Subtitles/tracks and queue/persistence remain M3/M4.
+**Current status: M0/M1 complete locally; M2 core interface implemented.** The Windows player now has native file selection, menus, playback/audio/error screens, overlay controls, volume/mute/speed, fullscreen, focus-aware shortcuts and session appearance settings. All 25 Rust tests pass. [M2 evidence](verification/m2/README.md) distinguishes automated native checks from pending physical input, screen-reader and cross-monitor DPI acceptance. [M1 evidence](verification/m1/README.md) records the original playback proof. M3 adds audio/subtitle track selection, external and same-name subtitles and subtitle delay; [M3 evidence](verification/m3/README.md) records passing native checks and the pending PGS/attached-font/audible-track items. Queue/persistence remain M4.
 
 ## First release
 

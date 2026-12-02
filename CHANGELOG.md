@@ -6,6 +6,16 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Added
 
+- M3 tracks and subtitles: Audio track and Subtitles menus plus a transport Tracks popup with
+  meaningful labels, subtitles Off, explicit subtitle loading (Ctrl+Shift+O, menu or drop),
+  bounded same-name sidecar discovery, 0.1-second subtitle delay (`[`/`]`, reset per item) and
+  session Auto/Off/Always and preferred-language settings. Selections are confirmed by the engine
+  and never attach to a superseded file. ADR 0007 and [M3 evidence](verification/m3/README.md)
+  record native checks with generated SRT/ASS/WebVTT/DVD-bitmap fixtures; PGS, attached fonts and
+  audible track confirmation remain pending.
+- The developer interface probe restores a minimized test window before captures and waits for
+  injected input to be handled, removing a frame-stall ordering failure in the M2 runner.
+
 - M2 core interface: design tokens, native single-file picker and owned cancellation, compact menus,
   empty/loading/video/audio/error screens, opaque transport overlay, vector icons and named controls.
 - Volume/mute/speed validated and coalesced on the engine worker, applied before autoplay and

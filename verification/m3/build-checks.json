@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-02",
+  "status": "passed",
+  "commands": [
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.21800000000803266
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.42199999999138527
+    },
+    {
+      "name": "tests",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.5320000000065193
+    },
+    {
+      "name": "release",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.2960000000020955
+    },
+    {
+      "name": "docs",
+      "command": [
+        "python",
+        "scripts/check_docs.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.07899999999790452
+    }
+  ],
+  "commit_parent": "6ed7016b78d3885e311c2fde2d412492704d9f4b",
+  "release_binary_sha256": "ecd170b6a932ab75170206a72a5cee3e15ea7d23f7e3dfdd1b9614c3e82f59d0",
+  "source_sha256": {
+    "src/app.rs": "1e2d9be8f5b1e7a89304baca947d81f0d1e65583aafa2d4936c8236f394dc603",
+    "src/app_ui.rs": "2ab2072a2b0dcf1bcf8a8708d3e002468573a3ddd04d77b50f941d056fb70e02",
+    "src/controller.rs": "0aa9d573e00ab22b001126523921267c6ab7666b2053e9f30880779bf420e234",
+    "src/diagnostics.rs": "728b631fedf4f26e9caaaaa3ab3204a339bdb63436a958e2c81a57c52d6f4793",
+    "src/engine/ffi/dialog.rs": "1553179317aa60aed784bf14b643dd4b3bf06d956387f7232b5a578923022144",
+    "src/engine/ffi/playback.rs": "f4069ed59cd80301541058a6fc686bb70169dcd7fa63081d3ba1645b7bf02581",
+    "src/engine/ffi.rs": "6541a4c12eaea52d29bf40bad330fc9384d80a8bcd21a35720b4b9f79abe03fc",
+    "src/engine/mod.rs": "a4271ea39e03622332035ce7aadb5a36bee80a7e503c752cdcc98fb92978a539",
+    "src/engine/runtime.rs": "2b53f974ef5338a6431daeb7b3d879c2d7f0ce9a55b5c0c4008c94dfb565def7",
+    "src/engine/worker.rs": "6fd273ed453830cf520301eec834e1139412681754f5b6983d1ee33154181279",
+    "src/interaction.rs": "a6dea066b15d92f285715bbcbaceb800335022f3d1541a46766fc821b55cb2aa",
+    "src/interface_probe.rs": "6e4b9ca155c78c79df3f4ca3acdaa6e3e5c43e52829905dda74fa7a9e585aa76",
+    "src/lib.rs": "088b3c4776862bd07f1506ff186f81eab77cc2e30a9ccc0885a56348d9743e6a",
+    "src/main.rs": "c9dd9b2c57f87b8cd16e9079b96230370aa0865009f2def27f7446a6d7b972ab",
+    "src/platform.rs": "fbaa8da67b740bc2123d152e3800d4a558263c7ab8df0e2500bcd819ec82aa28",
+    "src/tracks.rs": "99f46fd5d2c784b0fd954b259e8258fdedc87ab2f4652746bb03a27c6596977f",
+    "src/ui.rs": "07ce25f65487ddba2286b0c1b962e3175df9dc08e7490ba741d0b4e691113193"
+  }
+}

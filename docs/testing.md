@@ -1,6 +1,6 @@
 # Test and verification strategy
 
-Status: 25 Rust tests pass locally after M2 (24 library tests and one UI contrast test). M0 native/setup checks and M1 real playback/render exercises passed, including software/Auto, pause/seek, replacement, invalid-file recovery and five timed close cases. The user confirmed picture and sound. See [M1 evidence](../verification/m1/README.md); M2 adds native interface captures, egui input-path checks, native picker selection/cancel/close and empty-window idle sampling; see [M2 evidence](../verification/m2/README.md). Full codec, device-loss, physical input/screen-reader/cross-monitor DPI, storage and release coverage remains pending. Documentation checks are separate from application validation.
+Status: 37 Rust tests pass locally after M3 (36 library tests and one UI contrast test). [M3 evidence](../verification/m3/README.md) adds native track switching, text/DVD-bitmap subtitle rendering, external/sidecar subtitles, delay direction and failure checks; PGS, attached fonts and audible track confirmation remain pending. M0 native/setup checks and M1 real playback/render exercises passed, including software/Auto, pause/seek, replacement, invalid-file recovery and five timed close cases. The user confirmed picture and sound. See [M1 evidence](../verification/m1/README.md); M2 adds native interface captures, egui input-path checks, native picker selection/cancel/close and empty-window idle sampling; see [M2 evidence](../verification/m2/README.md). Full codec, device-loss, physical input/screen-reader/cross-monitor DPI, storage and release coverage remains pending. Documentation checks are separate from application validation.
 
 ## Layers
 
@@ -63,7 +63,7 @@ Initial fixture IDs:
 | E01 | Empty, truncated, invalid and missing files |
 | E02 | Extreme track count/metadata, large playlist and invalid URL lines |
 
-M1 generated V01-style H.264/AAC, A01 PCM WAV and E01 invalid-byte fixtures with hashes and generation instructions in its [evidence](../verification/m1/README.md). The other rows remain plans. Each concrete format gets a unique sub-ID and hash when acquired. An AV1 pass does not satisfy VP9 coverage or vice versa.
+M1 generated V01-style H.264/AAC, A01 PCM WAV and E01 invalid-byte fixtures with hashes and generation instructions in its [evidence](../verification/m1/README.md). M3 generated a V02-style MKV (two audio tracks, SRT, ASS and a DVD bitmap subtitle; no attached fonts), S01 SRT/ASS/WebVTT samples including Arabic, Japanese and Devanagari text, and invalid/missing subtitle cases; hashes are in its [summary](../verification/m3/tracks/summary.json). PGS and the other rows remain plans. Each concrete format gets a unique sub-ID and hash when acquired. An AV1 pass does not satisfy VP9 coverage or vice versa.
 
 ## Important boundaries
 
@@ -84,7 +84,7 @@ cargo test --workspace --locked
 cargo build --release --locked
 ```
 
-For M1's real GUI/native exercises, run `python scripts/verify_m1.py` after building release and
+For M3 track/subtitle checks, run `python scripts/verify_m3.py` after building release; it generates its fixtures with FFmpeg under `.build`. For M1's real GUI/native exercises, run `python scripts/verify_m1.py` after building release and
 acquiring the runtime. It needs FFmpeg on PATH and an interactive desktop/audio device. Missing
 runtime, timeout, absent reports or failed assertions are failures. Generated media/raw captures
 stay under ignored `.build`; the evidence record retains JSON and application-owned PNGs only.

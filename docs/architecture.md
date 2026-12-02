@@ -38,6 +38,7 @@ flowchart LR
 | `render/` | Possible future extraction; current-context rendering/cleanup currently stays inside the engine FFI boundary |
 | `storage/` | SQLite repository, migration runner and TOML persistence |
 | `media/` | Native path identity, track models and local playlist parsing |
+| `tracks.rs` | Implemented M3 track labels, selection policy, delay clamping and bounded sidecar matching; may move under `media/` |
 | `platform/` | Platform paths, file dialogs, fullscreen and loader differences |
 | `diagnostics/` | Local logging, engine metadata and benchmark markers |
 

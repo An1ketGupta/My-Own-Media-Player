@@ -63,6 +63,8 @@ For every tested fixture record: fixture ID and SHA-256, app commit/build, OS/ar
 | Same MP4 and machine | Auto / d3d11va-copy reached; early no samples also recorded | Pass: copy-based hardware mode evaluated, not zero-copy certification | [M1 reports](../verification/m1/summary.json) |
 | Generated 48 kHz mono PCM WAV; same machine | Software and Auto / no video decoder | Pass: WASAPI audio-only replacement and progress | [M1](../verification/m1/README.md) |
 | Generated invalid byte file; same machine | Software | Pass: recoverable failure followed by valid playback | [M1 recovery](../verification/m1/recovery.json) |
-| Other listed containers/codecs, subtitles, GPUs and platforms | Not measured | Not tested | M3/M5/M7 |
+| Generated MKV: H.264, two AAC, SRT, ASS and DVD bitmap subtitles; same machine | Auto | Pass: track labels and switching; text, styled and bitmap subtitle composition | [M3](../verification/m3/README.md) |
+| Generated external SRT/ASS/WebVTT, including Arabic, Japanese and Devanagari text | Auto | Pass: explicit load/selection, sidecar discovery, delay direction; script shaping inspected visually | [M3](../verification/m3/README.md) |
+| Other listed containers/codecs, PGS and attached-font subtitles, GPUs and platforms | Not measured | Not tested | M3/M5/M7 |
 
 Use Pass, Fail, or Not tested. A software fallback pass and a hardware-decode pass are different results. Publish only claims justified by the dated release matrix.
