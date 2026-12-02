@@ -4,7 +4,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$binary = Join-Path $projectRoot 'target\release\media-player.exe'
+$binary = Join-Path $projectRoot 'target\release\hushframe.exe'
 $runtimeDirectory = Join-Path $projectRoot 'runtime\mpv'
 if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) {
     throw 'Build the player first: cargo build --release --locked'

@@ -104,7 +104,7 @@ def picker_driver(pid, path, results):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--fixtures',type=Path,required=True)
-    parser.add_argument('--binary',type=Path,default=ROOT/'target/release/media-player.exe')
+    parser.add_argument('--binary',type=Path,default=ROOT/'target/release/hushframe.exe')
     parser.add_argument('--output-dir',type=Path)
     args=parser.parse_args()
     assert os.name=='nt','Windows native verification required'

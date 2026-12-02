@@ -84,7 +84,7 @@ pub enum StorageError {
     FutureSchema(i64),
     #[error("Your saved data could not be updated. Playback can continue.")]
     Sqlite(#[from] rusqlite::Error),
-    #[error("This was changed by another MediaPlayer window. Reload it or save as a new playlist.")]
+    #[error("This was changed by another Hushframe window. Reload it or save as a new playlist.")]
     Conflict { current: i64 },
     #[error("That saved playlist no longer exists.")]
     NotFound,

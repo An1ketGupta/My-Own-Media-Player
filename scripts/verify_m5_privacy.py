@@ -71,7 +71,7 @@ def sockets_of(pid):
 
 def session_log_lines(since):
     """Diagnostics lines written at or after `since` (UTC ISO prefix compare), all rotated files."""
-    directory = Path(os.environ['LOCALAPPDATA']) / 'MediaPlayer' / 'logs'
+    directory = Path(os.environ['LOCALAPPDATA']) / 'Hushframe' / 'logs'
     lines = []
     for path in sorted(directory.glob('player*.log')):
         for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
@@ -82,7 +82,7 @@ def session_log_lines(since):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/media-player.exe')
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/hushframe.exe')
     parser.add_argument('--output-dir', type=Path)
     parser.add_argument('--ffmpeg', default='ffmpeg')
     args = parser.parse_args()

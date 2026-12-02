@@ -20,7 +20,7 @@ MIB = bench.MIB
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--binary', type=Path, default=bench.ROOT / 'target/release/media-player.exe')
+    parser.add_argument('--binary', type=Path, default=bench.ROOT / 'target/release/hushframe.exe')
     parser.add_argument('--output-dir', type=Path)
     parser.add_argument('--ffmpeg', default='ffmpeg')
     parser.add_argument('--minutes', type=int, default=60)

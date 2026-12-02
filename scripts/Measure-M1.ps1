@@ -11,7 +11,7 @@ if (-not $measurementRoot.StartsWith($buildRoot, [StringComparison]::OrdinalIgno
     throw 'Measurements must be written inside the workspace .build directory.'
 }
 New-Item -ItemType Directory -Path $measurementRoot -ErrorAction Stop | Out-Null
-$executable = Join-Path $projectRoot 'target\release\media-player.exe'
+$executable = Join-Path $projectRoot 'target\release\hushframe.exe'
 $runtimeDirectory = Join-Path $projectRoot 'runtime\mpv'
 $video = Join-Path $fixtureRoot 'video test.mp4'
 $logicalProcessors = (Get-CimInstance Win32_Processor | Measure-Object NumberOfLogicalProcessors -Sum).Sum

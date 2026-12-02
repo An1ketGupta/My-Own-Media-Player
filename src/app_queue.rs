@@ -733,7 +733,7 @@ impl FoundationApp {
                 .show(ui, |ui| {
                     ui.colored_label(
                         ui::ERROR,
-                        "Another MediaPlayer window changed the saved queue. This window's queue is kept but no longer saved.",
+                        "Another Hushframe window changed the saved queue. This window's queue is kept but no longer saved.",
                     );
                     ui.horizontal_wrapped(|ui| {
                         if latest.is_some() && ui.button("Load the other queue").clicked() {

@@ -29,7 +29,7 @@ jobs:
       - name: Missing-runtime diagnostic must fail cleanly
         shell: pwsh
         run: |
-          $output = & target/release/media-player.exe --check-engine --runtime-dir "$env:RUNNER_TEMP\mediaplayer-missing-runtime" 2>&1
+          $output = & target/release/hushframe.exe --check-engine --runtime-dir "$env:RUNNER_TEMP\mediaplayer-missing-runtime" 2>&1
           if ($LASTEXITCODE -ne 1 -or "$output" -notmatch 'playback components are missing') {
             throw "Unexpected missing-runtime outcome: $output"
           }
@@ -39,5 +39,5 @@ jobs:
       - name: Native initialization and teardown
         shell: pwsh
         run: |
-          & target/release/media-player.exe --check-engine --runtime-dir "$env:GITHUB_WORKSPACE\runtime\mpv"
+          & target/release/hushframe.exe --check-engine --runtime-dir "$env:GITHUB_WORKSPACE\runtime\mpv"
           if ($LASTEXITCODE -ne 0) { throw 'Native initialization failed; this is not a passing engine test.' }

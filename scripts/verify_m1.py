@@ -99,7 +99,7 @@ def check_session(report, recovery=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output-dir', type=Path)
-    parser.add_argument('--binary', type=Path, default=ROOT/'target/release/media-player.exe')
+    parser.add_argument('--binary', type=Path, default=ROOT/'target/release/hushframe.exe')
     args = parser.parse_args()
     output = (args.output_dir or ROOT/'.build'/('m1-verification-'+uuid.uuid4().hex)).resolve()
     if not output.is_relative_to(ROOT/'.build'):

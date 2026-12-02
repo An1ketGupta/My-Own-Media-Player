@@ -25,9 +25,9 @@ impl AppPaths {
     pub fn resolve() -> Result<Self, PathError> {
         let base = BaseDirs::new().ok_or(PathError::AppDataUnavailable)?;
         Ok(Self {
-            preferences: base.config_dir().join("MediaPlayer/settings.toml"),
-            database: base.data_local_dir().join("MediaPlayer/player.sqlite3"),
-            logs: base.data_local_dir().join("MediaPlayer/logs"),
+            preferences: base.config_dir().join("Hushframe/settings.toml"),
+            database: base.data_local_dir().join("Hushframe/player.sqlite3"),
+            logs: base.data_local_dir().join("Hushframe/logs"),
         })
     }
 }
@@ -57,7 +57,7 @@ mod tests {
             runtime_directory(Some(Path::new("runtime/mpv"))),
             Err(PathError::RelativeRuntime)
         ));
-        let absolute = std::env::temp_dir().join("MediaPlayer-test-runtime");
+        let absolute = std::env::temp_dir().join("Hushframe-test-runtime");
         assert_eq!(runtime_directory(Some(&absolute)).unwrap(), absolute);
     }
 }

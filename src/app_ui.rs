@@ -730,7 +730,7 @@ impl FoundationApp {
                         } else {
                             match phase {
                                 Phase::Empty => {
-                                    ui.heading("MediaPlayer");
+                                    ui.heading("Hushframe");
                                     ui.colored_label(
                                         ui::SECONDARY,
                                         "Your audio and video, ready to play.",
@@ -1166,7 +1166,7 @@ impl FoundationApp {
                     ui.checkbox(&mut self.software, "Use software decoding").on_hover_text("Applies when you open or retry a file. Leave off for Auto.");
                 });
                 if self.library.forced_software {
-                    ui.colored_label(ui::SECONDARY, "Software decoding was requested when MediaPlayer started.");
+                    ui.colored_label(ui::SECONDARY, "Software decoding was requested when Hushframe started.");
                 }
                 ui.label("Decoding changes apply on the next open.");
                 ui.menu_button(format!("Speed: {}×",self.transport.speed), |ui| self.speed_menu(ui));
@@ -1230,7 +1230,7 @@ impl FoundationApp {
                 egui::ScrollArea::vertical()
                     .max_height(300.0)
                     .show(ui, |ui| {
-                        ui.label(format!("MediaPlayer {}", env!("CARGO_PKG_VERSION")));
+                        ui.label(format!("Hushframe {}", env!("CARGO_PKG_VERSION")));
                         ui.label(&self.status);
                         ui.label(format!("Decoder: {}", self.snapshot.decoder));
                         ui.label(format!("Audio output: {}", self.snapshot.audio_output));

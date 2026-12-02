@@ -72,7 +72,7 @@ try {
     $null = Invoke-Checked -Name 'clippy' -Executable 'rustup' -ArgumentList @('run', $Toolchain, 'cargo', 'clippy', '--workspace', '--all-targets', '--locked', '--', '-D', 'warnings')
     $null = Invoke-Checked -Name 'unit-tests' -Executable 'rustup' -ArgumentList @('run', $Toolchain, 'cargo', 'test', '--workspace', '--locked')
     $null = Invoke-Checked -Name 'release-build' -Executable 'rustup' -ArgumentList @('run', $Toolchain, 'cargo', 'build', '--release', '--locked')
-    $binary = Join-Path $repositoryRoot 'target\release\media-player.exe'
+    $binary = Join-Path $repositoryRoot 'target\release\hushframe.exe'
     $missingRuntime = Join-Path $runDirectory 'absent-runtime'
     $null = Invoke-Checked -Name 'missing-runtime' -Executable $binary -ArgumentList @('--check-engine', '--runtime-dir', $missingRuntime) -ExpectedExit 1 -ExpectedOutput 'playback components are missing'
     $runtimeDirectory = Join-Path $repositoryRoot 'runtime\mpv'
