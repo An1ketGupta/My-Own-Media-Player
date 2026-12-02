@@ -9,4 +9,5 @@ pub mod interaction;
 pub mod engine;
 pub mod platform;
 pub mod queue;
+pub mod resume;
 pub mod tracks;
