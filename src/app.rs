@@ -13,6 +13,9 @@ use std::{
     sync::{Arc, atomic::Ordering},
     time::{Duration, Instant},
 };
+
+/// Smallest window size, in points, that keeps the transport and menus usable.
+pub const MIN_WINDOW_SIZE: [f32; 2] = [640.0, 400.0];
 pub struct FoundationApp {
     worker: Option<EngineWorker>,
     surface: Option<Arc<VideoSurface>>,
@@ -55,6 +58,8 @@ pub struct FoundationApp {
     engine_available: bool,
     initializing: bool,
     title: String,
+    /// Scale factor the minimum window size was last applied at.
+    window_scale: Option<f32>,
     ui_frames: u64,
     probe: Option<InterfaceProbe>,
     minimized: bool,
@@ -144,6 +149,7 @@ impl FoundationApp {
             engine_available: false,
             initializing: true,
             title: String::new(),
+            window_scale: None,
             ui_frames: 0,
             probe,
             minimized: false,
@@ -426,6 +432,17 @@ impl eframe::App for FoundationApp {
         if title != self.title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.title = title;
+        }
+        // The windowing layer converts the minimum size to pixels once, at the launch scale.
+        // Re-apply it in points whenever the display scale changes so the transport stays usable.
+        if let Some(scale) = ctx.input(|i| i.viewport().native_pixels_per_point) {
+            if self
+                .window_scale
+                .is_some_and(|applied| (applied - scale).abs() > 0.001)
+            {
+                ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(MIN_WINDOW_SIZE.into()));
+            }
+            self.window_scale = Some(scale);
         }
         if self.verify.is_some() {
             self.exercise(ctx);
