@@ -1,0 +1,504 @@
+{
+  "binary_sha256": "b35855f762f109ca671a9782e38c252c297cc7a093f7fe39f98f3a8d8681761f",
+  "listener_port": 60088,
+  "fixtures": {
+    "hls disguised.mp4": "bcf998026460a1d4ea331b214a6dc8b2e91df0ba9e663a98812335d9aeece831",
+    "normal.mp4": "e276ce9f4e7a98c4bfae87da8fcfc1285d6a23f68d8dd38cb50583adece91ba9",
+    "normal.srt": "17a853ecc0b039cd9bb4a98be7544d8ae7d0540d77626b0c8210a15d737c995a",
+    "playlist disguised.mkv": "af282b1582b84e2e7810d163a1bd55a777e40ce7b6eeb8c58e10da5a7e7fdde6",
+    "remote.m3u8": "b63021d6f10c7ec4072d13e2096acc7453329679e3d49ad2de3aeca48f6d92cc"
+  },
+  "status": "passed",
+  "limits": "Loopback listener and per-process socket table; does not inspect DNS caches, other processes, or OS-level telemetry outside the app.",
+  "records": [
+    {
+      "av_offset": 0.0,
+      "decoder": "d3d11va-copy",
+      "duration": 20.0,
+      "error": null,
+      "frame_counters": {
+        "decoder_dropped": 0,
+        "delayed": 0,
+        "dropped": 0
+      },
+      "fullscreen": false,
+      "history": true,
+      "media": "normal.mp4",
+      "muted": false,
+      "name": "normal-opened",
+      "new_frames": 4,
+      "notice": null,
+      "path_open": false,
+      "paused": false,
+      "phase": "Ready",
+      "playlists": [],
+      "position": 0.0,
+      "preference_error": null,
+      "queue": [
+        {
+          "active": true,
+          "failed": false,
+          "name": "normal.mp4"
+        }
+      ],
+      "queue_open": false,
+      "recent": [
+        "normal.mp4"
+      ],
+      "reduced_motion": false,
+      "renders": 12,
+      "repeat": "off",
+      "resume_video": true,
+      "resumed": null,
+      "seconds": 3.5131938,
+      "settings_open": false,
+      "software": false,
+      "speed": 1.0,
+      "storage_started": true,
+      "subtitle_delay": 0.0,
+      "tracks": [
+        {
+          "codec": "h264",
+          "external": false,
+          "id": 1,
+          "kind": "Video",
+          "label": "Video 1 \u2014 Default",
+          "selected": true
+        },
+        {
+          "codec": "aac",
+          "external": false,
+          "id": 1,
+          "kind": "Audio",
+          "label": "Audio 1 \u2014 AAC, Default",
+          "selected": true
+        },
+        {
+          "codec": "subrip",
+          "external": true,
+          "id": 1,
+          "kind": "Subtitle",
+          "label": "normal.srt \u2014 SRT, External",
+          "selected": true
+        }
+      ],
+      "transport_volume": 70.0,
+      "ui_frames": 21,
+      "unix_ms": 1796233265326,
+      "video": true,
+      "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+      "volume": 70.0,
+      "warning": null
+    },
+    {
+      "av_offset": 5.900000001585193e-06,
+      "decoder": "d3d11va-copy",
+      "duration": 20.0,
+      "error": null,
+      "frame_counters": {
+        "decoder_dropped": 0,
+        "delayed": 0,
+        "dropped": 0
+      },
+      "fullscreen": false,
+      "history": true,
+      "media": "normal.mp4",
+      "muted": false,
+      "name": "normal-playing",
+      "new_frames": 35,
+      "notice": null,
+      "path_open": false,
+      "paused": false,
+      "phase": "Ready",
+      "playlists": [],
+      "position": 2.8000000000000003,
+      "preference_error": null,
+      "queue": [
+        {
+          "active": true,
+          "failed": false,
+          "name": "normal.mp4"
+        }
+      ],
+      "queue_open": false,
+      "recent": [
+        "normal.mp4"
+      ],
+      "reduced_motion": false,
+      "renders": 95,
+      "repeat": "off",
+      "resume_video": true,
+      "resumed": null,
+      "seconds": 6.5006974,
+      "settings_open": false,
+      "software": false,
+      "speed": 1.0,
+      "storage_started": true,
+      "subtitle_delay": 0.0,
+      "tracks": [
+        {
+          "codec": "h264",
+          "external": false,
+          "id": 1,
+          "kind": "Video",
+          "label": "Video 1 \u2014 Default",
+          "selected": true
+        },
+        {
+          "codec": "aac",
+          "external": false,
+          "id": 1,
+          "kind": "Audio",
+          "label": "Audio 1 \u2014 AAC, Default",
+          "selected": true
+        },
+        {
+          "codec": "subrip",
+          "external": true,
+          "id": 1,
+          "kind": "Subtitle",
+          "label": "normal.srt \u2014 SRT, External",
+          "selected": false
+        },
+        {
+          "codec": "subrip",
+          "external": true,
+          "id": 2,
+          "kind": "Subtitle",
+          "label": "srt \u2014 SRT, External",
+          "selected": true
+        }
+      ],
+      "transport_volume": 70.0,
+      "ui_frames": 104,
+      "unix_ms": 1796233268313,
+      "video": true,
+      "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+      "volume": 70.0,
+      "warning": null
+    },
+    {
+      "av_offset": null,
+      "decoder": "",
+      "duration": null,
+      "error": "This file could not be played. Open another file or retry.",
+      "frame_counters": null,
+      "fullscreen": false,
+      "history": true,
+      "media": "hls disguised.mp4",
+      "muted": false,
+      "name": "hls",
+      "new_frames": 42,
+      "notice": null,
+      "path_open": false,
+      "paused": true,
+      "phase": "Failed",
+      "playlists": [],
+      "position": null,
+      "preference_error": null,
+      "queue": [
+        {
+          "active": true,
+          "failed": true,
+          "name": "hls disguised.mp4"
+        }
+      ],
+      "queue_open": false,
+      "recent": [
+        "normal.mp4"
+      ],
+      "reduced_motion": false,
+      "renders": 115,
+      "repeat": "off",
+      "resume_video": true,
+      "resumed": null,
+      "seconds": 12.0008215,
+      "settings_open": false,
+      "software": false,
+      "speed": 1.0,
+      "storage_started": true,
+      "subtitle_delay": 0.0,
+      "tracks": [],
+      "transport_volume": 70.0,
+      "ui_frames": 125,
+      "unix_ms": 1796233273813,
+      "video": false,
+      "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+      "volume": 70.0,
+      "warning": "None of the remaining queue items could be played. Check the files, then choose one in the queue."
+    },
+    {
+      "av_offset": null,
+      "decoder": "",
+      "duration": null,
+      "error": "This file could not be played. Open another file or retry.",
+      "frame_counters": null,
+      "fullscreen": false,
+      "history": true,
+      "media": "playlist disguised.mkv",
+      "muted": false,
+      "name": "playlist",
+      "new_frames": 42,
+      "notice": null,
+      "path_open": false,
+      "paused": true,
+      "phase": "Failed",
+      "playlists": [],
+      "position": null,
+      "preference_error": null,
+      "queue": [
+        {
+          "active": true,
+          "failed": true,
+          "name": "playlist disguised.mkv"
+        }
+      ],
+      "queue_open": false,
+      "recent": [
+        "normal.mp4"
+      ],
+      "reduced_motion": false,
+      "renders": 121,
+      "repeat": "off",
+      "resume_video": true,
+      "resumed": null,
+      "seconds": 17.0005576,
+      "settings_open": false,
+      "software": false,
+      "speed": 1.0,
+      "storage_started": true,
+      "subtitle_delay": 0.0,
+      "tracks": [],
+      "transport_volume": 70.0,
+      "ui_frames": 131,
+      "unix_ms": 1796233278813,
+      "video": false,
+      "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+      "volume": 70.0,
+      "warning": "None of the remaining queue items could be played. Check the files, then choose one in the queue."
+    },
+    {
+      "av_offset": null,
+      "decoder": "",
+      "duration": null,
+      "error": "This file could not be played. Open another file or retry.",
+      "frame_counters": null,
+      "fullscreen": false,
+      "history": true,
+      "media": "playlist disguised.mkv",
+      "muted": false,
+      "name": "import",
+      "new_frames": 42,
+      "notice": "Imported 1 items; 1 lines were skipped",
+      "path_open": false,
+      "paused": true,
+      "phase": "Failed",
+      "playlists": [],
+      "position": null,
+      "preference_error": null,
+      "queue": [
+        {
+          "active": true,
+          "failed": true,
+          "name": "playlist disguised.mkv"
+        },
+        {
+          "active": false,
+          "failed": false,
+          "name": "normal.mp4"
+        }
+      ],
+      "queue_open": false,
+      "recent": [
+        "normal.mp4"
+      ],
+      "reduced_motion": false,
+      "renders": 125,
+      "repeat": "off",
+      "resume_video": true,
+      "resumed": null,
+      "seconds": 19.0005507,
+      "settings_open": false,
+      "software": false,
+      "speed": 1.0,
+      "storage_started": true,
+      "subtitle_delay": 0.0,
+      "tracks": [],
+      "transport_volume": 70.0,
+      "ui_frames": 135,
+      "unix_ms": 1796233280813,
+      "video": false,
+      "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+      "volume": 70.0,
+      "warning": "None of the remaining queue items could be played. Check the files, then choose one in the queue."
+    },
+    {
+      "av_offset": null,
+      "decoder": "",
+      "duration": null,
+      "error": "This file could not be played. Open another file or retry.",
+      "frame_counters": null,
+      "fullscreen": false,
+      "history": true,
+      "media": "playlist disguised.mkv",
+      "muted": false,
+      "name": "after-import",
+      "new_frames": 42,
+      "notice": null,
+      "path_open": false,
+      "paused": true,
+      "phase": "Failed",
+      "playlists": [],
+      "position": null,
+      "preference_error": null,
+      "queue": [
+        {
+          "active": true,
+          "failed": true,
+          "name": "playlist disguised.mkv"
+        },
+        {
+          "active": false,
+          "failed": false,
+          "name": "normal.mp4"
+        }
+      ],
+      "queue_open": false,
+      "recent": [
+        "normal.mp4"
+      ],
+      "reduced_motion": false,
+      "renders": 127,
+      "repeat": "off",
+      "resume_video": true,
+      "resumed": null,
+      "seconds": 22.0008504,
+      "settings_open": false,
+      "software": false,
+      "speed": 1.0,
+      "storage_started": true,
+      "subtitle_delay": 0.0,
+      "tracks": [],
+      "transport_volume": 70.0,
+      "ui_frames": 137,
+      "unix_ms": 1796233283814,
+      "video": false,
+      "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+      "volume": 70.0,
+      "warning": "None of the remaining queue items could be played. Check the files, then choose one in the queue."
+    }
+  ],
+  "socket_samples": [
+    {
+      "seconds": 0.0,
+      "sockets": []
+    },
+    {
+      "seconds": 1.04,
+      "sockets": []
+    },
+    {
+      "seconds": 2.06,
+      "sockets": []
+    },
+    {
+      "seconds": 3.08,
+      "sockets": []
+    },
+    {
+      "seconds": 4.1,
+      "sockets": []
+    },
+    {
+      "seconds": 5.13,
+      "sockets": []
+    },
+    {
+      "seconds": 6.15,
+      "sockets": []
+    },
+    {
+      "seconds": 7.18,
+      "sockets": []
+    },
+    {
+      "seconds": 8.19,
+      "sockets": []
+    },
+    {
+      "seconds": 9.23,
+      "sockets": []
+    },
+    {
+      "seconds": 10.24,
+      "sockets": []
+    },
+    {
+      "seconds": 11.26,
+      "sockets": []
+    },
+    {
+      "seconds": 12.28,
+      "sockets": []
+    },
+    {
+      "seconds": 13.31,
+      "sockets": []
+    },
+    {
+      "seconds": 14.34,
+      "sockets": []
+    },
+    {
+      "seconds": 15.36,
+      "sockets": []
+    },
+    {
+      "seconds": 16.39,
+      "sockets": []
+    },
+    {
+      "seconds": 17.42,
+      "sockets": []
+    },
+    {
+      "seconds": 18.45,
+      "sockets": []
+    },
+    {
+      "seconds": 19.47,
+      "sockets": []
+    },
+    {
+      "seconds": 20.49,
+      "sockets": []
+    },
+    {
+      "seconds": 21.51,
+      "sockets": []
+    },
+    {
+      "seconds": 22.54,
+      "sockets": []
+    },
+    {
+      "seconds": 23.56,
+      "sockets": []
+    },
+    {
+      "seconds": 24.58,
+      "sockets": []
+    }
+  ],
+  "listener_hits": [],
+  "log": {
+    "lines": 4,
+    "events": [
+      "application_exit",
+      "application_start",
+      "engine_stopped",
+      "media_loaded"
+    ],
+    "leaks": []
+  }
+}

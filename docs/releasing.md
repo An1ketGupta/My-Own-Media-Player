@@ -1,16 +1,16 @@
 # Windows release process
 
-Status: planned release workflow. No package definition, signing setup, CI publisher or downloadable artifact exists.
+Status: M6 implements local packaging. [package_windows.py](../scripts/package_windows.py) builds the bundle, portable ZIP and NSIS per-user installer, and [verify_m6_package.py](../scripts/verify_m6_package.py) checks them ([M6 evidence](../verification/m6/README.md)). No signing setup, CI publisher or published artifact exists.
 
 ## Outputs
 
-Produce an x64 portable ZIP first, then a per-user Windows installer. Prefer a simple NSIS installer as the initial packaging default; confirm its toolchain and license when introduced in M6. The ZIP and installed application must use the same tested executable and engine bundle.
+Produce an x64 portable ZIP first, then a per-user Windows installer. The installer is built with NSIS 3.13 using its zlib compressor (zlib/libpng-licensed stub; see [third-party](third-party.md)). It installs per user into `%LOCALAPPDATA%\Programs\Hushframe` without administrator rights, adds a Start menu shortcut (desktop shortcut optional) and never changes file associations. The installer script is [hushframe.nsi](../packaging/installer/hushframe.nsi). The ZIP and installed application must use the same tested executable and engine bundle.
 
 The ZIP is portable for distribution, but user state remains in the platform app-data directories. A fully self-contained portable-data mode is deferred. Linux/macOS packages have their own later acceptance gates.
 
 ## Version and identity
 
-Use `0.1.0-alpha.1` as a proposed first preview version and follow semantic versioning thereafter. This is a naming plan, not an existing release. The source repository is selected in the [development guide](development.md#repository-and-incremental-delivery). Before packaging, resolve product name, executable name, application ID, publisher metadata, icon rights, release artifact URLs and final project license. Record them consistently in Cargo metadata, version resources, installer and notices.
+The first preview version is `0.1.0-alpha.1`; semantic versioning follows. No release has been published. [ADR 0009](decisions/0009-m6-release-identity.md) settles identity: product **Hushframe**, executable `hushframe.exe`, publisher text "Hushframe contributors", an application-owned icon and the GPL-3.0-or-later license. These are recorded in Cargo metadata, the executable's version resource, the installer and the notices. Release artifact URLs are assigned only when publishing is authorized.
 
 ## Source and dependency provenance
 
@@ -21,16 +21,16 @@ Reproducible inputs are required; bit-for-bit reproducible binaries are an addit
 ## Bundle layout
 
 ```text
-MediaPlayer/
-  <application executable>
-  runtime/mpv/<pinned engine and required DLLs>
+Hushframe/
+  hushframe.exe
+  runtime/mpv/libmpv-2.dll, acquisition.json
   licenses/<third-party license texts and notices>
   THIRD_PARTY_NOTICES.txt
   BUILD_INFO.json
   README.txt
 ```
 
-Exact native filenames are recorded in the M0 runtime manifest; the angle-bracket labels above describe contents, not literal filenames. Include only approved runtime files. Do not include personal logs, test media, build credentials, debug dump files, or arbitrary DLLs from the developer machine.
+The engine is copied only after each file matches its acquisition receipt. `licenses/` holds the project GPL text, the engine LGPL text, the embedded FFmpeg configure line, font notices and one folder per shipped Rust crate (from the resolved graph). Include only approved runtime files. Do not include personal logs, test media, build credentials, debug dump files, or arbitrary DLLs from the developer machine.
 
 ## Release procedure
 

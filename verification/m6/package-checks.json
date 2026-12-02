@@ -1,0 +1,109 @@
+{
+  "status": "completed",
+  "package": "<repo>\\.build\\package\\0.1.0-alpha.1",
+  "artifacts": {
+    "Hushframe-0.1.0-alpha.1-x64-setup.exe": "5d51583d537eff2207bde10a584d797bc6bd52d7244b9d8e05260bc0cb0cc638",
+    "Hushframe-0.1.0-alpha.1-x64.zip": "293fb7e81540a793e5ab4f64d785aa6f63ad316431c2cefb714af2be05974f81",
+    "SHA256SUMS.txt": "1bd7c61ff6ed4a148167efa09e1a1fc0e230352287dd5031f3df183acd773059"
+  },
+  "checks": {
+    "zip_layout": [
+      "BUILD_INFO.json",
+      "README.txt",
+      "THIRD_PARTY_NOTICES.txt",
+      "hushframe.exe",
+      "licenses",
+      "licenses\\Hushframe-GPL-3.0-or-later.txt",
+      "licenses\\ffmpeg-build-configuration.txt",
+      "licenses\\font-Hack-Regular.txt",
+      "licenses\\font-UFL.txt",
+      "licenses\\font-emoji-icon-font-mit-license.txt",
+      "licenses\\mpv-libmpv-LGPL-3.0.txt",
+      "licenses\\rust"
+    ],
+    "zip_check_engine": {
+      "code": 0,
+      "stdout": "Engine initialized and destroyed successfully.\nmpv v0.42.0\nClient API 2.6\nPlayback and rendering were not exercised.",
+      "stderr": ""
+    },
+    "zip_playback": {
+      "code": 0,
+      "phase": "Ready",
+      "position": 3.3666666666666667,
+      "decoder": "d3d11va-copy",
+      "error": null,
+      "subtitle_selected": [
+        "srt — SRT, External"
+      ]
+    },
+    "missing_runtime": {
+      "code": 1,
+      "stdout": "",
+      "stderr": "The playback components are missing. Reinstall Hushframe, or extract the complete download again, then retry."
+    },
+    "corrupt_runtime": {
+      "code": 1,
+      "stdout": "",
+      "stderr": "A playback component failed its integrity check. Reinstall Hushframe, or extract the complete download again."
+    },
+    "future_schema": {
+      "code": 0,
+      "unchanged": true,
+      "warning": "Your saved data was created by a newer version (schema 999). It was left unchanged.",
+      "storage_started": true
+    },
+    "normal_launch": {
+      "windows_closed": 2,
+      "exit_code": 0,
+      "appdata_existed_before": {
+        "appdata": false,
+        "localappdata": true
+      },
+      "localappdata_after": [
+        "logs",
+        "logs\\player.log",
+        "player.sqlite3"
+      ],
+      "bundle_unchanged": true,
+      "cwd_unchanged": true
+    },
+    "installer": {
+      "code": 0,
+      "files": 573,
+      "shortcut": true,
+      "entry": {
+        "DisplayName": "Hushframe",
+        "DisplayVersion": "0.1.0-alpha.1",
+        "InstallLocation": "%USERPROFILE%\\AppData\\Local\\Programs\\Hushframe",
+        "UninstallString": "\"%USERPROFILE%\\AppData\\Local\\Programs\\Hushframe\\Uninstall.exe\""
+      },
+      "check_engine": {
+        "code": 0,
+        "stdout": "Engine initialized and destroyed successfully.\nmpv v0.42.0\nClient API 2.6\nPlayback and rendering were not exercised.",
+        "stderr": ""
+      },
+      "normal_launch": {
+        "windows_closed": 2,
+        "exit_code": 0
+      },
+      "reinstall": {
+        "code": 0,
+        "state_preserved": true,
+        "state_files": 1,
+        "check_engine": 0
+      },
+      "uninstall": {
+        "code": 0,
+        "executable_removed": true,
+        "directory_removed": true,
+        "shortcut_removed": true,
+        "entry_removed": true,
+        "user_state_kept": true
+      }
+    }
+  },
+  "limits": [
+    "Runs on the development machine, not a clean Windows install.",
+    "Visual DPI, fullscreen, dialogs and drop are not exercised here."
+  ]
+}

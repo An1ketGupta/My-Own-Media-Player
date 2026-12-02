@@ -10,7 +10,7 @@ The window contains a compact menu row, the media viewport, an optional queue pa
 
 ```text
 +------------------------------------------------------------------+
-| Native title bar: MediaPlayer                         _   []   X  |
+| Native title bar: Hushframe                           _   []   X  |
 | File     Playback     Audio     Subtitles     View       Settings |
 |                                                   | Queue        |
 |                                                   | 1. Current   |

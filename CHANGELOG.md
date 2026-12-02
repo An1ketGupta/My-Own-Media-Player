@@ -20,6 +20,14 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Added
 
+- M6 Windows release packaging, complete locally. The product is now **Hushframe**
+  (`hushframe.exe`) under GPL-3.0-or-later, with its own icon and version information.
+  `scripts/package_windows.py` builds a portable ZIP and a per-user installer that needs no
+  administrator rights, never changes file associations and keeps your data on uninstall unless
+  you choose otherwise. Packages include third-party notices, license texts and build provenance.
+  Settings and history now live in `Hushframe` folders; development data from the `MediaPlayer`
+  folders is not migrated. See [M6 evidence](verification/m6/README.md). Nothing is published.
+
 - M5 complete locally: a codec/container matrix (H.264, HEVC 8/10-bit, VP9, AV1, MPEG-2,
   MPEG-4 Part 2; MP4, MKV, WebM, MOV, MPEG-TS/PS, AVI), 4K, subtitle-loaded and audio-format
   playback in Software and Auto, GPU memory sampling, and a rerun in which every performance

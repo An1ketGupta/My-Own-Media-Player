@@ -1,0 +1,35 @@
+{
+  "product": "Hushframe",
+  "version": "0.1.0-alpha.1",
+  "target": "x86_64-pc-windows-msvc",
+  "commit": "6110ecfe399e8ac2f7cbf524b58d4b239020ef5d",
+  "dirty": false,
+  "dirty_paths": [],
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+  "cargo_lock_sha256": "bb209174aa518c80ae57dc9e050ec190f97899892a058b1fe6b1280daad422ea",
+  "profile": "release",
+  "executable_sha256": "b35855f762f109ca671a9782e38c252c297cc7a093f7fe39f98f3a8d8681761f",
+  "native_runtime": {
+    "mpv": "0.42.0",
+    "archive_url": "https://github.com/mpv-player/mpv/releases/download/v0.42.0/libmpv-v0.42.0-x86_64-w64-mingw32-lgpl.zip",
+    "archive_sha256": "8e5f77430efc53ef175804ba6618527e3af0448a0dcabf04d3cc72659d1a6fce",
+    "source_url": "https://github.com/mpv-player/mpv/tree/v0.42.0",
+    "files": [
+      {
+        "path": "libmpv-2.dll",
+        "sha256": "94fb87247732c59915cd59808bc582e843a71c22214b7b6c1e5563aa8149cef4",
+        "size": 125790720
+      }
+    ],
+    "ffmpeg_configure_detected": true,
+    "embedded_versions": {
+      "libbluray": "1.5.1",
+      "libarchive": "3.9.0dev",
+      "LuaJIT": "2.1.1793383622"
+    }
+  },
+  "rust_crates": 188,
+  "rust_crates_without_license_files": [],
+  "license": "GPL-3.0-or-later"
+}

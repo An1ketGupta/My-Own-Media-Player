@@ -134,9 +134,9 @@ Serde/TOML remain the agreed future persistence stack. Serde/JSON currently serv
 
 | Data | Windows location |
 | --- | --- |
-| Logs | %LOCALAPPDATA%\MediaPlayer\logs; implemented |
-| Preferences | %APPDATA%\MediaPlayer\settings.toml; path only |
-| Database | %LOCALAPPDATA%\MediaPlayer\player.sqlite3; path only |
+| Logs | %LOCALAPPDATA%\Hushframe\logs; implemented |
+| Preferences | %APPDATA%\Hushframe\settings.toml; implemented |
+| Database | %LOCALAPPDATA%\Hushframe\player.sqlite3; implemented |
 
 Directories come from OS APIs. Diagnostics queue capacity is 256, records are capped at 8 KiB,
 and a worker rotates five files capped at 2 MiB each. Overflow is counted; disk failure disables

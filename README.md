@@ -1,10 +1,10 @@
-# MediaPlayer
+# Hushframe
 
-A planned open-source desktop media player built with Rust, egui/eframe, and libmpv. The product focuses on dependable local playback, a restrained interface, and measured resource usage.
+An open-source desktop media player built with Rust, egui/eframe, and libmpv. The product focuses on dependable local playback, a restrained interface, and measured resource usage.
 
 Project repository: [An1ketGupta/My-Own-Media-Player](https://github.com/An1ketGupta/My-Own-Media-Player). Follow the [incremental delivery workflow](docs/development.md#repository-and-incremental-delivery) to commit and push each coherent, checked change as work progresses.
 
-**Current status: M0/M1 complete locally; M2 core interface implemented.** The Windows player now has native file selection, menus, playback/audio/error screens, overlay controls, volume/mute/speed, fullscreen, focus-aware shortcuts and session appearance settings. All 25 Rust tests pass. [M2 evidence](verification/m2/README.md) distinguishes automated native checks from pending physical input, screen-reader and cross-monitor DPI acceptance. [M1 evidence](verification/m1/README.md) records the original playback proof. M3 adds audio/subtitle track selection, external and same-name subtitles and subtitle delay; [M3 evidence](verification/m3/README.md) records passing native checks and the pending PGS/attached-font/audible-track items. M4 adds the multi-file queue, saved playlists, M3U/M3U8 import and export, history, video resume and saved settings; [M4 evidence](verification/m4/README.md) records the passing native checks and what is still manual.
+**Current status: M0, M1, M5 and M6 complete locally; M2–M4 implemented with manual checks outstanding.** Hushframe plays local video and audio with tracks, subtitles, a queue, saved playlists and resume. Every performance budget passes on the reference machine ([M5 evidence](verification/m5/README.md)), and a portable ZIP and per-user installer pass local package checks ([M6 evidence](verification/m6/README.md)). [M2](verification/m2/README.md), [M3](verification/m3/README.md) and [M4](verification/m4/README.md) evidence list the remaining manual items: physical-device input, Narrator, 200% and cross-monitor DPI, PGS subtitles and Explorer drop. No release has been published.
 
 ## First release
 
@@ -53,19 +53,22 @@ $runtimeDir = (Resolve-Path .\runtime\mpv).Path
 cargo run --release --locked -- --runtime-dir $runtimeDir "C:\Media\video.mp4"
 ```
 
-Omit the file to open an empty player. Use Open file / Ctrl+O, File > Open path, or drop one file onto the window. Add `--software` to force software decoding; Auto is the default. `--check-engine` checks native initialization/destruction without a window. The queue and persistent preferences arrive in M4; current settings last for the session.
+The executable is `target
+elease\hushframe.exe`. Omit the file to open an empty player. Use Open file / Ctrl+O, File > Open path, or drop files onto the window; several files form a queue. Add `--software` to force software decoding; Auto is the default. `--check-engine` checks native initialization/destruction without a window. `--data-dir` keeps settings, history and playlists in a chosen directory.
+
+To build the portable ZIP and the per-user installer (NSIS 3.13 required), run `python scripts/package_windows.py`; see [releasing](docs/releasing.md).
 
 Planned Windows prerequisites are the Rust MSVC toolchain, Visual Studio C++ Build Tools and Windows SDK, a working OpenGL driver, and an architecture-matched libmpv runtime. No cloud service or database server is required.
 
 ## Releases and license
 
-No release is available. See [releasing](docs/releasing.md) for the planned portable archive and installer workflow.
+No release has been published. `scripts/package_windows.py` builds an unsigned x64 portable ZIP and a per-user installer from one tested bundle; [M6 evidence](verification/m6/README.md) records what was checked. See [releasing](docs/releasing.md).
 
-Open-source distribution is agreed. The project's exact license is not yet selected; GPL-3.0-or-later is the proposed starting point, subject to checking the actual bundled dependency set. This repository does not currently contain a license grant. Do not label it MIT or infer the engine's license from its Rust wrapper. See [third-party dependencies](docs/third-party.md).
+Hushframe is licensed under the [GNU General Public License v3.0 or later](LICENSE). The bundled playback engine (libmpv with an LGPL FFmpeg build) keeps its own LGPL license; packages include all notices. See [third-party dependencies](docs/third-party.md) and [ADR 0009](docs/decisions/0009-m6-release-identity.md).
 
 ## Project conventions
 
-- `MediaPlayer` is a working name.
+- The product name is Hushframe; the repository and some older evidence keep the earlier working name `MediaPlayer`.
 - Documentation is the current specification, not proof that an application feature exists.
 - Performance claims require dated measurements on named hardware.
 - Source files, native runtime binaries, and media fixtures are separate dependencies with separate provenance.

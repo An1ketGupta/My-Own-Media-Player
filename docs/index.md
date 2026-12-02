@@ -38,13 +38,13 @@ If two documents appear to disagree, use the authority table to locate the relev
 
 | Decision | Current position | Resolve by |
 | --- | --- | --- |
-| Product name and release identity | MediaPlayer is a working name | M6 packaging |
-| Native libmpv source and exact versions | Upstream 0.42.0 x64 LGPL archive acquired, hashed and initialized; full redistribution inventory pending | M6 |
+| Product name and release identity | Resolved: Hushframe, `hushframe.exe`, per-user `Hushframe` data directories ([ADR 0009](decisions/0009-m6-release-identity.md)) | Resolved M6 |
+| Native libmpv source and exact versions | Upstream 0.42.0 x64 LGPL archive acquired, hashed and bundled with notices and the embedded FFmpeg configure line; a per-library native version list is still open | Before a public release |
 | Rust binding implementation | Isolated dynamic adapter and worker/render protocol verified locally; ADRs 0004/0005 | Resolved M0/M1 |
 | Exact Rust toolchain and minimum Rust version | Named 1.99.1 installed; locked direct/transitive build verified locally | Resolved M0 |
 | Hardware reference machines | Initial Windows machine measured in M1; additional vendors/configurations remain M5 work | M1/M5 |
-| Project license | Proposed GPL-3.0-or-later; actual bundle review and maintainer selection remain | Before accepting external contributions or publishing |
+| Project license | Resolved: GPL-3.0-or-later selected by the owner ([LICENSE](../LICENSE), [ADR 0009](decisions/0009-m6-release-identity.md)) | Resolved M6 |
 | Windows versions certified for release | Start validation on Windows 11 x64; expand only with evidence | M5 |
-| Signing and publication identities | Unassigned; no release upload or signing is configured | M6 |
+| Signing and publication identities | Unassigned; packages are unsigned and nothing is uploaded | Before a public release |
 
 These items do not prevent implementation planning. Resolve them at the specified milestone without representing an unmade decision as completed.

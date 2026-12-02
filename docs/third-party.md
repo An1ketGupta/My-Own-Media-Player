@@ -1,6 +1,6 @@
 # Third-party dependencies and distribution
 
-Status: Cargo.lock is resolved and the pinned native archive is acquired/initialized locally. The release redistribution inventory and license review remain pending; see [M0 evidence](../verification/m0/README.md).
+Status: Cargo.lock is resolved and the pinned native archive is acquired/initialized locally. M6 packaging generates the shipped Rust crate inventory, license texts and notices from the resolved graph ([package_windows.py](../scripts/package_windows.py), [M6 evidence](../verification/m6/README.md)). A per-library version list for the statically linked native engine remains open.
 
 ## Planned inventory
 
@@ -18,7 +18,8 @@ Status: Cargo.lock is resolved and the pinned native archive is acquired/initial
 | tracing and subscriber/rotation implementation | Local diagnostics | tracing =0.1.44; subscriber =0.3.23; bounded application-owned rotation worker |
 | File dialogs / platform directories | Desktop integration | directories =6.0.0; windows-sys =0.61.2 for the native file dialog/cancellation adapter, resolved in Cargo.lock |
 | Fonts and icons | Product assets | M2 uses built-in Ubuntu Light/Hack and egui's small logo subset with system fallback. [Font notices](../packaging/fonts/README.md) are retained. Transport/music icons use application-owned vector geometry; full release inventory remains pending |
-| NSIS or selected installer tool | Windows installer | Evaluate during M6 |
+| NSIS | Windows installer | NSIS 3.13 builds the per-user installer with the zlib compressor, so the stub, plugins and compressor embedded in the setup executable are zlib/libpng-licensed (the CPL-1.0 LZMA module is not used) ([ADR 0009](decisions/0009-m6-release-identity.md)) |
+| winresource | Build-time icon/version resource | =0.1.34 (MIT), build dependency only, default features off |
 
 This inventory is intentionally not a license declaration for unselected versions. Generate the resolved inventory from actual manifests, lockfiles and native build artifacts.
 
@@ -30,7 +31,7 @@ the top-level mpv version or treat upstream's LGPL label as a completed redistri
 
 ## Project license decision
 
-Open-source release is agreed. GPL-3.0-or-later is proposed as a starting license for the project, but the maintainer's exact license choice and the final bundle compatibility review remain open. Do not add a guessed license identifier to release metadata or claim a license grant before this is resolved. Finalize the license before inviting external contributions or publishing the source as a licensed release.
+The owner selected **GPL-3.0-or-later** on 2026-12-02. [LICENSE](../LICENSE) holds the canonical GNU text, `Cargo.toml` declares it, and [ADR 0009](decisions/0009-m6-release-identity.md) records the decision. The bundled libmpv/FFmpeg build is LGPL-3.0-or-later (FFmpeg `--enable-version3`), which is compatible with a GPL-3.0 program, and it stays a separate, replaceable DLL. Each package ships `THIRD_PARTY_NOTICES.txt`, the full license texts and the FFmpeg configure line embedded in the DLL.
 
 mpv's own [copyright documentation](https://github.com/mpv-player/mpv/blob/master/Copyright) describes a default GPLv2-or-later build and a conditional LGPL build path. Its configuration flag alone is not a blanket license grant for every component. The permissive license on an API header or Rust wrapper does not determine the whole playback engine's license.
 

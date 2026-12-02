@@ -1,0 +1,2 @@
+293fb7e81540a793e5ab4f64d785aa6f63ad316431c2cefb714af2be05974f81  Hushframe-0.1.0-alpha.1-x64.zip
+5d51583d537eff2207bde10a584d797bc6bd52d7244b9d8e05260bc0cb0cc638  Hushframe-0.1.0-alpha.1-x64-setup.exe
