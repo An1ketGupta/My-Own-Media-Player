@@ -444,6 +444,10 @@ impl eframe::App for FoundationApp {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.ui_frames += 1;
         self.draw_ui(root);
+        if let Some(mut probe) = self.probe.take() {
+            probe.painted(self);
+            self.probe = Some(probe);
+        }
     }
     fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
         if !self.close_flushed {

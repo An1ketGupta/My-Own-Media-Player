@@ -49,6 +49,16 @@ pub struct PlaybackSnapshot {
     pub preferences: TrackPreferences,
     /// Saved position (seconds) applied to the current generation before it unpaused.
     pub resumed: Option<(Generation, f64)>,
+    /// Per-file engine counters for video: frames dropped at output, frames dropped by the
+    /// decoder, and frames shown late. `None` until sampled (or without video).
+    pub frame_counters: Option<FrameCounters>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FrameCounters {
+    pub dropped: u64,
+    pub decoder_dropped: u64,
+    pub delayed: u64,
 }
 
 /// One media open. `start` is a saved point whose file identity the caller already verified;
@@ -665,6 +675,14 @@ impl EngineWorker {
                                 speed: engine.number(c"speed").unwrap_or(1.0),
                             };
                             let delay = engine.number(c"sub-delay").unwrap_or(0.0);
+                            let counter = |name: &std::ffi::CStr| {
+                                engine.number(name).map_or(0, |value| value.max(0.0) as u64)
+                            };
+                            let frame_counters = has_video.then(|| FrameCounters {
+                                dropped: counter(c"frame-drop-count"),
+                                decoder_dropped: counter(c"decoder-frame-drop-count"),
+                                delayed: counter(c"vo-delayed-frame-count"),
+                            });
                             let count = engine.number(c"track-list/count").map_or(0, |count| {
                                 (count.max(0.0) as usize).min(tracks::MAX_TRACKS)
                             });
@@ -686,6 +704,7 @@ impl EngineWorker {
                                 value.audio_output = audio_output;
                                 value.confirmed_transport = confirmed_transport;
                                 value.subtitle_delay = tracks::clamp_delay(delay);
+                                value.frame_counters = frame_counters;
                                 refresh |= value.tracks.len() != count;
                             }
                             notify();
@@ -832,6 +851,7 @@ impl EngineWorker {
         value.tracks.clear();
         value.subtitle_delay = 0.0;
         value.resumed = None;
+        value.frame_counters = None;
         queue.items.push_back(Command::Open {
             generation,
             path,
@@ -980,6 +1000,7 @@ impl EngineWorker {
                 value.tracks.clear();
                 value.subtitle_delay = 0.0;
                 value.resumed = None;
+                value.frame_counters = None;
             }
         }
         self.stop_playback.store(true, Ordering::Release);

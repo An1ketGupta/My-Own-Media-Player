@@ -19,6 +19,11 @@ struct Script {
 #[derive(Deserialize)]
 struct Step {
     at: f64,
+    /// M5 timing: what completes this step's latency sample (see `Measure`).
+    #[serde(default)]
+    measure: Option<Measure>,
+    #[serde(default)]
+    label: Option<String>,
     #[serde(flatten)]
     action: Operation,
 }
@@ -138,6 +143,35 @@ enum Operation {
     StartOver,
     PlayQueue,
 }
+/// Completion conditions for a timed step. `Frame` uses the render-submission time of the first
+/// new video frame after the step; the others use the end of the first UI pass that painted the
+/// observed state. Neither includes compositor or display latency.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum Measure {
+    Frame,
+    Paused,
+    Volume,
+    Ready,
+    Painted,
+}
+struct Pending {
+    step: usize,
+    label: Option<String>,
+    measure: Measure,
+    issued: Instant,
+    paused: bool,
+    volume: f64,
+    loads: u64,
+    met: bool,
+}
+const MEASURE_TIMEOUT: Duration = Duration::from_secs(10);
+fn unix_ms() -> Option<u128> {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()
+        .map(|d| d.as_millis())
+}
 fn enabled() -> bool {
     true
 }
@@ -155,6 +189,11 @@ pub struct InterfaceProbe {
     restoring_since: Option<f64>,
     /// Times the window was found minimized before a step and restored.
     restores: u32,
+    pending: Vec<Pending>,
+    timings: Vec<serde_json::Value>,
+    created_unix_ms: Option<u128>,
+    /// Wall clock at the end of the first painted UI pass with the engine ready.
+    ready_unix_ms: Option<u128>,
 }
 impl InterfaceProbe {
     pub fn read(path: &Path) -> Result<Self, Box<dyn std::error::Error>> {
@@ -164,7 +203,7 @@ impl InterfaceProbe {
             return Err("Too many interface steps".into());
         }
         for step in &script.steps {
-            if !step.at.is_finite() || step.at < previous || step.at > 180.0 {
+            if !step.at.is_finite() || step.at < previous || step.at > 3900.0 {
                 return Err("Invalid step time".into());
             }
             previous = step.at;
@@ -204,11 +243,16 @@ impl InterfaceProbe {
             settle: 0,
             restoring_since: None,
             restores: 0,
+            pending: Vec::new(),
+            timings: Vec::new(),
+            created_unix_ms: unix_ms(),
+            ready_unix_ms: None,
             records: Vec::new(),
             captures: Arc::new(Mutex::new(Vec::new())),
         })
     }
     pub fn tick(&mut self, app: &mut FoundationApp, ctx: &egui::Context) {
+        self.observe(app, ctx);
         let elapsed = self.started.elapsed().as_secs_f64();
         // Injected events reach egui in the next frame and are handled after this tick. When
         // frames stall, delayed steps would otherwise run before the earlier input is handled.
@@ -242,6 +286,19 @@ impl InterfaceProbe {
             ) {
                 self.settle = 1;
             }
+            if let Some(measure) = step.measure {
+                self.pending.push(Pending {
+                    step: self.index,
+                    label: step.label.clone(),
+                    measure,
+                    issued: Instant::now(),
+                    paused: app.snapshot.state.paused,
+                    volume: app.transport.volume,
+                    loads: app.snapshot.loads,
+                    met: false,
+                });
+                ctx.request_repaint();
+            }
             match &step.action {
                     Operation::Key { key, ctrl, shift } => {
                         let modifiers = egui::Modifiers { ctrl: *ctrl, command: *ctrl, shift: *shift, ..Default::default() };
@@ -265,7 +322,7 @@ impl InterfaceProbe {
                         let captures = self.captures.clone(); let name = name.clone();
                         ctx.request_screenshot(move |image| { if let Ok(mut captures) = captures.lock() { captures.push((name, image)); } });
                     }
-                    Operation::Record { name } => self.records.push(serde_json::json!({"name":name,"seconds":elapsed,"ui_frames":app.ui_frames,"phase":format!("{:?}",app.snapshot.state.phase),"paused":app.snapshot.state.paused,"position":app.snapshot.state.position,"volume":app.snapshot.confirmed_transport.volume,"muted":app.snapshot.confirmed_transport.muted,"speed":app.snapshot.confirmed_transport.speed,"fullscreen":app.fullscreen,"settings_open":app.settings_open,"path_open":app.path_open,"video":app.snapshot.has_video,"error":app.snapshot.error,"warning":app.warning,"preference_error":app.preference_error,"notice":app.notice.as_ref().map(|(text,_)|text),"subtitle_delay":app.snapshot.subtitle_delay,"tracks":app.snapshot.tracks.iter().map(|t|serde_json::json!({"id":t.id,"kind":format!("{:?}",t.kind),"label":t.label(),"selected":t.selected,"external":t.info.external,"codec":t.info.codec})).collect::<Vec<_>>(),"media":app.snapshot.state.media.as_ref().and_then(|p|p.file_name()).map(|n|n.to_string_lossy().into_owned()),"duration":app.snapshot.state.duration,"queue":app.library.queue.entries().iter().map(|e|serde_json::json!({"name":e.path.file_name().map(|n|n.to_string_lossy().into_owned()),"failed":e.failed,"active":app.library.queue.active()==Some(e.id)})).collect::<Vec<_>>(),"repeat":app.library.queue.repeat().as_str(),"queue_open":app.library.queue_open,"resumed":app.library.resumed.map(|(_,s,_)|s),"recent":app.library.recent.iter().map(|r|r.path.file_name().map(|n|n.to_string_lossy().into_owned())).collect::<Vec<_>>(),"playlists":app.library.playlists.iter().map(|p|serde_json::json!({"name":p.name,"entries":p.entries})).collect::<Vec<_>>(),"history":app.library.history_enabled,"resume_video":app.library.resume_video,"storage_started":app.library.started,"transport_volume":app.transport.volume,"reduced_motion":app.reduced_motion,"software":app.software})),
+                    Operation::Record { name } => self.records.push(serde_json::json!({"name":name,"seconds":elapsed,"ui_frames":app.ui_frames,"phase":format!("{:?}",app.snapshot.state.phase),"paused":app.snapshot.state.paused,"position":app.snapshot.state.position,"volume":app.snapshot.confirmed_transport.volume,"muted":app.snapshot.confirmed_transport.muted,"speed":app.snapshot.confirmed_transport.speed,"fullscreen":app.fullscreen,"settings_open":app.settings_open,"path_open":app.path_open,"video":app.snapshot.has_video,"error":app.snapshot.error,"warning":app.warning,"preference_error":app.preference_error,"notice":app.notice.as_ref().map(|(text,_)|text),"subtitle_delay":app.snapshot.subtitle_delay,"tracks":app.snapshot.tracks.iter().map(|t|serde_json::json!({"id":t.id,"kind":format!("{:?}",t.kind),"label":t.label(),"selected":t.selected,"external":t.info.external,"codec":t.info.codec})).collect::<Vec<_>>(),"media":app.snapshot.state.media.as_ref().and_then(|p|p.file_name()).map(|n|n.to_string_lossy().into_owned()),"duration":app.snapshot.state.duration,"queue":app.library.queue.entries().iter().map(|e|serde_json::json!({"name":e.path.file_name().map(|n|n.to_string_lossy().into_owned()),"failed":e.failed,"active":app.library.queue.active()==Some(e.id)})).collect::<Vec<_>>(),"repeat":app.library.queue.repeat().as_str(),"queue_open":app.library.queue_open,"resumed":app.library.resumed.map(|(_,s,_)|s),"recent":app.library.recent.iter().map(|r|r.path.file_name().map(|n|n.to_string_lossy().into_owned())).collect::<Vec<_>>(),"playlists":app.library.playlists.iter().map(|p|serde_json::json!({"name":p.name,"entries":p.entries})).collect::<Vec<_>>(),"history":app.library.history_enabled,"resume_video":app.library.resume_video,"storage_started":app.library.started,"transport_volume":app.transport.volume,"reduced_motion":app.reduced_motion,"software":app.software,"decoder":app.snapshot.decoder,"renders":app.surface.as_ref().map(|s|s.frames.load(std::sync::atomic::Ordering::Relaxed)),"new_frames":app.surface.as_ref().map(|s|s.new_frames.load(std::sync::atomic::Ordering::Relaxed)),"frame_counters":app.snapshot.frame_counters.map(|c|serde_json::json!({"dropped":c.dropped,"decoder_dropped":c.decoder_dropped,"delayed":c.delayed})),"unix_ms":unix_ms()})),
                     Operation::Size { width, height } => ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(*width,*height))),
                     Operation::Scale { value } => ctx.set_zoom_factor(*value),
                     Operation::Settings => app.toggle_panel(crate::ui::Panel::Settings),
@@ -335,6 +392,58 @@ impl InterfaceProbe {
             ctx.request_repaint_after(Duration::from_secs_f64((step.at - elapsed).max(0.0)));
         }
     }
+    /// Mark state-based measures whose condition holds; frame measures complete directly.
+    fn observe(&mut self, app: &FoundationApp, ctx: &egui::Context) {
+        let new_frame = app.surface.as_ref().and_then(|s| s.last_new_frame());
+        let mut done = Vec::new();
+        for (index, pending) in self.pending.iter_mut().enumerate() {
+            let condition = match pending.measure {
+                Measure::Frame => {
+                    if let Some(at) = new_frame.filter(|at| *at > pending.issued) {
+                        done.push((index, Some(at.duration_since(pending.issued))));
+                        continue;
+                    }
+                    false
+                }
+                Measure::Paused => app.snapshot.state.paused != pending.paused,
+                Measure::Volume => app.transport.volume != pending.volume,
+                Measure::Ready => {
+                    app.snapshot.loads != pending.loads
+                        && app.snapshot.state.phase == media_player::controller::Phase::Ready
+                }
+                Measure::Painted => self.input.is_empty(),
+            };
+            pending.met |= condition;
+            if !pending.met && pending.issued.elapsed() > MEASURE_TIMEOUT {
+                done.push((index, None));
+            }
+        }
+        self.complete(done);
+        if !self.pending.is_empty() {
+            ctx.request_repaint();
+        }
+    }
+    /// End of a UI pass: complete measures whose state was observed before this paint.
+    pub fn painted(&mut self, app: &FoundationApp) {
+        if self.ready_unix_ms.is_none() && app.engine_available {
+            self.ready_unix_ms = unix_ms();
+        }
+        let now = Instant::now();
+        let done = self
+            .pending
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| p.met && p.measure != Measure::Frame)
+            .map(|(index, p)| (index, Some(now.duration_since(p.issued))))
+            .collect();
+        self.complete(done);
+    }
+    fn complete(&mut self, done: Vec<(usize, Option<Duration>)>) {
+        for (index, latency) in done.into_iter().rev() {
+            let pending = self.pending.remove(index);
+            self.timings.push(serde_json::json!({"step":pending.step,"label":pending.label,"measure":format!("{:?}",pending.measure).to_lowercase(),"seconds":latency.map(|d|d.as_secs_f64())}));
+        }
+    }
     pub fn finish(self, frames: u64) {
         let write = || -> Result<(), Box<dyn std::error::Error>> {
             let mut captures_info = Vec::new();
@@ -345,7 +454,7 @@ impl InterfaceProbe {
                     captures_info.push(serde_json::json!({"name":name,"width":image.width(),"height":image.height()}));
                 }
             }
-            let report = serde_json::json!({"completed_steps":self.index,"expected_steps":self.script.steps.len(),"ui_frames":frames,"window_restores":self.restores,"records":self.records,"captures":captures_info});
+            let report = serde_json::json!({"completed_steps":self.index,"expected_steps":self.script.steps.len(),"ui_frames":frames,"window_restores":self.restores,"created_unix_ms":self.created_unix_ms,"ready_unix_ms":self.ready_unix_ms,"timings":self.timings,"unfinished_measures":self.pending.len(),"records":self.records,"captures":captures_info});
             std::fs::write(
                 self.script.output.join("report.json"),
                 serde_json::to_vec_pretty(&report)?,

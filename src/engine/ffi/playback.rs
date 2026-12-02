@@ -28,6 +28,8 @@ type Wakeup = unsafe extern "C" fn(*mut MpvHandle, Callback, *mut c_void);
 type Render = unsafe extern "C" fn(*mut RenderContext, *mut RenderParam) -> c_int;
 type RenderNotify = unsafe extern "C" fn(*mut RenderContext, Callback, *mut c_void);
 type Update = unsafe extern "C" fn(*mut RenderContext) -> u64;
+/// MPV_RENDER_UPDATE_FRAME from the pinned render.h: a new video frame must be rendered.
+const UPDATE_FRAME: u64 = 1;
 
 #[repr(C)]
 struct RawEvent {
@@ -139,6 +141,11 @@ pub struct VideoSurface {
     initialized: AtomicBool,
     error: Mutex<Option<String>>,
     pub frames: AtomicU64,
+    /// Renders whose context update reported a new video frame (MPV_RENDER_UPDATE_FRAME).
+    pub new_frames: AtomicU64,
+    /// When the latest new frame was submitted to OpenGL; a render-submission proxy, not
+    /// on-screen presentation. Written and read on the UI thread only.
+    last_new_frame: Mutex<Option<std::time::Instant>>,
     capture_requested: AtomicBool,
     capture: Mutex<Option<FrameCapture>>,
 }
@@ -169,6 +176,10 @@ impl VideoSurface {
     }
     pub fn take_capture(&self) -> Option<FrameCapture> {
         self.capture.lock().ok()?.take()
+    }
+    /// Submission time of the latest render that drew a new video frame.
+    pub fn last_new_frame(&self) -> Option<std::time::Instant> {
+        self.last_new_frame.lock().ok().and_then(|last| *last)
     }
     pub fn ready(&self) -> bool {
         self.initialized.load(Ordering::Acquire)
@@ -364,7 +375,7 @@ impl VideoSurface {
                         data: std::ptr::null_mut(),
                     },
                 ];
-                (self.api.update)(graphics.context.as_ptr());
+                let flags = (self.api.update)(graphics.context.as_ptr());
                 let code = (self.api.render)(graphics.context.as_ptr(), params.as_mut_ptr());
                 gl.bind_framebuffer(glow::READ_FRAMEBUFFER, Some(graphics.fbo));
                 if self.capture_requested.swap(false, Ordering::AcqRel) {
@@ -408,6 +419,12 @@ impl VideoSurface {
                 );
                 if code < 0 {
                     return Err(format!("Video rendering failed (code {code})."));
+                }
+                if flags & UPDATE_FRAME != 0 {
+                    self.new_frames.fetch_add(1, Ordering::Relaxed);
+                    if let Ok(mut last) = self.last_new_frame.lock() {
+                        *last = Some(std::time::Instant::now());
+                    }
                 }
                 Ok(())
             })();
@@ -530,6 +547,8 @@ impl Backend {
             capture: Mutex::new(None),
             error: Mutex::new(None),
             frames: AtomicU64::new(0),
+            new_frames: AtomicU64::new(0),
+            last_new_frame: Mutex::new(None),
         });
         // SAFETY: Stable userdata is kept after core in Backend's field-drop order. Only worker
         // invokes client APIs; callback performs no engine work and cannot unwind.
