@@ -11,4 +11,5 @@ pub mod platform;
 pub mod playlist;
 pub mod queue;
 pub mod resume;
+pub mod storage;
 pub mod tracks;

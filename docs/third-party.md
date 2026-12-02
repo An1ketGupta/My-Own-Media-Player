@@ -12,9 +12,9 @@ Status: Cargo.lock is resolved and the pinned native archive is acquired/initial
 | Rust libmpv adapter/bindings | Client/render FFI | Small application-owned dynamic adapter; libloading =0.9.0; see ADR 0004 |
 | FFmpeg libraries | Container and codec implementation used by the engine | Record exact engine-linked versions and build options |
 | libass and font/render dependencies | Subtitle composition | Inspect the actual native dependency graph |
-| rusqlite / SQLite | Persistent local state | Stack unchanged; pin with actual storage implementation, not an unused M0 subsystem |
-| Serde / TOML implementation | Preferences | Serde =1.0.228 used for runtime records; TOML/preferences deferred to storage work |
-| serde_json / sha2 / thiserror | Runtime records, integrity and typed failures | =1.0.151 / =0.10.9 / =2.0.18 in Cargo.toml; resolved inventory pending |
+| rusqlite / SQLite | Persistent local state | rusqlite =0.43.0 with `bundled` SQLite (libsqlite3-sys 0.40.0 resolved in Cargo.lock), M4 storage repository |
+| Serde / TOML implementation | Preferences | Serde =1.0.228 used for runtime records; toml =1.2.3 for M4 preferences |
+| serde_json / sha2 / thiserror | Runtime records, integrity and typed failures | =1.0.151 / =0.10.9 / =2.0.21 in Cargo.toml (raised from 2.0.18 for rusqlite 0.43); resolved inventory pending |
 | tracing and subscriber/rotation implementation | Local diagnostics | tracing =0.1.44; subscriber =0.3.23; bounded application-owned rotation worker |
 | File dialogs / platform directories | Desktop integration | directories =6.0.0; windows-sys =0.61.2 for the native file dialog/cancellation adapter, resolved in Cargo.lock |
 | Fonts and icons | Product assets | M2 uses built-in Ubuntu Light/Hack and egui's small logo subset with system fallback. [Font notices](../packaging/fonts/README.md) are retained. Transport/music icons use application-owned vector geometry; full release inventory remains pending |
