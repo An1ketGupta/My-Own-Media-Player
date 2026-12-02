@@ -8,6 +8,7 @@ M3 adds audio/subtitle selection and external subtitles; P03/P04 pass locally wi
 DVD bitmap fixtures, attached fonts and the audio-track output difference are checked, and PGS remains ([M3 evidence](../verification/m3/README.md), [desktop-controlled run](../verification/manual-run-2026-12-02.md)).
 M4 adds the queue, saved playlists, import/export, history and resume; P05/P06 pass locally
 and native dialogs, pointer drag and two-window conflicts pass in the [desktop-controlled run](../verification/manual-run-2026-12-02.md) ([M4 evidence](../verification/m4/README.md)).
+M5 measures P10 efficiency budgets, a codec/4K/subtitle matrix, a 60-minute soak and the P11 privacy check, all passing locally ([M5 evidence](../verification/m5/README.md)).
 P01/P02/P07/P08 still have partial release evidence: physical
 input/DPI/accessibility and broad recovery coverage remain pending. See [M2 evidence](../verification/m2/README.md).
 See [M1 evidence](../verification/m1/README.md) for the exact checks and limitations.

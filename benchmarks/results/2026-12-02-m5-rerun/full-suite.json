@@ -1,0 +1,924 @@
+{
+  "status": "completed",
+  "binary_sha256": "9ee9f005bce8fac1c4b9334fc28d9993cfbb2d095c9e1fd538f2f5f4a8b04662",
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_processors": 20,
+    "python": "3.10.0"
+  },
+  "fixture": {
+    "name": "baseline 1080p.mp4",
+    "sha256": "3b4e18ae0ec5cc0f912d07da1107c0183cb3aa3b38b0913bde0bf3c461980410",
+    "bytes": 367920770
+  },
+  "settings": {
+    "binary": "C:\\My_Folder\\Projects\\MediaPlayer\\target\\release\\media-player.exe",
+    "output_dir": "C:\\My_Folder\\Projects\\MediaPlayer\\.build\\m5-bench-3085c621",
+    "ffmpeg": "ffmpeg",
+    "runs": 20,
+    "resource_runs": 3,
+    "idle_seconds": 60,
+    "playback_seconds": 300,
+    "warmup": 30,
+    "only": [
+      "launch",
+      "queue",
+      "resources",
+      "seek"
+    ]
+  },
+  "notes": [
+    "Repeated launches run with warm OS file caches.",
+    "Open/seek use the render-submission time of the first new video frame; this is a proxy, not on-screen presentation.",
+    "Input feedback ends at the UI pass that painted the observed state; it excludes compositor and display latency."
+  ],
+  "launch": {
+    "samples": [
+      {
+        "run": 1,
+        "launch_seconds": 0.6398642578125,
+        "open_seconds": 0.3425766,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.940761474609375
+      },
+      {
+        "run": 2,
+        "launch_seconds": 0.259997802734375,
+        "open_seconds": 0.5350224,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.93465234375
+      },
+      {
+        "run": 3,
+        "launch_seconds": 0.266944091796875,
+        "open_seconds": 0.4618937,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.9318486328125
+      },
+      {
+        "run": 4,
+        "launch_seconds": 0.26907275390625,
+        "open_seconds": 0.4730298,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.97617138671875
+      },
+      {
+        "run": 5,
+        "launch_seconds": 0.34981982421875,
+        "open_seconds": 0.387097,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.543049072265625
+      },
+      {
+        "run": 6,
+        "launch_seconds": 0.318951171875,
+        "open_seconds": 0.4504454,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.95655322265625
+      },
+      {
+        "run": 7,
+        "launch_seconds": 0.31594287109375,
+        "open_seconds": 0.4090537,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 1.084174072265625
+      },
+      {
+        "run": 8,
+        "launch_seconds": 0.329825927734375,
+        "open_seconds": 0.3724603,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.9411630859375
+      },
+      {
+        "run": 9,
+        "launch_seconds": 0.307323974609375,
+        "open_seconds": 0.251914,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.937455810546875
+      },
+      {
+        "run": 10,
+        "launch_seconds": 0.303546142578125,
+        "open_seconds": 0.4991298,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.949400634765625
+      },
+      {
+        "run": 11,
+        "launch_seconds": 0.300587158203125,
+        "open_seconds": 0.3834736,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.949477783203125
+      },
+      {
+        "run": 12,
+        "launch_seconds": 0.30701171875,
+        "open_seconds": 0.3385469,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.96771337890625
+      },
+      {
+        "run": 13,
+        "launch_seconds": 0.331273681640625,
+        "open_seconds": 0.3711927,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.939226318359375
+      },
+      {
+        "run": 14,
+        "launch_seconds": 0.2986025390625,
+        "open_seconds": 0.382773,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.94644775390625
+      },
+      {
+        "run": 15,
+        "launch_seconds": 0.307539306640625,
+        "open_seconds": 0.4200699,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.94122119140625
+      },
+      {
+        "run": 16,
+        "launch_seconds": 0.317303955078125,
+        "open_seconds": 0.3675858,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.511411376953125
+      },
+      {
+        "run": 17,
+        "launch_seconds": 0.290461669921875,
+        "open_seconds": 0.2393064,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.934318603515625
+      },
+      {
+        "run": 18,
+        "launch_seconds": 0.287455810546875,
+        "open_seconds": 0.3582607,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.932195068359375
+      },
+      {
+        "run": 19,
+        "launch_seconds": 0.302808349609375,
+        "open_seconds": 0.4111699,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.935240478515625
+      },
+      {
+        "run": 20,
+        "launch_seconds": 0.277758056640625,
+        "open_seconds": 0.2260622,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "video": true,
+        "close_seconds": 0.976052001953125
+      }
+    ],
+    "failed_launches": 0,
+    "launch_seconds": {
+      "n": 20,
+      "median": 0.30527893066406253,
+      "p95": 0.34981982421875,
+      "min": 0.259997802734375,
+      "max": 0.6398642578125
+    },
+    "open_seconds": {
+      "n": 20,
+      "median": 0.3831233,
+      "p95": 0.4991298,
+      "min": 0.2260622,
+      "max": 0.5350224
+    },
+    "open_timeouts": 0,
+    "close_seconds": {
+      "n": 20,
+      "median": 0.9409622802734374,
+      "p95": 0.97617138671875,
+      "min": 0.511411376953125,
+      "max": 1.084174072265625
+    }
+  },
+  "seek": {
+    "samples": [
+      {
+        "label": "seek 10.0",
+        "measure": "frame",
+        "seconds": 0.1057457,
+        "step": 2
+      },
+      {
+        "label": "seek 26.8",
+        "measure": "frame",
+        "seconds": 0.0892137,
+        "step": 3
+      },
+      {
+        "label": "seek 43.7",
+        "measure": "frame",
+        "seconds": 0.1202433,
+        "step": 4
+      },
+      {
+        "label": "seek 60.5",
+        "measure": "frame",
+        "seconds": 0.1041996,
+        "step": 5
+      },
+      {
+        "label": "seek 77.4",
+        "measure": "frame",
+        "seconds": 0.1049473,
+        "step": 6
+      },
+      {
+        "label": "seek 94.2",
+        "measure": "frame",
+        "seconds": 0.0377774,
+        "step": 7
+      },
+      {
+        "label": "seek 111.1",
+        "measure": "frame",
+        "seconds": 0.0873803,
+        "step": 8
+      },
+      {
+        "label": "seek 127.9",
+        "measure": "frame",
+        "seconds": 0.1190281,
+        "step": 9
+      },
+      {
+        "label": "seek 144.7",
+        "measure": "frame",
+        "seconds": 0.1041419,
+        "step": 10
+      },
+      {
+        "label": "seek 161.6",
+        "measure": "frame",
+        "seconds": 0.1210553,
+        "step": 11
+      },
+      {
+        "label": "seek 178.4",
+        "measure": "frame",
+        "seconds": 0.1210167,
+        "step": 12
+      },
+      {
+        "label": "seek 195.3",
+        "measure": "frame",
+        "seconds": 0.1190901,
+        "step": 13
+      },
+      {
+        "label": "seek 212.1",
+        "measure": "frame",
+        "seconds": 0.0705877,
+        "step": 14
+      },
+      {
+        "label": "seek 228.9",
+        "measure": "frame",
+        "seconds": 0.1188154,
+        "step": 15
+      },
+      {
+        "label": "seek 245.8",
+        "measure": "frame",
+        "seconds": 0.1330143,
+        "step": 16
+      },
+      {
+        "label": "seek 262.6",
+        "measure": "frame",
+        "seconds": 0.1183077,
+        "step": 17
+      },
+      {
+        "label": "seek 279.5",
+        "measure": "frame",
+        "seconds": 0.1331481,
+        "step": 18
+      },
+      {
+        "label": "seek 296.3",
+        "measure": "frame",
+        "seconds": 0.1182524,
+        "step": 19
+      },
+      {
+        "label": "seek 313.2",
+        "measure": "frame",
+        "seconds": 0.1162865,
+        "step": 20
+      },
+      {
+        "label": "seek 330.0",
+        "measure": "frame",
+        "seconds": 0.1164115,
+        "step": 21
+      }
+    ],
+    "seconds": {
+      "n": 20,
+      "median": 0.11733194999999999,
+      "p95": 0.1330143,
+      "min": 0.0377774,
+      "max": 0.1331481
+    },
+    "timeouts": 0,
+    "unfinished": 0
+  },
+  "input": {
+    "pause_toggle_seconds": {
+      "n": 20,
+      "median": 0.039492650000000004,
+      "p95": 0.0721565,
+      "min": 0.0137308,
+      "max": 0.0731671
+    },
+    "volume_key_seconds": {
+      "n": 20,
+      "median": 0.01140745,
+      "p95": 0.0131455,
+      "min": 0.0102784,
+      "max": 0.0133722
+    },
+    "samples": [
+      {
+        "label": "pause",
+        "measure": "paused",
+        "seconds": 0.0662739,
+        "step": 1
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0313389,
+        "step": 23
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0628463,
+        "step": 24
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0150253,
+        "step": 25
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0703701,
+        "step": 26
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0147182,
+        "step": 27
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.070375,
+        "step": 28
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0137308,
+        "step": 29
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0660493,
+        "step": 30
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0143256,
+        "step": 31
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0721565,
+        "step": 32
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0453533,
+        "step": 33
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0637196,
+        "step": 34
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0137393,
+        "step": 35
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0658045,
+        "step": 36
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.033632,
+        "step": 37
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0731671,
+        "step": 38
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.033558,
+        "step": 39
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0325126,
+        "step": 40
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0138048,
+        "step": 41
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0649581,
+        "step": 42
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0125321,
+        "step": 43
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0133722,
+        "step": 44
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0131455,
+        "step": 45
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0117848,
+        "step": 46
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0123517,
+        "step": 47
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0121441,
+        "step": 48
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0122083,
+        "step": 49
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0113735,
+        "step": 50
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0120417,
+        "step": 51
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0113735,
+        "step": 52
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0110996,
+        "step": 53
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0114414,
+        "step": 54
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0111405,
+        "step": 55
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0117591,
+        "step": 56
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0112836,
+        "step": 57
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0110178,
+        "step": 58
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0111975,
+        "step": 59
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.01084,
+        "step": 60
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0102784,
+        "step": 61
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0109349,
+        "step": 62
+      }
+    ]
+  },
+  "idle": {
+    "runs": [
+      {
+        "window_seconds": [
+          2.01066699999501,
+          62.01480570000422
+        ],
+        "cpu_percent_mean": 0.032549838099745945,
+        "cpu_percent_median_interval": 0.0,
+        "working_set_mib_median": 140.703125,
+        "private_mib_median": 97.37890625,
+        "working_set_mib_last": 145.87890625,
+        "handles_first_last": [
+          611,
+          604
+        ],
+        "gdi_user_last": [
+          24,
+          27
+        ],
+        "ui_frames": 34,
+        "working_set_mib_at_end": 145.87890625
+      },
+      {
+        "window_seconds": [
+          2.0014787999971304,
+          62.0019106999971
+        ],
+        "cpu_percent_mean": 0.010416591684567529,
+        "cpu_percent_median_interval": 0.0,
+        "working_set_mib_median": 142.28125,
+        "private_mib_median": 99.33203125,
+        "working_set_mib_last": 139.9140625,
+        "handles_first_last": [
+          611,
+          603
+        ],
+        "gdi_user_last": [
+          24,
+          27
+        ],
+        "ui_frames": 14,
+        "working_set_mib_at_end": 139.9140625
+      },
+      {
+        "window_seconds": [
+          2.0024760000087554,
+          62.018725100002484
+        ],
+        "cpu_percent_mean": 0.04295711642532938,
+        "cpu_percent_median_interval": 0.0,
+        "working_set_mib_median": 141.0859375,
+        "private_mib_median": 97.66796875,
+        "working_set_mib_last": 141.0078125,
+        "handles_first_last": [
+          611,
+          603
+        ],
+        "gdi_user_last": [
+          24,
+          27
+        ],
+        "ui_frames": 40,
+        "working_set_mib_at_end": 141.0078125
+      }
+    ],
+    "working_set_mib_median_of_runs": 141.0078125,
+    "cpu_percent_median_of_runs": 0.0
+  },
+  "playback": {
+    "runs": [
+      {
+        "window_seconds": [
+          32.01183459999447,
+          334.0268824999948
+        ],
+        "cpu_percent_mean": 0.4389785407113148,
+        "cpu_percent_median_interval": 0.4567373277464471,
+        "working_set_mib_median": 327.65625,
+        "private_mib_median": 280.21484375,
+        "working_set_mib_last": 212.47265625,
+        "handles_first_last": [
+          828,
+          450
+        ],
+        "gdi_user_last": [
+          17,
+          7
+        ],
+        "gpu_dedicated_mib_mid": 0.0,
+        "gpu_shared_mib_mid": 276.12109375,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "position": 329.26666666666665,
+        "frame_counters_warm": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "frame_counters_end": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 909
+        },
+        "new_frames_window": 8091
+      },
+      {
+        "window_seconds": [
+          32.00229489999765,
+          334.0238937999966
+        ],
+        "cpu_percent_mean": 0.46095627103178183,
+        "cpu_percent_median_interval": 0.46871383935428923,
+        "working_set_mib_median": 324.11328125,
+        "private_mib_median": 276.984375,
+        "working_set_mib_last": 211.68359375,
+        "handles_first_last": [
+          824,
+          450
+        ],
+        "gdi_user_last": [
+          17,
+          7
+        ],
+        "gpu_dedicated_mib_mid": 0.0,
+        "gpu_shared_mib_mid": 222.59765625,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "position": 329.46666666666664,
+        "frame_counters_warm": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "frame_counters_end": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "new_frames_window": 9000
+      },
+      {
+        "window_seconds": [
+          32.006795199995395,
+          334.0175289000035
+        ],
+        "cpu_percent_mean": 0.47830460603260383,
+        "cpu_percent_median_interval": 0.47019599503646825,
+        "working_set_mib_median": 320.55859375,
+        "private_mib_median": 273.73046875,
+        "working_set_mib_last": 208.5390625,
+        "handles_first_last": [
+          824,
+          452
+        ],
+        "gdi_user_last": [
+          17,
+          7
+        ],
+        "gpu_dedicated_mib_mid": 0.0,
+        "gpu_shared_mib_mid": 272.921875,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "position": 329.6333333333333,
+        "frame_counters_warm": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "frame_counters_end": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "new_frames_window": 9000
+      }
+    ],
+    "working_set_mib_median_of_runs": 324.11328125,
+    "cpu_percent_median_of_runs": 0.46871383935428923,
+    "dropped_after_warmup": [
+      909,
+      0,
+      0
+    ],
+    "dropped_percent": [
+      11.234705228031146,
+      0.0,
+      0.0
+    ]
+  },
+  "queue_10k": {
+    "first": {
+      "timings": [
+        {
+          "label": "add 10k",
+          "measure": "painted",
+          "seconds": 0.0082237,
+          "step": 0
+        },
+        {
+          "label": "open queue panel",
+          "measure": "painted",
+          "seconds": 0.1362918,
+          "step": 1
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0036442,
+          "step": 2
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0043705,
+          "step": 3
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0044407,
+          "step": 4
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0062697,
+          "step": 5
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0083185,
+          "step": 6
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0057229,
+          "step": 7
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0029175,
+          "step": 8
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0050436,
+          "step": 9
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0022889,
+          "step": 10
+        },
+        {
+          "label": "volume key, 10k queue visible",
+          "measure": "volume",
+          "seconds": 0.0049386,
+          "step": 11
+        },
+        {
+          "label": "open last entry",
+          "measure": "ready",
+          "seconds": 0.0470888,
+          "step": 12
+        }
+      ],
+      "loaded": {
+        "phase": "Ready",
+        "repeat": "off"
+      },
+      "queue_length": 10000
+    },
+    "restore": {
+      "queue_length": 10000,
+      "phase": "Empty",
+      "working_set_mib_max": 145.51953125
+    }
+  }
+}

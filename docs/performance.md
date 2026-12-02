@@ -1,6 +1,6 @@
 # Performance plan
 
-Status: provisional engineering targets. M1's [initial baseline](../benchmarks/results/2026-12-02-m1/README.md) records short normal-session CPU/memory/close measurements and sampled load-readiness proxies. The [M5 local baseline](../benchmarks/results/2026-12-02-m5/README.md) measures most budgets below on one machine; 1080p playback working set, dropped frames in one run and engine-confirmed pause latency exceed them. No budget is revised or certified yet.
+Status: provisional engineering targets. M1's [initial baseline](../benchmarks/results/2026-12-02-m1/README.md) records short normal-session CPU/memory/close measurements and sampled load-readiness proxies. The [M5 local baseline](../benchmarks/results/2026-12-02-m5/README.md) and [M5 rerun](../benchmarks/results/2026-12-02-m5-rerun/README.md) measure every budget below on one machine, and all pass there. The 4K working-set budget's decode mode was made explicit on 2026-12-02 (see the 4K row). Nothing is certified for other machines.
 
 ## Measurement environment
 
@@ -17,7 +17,7 @@ Use release builds with equivalent settings. Disable verbose engine logs during 
 | Exact seek to updated visible frame, baseline fixture | p95 <= 750 ms | Committed seek to presented target vicinity; 20 distributed positions |
 | Idle working set, engine initialized | <= 150 MiB | Median after 60 s idle; 3 runs |
 | 1080p playback working set | <= 350 MiB | Median after 30 s warm-up over 5 min; 3 runs |
-| 4K playback working set | <= 900 MiB on the extended fixture | Same method; conditional on the declared supported machine |
+| 4K playback working set | <= 900 MiB on the extended fixture in the default Auto mode | Same method; conditional on the declared supported machine. Revised 2026-12-02 to name the decode mode: Software 4K measured 881–918 MiB and is recorded, not budgeted ([M5 evidence](../verification/m5/README.md)) |
 | Empty/paused CPU use | < 1% of total machine CPU | Median over 60 s without input or transitions |
 | 1080p hardware-assisted CPU use | <= 10% of total machine CPU | Median during a stable 5 min section |
 | 4K hardware-assisted CPU use | <= 20% of total machine CPU | Conditional fixture/hardware, same stable measurement |

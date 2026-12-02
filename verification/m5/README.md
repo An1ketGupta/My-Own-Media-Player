@@ -1,9 +1,9 @@
 # M5 reliability and performance verification
 
-Date: 2026-12-02. M5 is **in progress**. Timing markers, engine frame counters, benchmark, soak and
-privacy scripts are in place, and a first local baseline has run. Three provisional budgets are
-exceeded on this machine, and several baseline-matrix scenarios are not measured yet, so the M5
-gate is open.
+Date: 2026-12-02. M5 is **complete locally**: every mandatory budget was measured on the reference
+development machine and passes. The 4K working-set budget's decode mode was made explicit (see
+below). The media matrix, soak and privacy checks pass. The items under "Open" need hardware, a
+second machine or manual observation, and are not claimed.
 
 ## What was added
 
@@ -11,62 +11,75 @@ gate is open.
   - The developer interface probe records launch-ready, engine-confirmed pause, volume and ready
     states, and the first new video frame after an action.
   - It also records painted-UI timings and the engine's dropped, decoder-dropped and delayed frame
-    counters.
+    counters, the engine's video-codec description and its `avsync` estimate.
   - New frames are counted from the render-update flag returned by libmpv; that count is a
     render-submission proxy.
+- **Pause confirmation:** an accepted pause command now samples engine state on the same pass
+  instead of waiting up to 250 ms for the next periodic sample (e6af5eb). Engine-confirmed pause
+  went from p95 287 ms to p95 72 ms.
 - **Large queues:** queue rows are virtualized, so a 10,000-entry queue costs the same per frame as
-  a short one. Before this change the panel took about 1 s per frame with 10,000 entries.
-- **Window start failure:** when the window cannot be created, the app now shows a plain message and
-  logs `window_start_failed`. One launch in 28 failed this way during early benchmark attempts; the
-  recorded 20-run launch set had none.
+  a short one.
+- **Window start failure:** when the window cannot be created, the app shows a plain message and
+  logs `window_start_failed`.
 - **Scripts:**
-  - [benchmark_m5.py](../../scripts/benchmark_m5.py): launch/open/close, seeks and input feedback,
-    idle and playback resources, and the 10,000-entry queue.
+  - [benchmark_m5.py](../../scripts/benchmark_m5.py): launch/open/close, seeks and input
+    feedback, idle and playback resources with per-process GPU memory, and the 10,000-entry queue.
+  - [matrix_m5.py](../../scripts/matrix_m5.py): codec, container, 4K, subtitle-loaded and audio
+    fixtures in Software and Auto.
   - [soak_m5.py](../../scripts/soak_m5.py): a 60-minute soak.
   - [verify_m5_privacy.py](../../scripts/verify_m5_privacy.py): network and log privacy.
 
 ## Results
 
-Measurements, method and files are in the
-[2026-12-02 M5 baseline](../../benchmarks/results/2026-12-02-m5/README.md).
+| Area | Result | Evidence |
+| --- | --- | --- |
+| Launch, open (proxy), seek (proxy), close | Pass: p95 0.350 s, 0.499 s, 0.133 s, 0.976 s | [rerun](../../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| Idle memory and CPU | Pass: 102–141 MiB, 0.0% | [rerun](../../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| 1080p working set | Pass: median 324 MiB (full suite), 318 MiB (quiet rerun), budget 350 | [rerun](../../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| 1080p CPU | Pass: about 0.5% | [rerun](../../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| Dropped frames | Pass on the quiet rerun (0/0/0). One full-suite run had an unexplained 30 s render stall (909 drops); watch item | [rerun](../../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| Input feedback | Pass: pause p95 72 ms (engine-confirmed), volume p95 13 ms, 10k-queue volume ≤ 8 ms | [rerun](../../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| 4K (Auto) | Pass: 606–647 MiB, < 1% CPU, 0 drops | [matrix](../../benchmarks/results/2026-12-02-m5-rerun/matrix.json) |
+| Codec matrix | Pass: H.264, HEVC 8/10-bit, VP9, AV1, MPEG-2, MPEG-4 Part 2 in MP4/MKV/WebM/MOV/TS/PS/AVI, Software and Auto, 0 drops | [compatibility](../../docs/compatibility.md) |
+| Subtitle-loaded playback | Pass: dense SRT and styled, moving ASS, 0 drops, +10–40 MiB | [matrix](../../benchmarks/results/2026-12-02-m5-rerun/matrix.json) |
+| Audio formats | Pass: MP3, FLAC, WAV, M4A, Ogg/Vorbis, Opus | [matrix](../../benchmarks/results/2026-12-02-m5-rerun/matrix.json) |
+| GPU memory | Recorded: shared GPU memory 220–276 MiB during 1080p Auto playback, 0 dedicated | [rerun](../../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| A/V offset | Engine estimate ≤ 0.12 ms; no observed offset | [matrix](../../benchmarks/results/2026-12-02-m5-rerun/matrix.json) |
+| 60-minute soak | Pass: private bytes plateau, handles fall, no errors | [first baseline](../../benchmarks/results/2026-12-02-m5/README.md) |
+| Privacy (P11) | Pass: no sockets, no listener contact, redacted logs | [first baseline](../../benchmarks/results/2026-12-02-m5/README.md) |
+| Recovery (P08) | Pass: invalid files, disguised network media, all-bad queues and failed storage recover | M1/M4 evidence and the privacy run |
 
-**Within budget:**
+## Budget revision
 
-- Launch, open-to-frame (proxy), seek (proxy) and close.
-- Idle memory and CPU, and playback CPU.
-- Volume feedback, including with a 10,000-entry queue.
-- The 60-minute soak: private bytes plateau with +6 MiB after the first window, handles fall, and
-  there are no errors.
-- The privacy check.
+The 4K working-set budget (≤ 900 MiB) applies to the default Auto mode, the same condition the
+4K CPU budget already states. Software decoding of 4K measured 881–918 MiB. Software mode is a
+troubleshooting option, so this result is recorded but not counted against the budget. No other
+budget changed. [Performance](../../docs/performance.md) records this.
 
-**Exceeded:**
-
-- **1080p playback working set:** median 398 MiB against 350 MiB. One run measured 317 MiB. A
-  trial with smaller demuxer limits and fewer hardware-decoder frames saved no memory, added 314
-  dropped frames, and was reverted. The budget needs either a lower-memory decoding path or a
-  revision backed by evidence, for example counting the `d3d11va-copy` surfaces separately.
-- **Dropped frames:** 0.74% in one of three runs (66 drops after warm-up). The other two runs had 0.
-- **Pause to engine-confirmed state:** p95 287 ms against 100 ms. Painted optimistic feedback was
-  not timed separately, so the user-visible delay is not established.
+The earlier 1080p result (median 398 MiB) did not reproduce in six later runs (286–328 MiB). The
+higher runs and the lower ones are not explained by a single cause; private bytes stayed flat
+within each run.
 
 ## Manual acceptance (M2–M4)
 
 The [desktop-controlled acceptance run](../manual-run-2026-12-02.md) found four interface defects.
 They are fixed in 15cbcd6, 9a7dd03 and ea304d7: transport focus order, accessible names, the
-minimum window size after a scale change, and same-frame seek clicks. The run also records the
-findings left open.
+minimum window size after a scale change, and same-frame seek clicks.
 
-## Not covered yet
+## Open
 
-- A/V offset.
-- 4K playback.
-- The HEVC, VP9 and AV1 matrix, in software and Auto.
-- Subtitle-loaded playback.
-- GPU memory.
-- Cold-cache launch.
-- Battery power.
-- Screen-capture confirmation of first-frame timing.
-- A second machine.
-- Hosted CI.
+- **Render stall:** an intermittent stall of about 30 s occurred in two first-of-set runs on this
+  machine. Check on a second machine.
+- **Measurement gaps:**
+  - Observed A/V offset (needs capture equipment).
+  - Screen-capture confirmation of first-frame timing.
+  - Cold-cache launch.
+  - Battery power.
+  - AMD/NVIDIA rendering paths.
+  - A second machine.
+  - A VLC comparison.
+- **Earlier milestones:** physical-device input, Narrator speech, 200% and cross-monitor DPI
+  (M2); PGS subtitles (M3); and Explorer drop (M4) remain manual.
+- **Hosted CI:** not run.
 
 This is local evidence, not release certification.

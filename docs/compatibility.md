@@ -1,6 +1,6 @@
 # Compatibility targets and verification
 
-Status: M1 has narrow local results on Windows 11 x64 build 10.0.26300; the broader matrix remains a target. See [M1 evidence](../verification/m1/README.md). Neither a file extension nor upstream engine support is application-level verification.
+Status: M1 and M5 have local results on Windows 11 x64 build 10.0.26300 with an Intel UHD/NVIDIA RTX 4060 Laptop machine (per-process GPU counters showed only shared, not dedicated, GPU memory); the matrix below lists only what ran. See [M1 evidence](../verification/m1/README.md). Neither a file extension nor upstream engine support is application-level verification.
 
 ## Platforms
 
@@ -65,6 +65,16 @@ For every tested fixture record: fixture ID and SHA-256, app commit/build, OS/ar
 | Generated invalid byte file; same machine | Software | Pass: recoverable failure followed by valid playback | [M1 recovery](../verification/m1/recovery.json) |
 | Generated MKV: H.264, two AAC, SRT, ASS and DVD bitmap subtitles; same machine | Auto | Pass: track labels and switching; text, styled and bitmap subtitle composition | [M3](../verification/m3/README.md) |
 | Generated external SRT/ASS/WebVTT, including Arabic, Japanese and Devanagari text | Auto | Pass: explicit load/selection, sidecar discovery, delay direction; script shaping inspected visually | [M3](../verification/m3/README.md) |
-| Other listed containers/codecs, PGS and attached-font subtitles, GPUs and platforms | Not measured | Not tested | M3/M5/M7 |
+| Generated 1080p30 H.264/AAC MP4 and 1080p60 H.264/AAC MP4 | Software / no; Auto / d3d11va-copy | Pass: open, 30 s playback, 0 dropped frames after warm-up | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| Generated 1080p30 HEVC Main/AAC MKV | Software / no; Auto / d3d11va-copy | Pass: 0 dropped frames | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| Generated 1080p30 HEVC Main 10 (10-bit)/Opus MKV | Software / no; Auto / d3d11va-copy | Pass: 0 dropped frames; Auto working set 556 MiB | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| Generated 1080p30 VP9/Opus WebM | Software / no; Auto / d3d11va-copy | Pass: 0 dropped frames | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| Generated 1080p30 AV1/Opus MKV | Software / no; Auto / d3d11va-copy | Pass: 0 dropped frames | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| Generated 720p H.264 with PCM in MOV, and with AC-3 in MPEG-TS | Software / no; Auto / d3d11va-copy | Pass: 0 dropped frames | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| Generated 576p25 MPEG-2/MP2 MPEG-PS and 480p MPEG-4 Part 2/MP3 AVI | Software and Auto / no (no hardware path chosen) | Pass: 0 dropped frames, software decoding in both modes | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| Generated 2160p30 HEVC Main/AAC MKV and 2160p30 H.264/AAC MP4 | Software / no; Auto / d3d11va-copy | Pass: 0 dropped frames; Auto 606–647 MiB, Software 881–918 MiB working set | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| 1080p H.264 with dense external SRT and styled/moving ASS | Software and Auto | Pass: subtitle-loaded playback, 0 dropped frames | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| Generated MP3, FLAC, WAV, M4A/AAC, Ogg/Vorbis and Opus audio files | Auto / no video | Pass: open and progress | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| Other listed containers/codecs (WMV/ASF, Ogg video), PGS subtitles, AMD/NVIDIA rendering paths and other platforms | Not measured | Not tested | M7 or later |
 
 Use Pass, Fail, or Not tested. A software fallback pass and a hardware-decode pass are different results. Publish only claims justified by the dated release matrix.

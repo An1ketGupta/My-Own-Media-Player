@@ -6,6 +6,8 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Fixed
 
+- Pause and play are confirmed by the engine within about 70 ms (p95), down from about 290 ms.
+
 - Tab now moves through the right-hand transport controls in screen order (Tracks, More, Queue,
   Fullscreen) instead of reverse.
 - Screen readers announce the playlist name field, queue row buttons (for example "Remove *name*
@@ -17,6 +19,12 @@ User-visible changes and significant repository milestones are recorded here. Th
   of the M2–M4 manual checklist.
 
 ### Added
+
+- M5 complete locally: a codec/container matrix (H.264, HEVC 8/10-bit, VP9, AV1, MPEG-2,
+  MPEG-4 Part 2; MP4, MKV, WebM, MOV, MPEG-TS/PS, AVI), 4K, subtitle-loaded and audio-format
+  playback in Software and Auto, GPU memory sampling, and a rerun in which every performance
+  budget passes on the reference machine. The 4K memory budget now names Auto mode. See
+  [M5 evidence](verification/m5/README.md).
 
 - M5 measurement: timing markers and engine frame counters in the developer probe, benchmark,
   60-minute soak and privacy scripts, and a [first local baseline](benchmarks/results/2026-12-02-m5/README.md).

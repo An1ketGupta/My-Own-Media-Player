@@ -1,0 +1,430 @@
+{
+  "status": "completed",
+  "binary_sha256": "71a8bd9fb354e1094185b5de03f04c1b8b39e33cf0c97e49ed73184d15eb6ddf",
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_processors": 20,
+    "python": "3.10.0"
+  },
+  "fixture": {
+    "name": "baseline 1080p.mp4",
+    "sha256": "3b4e18ae0ec5cc0f912d07da1107c0183cb3aa3b38b0913bde0bf3c461980410",
+    "bytes": 367920770
+  },
+  "settings": {
+    "binary": "C:\\My_Folder\\Projects\\MediaPlayer\\target\\release\\media-player.exe",
+    "output_dir": "C:\\My_Folder\\Projects\\MediaPlayer\\.build\\m5-bench-42891a9d",
+    "ffmpeg": "ffmpeg",
+    "runs": 20,
+    "resource_runs": 3,
+    "idle_seconds": 60,
+    "playback_seconds": 300,
+    "warmup": 30,
+    "only": [
+      "seek"
+    ]
+  },
+  "notes": [
+    "Repeated launches run with warm OS file caches.",
+    "Open/seek use the render-submission time of the first new video frame; this is a proxy, not on-screen presentation.",
+    "Input feedback ends at the UI pass that painted the observed state; it excludes compositor and display latency."
+  ],
+  "seek": {
+    "samples": [
+      {
+        "label": "seek 10.0",
+        "measure": "frame",
+        "seconds": 0.1133503,
+        "step": 2
+      },
+      {
+        "label": "seek 26.8",
+        "measure": "frame",
+        "seconds": 0.1122825,
+        "step": 3
+      },
+      {
+        "label": "seek 43.7",
+        "measure": "frame",
+        "seconds": 0.1125619,
+        "step": 4
+      },
+      {
+        "label": "seek 60.5",
+        "measure": "frame",
+        "seconds": 0.1113495,
+        "step": 5
+      },
+      {
+        "label": "seek 77.4",
+        "measure": "frame",
+        "seconds": 0.111675,
+        "step": 6
+      },
+      {
+        "label": "seek 94.2",
+        "measure": "frame",
+        "seconds": 0.0796748,
+        "step": 7
+      },
+      {
+        "label": "seek 111.1",
+        "measure": "frame",
+        "seconds": 0.1106043,
+        "step": 8
+      },
+      {
+        "label": "seek 127.9",
+        "measure": "frame",
+        "seconds": 0.1110083,
+        "step": 9
+      },
+      {
+        "label": "seek 144.7",
+        "measure": "frame",
+        "seconds": 0.1104401,
+        "step": 10
+      },
+      {
+        "label": "seek 161.6",
+        "measure": "frame",
+        "seconds": 0.1264171,
+        "step": 11
+      },
+      {
+        "label": "seek 178.4",
+        "measure": "frame",
+        "seconds": 0.1106233,
+        "step": 12
+      },
+      {
+        "label": "seek 195.3",
+        "measure": "frame",
+        "seconds": 0.1101563,
+        "step": 13
+      },
+      {
+        "label": "seek 212.1",
+        "measure": "frame",
+        "seconds": 0.0602354,
+        "step": 14
+      },
+      {
+        "label": "seek 228.9",
+        "measure": "frame",
+        "seconds": 0.1088408,
+        "step": 15
+      },
+      {
+        "label": "seek 245.8",
+        "measure": "frame",
+        "seconds": 0.1246317,
+        "step": 16
+      },
+      {
+        "label": "seek 262.6",
+        "measure": "frame",
+        "seconds": 0.1091077,
+        "step": 17
+      },
+      {
+        "label": "seek 279.5",
+        "measure": "frame",
+        "seconds": 0.1082149,
+        "step": 18
+      },
+      {
+        "label": "seek 296.3",
+        "measure": "frame",
+        "seconds": 0.1084185,
+        "step": 19
+      },
+      {
+        "label": "seek 313.2",
+        "measure": "frame",
+        "seconds": 0.1076623,
+        "step": 20
+      },
+      {
+        "label": "seek 330.0",
+        "measure": "frame",
+        "seconds": 0.1235762,
+        "step": 21
+      }
+    ],
+    "seconds": {
+      "n": 20,
+      "median": 0.1106138,
+      "p95": 0.1246317,
+      "min": 0.0602354,
+      "max": 0.1264171
+    },
+    "timeouts": 0,
+    "unfinished": 0
+  },
+  "input": {
+    "pause_toggle_seconds": {
+      "n": 20,
+      "median": 0.0524584,
+      "p95": 0.0687463,
+      "min": 0.0046474,
+      "max": 0.0688338
+    },
+    "volume_key_seconds": {
+      "n": 20,
+      "median": 0.02037435,
+      "p95": 0.0216476,
+      "min": 0.0179174,
+      "max": 0.0221007
+    },
+    "samples": [
+      {
+        "label": "pause",
+        "measure": "paused",
+        "seconds": 0.0675864,
+        "step": 1
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0398537,
+        "step": 23
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0663909,
+        "step": 24
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0239973,
+        "step": 25
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0680563,
+        "step": 26
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0229094,
+        "step": 27
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0667754,
+        "step": 28
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0053785,
+        "step": 29
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0672114,
+        "step": 30
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0046474,
+        "step": 31
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0663797,
+        "step": 32
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0220191,
+        "step": 33
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0650631,
+        "step": 34
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0219811,
+        "step": 35
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0687463,
+        "step": 36
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0211299,
+        "step": 37
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0676278,
+        "step": 38
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0207811,
+        "step": 39
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.067662,
+        "step": 40
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0204788,
+        "step": 41
+      },
+      {
+        "label": "toggle pause",
+        "measure": "paused",
+        "seconds": 0.0688338,
+        "step": 42
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0216476,
+        "step": 43
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0221007,
+        "step": 44
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0197367,
+        "step": 45
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0215974,
+        "step": 46
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0210886,
+        "step": 47
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0209287,
+        "step": 48
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0179174,
+        "step": 49
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0203417,
+        "step": 50
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0208453,
+        "step": 51
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0194471,
+        "step": 52
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.018915,
+        "step": 53
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.019527,
+        "step": 54
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0209131,
+        "step": 55
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0206808,
+        "step": 56
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.019337,
+        "step": 57
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0192648,
+        "step": 58
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.020734,
+        "step": 59
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0197555,
+        "step": 60
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.0179651,
+        "step": 61
+      },
+      {
+        "label": "volume key",
+        "measure": "volume",
+        "seconds": 0.020407,
+        "step": 62
+      }
+    ]
+  }
+}

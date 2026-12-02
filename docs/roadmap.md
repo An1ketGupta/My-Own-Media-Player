@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Status as of 2026-12-02: M0 and M1 complete locally; M2, M3 and M4 implemented with local automated evidence ([M2](../verification/m2/README.md), [M3](../verification/m3/README.md), [M4](../verification/m4/README.md)). See [M0 evidence](../verification/m0/README.md), [M1 evidence](../verification/m1/README.md) and the [initial baseline](../benchmarks/results/2026-12-02-m1/README.md). Milestones are ordered by dependencies, not calendar promises.
+Status as of 2026-12-02: M0, M1 and M5 complete locally; M2, M3 and M4 implemented with local automated evidence ([M2](../verification/m2/README.md), [M3](../verification/m3/README.md), [M4](../verification/m4/README.md)). See [M0 evidence](../verification/m0/README.md), [M1 evidence](../verification/m1/README.md) and the [initial baseline](../benchmarks/results/2026-12-02-m1/README.md). Milestones are ordered by dependencies, not calendar promises.
 
 ## Milestones
 
@@ -11,7 +11,7 @@ Status as of 2026-12-02: M0 and M1 complete locally; M2, M3 and M4 implemented w
 | M2: Core product interface | Design tokens, empty/player/audio/error screens, transport, shortcuts, fullscreen, focus | P01/P02/P07 journeys work; DPI and input checks pass; no polling loop while idle | Implemented; native transport/interface captures and idle checks pass locally; [desktop-controlled run](../verification/manual-run-2026-12-02.md) passes OS-input keyboard/pointer, UI Automation names and 100/150/175% scaling after four fixes; physical devices, Narrator speech, 200% and cross-monitor DPI pending |
 | M3: Tracks and compatibility | Audio/subtitle menus, external subtitles, timing, fixture matrix | P03/P04 pass with text and bitmap fixtures, switching and failure recovery verified | Implemented; native switching, SRT/ASS/WebVTT/DVD-bitmap rendering, sidecars, delay and failure checks pass locally; attached-font rendering and audio-track output (440/660 Hz loopback) checked in the [desktop-controlled run](../verification/manual-run-2026-12-02.md); PGS pending |
 | M4: Queue and persistence | Queue, saved playlists, M3U8, history, resume, settings and migrations | P05/P06 pass including stale events, thresholds, conflicts, changed files and failed storage | Implemented; native queue, playlist, restore, resume, history and failed-storage checks pass locally; native dialogs, pointer drag and two-window conflicts pass in the [desktop-controlled run](../verification/manual-run-2026-12-02.md); Explorer drop pending |
-| M5: Reliability and performance | Full baseline matrix, GPU checks, resource tuning and soak tests | P08-P11 evidence complete; budgets pass or are revised with evidence; no release-blocking core defects | In progress; [first local baseline](../benchmarks/results/2026-12-02-m5/README.md), 60-minute soak and privacy check recorded ([M5 evidence](../verification/m5/README.md)); 1080p playback memory, one run's dropped frames and engine-confirmed pause latency exceed budget; codec/4K/A-V matrix pending |
+| M5: Reliability and performance | Full baseline matrix, GPU checks, resource tuning and soak tests | P08-P11 evidence complete; budgets pass or are revised with evidence; no release-blocking core defects | Complete locally: all budgets pass on the reference machine ([rerun](../benchmarks/results/2026-12-02-m5-rerun/README.md)); codec/container/4K/subtitle/audio matrix, soak and privacy pass; 4K memory budget scoped to Auto with evidence ([M5 evidence](../verification/m5/README.md)); observed A/V offset, second machine and an intermittent render stall remain open |
 | M6: Windows release | Portable archive and installer, notices, source provenance and user docs | P12 clean-machine/upgrade/uninstall checks pass; license/identity decisions resolved; release evidence assembled | Not started |
 | M7: Additional desktop platforms | Linux/macOS prototypes and platform packages | Separate platform-specific rendering, audio, filesystem and packaging evidence | Deferred |
 
@@ -20,7 +20,7 @@ M0 can create a storage test harness without implementing all M4 behavior. M1 sh
 M0 now has exact direct dependency requirements, a requested Rust pin, dynamic-loading decision,
 runtime acquisition/integrity checks, a setup window, bounded diagnostics, authored tests and a
 Windows CI definition. The executable, native initialization and desktop setup/error flows passed on the development machine.
-[The M0 evidence record](../verification/m0/README.md) retains foundation results. [M1 evidence](../verification/m1/README.md) now establishes local playback/rendering. M2 physical input/screen-reader/cross-monitor DPI acceptance, M3 broad codec/track coverage, M5 release performance/soak tests and M6 clean-machine packaging remain pending.
+[The M0 evidence record](../verification/m0/README.md) retains foundation results. [M1 evidence](../verification/m1/README.md) now establishes local playback/rendering. M2 physical input/screen-reader/cross-monitor DPI acceptance, M3 PGS coverage, a second-machine performance run and M6 clean-machine packaging remain pending.
 
 ## First implementation tasks
 

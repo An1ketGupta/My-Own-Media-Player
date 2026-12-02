@@ -1,0 +1,223 @@
+{
+  "status": "completed",
+  "binary_sha256": "f96ad7bd5dd66681fe5d4ae87e5ee02fc604d70944cc24bc8f291583694e10cc",
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_processors": 20,
+    "python": "3.10.0"
+  },
+  "fixture": {
+    "name": "baseline 1080p.mp4",
+    "sha256": "3b4e18ae0ec5cc0f912d07da1107c0183cb3aa3b38b0913bde0bf3c461980410",
+    "bytes": 367920770
+  },
+  "settings": {
+    "binary": "C:\\My_Folder\\Projects\\MediaPlayer\\target\\release\\hushframe.exe",
+    "output_dir": "C:\\My_Folder\\Projects\\MediaPlayer\\.build\\m5-bench-105ebd68",
+    "ffmpeg": "ffmpeg",
+    "runs": 20,
+    "resource_runs": 3,
+    "idle_seconds": 60,
+    "playback_seconds": 300,
+    "warmup": 30,
+    "only": [
+      "resources"
+    ]
+  },
+  "notes": [
+    "Repeated launches run with warm OS file caches.",
+    "Open/seek use the render-submission time of the first new video frame; this is a proxy, not on-screen presentation.",
+    "Input feedback ends at the UI pass that painted the observed state; it excludes compositor and display latency."
+  ],
+  "idle": {
+    "runs": [
+      {
+        "window_seconds": [
+          2.0187585999956354,
+          63.020705000002636
+        ],
+        "cpu_percent_mean": 0.0243332399636322,
+        "cpu_percent_median_interval": 0.0,
+        "working_set_mib_median": 149.0546875,
+        "private_mib_median": 99.9453125,
+        "working_set_mib_last": 102.4609375,
+        "handles_first_last": [
+          609,
+          436
+        ],
+        "gdi_user_last": [
+          17,
+          7
+        ],
+        "ui_frames": 18,
+        "working_set_mib_at_end": 102.4609375
+      },
+      {
+        "window_seconds": [
+          2.027204099998926,
+          62.03230999999505
+        ],
+        "cpu_percent_mean": 0.022133533139887113,
+        "cpu_percent_median_interval": 0.0,
+        "working_set_mib_median": 139.328125,
+        "private_mib_median": 96.51953125,
+        "working_set_mib_last": 137.140625,
+        "handles_first_last": [
+          611,
+          603
+        ],
+        "gdi_user_last": [
+          27,
+          28
+        ],
+        "ui_frames": 20,
+        "working_set_mib_at_end": 137.140625
+      },
+      {
+        "window_seconds": [
+          2.0201742999925045,
+          64.0223171999969
+        ],
+        "cpu_percent_mean": 0.022680667703178694,
+        "cpu_percent_median_interval": 0.0,
+        "working_set_mib_median": 139.3125,
+        "private_mib_median": 96.703125,
+        "working_set_mib_last": 90.60546875,
+        "handles_first_last": [
+          611,
+          436
+        ],
+        "gdi_user_last": [
+          17,
+          7
+        ],
+        "ui_frames": 20,
+        "working_set_mib_at_end": 90.60546875
+      }
+    ],
+    "working_set_mib_median_of_runs": 102.4609375,
+    "cpu_percent_median_of_runs": 0.0
+  },
+  "playback": {
+    "runs": [
+      {
+        "window_seconds": [
+          32.00726690000738,
+          334.01344450000033
+        ],
+        "cpu_percent_mean": 0.5670413809442685,
+        "cpu_percent_median_interval": 0.5472468543588787,
+        "working_set_mib_median": 323.9375,
+        "private_mib_median": 271.55859375,
+        "working_set_mib_last": 213.31640625,
+        "handles_first_last": [
+          826,
+          450
+        ],
+        "gdi_user_last": [
+          17,
+          7
+        ],
+        "gpu_dedicated_mib_mid": 0.0,
+        "gpu_shared_mib_mid": 272.95703125,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "position": 329.4,
+        "frame_counters_warm": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "frame_counters_end": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "new_frames_window": 9000
+      },
+      {
+        "window_seconds": [
+          32.02542639999592,
+          334.0127954999916
+        ],
+        "cpu_percent_mean": 0.5769074068204214,
+        "cpu_percent_median_interval": 0.5485850289275247,
+        "working_set_mib_median": 318.36328125,
+        "private_mib_median": 271.54296875,
+        "working_set_mib_last": 206.51953125,
+        "handles_first_last": [
+          826,
+          450
+        ],
+        "gdi_user_last": [
+          17,
+          7
+        ],
+        "gpu_dedicated_mib_mid": 0.0,
+        "gpu_shared_mib_mid": 219.37109375,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "position": 329.5333333333333,
+        "frame_counters_warm": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "frame_counters_end": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "new_frames_window": 9000
+      },
+      {
+        "window_seconds": [
+          32.01191450000624,
+          334.01116829999955
+        ],
+        "cpu_percent_mean": 0.5642087616310653,
+        "cpu_percent_median_interval": 0.5474924301098325,
+        "working_set_mib_median": 286.375,
+        "private_mib_median": 271.71484375,
+        "working_set_mib_last": 204.8515625,
+        "handles_first_last": [
+          826,
+          450
+        ],
+        "gdi_user_last": [
+          17,
+          7
+        ],
+        "gpu_dedicated_mib_mid": 0.0,
+        "gpu_shared_mib_mid": 272.95703125,
+        "decoder": "d3d11va-copy",
+        "phase": "Ready",
+        "position": 329.5333333333333,
+        "frame_counters_warm": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "frame_counters_end": {
+          "decoder_dropped": 0,
+          "delayed": 0,
+          "dropped": 0
+        },
+        "new_frames_window": 9000
+      }
+    ],
+    "working_set_mib_median_of_runs": 318.36328125,
+    "cpu_percent_median_of_runs": 0.5474924301098325,
+    "dropped_after_warmup": [
+      0,
+      0,
+      0
+    ],
+    "dropped_percent": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+}
