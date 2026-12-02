@@ -1,0 +1,116 @@
+# Playback behavior
+
+Status: first-release contract. This document owns playback semantics referenced by [product requirements](product.md).
+
+M1 implements one active local file, autoplay, play/pause, stop, exact seek, accumulated five-second
+keyboard seeks, replay and replacement with generation filtering. M2 adds the native single-file dialog, Shift seeks, volume/mute/speed, fullscreen and focus-aware shortcuts. Auto/Software applies on the next open. Multiple-file queue, track selection, resume and persistence are still targets below; M2 transport/appearance settings last for the session. [M1 evidence](../verification/m1/README.md) records the verified subset.
+
+## State model
+
+Use a lifecycle phase with orthogonal pause, buffering and seek flags. A seek is an operation, not a replacement for the loaded media identity. `position` and `duration` are optional until the engine provides them; unknown values must never become NaN, a negative slider limit, or an invented zero-length file.
+
+| Phase | Meaning | Principal transitions |
+| --- | --- | --- |
+| Unavailable | Engine initialization failed | Retry initialization -> Empty; close -> ShuttingDown |
+| Empty | Engine ready; no active file | Open -> Loading |
+| Loading | A generation has an active load request | Loaded -> Ready; failure -> Failed; newer open -> Loading |
+| Ready | Media loaded; `paused` indicates playing/paused | EOF -> Ended; failure -> Failed; open -> Loading; stop -> Empty |
+| Ended | Natural EOF reached; no automatic next item remains | Replay -> Loading; open/next -> Loading; stop -> Empty |
+| Failed | Current load/play failed; engine remains usable | Retry/open/next -> Loading; stop -> Empty |
+| ShuttingDown | No new playback intent is accepted | Orderly teardown -> process exit |
+
+`buffering` can be true during Ready. Seeking remembers the prior requested pause state and resolves on the confirmed engine outcome. Only the active generation can change the view or persist progress.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Empty: engine initialized
+    Empty --> Loading: open
+    Loading --> Ready: loaded
+    Loading --> Failed: load error
+    Ready --> Ready: pause / seek / tracks
+    Ready --> Loading: open or next
+    Ready --> Ended: natural EOF, no next
+    Ready --> Failed: playback error
+    Ended --> Loading: replay or next
+    Failed --> Loading: retry or another file
+    Ready --> Empty: stop
+    Failed --> Empty: stop
+    Empty --> ShuttingDown: close
+    Loading --> ShuttingDown: close
+    Ready --> ShuttingDown: close
+```
+
+The table is authoritative; the diagram omits some transitions for readability.
+
+## Opening and replacing media
+
+- File dialog and command-line arguments may contain multiple file paths. A single path replaces the active queue with that item; multiple paths replace it and play the first. The explicit Add files action appends without interrupting playback.
+- Dropping one recognized subtitle file during Ready attaches it to the current item. Dropping only subtitle files while no item is loaded explains that a video must be opened first. A media drop replaces the queue; accompanying subtitles attach to the first loaded media item. Do not attach a subtitle to a superseded generation.
+- Preserve dialog/argument/drop order when the OS supplies one. If it does not, use natural filename order and document this in UI help.
+- A dropped local M3U/M3U8 file imports as a playlist. Mixed media/playlist drops are rejected with an instruction to import the playlist separately.
+- Folder drops and recursive folder scanning are deferred; explain this without scanning the disk.
+- Validate local path type and length before dispatch. File extensions help route subtitles/playlists, but the engine determines whether a media file is decodable.
+- A newer open supersedes an older request. Serialize native loads, ignore obsolete state, and preserve each outgoing file's last valid progress snapshot before replacement.
+- Initial playback is automatic after loading, except when a paused queue selection explicitly requests pause. Never resume the old item because a late event arrived.
+
+Use typed/native command arguments; never interpolate a path into a command string interpreted by a shell. Reject network URLs and non-file playlist schemes in the first-release UI. This UI restriction is not a native decoder sandbox; see [security and privacy](security-and-privacy.md).
+
+## Transport
+
+Play/pause sets the desired state once and confirms it through observations. Clicking play on Ended reloads the same item at zero, without applying an old resume point. Stop saves eligible progress, stops playback, and returns Empty while keeping the queue available.
+
+Seek by slider release uses an absolute exact seek where the format supports it. Left/Right uses relative -5/+5 seconds; Shift changes this to -30/+30. Clamp to the known playable range. For unknown duration, disable absolute seeking; relative seek may remain available if the engine reports seekable. Nonseekable media must not issue unsupported seek operations.
+
+During slider drag, show a preview timestamp without repeatedly seeking. On release dispatch one final target; rapid keyboard repeats coalesce to the latest accumulated target. Ignore obsolete seek completions. Preserve pause through seeks. Loading and seek actions must not block input or painting.
+
+Speed is 0.25x to 4x, default 1x. Volume is 0-100, default 70; mute preserves the previous volume. Persist volume/mute and the preferred speed, but initialize them before autoplay so a new file does not briefly play at a different volume.
+
+## Track and subtitle policy
+
+- Observe track availability and selected IDs; do not equate list position with engine track ID.
+- Prefer the user's ordered audio languages, then the engine default. For subtitles prefer configured languages and the configured mode: Auto, Off, or Always when available. Auto honors engine forced/default selection without overriding an explicit user choice for the current item.
+- Explicit loading of an external subtitle selects it. Discover same-basename sidecars only in the media directory, with recognized language suffixes. Bound discovery to 200 directory entries; offer explicit selection when the directory is larger. Do not enumerate recursively or fetch online subtitles.
+- Target SRT, ASS/SSA, WebVTT, and embedded text/image subtitle samples as described in [compatibility](compatibility.md). Let libmpv/libass perform composition and ASS styling.
+- Delay increments are 0.1 seconds; positive delay displays subtitles later. Clamp user delay to -60 to +60 seconds and provide Reset. Reset to zero on each different media item; switching tracks within an item preserves the current delay.
+- Persist preferred languages and subtitle mode. Session-specific numeric track IDs and subtitle delay do not become preferences for unrelated files.
+- Missing saved language preferences fall back gracefully. A selected track disappearing updates the view and gives a concise message.
+
+## Queue and saved playlists
+
+The application owns queue order and next-item policy. Keep only the current item in the engine's internal playlist so two independent playlist systems cannot advance simultaneously.
+
+Entries can repeat the same media. Each has its own entry ID. Selecting an entry opens it and plays; paused double-click behavior is the same as play. Next and Previous select adjacent entries. Previous always selects the previous entry, not a restart shortcut. At either boundary with no neighbor, keep the current selection and give a quiet boundary indication.
+
+Natural EOF advances to the next entry. At the final entry, enter Ended. Repeat Off/One/All is available; default Off. Repeat One replays natural EOF at zero; it does not loop a failed item. Explicit Next still moves to the neighbor. Repeat All wraps at natural EOF and explicit Next/Previous.
+
+Remove a noncurrent entry without interrupting playback. Removing the active entry captures progress and selects its former next neighbor, otherwise its previous neighbor. Continue playing only if the removed item was playing; otherwise load the replacement paused. If the queue becomes empty, stop. Reordering preserves the active entry ID.
+
+On a load failure, mark the entry and try the next candidate once. Maintain an attempt set for this advancement cycle; never loop failed entries indefinitely even with Repeat All/One. Successful playback clears that cycle. If no playable candidate remains, stop advancement and show a recoverable failure summary. Queue transport actions during replacement apply to the newest intended selection.
+
+Saved playlists are explicit snapshots, separate from the current queue draft. Editing a queue loaded from a saved playlist does not modify the saved playlist until Save. Restore the last queue on launch in a stopped state; do not autoplay on application startup without a file argument or user action.
+
+Support UTF-8 M3U8 and UTF-8 M3U input initially. Skip blank lines and recognized comments/metadata, resolve relative paths against the playlist directory, and reject nested playlists, URL schemes and executable directives. Limits: 2 MiB per playlist, 10,000 entries, 32 KiB per line. Report skipped/invalid lines. Export M3U8 with a header, readable display labels, and relative paths when representable; otherwise absolute local paths. If a native path cannot round-trip through UTF-8, report it and refuse a silent lossy export. Internal playlists still preserve native paths.
+
+## Resume playback
+
+Default: resume videos automatically; audio-only items start at zero. A future setting may extend resume to audio, but it is outside this release.
+
+The Resume videos preference controls both applying and recording resume points. When disabled, start videos at zero and stop new progress writes; existing resume points remain until history is cleared or disabled. Recent-history recording can remain enabled independently. Disabling history overrides Resume videos, deletes existing recent/progress records, and prevents new writes to either history table.
+
+A resume point is eligible only when the current item is a seekable video, duration is known and at least 120 seconds, position is at least 10 seconds, and playback is not complete. Completion means natural EOF, position at least 95% of duration, or no more than 30 seconds remaining. Both eligibility and completion use confirmed engine values, not the seek-bar preview.
+
+Capture eligible progress at most every 5 seconds while playing, and immediately on pause, stop, item replacement, active queue removal, and orderly close. Save nothing for a stale generation or failed load. A confirmed completion threshold clears an earlier resume point instead of leaving an older position behind; natural EOF also clears it even if Repeat One will replay. Recheck stored identity/size/mtime before applying resume. A changed file starts at zero and invalidates the old point; a timestamp-only change may lose resume rather than applying it to uncertain content.
+
+After FILE_LOADED and duration/seekability validation, apply the saved position before unpausing. Display the start-over message from [design](design.md). Start over immediately seeks to zero and clears the stored resume point. Do not auto-seek if the user has already explicitly sought during this load. Unknown/invalid saved positions are discarded.
+
+## Errors, buffering and devices
+
+Use recoverable file, decode, subtitle, audio-device, graphics, and persistence error categories. A missing file supports Locate; relinking invalidates resume until identity is checked. Engine initialization failure supports Retry and diagnostics; do not pretend it is an ordinary invalid-file error.
+
+Software fallback is allowed for unsupported hardware decode paths. Provide Auto and Software decoding settings. Record the actual active decoder and any fallback; do not label Auto as proof of hardware use. See the [mpv hardware decoding options](https://mpv.io/manual/stable/#options-hwdec).
+
+Buffered/stalled media keeps transport responsive and exposes a loading indicator only after 300 milliseconds to avoid flicker. After 10 seconds without progress, offer Stop/Open another file; do not repeatedly restart the engine. Device loss pauses or reports unavailable audio and offers retry; it must not discard the queue or repeatedly open dialogs.
+
+## Required behavior checks
+
+See [testing](testing.md) for the test IDs covering this contract. In particular, verify rapid A->B->C loads, seek then replace, close during load, EOF versus stop, current-entry removal, all-bad queues, disabled history, resume boundaries, and external subtitles arriving during replacement.

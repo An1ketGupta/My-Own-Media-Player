@@ -1,0 +1,62 @@
+# Third-party dependencies and distribution
+
+Status: Cargo.lock is resolved and the pinned native archive is acquired/initialized locally. The release redistribution inventory and license review remain pending; see [M0 evidence](../verification/m0/README.md).
+
+## Planned inventory
+
+| Component | Purpose | Version / provenance state |
+| --- | --- | --- |
+| Rust toolchain and standard library | Build and application runtime foundations | Named 1.99.1 MSVC toolchain installed; local baseline and release build passed |
+| egui / eframe / egui_glow | Native UI, window lifecycle and OpenGL composition | eframe =0.38.0 with glow; matching 0.38.0 family resolved in Cargo.lock |
+| libmpv | Playback core and render API | Upstream 0.42.0 x64 LGPL archive/checksum selected in runtime manifest; acquisition and native initialization passed; complete transitive redistribution inventory pending |
+| Rust libmpv adapter/bindings | Client/render FFI | Small application-owned dynamic adapter; libloading =0.9.0; see ADR 0004 |
+| FFmpeg libraries | Container and codec implementation used by the engine | Record exact engine-linked versions and build options |
+| libass and font/render dependencies | Subtitle composition | Inspect the actual native dependency graph |
+| rusqlite / SQLite | Persistent local state | Stack unchanged; pin with actual storage implementation, not an unused M0 subsystem |
+| Serde / TOML implementation | Preferences | Serde =1.0.228 used for runtime records; TOML/preferences deferred to storage work |
+| serde_json / sha2 / thiserror | Runtime records, integrity and typed failures | =1.0.151 / =0.10.9 / =2.0.18 in Cargo.toml; resolved inventory pending |
+| tracing and subscriber/rotation implementation | Local diagnostics | tracing =0.1.44; subscriber =0.3.23; bounded application-owned rotation worker |
+| File dialogs / platform directories | Desktop integration | directories =6.0.0; windows-sys =0.61.2 for the native file dialog/cancellation adapter, resolved in Cargo.lock |
+| Fonts and icons | Product assets | M2 uses built-in Ubuntu Light/Hack and egui's small logo subset with system fallback. [Font notices](../packaging/fonts/README.md) are retained. Transport/music icons use application-owned vector geometry; full release inventory remains pending |
+| NSIS or selected installer tool | Windows installer | Evaluate during M6 |
+
+This inventory is intentionally not a license declaration for unselected versions. Generate the resolved inventory from actual manifests, lockfiles and native build artifacts.
+
+The exact native download URL, published SHA-256, header and source/build references are in
+[packaging/mpv-runtime.json](../packaging/mpv-runtime.json). [ADR 0004](decisions/0004-m0-runtime-adapter.md)
+records selection limits. Setup preserves archive contents and records measured DLL hashes only
+after successful acquisition. Do not replace unknown native dependency versions/license texts with
+the top-level mpv version or treat upstream's LGPL label as a completed redistribution review.
+
+## Project license decision
+
+Open-source release is agreed. GPL-3.0-or-later is proposed as a starting license for the project, but the maintainer's exact license choice and the final bundle compatibility review remain open. Do not add a guessed license identifier to release metadata or claim a license grant before this is resolved. Finalize the license before inviting external contributions or publishing the source as a licensed release.
+
+mpv's own [copyright documentation](https://github.com/mpv-player/mpv/blob/master/Copyright) describes a default GPLv2-or-later build and a conditional LGPL build path. Its configuration flag alone is not a blanket license grant for every component. The permissive license on an API header or Rust wrapper does not determine the whole playback engine's license.
+
+FFmpeg's applicable terms also depend on the build configuration and linked components; use its [official legal page](https://ffmpeg.org/legal.html) and the selected build's records. The purpose of this document is to track the actual artifacts and their terms; it does not assume every available binary can be redistributed together.
+
+## Per-dependency records
+
+For every direct and transitive native dependency and each bundled asset, record:
+
+- Name, exact version or source commit, origin URL, artifact SHA-256 and acquisition date.
+- Target architecture, build toolchain and relevant configure/link flags.
+- Applicable license identifiers and full required license/notice texts.
+- Local changes, patch references and matching source/build instructions.
+- Static/dynamic linking and whether it is bundled or an explicit platform prerequisite.
+- Redistribution/source obligations and how the release satisfies them.
+
+Rust crate license metadata helps discovery; check shipped files and the actual dependency graph. Native dependencies must be inventoried separately from Cargo.lock.
+
+## Update policy
+
+Pin source/native artifacts, review release notes and relevant security fixes, update the inventory, then repeat ABI, rendering, decode, subtitle and package smoke checks. Keep one known working engine bundle per application release. Do not download an unpinned latest DLL at app startup.
+
+Reassess licenses and source availability when build flags or transitive dependencies change. Record why a wrapper or binary source was selected in a decision record when its maintenance, safety or distribution properties affect the architecture.
+
+## Release materials
+
+Before a distributable release exists, generate a human-readable notices file, full applicable license texts, a resolved dependency inventory/SBOM in a standard format, and corresponding-source access/materials where required. These are release outputs and are not fabricated here without an actual bundle.
+
+See [releasing](releasing.md) for placement and [references](references.md) for primary sources.

@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-02",
+  "status": "passed",
+  "commands": [
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.1879999999946449
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.46899999999732245
+    },
+    {
+      "name": "tests",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.5310000000026776
+    },
+    {
+      "name": "release",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.35899999999674037
+    },
+    {
+      "name": "docs",
+      "command": [
+        "C:\\Program Files\\Python310\\python.exe",
+        "scripts/check_docs.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.07800000000861473
+    },
+    {
+      "name": "native-init",
+      "command": [
+        "C:\\My_Folder\\Projects\\MediaPlayer\\target\\release\\media-player.exe",
+        "--check-engine",
+        "--runtime-dir",
+        "C:\\My_Folder\\Projects\\MediaPlayer\\runtime\\mpv"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "seconds": 0.17199999999138527
+    },
+    {
+      "name": "native-missing",
+      "command": [
+        "C:\\My_Folder\\Projects\\MediaPlayer\\target\\release\\media-player.exe",
+        "--check-engine",
+        "--runtime-dir",
+        "C:\\My_Folder\\Projects\\MediaPlayer\\.build\\m2-missing-runtime"
+      ],
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "seconds": 0.07800000000861473
+    }
+  ],
+  "binary_sha256": "0484fa4bd2da80d8babba08b9ed2ad8634054b1c9d04fcd8e562ac33ab6fba91",
+  "cargo_lock_sha256": "66646ffffde6ae5fbb502a97b7ae0c80f4f490096b0aa35cbbb1846dd571a50e",
+  "source_sha256": {
+    "src\\app.rs": "2a3ba254c0b360e0a61ac9aaf7badb613153f5f0d634a60905ad1838de1c8f92",
+    "src\\app_ui.rs": "2abed326d431534c30b58c64d433c25248038fb7f2bce8792cecf1920598c2b6",
+    "src\\controller.rs": "0aa9d573e00ab22b001126523921267c6ab7666b2053e9f30880779bf420e234",
+    "src\\diagnostics.rs": "728b631fedf4f26e9caaaaa3ab3204a339bdb63436a958e2c81a57c52d6f4793",
+    "src\\interaction.rs": "a6dea066b15d92f285715bbcbaceb800335022f3d1541a46766fc821b55cb2aa",
+    "src\\interface_probe.rs": "16a581035b5f12338049f71097f6396186c6ce9bb11b5f597795b8653978ff22",
+    "src\\lib.rs": "d435c55d191004051c1dc174d1a1d6ae0bd51e9a04f90c3902841fe6fb486090",
+    "src\\main.rs": "c9dd9b2c57f87b8cd16e9079b96230370aa0865009f2def27f7446a6d7b972ab",
+    "src\\platform.rs": "fbaa8da67b740bc2123d152e3800d4a558263c7ab8df0e2500bcd819ec82aa28",
+    "src\\ui.rs": "24dfcb5b6072bb5f8665308e171e052afb934979a1fe839a4f24073faae2d55b",
+    "src\\engine\\ffi.rs": "6541a4c12eaea52d29bf40bad330fc9384d80a8bcd21a35720b4b9f79abe03fc",
+    "src\\engine\\mod.rs": "e9653dd57a14d98e6c1166ee7ff5163ff5c58efa5b7ff811098793bc6cedaaeb",
+    "src\\engine\\runtime.rs": "2b53f974ef5338a6431daeb7b3d879c2d7f0ce9a55b5c0c4008c94dfb565def7",
+    "src\\engine\\worker.rs": "aa57552102aec2bfd9c00ad75429eab166d1c193b25ae6407e25218f2a44f22e",
+    "src\\engine\\ffi\\dialog.rs": "aaa8ad377a0fe6002c8404a928ade8ce0ff756eef978cd3005b9da88858b6f5f",
+    "src\\engine\\ffi\\playback.rs": "f4069ed59cd80301541058a6fc686bb70169dcd7fa63081d3ba1645b7bf02581",
+    "Cargo.toml": "fa20d773997c16f5f90d4faebbd3bb729d128dce4f08a807f5a8d29fde00b06d",
+    "Cargo.lock": "66646ffffde6ae5fbb502a97b7ae0c80f4f490096b0aa35cbbb1846dd571a50e",
+    "scripts\\verify_m2.py": "f3290402eb675c65a13510041dcf0871bad0483372a477adb555e073b0e3d56c"
+  },
+  "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "manual_gate": "pending"
+}

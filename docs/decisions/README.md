@@ -1,0 +1,22 @@
+# Architecture decision records
+
+Decision records capture context, alternatives, the selected direction and consequences. Operational details live in the current behavior documents. A later decision can supersede an earlier record without deleting its rationale.
+
+## Records
+
+| Record | Status | Date |
+| --- | --- | --- |
+| [0001: Native Rust stack](0001-native-rust-stack.md) | Accepted direction | 2026-12-01 |
+| [0002: OpenGL composition](0002-opengl-rendering.md) | Accepted; M1 local prototype passed, broad DPI/GPU gates pending | 2026-12-01 |
+| [0003: Local persistence](0003-local-persistence.md) | Implementation default; validation pending | 2026-12-01 |
+| [0004: M0 runtime adapter](0004-m0-runtime-adapter.md) | Accepted; local M0 build/native checks passed | 2026-12-01 |
+| [0005: M1 playback lifecycle](0005-m1-playback-lifecycle.md) | Accepted; local playback/render/shutdown checks passed | 2026-12-02 |
+| [0006: M2 interface ownership](0006-m2-interface.md) | Accepted; native automated checks, manual desktop gate pending | 2026-12-02 |
+
+Accepted means a selected direction, not a benchmark result or a completed implementation.
+
+## New records
+
+Name records with an increasing four-digit number and a descriptive filename. Include title, date, status, context, decision, alternatives, consequences, verification required and links to affected documents. Use Proposed, Accepted, Superseded or Rejected; qualify an accepted direction when its prototype has not yet run.
+
+Appropriate topics include switching the engine/UI stack, changing render ownership, adopting process isolation, adding an async runtime, changing persistent identity, or revising distribution strategy. Small refactors and routine widget choices do not need records.

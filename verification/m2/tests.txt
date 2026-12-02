@@ -1,0 +1,44 @@
+
+running 24 tests
+test controller::tests::keyboard_seek_repeats_accumulate_and_clamp ... ok
+test controller::tests::rapid_replace_ignores_obsolete_loads_and_progress ... ok
+test controller::tests::rejects_invalid_timestamps_and_preserves_unknown_duration ... ok
+test controller::tests::unpause_can_be_confirmed_before_position_and_rejects_replaced_generations ... ok
+test engine::ffi::tests::failed_option_and_initialization_destroy_the_core_once ... ok
+test diagnostics::tests::full_queue_drops_diagnostics_without_blocking ... ok
+test diagnostics::tests::oversized_record_has_bounded_storage ... ok
+test engine::ffi::tests::refuses_old_minor_and_different_major_apis ... ok
+test engine::ffi::tests::successful_core_uses_app_owned_configuration_and_destroys_once ... ok
+test engine::runtime::tests::rejects_wrong_archive_missing_main_and_duplicate_entries ... ok
+test interaction::tests::transport_rejects_nonfinite_and_out_of_range_values ... ok
+test controller::tests::stop_and_shutdown_cannot_be_undone_by_late_events ... ok
+test engine::runtime::tests::rejects_traversal_absolute_paths_and_windows_streams ... ok
+test engine::worker::tests::replacing_a_queued_open_is_atomic_even_when_snapshot_is_busy ... ok
+test engine::worker::tests::native_path_conversion_preserves_unicode_and_rejects_nul ... ok
+test engine::worker::tests::unpaired_windows_surrogates_are_rejected_without_lossy_replacement ... ok
+test interaction::tests::hiding_is_bounded_and_pinned_controls_do_not_schedule_idle_frames ... ok
+test engine::worker::tests::settings_coalesce_atomically_and_survive_open_and_stop ... ok
+test interaction::tests::unknown_and_invalid_times_are_never_invented_durations ... ok
+test platform::tests::runtime_override_never_implicitly_searches_the_working_directory ... ok
+test engine::worker::tests::repeated_seeks_are_coalesced_and_stop_survives_a_full_queue ... ok
+test engine::runtime::tests::detects_component_changes_before_native_loading ... ok
+test engine::worker::tests::shutdown_is_not_lost_with_pending_retries ... ok
+test diagnostics::tests::rotation_keeps_five_bounded_files ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 1 test
+test ui::tests::text_and_meaningful_boundaries_meet_design_contrast ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+     Running unittests src\lib.rs (target\debug\deps\media_player-58e390227a2e8b02.exe)
+     Running unittests src\main.rs (target\debug\deps\media_player-eaa9fae7c29ab7aa.exe)
+   Doc-tests media_player

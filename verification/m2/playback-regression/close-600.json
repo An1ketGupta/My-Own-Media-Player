@@ -1,0 +1,50 @@
+{
+  "capture": null,
+  "elapsed_seconds": 0.9062419,
+  "minimized": false,
+  "mode": "software",
+  "opened_seconds": [
+    0.2207896
+  ],
+  "records": [
+    {
+      "audio_output": "",
+      "decoder": "",
+      "duration": null,
+      "error": null,
+      "loads": 0,
+      "muted": false,
+      "paused": true,
+      "phase": "Empty",
+      "position": null,
+      "renders": 1,
+      "seconds": 0.2207921,
+      "speed": 1.0,
+      "video": false,
+      "volume": 70.0
+    },
+    {
+      "audio_output": "",
+      "decoder": "no",
+      "duration": 30.0,
+      "error": null,
+      "loads": 1,
+      "muted": false,
+      "paused": false,
+      "phase": "Ready",
+      "position": 0.0,
+      "renders": 7,
+      "seconds": 0.4624385,
+      "speed": 1.0,
+      "video": true,
+      "volume": 70.0
+    }
+  ],
+  "rendering_error": null,
+  "restored": false,
+  "schema_version": 1,
+  "shutdown_seconds": 0.1558968,
+  "status": "session_exited",
+  "steps": 0,
+  "ui_frames": 16
+}

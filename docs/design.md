@@ -1,0 +1,142 @@
+# Interface and interaction design
+
+Status: product design specification with M2 core interface implemented: native title bar, menus, empty/loading/video/audio/error screens, overlay transport, session settings, native file picker and fullscreen. [M2 evidence](../verification/m2/README.md) separates native automated input/capture checks from pending physical keyboard, screen-reader and cross-monitor DPI acceptance. Tracks/queue/history/persistent preferences below remain M3/M4 targets. Dimensions are logical pixels unless stated otherwise.
+
+## Visual direction
+
+A dark, quiet application with the video as the strongest visual element. Use familiar transport symbols, precise labels, and a small number of panels. Retain the native Windows title bar initially for standard move, resize, maximize, close, and accessibility behavior.
+
+The window contains a compact menu row, the media viewport, an optional queue panel on the right, and an overlay transport near the bottom of the viewport. Modal dialogs are reserved for file selection and actions that need an explicit choice.
+
+```text
++------------------------------------------------------------------+
+| Native title bar: MediaPlayer                         _   []   X  |
+| File     Playback     Audio     Subtitles     View       Settings |
+|                                                   | Queue        |
+|                                                   | 1. Current   |
+|                    Media viewport                 | 2. Next      |
+|                                                   | 3. Later     |
+|                                                   |              |
+|  00:12:34 ----------------------------- 01:42:10     |              |
+|  Prev  Play/Pause  Next   Volume   Tracks  Speed  FS |              |
++------------------------------------------------------------------+
+```
+
+This diagram defines information placement, not a pixel-perfect mockup.
+
+## Design tokens
+
+| Token | Value / rule |
+| --- | --- |
+| Window background | `#111318` |
+| Panel surface | `#1A1D24` |
+| Raised control surface | `#242934` |
+| Decorative divider | `#3A4252` |
+| Meaningful control boundary | `#6B778C` |
+| Primary text | `#F2F4F8` |
+| Secondary text | `#B7BECC` |
+| Accent / focus | `#80B7FF` |
+| Error text | `#FFB4AB` |
+| Warning text | `#FFD58A` |
+| Video letterbox | `#000000` |
+| Spacing | Multiples of 4; normal gaps 8/12/16/24 |
+| Control radius | 6; panels/popovers 8 |
+| Body / secondary / heading size | 14 / 12 / 20 |
+| Typical control target | At least 36 x 36; transport actions 40 x 40 |
+| Focus indicator | 2-pixel accent outline with visible offset |
+
+Use a redistributable font with Latin and common European coverage; verify and bundle its license before including it. Discover system fallback fonts for CJK, Devanagari, Arabic, and other scripts; never turn a missing glyph into an application error. M2 uses egui 0.38.0's built-in Ubuntu Light for proportional text and Hack Regular for diagnostics, with eframe system-font fallback enabled. Applicable font/icon license texts are retained under [packaging/fonts](../packaging/fonts/README.md); transport/music icons are application-owned vector geometry. Use vector transport icons with text tooltips and accessible names. Bundle no untracked font/icon asset.
+
+Validate ordinary text at a contrast ratio of at least 4.5:1 and meaningful UI boundaries/focus indicators at least 3:1 against their actual background. The palette is a starting point; verify disabled, hover and overlay states as well.
+
+Use an opaque panel surface behind transport text and controls so their readability does not depend on the video frame underneath. Fade the panel as a group only while it becomes inactive; an interactive/focused panel is fully visible.
+
+## Window and layout
+
+- Initial size: 1100 x 700, clamped to the available work area; minimum target: 640 x 400.
+- Queue panel: 280 logical pixels by default, resizable within available width.
+- Below 900 pixels wide, use the queue as a dismissible overlay panel so video remains usable.
+- At small sizes, group secondary actions into a More menu. Keep play/pause, seek, mute, and fullscreen reachable.
+- Preserve aspect ratio and letterbox by default. Fit is the first-release display mode; crop/stretch modes are deferred.
+- Recompute layout and physical-pixel render dimensions on resize and monitor/DPI changes.
+- Fullscreen removes window chrome and menu rows while retaining accessible overlay controls.
+
+## Screens and states
+
+| State | Presentation and available actions |
+| --- | --- |
+| Empty | App name, Open file button, drop hint, recent files when enabled |
+| Loading | File name and unobtrusive progress indicator; open another item remains possible |
+| Video playing | Video with transport shown on interaction |
+| Paused | Last frame, visible transport, clearly indicated paused state |
+| Audio only | Static artwork if safely available; otherwise a simple music symbol, title/artist and transport |
+| Ended | Retained last frame where available, replay action and queue access |
+| File error | Short explanation, retry/locate/open actions; queue remains usable |
+| Engine unavailable | Setup explanation and diagnostics access; file playback disabled |
+
+Controls do not disappear while paused, a menu is open, keyboard focus is inside them, the pointer is over them, seeking is in progress, or an actionable message is visible.
+
+## Transport behavior
+
+While video is playing, hide transport after 2.5 seconds without relevant interaction and fade over 150 milliseconds. Pointer movement, focus navigation, or a transport shortcut reveals it. An accessibility preference disables hiding and animations. Audio-only playback keeps transport visible.
+
+The seek bar shows elapsed and total time; unknown duration uses a neutral track with no draggable thumb. During dragging show the target timestamp, but issue the final seek on release. Hover thumbnails are deferred. The final seek behavior and keyboard increments are specified in [playback](playback.md).
+
+Volume has a mute toggle and 0-100 slider. A compact popup offers track selection and speed. Track labels combine name, language, codec when useful, and forced/default indicators; supply Audio 1 or Subtitle 1 when metadata is absent.
+
+## Queue and playlists
+
+Show current item, title, duration when known, and missing/error status. Support keyboard selection, drag reordering, add/remove, clear queue, save as a named playlist, and M3U8 import/export. Removing an entry never deletes its media file. Clearly distinguish Remove from queue from Clear history.
+
+For a save conflict between processes, preserve the draft and offer Reload or Save as new playlist. Do not silently overwrite another process's changes.
+
+## Resume and feedback
+
+After automatic resume, show `Resumed at 12:34` with a Start over action for 8 seconds. Keep the action reachable while focused. Errors remain visible until dismissed or superseded; informational messages can disappear after 3 seconds.
+
+Useful messages include `This file could not be opened`, `The file has moved. Locate it to continue`, and `Your history could not be saved. Playback can continue`. Keep technical details in an expandable diagnostics view.
+
+## Settings
+
+M2 implements session-only decoding, speed, Reduced motion and Always show controls, plus diagnostics. Persistence and the history/language controls below belong to M4/M3. Only one application panel is open at a time; Esc closes a popup, then that panel, then fullscreen.
+
+Use a compact settings panel with clear section labels and immediate application of valid changes. Show persistence failure without discarding the current usable settings.
+
+| Section | First-release controls |
+| --- | --- |
+| Playback | Auto/Software decoding, preferred speed, ordered audio languages |
+| Subtitles | Auto/Off/Always mode and ordered subtitle languages |
+| History | Record history, Resume videos, Clear history; explain that saved playlists and queue paths remain |
+| Appearance | Reduced motion and Always show controls; dark theme is the first-release theme |
+| Diagnostics | App/engine versions, active decoder, log level, open local log folder, clear logs |
+
+Disable Resume videos when history is off and explain why. Resume rules and retention belong to [playback](playback.md) and [data model](data-model.md). Changing a decoding setting may reinitialize playback; preserve position/pause when supported and show a recoverable error if the requested path is unavailable.
+
+## Keyboard map
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+O | Open media files |
+| Space | Play/pause |
+| Left / Right | Seek -5 / +5 seconds |
+| Shift+Left / Shift+Right | Seek -30 / +30 seconds |
+| Up / Down | Volume +5 / -5 percentage points |
+| M | Mute/unmute |
+| F | Toggle fullscreen |
+| Esc | Close the topmost popup/panel; otherwise leave fullscreen |
+| Ctrl+L | Show/hide queue |
+| Ctrl+Shift+O | Load external subtitle |
+| PageUp / PageDown | Previous / next queue item |
+| [ / ] | Subtitle delay -0.1 / +0.1 seconds |
+| Ctrl+, | Settings |
+| Ctrl+Q | Close window |
+
+Do not intercept character/arrow shortcuts while a text field, slider, menu, or native dialog owns the relevant input. Slider arrows adjust the focused slider. Space activates a focused button before acting as a global play shortcut. Do not process one action through both egui and mpv key bindings.
+
+## Accessibility and motion
+
+Enable eframe's supported accessibility integration and verify actual Windows screen-reader output. Keyboard access, focus order, readable labels, and high-DPI layout require manual checks. Use state text or icons alongside color. Avoid flashing, large backdrop blurs, live background video in menus, and endless idle animations. Reduced motion disables fades and loading rotation while keeping a static loading label.
+
+## Verification
+
+Capture empty, playing, paused, audio-only, queue, track menu, settings, and failure states at 100%, 150%, and 200% scaling. Inspect the minimum layout and fullscreen. Validate contrast numerically and keyboard/screen-reader behavior on the real desktop. Record results in the release evidence described in [testing](testing.md).

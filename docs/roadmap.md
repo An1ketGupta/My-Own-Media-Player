@@ -1,0 +1,58 @@
+# Implementation roadmap
+
+Status as of 2026-12-02: M0 and M1 complete locally. See [M0 evidence](../verification/m0/README.md), [M1 evidence](../verification/m1/README.md) and the [initial baseline](../benchmarks/results/2026-12-02-m1/README.md). Milestones are ordered by dependencies, not calendar promises.
+
+## Milestones
+
+| Milestone | Outcome | Completion gate | Status |
+| --- | --- | --- | --- |
+| M0: Reproducible foundation | Cargo project, pinned Rust/dependencies, libmpv acquisition and adapter decision, local diagnostics | Fresh Windows checkout builds a window, native runtime initialization succeeds/fails cleanly, exact versions and commands recorded | Complete locally: locked build/checks, native success/failure and desktop setup/error/retry/close verified |
+| M1: Playback/render proof | One local video and audio file, shared OpenGL render path, event model, safe shutdown | Software decode and Auto evaluated; first frame, resize, pause, seek, close/reopen and actual sound verified; initial performance baseline recorded | Complete locally: real synthetic video/audio, software/Auto, render capture, transport/replacement/recovery, close stress and initial resource/timing samples; picture/sound confirmed |
+| M2: Core product interface | Design tokens, empty/player/audio/error screens, transport, shortcuts, fullscreen, focus | P01/P02/P07 journeys work; DPI and input checks pass; no polling loop while idle | Implemented; native transport/interface captures and idle checks pass locally; physical keyboard, screen-reader and cross-monitor DPI gate pending |
+| M3: Tracks and compatibility | Audio/subtitle menus, external subtitles, timing, fixture matrix | P03/P04 pass with text and bitmap fixtures, switching and failure recovery verified | Not started |
+| M4: Queue and persistence | Queue, saved playlists, M3U8, history, resume, settings and migrations | P05/P06 pass including stale events, thresholds, conflicts, changed files and failed storage | Not started |
+| M5: Reliability and performance | Full baseline matrix, GPU checks, resource tuning and soak tests | P08-P11 evidence complete; budgets pass or are revised with evidence; no release-blocking core defects | Not started |
+| M6: Windows release | Portable archive and installer, notices, source provenance and user docs | P12 clean-machine/upgrade/uninstall checks pass; license/identity decisions resolved; release evidence assembled | Not started |
+| M7: Additional desktop platforms | Linux/macOS prototypes and platform packages | Separate platform-specific rendering, audio, filesystem and packaging evidence | Deferred |
+
+M0 can create a storage test harness without implementing all M4 behavior. M1 should establish the rendering and shutdown architecture before broad UI work. M3 fixtures can be prepared while M2 is in progress, but no milestone is complete without its gate.
+
+M0 now has exact direct dependency requirements, a requested Rust pin, dynamic-loading decision,
+runtime acquisition/integrity checks, a setup window, bounded diagnostics, authored tests and a
+Windows CI definition. The executable, native initialization and desktop setup/error flows passed on the development machine.
+[The M0 evidence record](../verification/m0/README.md) retains foundation results. [M1 evidence](../verification/m1/README.md) now establishes local playback/rendering. M2 physical input/screen-reader/cross-monitor DPI acceptance, M3 broad codec/track coverage, M5 release performance/soak tests and M6 clean-machine packaging remain pending.
+
+## First implementation tasks
+
+1. Inventory Rust/MSVC/Windows SDK and available GPU hardware; document gaps without claiming installation succeeded.
+2. Select and pin mutually compatible eframe/egui/glow versions and a native libmpv build with source, license and checksum records.
+3. Evaluate Rust wrappers for required client/render API coverage, callback lifetimes and loader control. Record the outcome.
+4. Scaffold a single application package, CI baseline and an isolated engine adapter.
+5. Bring up the GL surface, create/free a render context, and prove local playback without transport embellishments.
+6. Exercise rapid replace and shutdown paths, then collect first measurements.
+
+## Cross-cutting completion rules
+
+- Each milestone updates documentation from planned to implemented only when evidence exists.
+- Every native dependency update includes ABI/runtime and package smoke checks.
+- New persistent data requires migrations and failure tests.
+- UI changes include keyboard/focus and scaling verification appropriate to the change.
+- Product scope expansion updates acceptance criteria before it enters implementation.
+
+## Deferred backlog
+
+Network streams, media-library indexing/search, single-instance handoff, custom window chrome, thumbnail scrubbing, HDR-native output, casting, disc menus, equalizer/effects, plugin systems, global media keys, configurable shortcut editing, automatic updates, and mobile support are candidates after the local player is dependable. Their ordering is not committed.
+
+## Known technical risks and planned resolution
+
+| Risk | Resolution milestone |
+| --- | --- |
+| OpenGL/native decoder interop is inefficient or unavailable on a GPU | M1 measure software, hardware and copy paths; document fallback |
+| Wrapper API does not safely support rendering or shutdown | M0 adapter evaluation; M1 lifecycle proof |
+| Late native events affect the wrong media item | M1 generation/lifecycle tests, retained through M4 resume integration |
+| Engine distribution has undocumented dependencies or build flags | M0 provenance; M6 clean-machine packaging |
+| UI integration repaints continuously when idle | M1 instrumentation, M2 idle behavior, M5 measurement |
+| SQLite locks/conflicts cause silent playlist loss | M4 revision checks and failure-mode tests |
+| Future macOS/Linux graphics requirements differ | M7 dedicated prototypes; avoid early support claims |
+
+M2's core interface is implemented. See [M2 evidence](../verification/m2/README.md) for actual checks and the remaining manual acceptance gate. Track/subtitle work stays M3; multi-file queue, saved playlists, history and persistent settings stay M4. No calendar estimate is committed.

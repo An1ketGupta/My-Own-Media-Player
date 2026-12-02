@@ -1,0 +1,52 @@
+# Changelog
+
+User-visible changes and significant repository milestones are recorded here. There are no application releases yet.
+
+## Unreleased
+
+### Added
+
+- M2 core interface: design tokens, native single-file picker and owned cancellation, compact menus,
+  empty/loading/video/audio/error screens, opaque transport overlay, vector icons and named controls.
+- Volume/mute/speed validated and coalesced on the engine worker, applied before autoplay and
+  retained across files within a session; native observations confirm the values.
+- Fullscreen, Shift seeks, focus-aware shortcuts, responsive controls, reduced-motion/always-visible
+  session settings, help and diagnostics panels. Idle controls use bounded timers.
+- Deterministic overlay/range/admission/contrast tests, font notices, native interface capture/input
+  runner and [M2 evidence](verification/m2/README.md). Physical keyboard, screen-reader and
+  cross-monitor DPI acceptance remain pending; no complete M2 gate or release certification is claimed.
+
+- Owner-selected GitHub repository and an incremental delivery workflow: commit and push each
+  coherent, checked change as work progresses, with standing agent authorization and explicit
+  reporting of blocked pushes. This documents policy; it does not establish remote synchronization.
+
+- Partial M0 foundation: single Cargo package, requested Rust 1.99.1 pin, exact direct requirements,
+  OpenGL setup/error window, worker-owned dynamic libmpv adapter and headless initialization check.
+- Pinned upstream runtime manifest, checksum-based acquisition/receipt checks, bounded diagnostics,
+  foundation unit tests, Windows CI definition and Markdown validation script.
+- ADR 0004 and an M0 evidence record separating source completion from blocked verification.
+- An M0 verification runner with compiler/linker preflight, checked build/native commands and local
+  JSON/output reports; execution confirms the missing linker, and tool installation/download attempts
+  remain blocked by connection/socket restrictions.
+
+- Initial product requirements and acceptance criteria for a Windows-first Rust media player.
+- Interface design, architecture, playback semantics, compatibility targets and performance budgets.
+- Data model, testing strategy, implementation roadmap, development and release guides.
+- Dependency provenance, security/privacy boundaries, contributor/agent instructions and a reusable implementation prompt.
+- Decision records for the Rust/egui/libmpv stack, OpenGL integration and local persistence.
+
+### Verified locally, 2026-12-02
+
+- M0: exact Rust/C++ SDK setup, dependency lockfile, runtime acquisition/checksums, Clippy,
+  tests, release build, native initialization and desktop ready/error/retry/close checks.
+- M1 complete locally: one-file video/audio playback, OpenGL FBO composition, pause/seek/stop/replay,
+  generation-aware replacement, recoverable file errors and ordered worker/render shutdown.
+- Software decode and Auto evaluated on generated H.264/AAC MP4 and PCM WAV; Auto reached
+  d3d11va-copy, WASAPI selected, and the user confirmed picture and tone.
+- Three real playback exercises, five timed close cases and 20 unit tests pass. The exercise caught
+  and fixed a worker parking bug that could leave displayed progress stale after unpause.
+- Confirm pause independently of an initially unknown position and reject stale decoder/audio
+  property samples if a replacement is admitted while native reads are in progress.
+- Added reproducible fixture/render verification, a normal-session CPU/memory baseline, retained
+  JSON/PNG evidence and ADR 0005. Full product UI/DPI, codec matrix, performance budgets,
+  persistence and clean-machine packaging remain later milestones.

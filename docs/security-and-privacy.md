@@ -1,0 +1,46 @@
+# Security and privacy boundaries
+
+Status: first-release implementation requirements. No application security test has run.
+
+M1 implements app-owned config/script/input defaults, disables implicit file autoloading and
+external references, validates local paths on the worker and uses typed native command arguments.
+Unit/native playback checks cover this setup, not a complete security or offline-network audit.
+No network-isolation or parser-sandbox claim follows from these defaults.
+
+## Product data
+
+The player works locally without an account, telemetry, advertising, cloud sync or automatic crash uploads. Preferences, paths, history and playlists remain in per-user application-data directories. There is no application HTTP server, exposed IPC endpoint or plugin execution interface in the first release.
+
+The program does not modify media or subtitle source files. Remove from queue, delete playlist and clear history operate on app state only. User-requested playlist export writes a new local file through an explicit save flow.
+
+History and resume default to enabled. Provide clear history, disable history, clear queue, delete playlist and clear logs as distinct actions. Saved/current playlists still contain paths when history is disabled; explain this in settings. The [data model](data-model.md) owns exact retention and deletion semantics.
+
+## Trust boundaries
+
+Treat media, subtitles, metadata, embedded fonts and playlist text as untrusted inputs to parsers and native libraries. Rust memory safety does not eliminate defects in libmpv, FFmpeg, libass or graphics drivers. The initial in-process architecture provides no OS sandbox or crash isolation.
+
+Use audited, pinned engine builds and a tested update procedure. Bound application-controlled playlist parsing and sidecar discovery according to [playback](playback.md). Escape metadata as text, truncate unreasonable display strings, and do not interpret titles or subtitle content as executable markup or shell commands.
+
+## Native loading and engine configuration
+
+Resolve libmpv and its dependent DLLs from explicit, app-controlled locations. Do not search an arbitrary current directory or globally change PATH. Retain the native library until all handles and callbacks have ceased. Validate architecture/API compatibility before normal playback.
+
+Use an application-owned engine configuration. Disable implicit user mpv configuration and script loading, internet extraction helpers, engine-owned default input bindings and unexpected external commands. Select exact supported options using the pinned engine version. User advanced-config import is deferred.
+
+The first-release UI and playlist parser accept local paths, not network URLs. Reject unexpected protocols and nested playlists. Review and constrain engine protocol/redirect/network behavior for local inputs using supported build/runtime controls; containers can reference external resources. Offline verification must inspect actual engine traffic. Do not advertise a network-isolated sandbox solely because the URL entry field is absent.
+
+## Logs and diagnostics
+
+Normal diagnostics exclude full paths, media/subtitle content and raw configuration dumps. Use basename or opaque media ID, error categories, versions and sanitized engine messages. Raw engine logging may expose user paths and must be filtered or opt-in. Keep bounded local rotation as specified in [development](development.md).
+
+A diagnostics export is explicit and reviewable; it may include OS/GPU/driver/engine version information needed for debugging. No export sends data remotely by itself. Crash dumps can contain personal information and are not included in an ordinary diagnostic bundle by default.
+
+## Persistence and recovery
+
+Use parameterized SQL, validated configuration values and atomic settings replacement. A broken/future-schema database is preserved. Tests and recovery tools must operate only on explicitly resolved app data or isolated temporary directories. Never infer that clearing application data authorizes deleting media folders.
+
+Protect release signing credentials outside the source tree and native bundles. Avoid requesting administrator rights for normal playback or per-user installation. If an installer gains an optional privileged operation later, document its exact purpose and keep it separate from playback.
+
+## Reporting and response
+
+A public security contact and private reporting channel have not been configured. The source repository is selected in the [development guide](development.md#repository-and-incremental-delivery); this does not establish a private reporting channel. Before public release, establish and document the security contact and private channel without inventing an address. Until then, keep vulnerability details and private media out of public examples. Track affected app/native versions, reproduce on controlled fixtures, update dependencies or code, and verify the fix with the relevant tests.

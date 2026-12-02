@@ -1,0 +1,778 @@
+use super::*;
+
+impl FoundationApp {
+    pub(super) fn toggle_panel(&mut self, panel: ui::Panel) {
+        let was_open = match panel {
+            ui::Panel::Settings => self.settings_open,
+            ui::Panel::Diagnostics => self.diagnostics_open,
+            ui::Panel::Help => self.help_open,
+            ui::Panel::Path => self.path_open,
+        };
+        self.settings_open = false;
+        self.diagnostics_open = false;
+        self.help_open = false;
+        self.path_open = false;
+        match panel {
+            ui::Panel::Settings => self.settings_open = !was_open,
+            ui::Panel::Diagnostics => self.diagnostics_open = !was_open,
+            ui::Panel::Help => self.help_open = !was_open,
+            ui::Panel::Path => self.path_open = !was_open,
+        }
+    }
+    pub(super) fn enqueue(&mut self, action: Action, ctx: &egui::Context) {
+        self.actions.push(action);
+        self.last_interaction = Instant::now();
+        ctx.request_repaint();
+    }
+    pub(super) fn dispatch(&mut self, action: Action, ctx: &egui::Context) {
+        match action {
+            Action::Open(path) => self.open(path),
+            Action::OpenDialog => {
+                if self.picker.is_some() || !self.engine_available {
+                    return;
+                }
+                let repaint = ctx.clone();
+                match media_player::engine::MediaPicker::start(move || repaint.request_repaint()) {
+                    Ok(picker) => self.picker = Some(picker),
+                    Err(_) => {
+                        self.warning =
+                            Some("The file picker could not start. Try Open path.".into())
+                    }
+                }
+            }
+            Action::TogglePlay => {
+                if self.snapshot.state.phase == Phase::Ended {
+                    if let Some(path) = self.snapshot.state.media.clone() {
+                        self.open(path);
+                    }
+                } else if self.snapshot.state.phase == Phase::Ready {
+                    let paused = !self
+                        .requested_pause
+                        .map_or(self.snapshot.state.paused, |(_, paused)| paused);
+                    if self.worker.as_ref().is_some_and(|w| w.pause(paused)) {
+                        self.requested_pause = Some((self.snapshot.state.generation, paused));
+                    } else {
+                        self.warning = Some("Playback is busy. Try again.".into());
+                    }
+                }
+            }
+            Action::Stop => {
+                if let Some(worker) = &self.worker {
+                    worker.stop();
+                }
+                self.seek_preview = None;
+                self.keyboard_seek = None;
+                self.requested_pause = None;
+            }
+            Action::Seek(target) => {
+                if self
+                    .worker
+                    .as_ref()
+                    .is_some_and(|worker| worker.seek(target))
+                {
+                    self.keyboard_seek = Some(target);
+                }
+            }
+            Action::RelativeSeek(delta) => {
+                if self.snapshot.state.seekable
+                    && let Some(target) = media_player::controller::seek_target(
+                        self.keyboard_seek,
+                        self.snapshot.state.position,
+                        delta,
+                        self.snapshot.state.duration,
+                    )
+                {
+                    self.dispatch(Action::Seek(target), ctx);
+                }
+            }
+            Action::Volume(delta) => {
+                let mut next = self.transport;
+                next.volume = (next.volume + delta).clamp(0.0, 100.0);
+                self.apply_transport(next);
+            }
+            Action::Mute => {
+                let mut next = self.transport;
+                next.muted = !next.muted;
+                self.apply_transport(next);
+            }
+            Action::Speed(speed) => {
+                let mut next = self.transport;
+                next.speed = speed;
+                self.apply_transport(next);
+            }
+            Action::Fullscreen => {
+                self.fullscreen = !self.fullscreen;
+                ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.fullscreen));
+            }
+            Action::Retry => {
+                if let Some(worker) = &self.worker {
+                    worker.retry();
+                }
+            }
+            Action::Close => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+        }
+    }
+    pub(super) fn apply_transport(&mut self, settings: TransportSettings) {
+        if self
+            .worker
+            .as_ref()
+            .is_some_and(|worker| worker.set_transport(settings))
+        {
+            self.transport = settings;
+        } else {
+            self.warning = Some("Playback is busy. Try the control again.".into());
+        }
+    }
+    pub(super) fn handle_input(&mut self, ctx: &egui::Context) {
+        self.fullscreen = ctx
+            .input(|i| i.viewport().fullscreen)
+            .unwrap_or(self.fullscreen);
+        let interacted =
+            ctx.input(|i| i.pointer.delta() != egui::Vec2::ZERO || !i.events.is_empty());
+        if interacted {
+            self.last_interaction = Instant::now();
+        }
+        if self.picker.is_some() {
+            return;
+        }
+        let popup_open = egui::Popup::is_any_open(ctx);
+        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
+            if popup_open {
+                egui::Popup::close_all(ctx);
+            } else if self.path_open {
+                self.path_open = false;
+            } else if self.help_open {
+                self.help_open = false;
+            } else if self.diagnostics_open {
+                self.diagnostics_open = false;
+            } else if self.settings_open {
+                self.settings_open = false;
+            } else if self.fullscreen {
+                self.actions.push(Action::Fullscreen);
+            } else if let Some(id) = ctx.memory(|m| m.focused()) {
+                ctx.memory_mut(|m| m.surrender_focus(id));
+            }
+            return;
+        }
+        if !popup_open {
+            if ctx.input_mut(|i| i.consume_key(egui::Modifiers::CTRL, egui::Key::O)) {
+                self.actions.push(Action::OpenDialog);
+            }
+            if ctx.input_mut(|i| i.consume_key(egui::Modifiers::CTRL, egui::Key::Q)) {
+                self.actions.push(Action::Close);
+            }
+            if ctx.input_mut(|i| i.consume_key(egui::Modifiers::CTRL, egui::Key::Comma)) {
+                self.toggle_panel(ui::Panel::Settings);
+            }
+        }
+        // Focused buttons consume Space; sliders consume arrows; text fields own characters.
+        // Native input bindings are disabled in mpv, so each key has exactly one owner.
+        let blocked = popup_open
+            || self.path_open
+            || self.settings_open
+            || self.help_open
+            || self.diagnostics_open
+            || ctx.memory(|m| m.focused().is_some());
+        if !blocked {
+            for (key, action) in [
+                (egui::Key::Space, Action::TogglePlay),
+                (egui::Key::M, Action::Mute),
+                (egui::Key::F, Action::Fullscreen),
+                (egui::Key::ArrowUp, Action::Volume(5.0)),
+                (egui::Key::ArrowDown, Action::Volume(-5.0)),
+            ] {
+                if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, key)) {
+                    self.actions.push(action);
+                }
+            }
+            for (key, sign) in [(egui::Key::ArrowLeft, -1.0), (egui::Key::ArrowRight, 1.0)] {
+                let delta = if ctx.input_mut(|i| i.consume_key(egui::Modifiers::SHIFT, key)) {
+                    30.0
+                } else if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, key)) {
+                    5.0
+                } else {
+                    0.0
+                };
+                if delta != 0.0 {
+                    self.actions.push(Action::RelativeSeek(delta * sign));
+                }
+            }
+        }
+        let files = ctx.input(|i| {
+            i.raw
+                .dropped_files
+                .iter()
+                .map(|file| file.path().to_path_buf())
+                .collect::<Vec<_>>()
+        });
+        if files.len() == 1 {
+            self.actions.push(Action::Open(files[0].clone()));
+        } else if files.len() > 1 {
+            self.warning = Some(
+                "Open one file at a time. Multiple files will be supported with the queue.".into(),
+            );
+        }
+    }
+    pub(super) fn speed_menu(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        ui.label("Playback speed");
+        for speed in [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0] {
+            if ui
+                .selectable_label(
+                    (self.transport.speed - speed).abs() < 0.001,
+                    format!("{speed}×"),
+                )
+                .clicked()
+            {
+                self.enqueue(Action::Speed(speed), &ctx);
+                ui.close();
+            }
+        }
+    }
+    pub(super) fn draw_ui(&mut self, root: &mut egui::Ui) {
+        let ctx = root.ctx().clone();
+        if !self.fullscreen {
+            egui::Panel::top("menu")
+                .frame(egui::Frame::new().fill(ui::PANEL).inner_margin(8.0))
+                .show(root, |ui| {
+                    egui::MenuBar::new().ui(ui, |ui| {
+                        ui.menu_button("File", |ui| {
+                            if ui
+                                .add_enabled(
+                                    self.engine_available && self.picker.is_none(),
+                                    egui::Button::new("Open file…    Ctrl+O"),
+                                )
+                                .clicked()
+                            {
+                                self.enqueue(Action::OpenDialog, &ctx);
+                                ui.close();
+                            }
+                            if ui
+                                .add_enabled(self.engine_available, egui::Button::new("Open path…"))
+                                .clicked()
+                            {
+                                self.toggle_panel(ui::Panel::Path);
+                                ui.close();
+                            }
+                            ui.separator();
+                            if ui.button("Close    Ctrl+Q").clicked() {
+                                self.enqueue(Action::Close, &ctx);
+                            }
+                        });
+                        ui.menu_button("Playback", |ui| {
+                            let loaded =
+                                matches!(self.snapshot.state.phase, Phase::Ready | Phase::Ended);
+                            if ui
+                                .add_enabled(loaded, egui::Button::new("Play / pause    Space"))
+                                .clicked()
+                            {
+                                self.enqueue(Action::TogglePlay, &ctx);
+                                ui.close();
+                            }
+                            if ui
+                                .add_enabled(
+                                    self.snapshot.state.media.is_some(),
+                                    egui::Button::new("Stop"),
+                                )
+                                .clicked()
+                            {
+                                self.enqueue(Action::Stop, &ctx);
+                                ui.close();
+                            }
+                            ui.menu_button("Speed", |ui| self.speed_menu(ui));
+                        });
+                        ui.menu_button("Audio", |ui| {
+                            if ui
+                                .checkbox(&mut self.transport.muted.clone(), "Mute    M")
+                                .clicked()
+                            {
+                                self.enqueue(Action::Mute, &ctx);
+                            }
+                            let mut volume = self.transport.volume;
+                            if ui
+                                .add(egui::Slider::new(&mut volume, 0.0..=100.0).text("Volume (%)"))
+                                .changed()
+                            {
+                                self.enqueue(Action::Volume(volume - self.transport.volume), &ctx);
+                            }
+                        });
+                        ui.menu_button("View", |ui| {
+                            if ui
+                                .button(if self.fullscreen {
+                                    "Leave fullscreen    F"
+                                } else {
+                                    "Fullscreen    F"
+                                })
+                                .clicked()
+                            {
+                                self.enqueue(Action::Fullscreen, &ctx);
+                                ui.close();
+                            }
+                            if ui.button("Keyboard shortcuts").clicked() {
+                                self.toggle_panel(ui::Panel::Help);
+                                ui.close();
+                            }
+                            if ui.button("Diagnostics").clicked() {
+                                self.toggle_panel(ui::Panel::Diagnostics);
+                                ui.close();
+                            }
+                        });
+                        if ui.button("Settings").clicked() {
+                            self.toggle_panel(ui::Panel::Settings);
+                        }
+                    });
+                });
+        }
+        egui::CentralPanel::default()
+            .frame(egui::Frame::new().fill(egui::Color32::BLACK))
+            .show(root, |ui| {
+                let viewport = ui.available_rect_before_wrap();
+                if let Some(probe) = &mut self.probe {
+                    probe.viewport_size = viewport.size();
+                }
+                let response = ui.allocate_rect(viewport, egui::Sense::click());
+                if response.clicked() {
+                    ctx.memory_mut(|m| {
+                        if let Some(id) = m.focused() {
+                            m.surrender_focus(id);
+                        }
+                    });
+                    self.last_interaction = Instant::now();
+                }
+                if response.double_clicked() {
+                    self.enqueue(Action::Fullscreen, &ctx);
+                }
+                if let Some(surface) = &self.surface {
+                    ui.painter().add(egui::PaintCallback {
+                        rect: viewport,
+                        callback: Arc::new(surface.callback(self.resolver.clone())),
+                    });
+                }
+                let phase = self.snapshot.state.phase.clone();
+                if !matches!(phase, Phase::Ready | Phase::Ended) || !self.snapshot.has_video {
+                    ui.painter().rect_filled(viewport, 0.0, ui::BACKGROUND);
+                }
+                // Screen content stays clear of the bottom transport and its seek preview.
+                let content = egui::Rect::from_min_max(
+                    viewport.min + egui::vec2(24.0, 24.0),
+                    viewport.max - egui::vec2(24.0, 132.0),
+                );
+                ui.scope_builder(egui::UiBuilder::new().max_rect(content), |ui| {
+                    ui.set_clip_rect(content);
+                    ui.vertical_centered(|ui| {
+                        ui.add_space((content.height() * 0.33).max(0.0));
+                        if !self.engine_available {
+                            ui.heading(if self.initializing {
+                                "Getting ready"
+                            } else {
+                                "Playback unavailable"
+                            });
+                            ui.label(if self.initializing {
+                                "Checking playback components…"
+                            } else {
+                                "Set up the playback components to open audio and video."
+                            });
+                            if !self.initializing && ui.button("Retry setup").clicked() {
+                                self.enqueue(Action::Retry, &ctx);
+                            }
+                            if ui.button("Diagnostics").clicked() {
+                                self.toggle_panel(ui::Panel::Diagnostics);
+                            }
+                        } else {
+                            match phase {
+                                Phase::Empty => {
+                                    ui.heading("MediaPlayer");
+                                    ui.colored_label(
+                                        ui::SECONDARY,
+                                        "Your audio and video, ready to play.",
+                                    );
+                                    if ui
+                                        .add_enabled(
+                                            self.picker.is_none(),
+                                            egui::Button::new("Open file")
+                                                .min_size(egui::vec2(132.0, 40.0)),
+                                        )
+                                        .clicked()
+                                    {
+                                        self.enqueue(Action::OpenDialog, &ctx);
+                                    }
+                                    ui.colored_label(
+                                        ui::SECONDARY,
+                                        "Drop a file here · Ctrl+O to browse",
+                                    );
+                                }
+                                Phase::Loading => {
+                                    ui.heading("Opening file…");
+                                    self.media_name(ui);
+                                }
+                                Phase::Failed => {
+                                    ui.heading("This file could not be opened");
+                                    self.media_name(ui);
+                                    ui.label(
+                                        "Check that the file is available, or choose another file.",
+                                    );
+                                    ui.horizontal_wrapped(|ui| {
+                                        if ui.button("Retry file").clicked()
+                                            && let Some(path) = self.snapshot.state.media.clone()
+                                        {
+                                            self.enqueue(Action::Open(path), &ctx);
+                                        }
+                                        if ui.button("Locate file…").clicked() {
+                                            self.enqueue(Action::OpenDialog, &ctx);
+                                        }
+                                        if ui.button("Open another file").clicked() {
+                                            self.enqueue(Action::OpenDialog, &ctx);
+                                        }
+                                        if ui.button("Details").clicked() {
+                                            self.toggle_panel(ui::Panel::Diagnostics);
+                                        }
+                                    });
+                                }
+                                Phase::Ready | Phase::Ended if !self.snapshot.has_video => {
+                                    let (rect, _) = ui.allocate_exact_size(
+                                        egui::vec2(64.0, 64.0),
+                                        egui::Sense::hover(),
+                                    );
+                                    ui::paint_icon(
+                                        ui.painter(),
+                                        rect.center(),
+                                        Icon::Music,
+                                        48.0,
+                                        ui::ACCENT,
+                                    );
+                                    if self.snapshot.title.is_empty() {
+                                        self.media_name(ui);
+                                    } else {
+                                        ui.heading(&self.snapshot.title);
+                                    }
+                                    if !self.snapshot.artist.is_empty() {
+                                        ui.colored_label(ui::SECONDARY, &self.snapshot.artist);
+                                    }
+                                    ui.label(if phase == Phase::Ended {
+                                        "Playback finished"
+                                    } else if self.snapshot.state.paused {
+                                        "Paused"
+                                    } else {
+                                        "Playing audio"
+                                    });
+                                }
+                                _ => {}
+                            }
+                        }
+                    });
+                });
+                if let Some(warning) = self.warning.clone() {
+                    let rect = egui::Rect::from_min_size(
+                        viewport.min + egui::vec2(16.0, 16.0),
+                        egui::vec2((viewport.width() - 32.0).min(640.0), 84.0),
+                    );
+                    ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                        egui::Frame::new()
+                            .fill(ui::PANEL)
+                            .inner_margin(12.0)
+                            .corner_radius(8)
+                            .show(ui, |ui| {
+                                ui.colored_label(ui::ERROR, warning);
+                                if ui.button("Dismiss").clicked() {
+                                    self.warning = None;
+                                }
+                            });
+                    });
+                }
+                let pinned = phase != Phase::Ready
+                    || self.snapshot.state.paused
+                    || !self.snapshot.has_video
+                    || self.always_controls
+                    || self.settings_open
+                    || self.help_open
+                    || self.path_open
+                    || self.diagnostics_open
+                    || self.picker.is_some()
+                    || self.warning.is_some()
+                    || self.seek_preview.is_some()
+                    || self.controls_hovered
+                    || egui::Popup::is_any_open(&ctx)
+                    || ctx.memory(|m| m.focused().is_some());
+                let (opacity, next) = interaction::overlay(
+                    self.last_interaction.elapsed(),
+                    pinned,
+                    self.reduced_motion,
+                );
+                if let Some(next) = next {
+                    ctx.request_repaint_after(next);
+                }
+                self.controls_hovered = false;
+                if opacity > 0.0 && self.engine_available {
+                    let rect = egui::Rect::from_min_max(
+                        egui::pos2(viewport.left() + 16.0, viewport.bottom() - 120.0),
+                        viewport.right_bottom() - egui::vec2(16.0, 16.0),
+                    );
+                    let result = ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                        ui.set_opacity(opacity);
+                        egui::Frame::new()
+                            .fill(ui::PANEL)
+                            .corner_radius(8)
+                            .inner_margin(12.0)
+                            .show(ui, |ui| {
+                                self.transport_ui(ui);
+                            });
+                    });
+                    self.controls_hovered = result
+                        .response
+                        .rect
+                        .contains(ctx.pointer_hover_pos().unwrap_or(egui::pos2(-1.0, -1.0)));
+                }
+            });
+        self.panels(&ctx);
+    }
+    pub(super) fn media_name(&self, ui: &mut egui::Ui) {
+        if let Some(path) = &self.snapshot.state.media {
+            ui.label(
+                path.file_name()
+                    .unwrap_or(path.as_os_str())
+                    .to_string_lossy(),
+            );
+        }
+    }
+    pub(super) fn transport_ui(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        let ready = self.snapshot.state.phase == Phase::Ready;
+        ui.horizontal(|ui| {
+            ui.label(interaction::timestamp(
+                self.seek_preview
+                    .or(self.keyboard_seek)
+                    .or(self.snapshot.state.position),
+            ));
+            let mut position = self
+                .seek_preview
+                .or(self.snapshot.state.position)
+                .unwrap_or(0.0);
+            let old_width = ui.spacing().slider_width;
+            ui.spacing_mut().slider_width = (ui.available_width() - 78.0).max(60.0);
+            if let Some(duration) = self.snapshot.state.duration {
+                let seek = ui.add_enabled(
+                    ready && self.snapshot.state.seekable,
+                    egui::Slider::new(&mut position, 0.0..=duration.max(0.001)).show_value(false),
+                );
+                seek.widget_info(|| {
+                    egui::WidgetInfo::labeled(
+                        egui::accesskit::Role::Slider,
+                        seek.enabled(),
+                        "Seek position",
+                    )
+                });
+                if seek.dragged() {
+                    self.seek_preview = Some(position);
+                }
+                if seek.drag_stopped() || (seek.changed() && !seek.dragged()) {
+                    self.enqueue(Action::Seek(position), &ctx);
+                    self.seek_preview = None;
+                }
+            } else {
+                let (rect, _) = ui.allocate_exact_size(
+                    egui::vec2(ui.spacing().slider_width, 36.0),
+                    egui::Sense::hover(),
+                );
+                ui.painter().line_segment(
+                    [rect.left_center(), rect.right_center()],
+                    egui::Stroke::new(2.0, ui::BOUNDARY),
+                );
+            }
+            ui.spacing_mut().slider_width = old_width;
+            ui.label(interaction::timestamp(self.snapshot.state.duration));
+        });
+        ui.horizontal(|ui| {
+            let ended = self.snapshot.state.phase == Phase::Ended;
+            let paused = self
+                .requested_pause
+                .map_or(self.snapshot.state.paused, |(_, paused)| paused);
+            let label = if ended {
+                "Replay (Space)"
+            } else if paused {
+                "Play (Space)"
+            } else {
+                "Pause (Space)"
+            };
+            if ui::icon_button(
+                ui,
+                if paused || ended {
+                    Icon::Play
+                } else {
+                    Icon::Pause
+                },
+                label,
+                ready || ended,
+            )
+            .clicked()
+            {
+                self.enqueue(Action::TogglePlay, &ctx);
+            }
+            if ui::icon_button(
+                ui,
+                Icon::Stop,
+                "Stop playback",
+                self.snapshot.state.media.is_some(),
+            )
+            .clicked()
+            {
+                self.enqueue(Action::Stop, &ctx);
+            }
+            if ui::icon_button(
+                ui,
+                if self.transport.muted {
+                    Icon::Muted
+                } else {
+                    Icon::Sound
+                },
+                if self.transport.muted {
+                    "Unmute (M)"
+                } else {
+                    "Mute (M)"
+                },
+                true,
+            )
+            .clicked()
+            {
+                self.enqueue(Action::Mute, &ctx);
+            }
+            ui.spacing_mut().slider_width = if ui.available_width() < 400.0 {
+                72.0
+            } else {
+                100.0
+            };
+            let mut volume = self.transport.volume;
+            let slider = ui.add(egui::Slider::new(&mut volume, 0.0..=100.0).show_value(false));
+            slider.widget_info(|| {
+                egui::WidgetInfo::labeled(egui::accesskit::Role::Slider, true, "Volume percent")
+            });
+            if slider.changed() {
+                self.enqueue(Action::Volume(volume - self.transport.volume), &ctx);
+            }
+            ui.label(format!("{:.0}%", self.transport.volume));
+            ui.menu_button(format!("{}×", self.transport.speed), |ui| {
+                self.speed_menu(ui)
+            });
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui::icon_button(
+                    ui,
+                    Icon::Fullscreen,
+                    if self.fullscreen {
+                        "Leave fullscreen (F)"
+                    } else {
+                        "Fullscreen (F)"
+                    },
+                    true,
+                )
+                .clicked()
+                {
+                    self.enqueue(Action::Fullscreen, &ctx);
+                }
+                ui.menu_button("More", |ui| {
+                    if ui.button("Open file…").clicked() {
+                        self.enqueue(Action::OpenDialog, &ctx);
+                        ui.close();
+                    }
+                    if ui.button("Settings").clicked() {
+                        self.toggle_panel(ui::Panel::Settings);
+                        ui.close();
+                    }
+                    if ui.button("Keyboard shortcuts").clicked() {
+                        self.toggle_panel(ui::Panel::Help);
+                        ui.close();
+                    }
+                });
+                if ui.available_width() > 110.0 {
+                    ui.label(if ended {
+                        "Finished"
+                    } else if !ready {
+                        ""
+                    } else if paused {
+                        "Paused"
+                    } else {
+                        "Playing"
+                    });
+                }
+            });
+        });
+    }
+    pub(super) fn panels(&mut self, ctx: &egui::Context) {
+        let mut settings = self.settings_open;
+        egui::Window::new("Settings").open(&mut settings).collapsible(false).resizable(true).default_width(380.0).show(ctx, |ui| {
+            egui::ScrollArea::vertical().max_height((ctx.content_rect().height()-100.0).clamp(120.0,320.0)).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible).show(ui, |ui| {
+                ui.label("Changes apply for this session.");
+                ui.heading("Playback");
+                ui.checkbox(&mut self.software, "Use software decoding").on_hover_text("Applies when you open or retry a file. Leave off for Auto.");
+                ui.label("Decoding changes apply on the next open.");
+                ui.menu_button(format!("Speed: {}×",self.transport.speed), |ui| self.speed_menu(ui));
+                ui.separator();
+                ui.heading("Appearance");
+                ui.checkbox(&mut self.always_controls, "Always show controls");
+                ui.checkbox(&mut self.reduced_motion, "Reduce motion");
+                ui.label("Reduced motion disables control fades. Enable Always show controls to keep them visible.");
+                ui.separator();
+                if ui.button("Diagnostics").clicked() { self.toggle_panel(ui::Panel::Diagnostics); }
+                if ui.button("Done").clicked() { self.settings_open = false; }
+            });
+        });
+        self.settings_open &= settings;
+        let mut diagnostics = self.diagnostics_open;
+        egui::Window::new("Diagnostics")
+            .open(&mut diagnostics)
+            .default_width(420.0)
+            .show(ctx, |ui| {
+                egui::ScrollArea::vertical()
+                    .max_height(300.0)
+                    .show(ui, |ui| {
+                        ui.label(format!("MediaPlayer {}", env!("CARGO_PKG_VERSION")));
+                        ui.label(&self.status);
+                        ui.label(format!("Decoder: {}", self.snapshot.decoder));
+                        ui.label(format!("Audio output: {}", self.snapshot.audio_output));
+                        if let Some(error) = &self.snapshot.error {
+                            ui.colored_label(ui::ERROR, error);
+                        }
+                        ui.label("Playback components");
+                        ui.monospace(self.runtime.display().to_string());
+                        if let Some(paths) = &self.paths {
+                            ui.label("Local logs");
+                            ui.monospace(paths.logs.display().to_string());
+                        }
+                        if !self.engine_available && ui.button("Retry setup").clicked() {
+                            self.enqueue(Action::Retry, ctx);
+                        }
+                    });
+            });
+        self.diagnostics_open = diagnostics;
+        let mut help = self.help_open;
+        egui::Window::new("Keyboard shortcuts").open(&mut help).default_width(360.0).show(ctx, |ui| {
+            egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
+                for (key,action) in [("Ctrl+O","Open file"),("Space","Play / pause / replay"),("Left / Right","Seek 5 seconds"),("Shift+Left / Right","Seek 30 seconds"),("Up / Down","Change volume by 5%"),("M","Mute / unmute"),("F","Toggle fullscreen"),("Esc","Close popup or panel; leave fullscreen"),("Ctrl+,","Settings"),("Ctrl+Q","Close window"),("Tab / Shift+Tab","Move keyboard focus")] {
+                    ui.horizontal_wrapped(|ui| { ui.strong(key); ui.label(action); });
+                }
+                ui.label("Focused buttons use Space. Focused sliders use arrow keys. Click the viewing area or press Esc to return to playback shortcuts.");
+                ui.label("Double-click the viewing area to toggle fullscreen.");
+            });
+        });
+        self.help_open = help;
+        let mut path_open = self.path_open;
+        egui::Window::new("Open path")
+            .open(&mut path_open)
+            .default_width(420.0)
+            .collapsible(false)
+            .show(ctx, |ui| {
+                ui.label("Local audio or video file");
+                let response = ui.add(
+                    egui::TextEdit::singleline(&mut self.path)
+                        .desired_width(f32::INFINITY)
+                        .hint_text("Paste a file path"),
+                );
+                if (ui.button("Open").clicked()
+                    || response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))
+                    && !self.path.is_empty()
+                {
+                    self.enqueue(Action::Open(PathBuf::from(&self.path)), ctx);
+                    self.path_open = false;
+                }
+            });
+        self.path_open &= path_open;
+    }
+}

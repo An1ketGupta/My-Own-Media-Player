@@ -1,0 +1,40 @@
+{
+  "captures": [],
+  "completed_steps": 5,
+  "expected_steps": 5,
+  "records": [
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": false,
+      "name": "picked",
+      "path_open": false,
+      "paused": false,
+      "phase": "Ready",
+      "position": 3.3333333333333335,
+      "seconds": 10.0171831,
+      "settings_open": false,
+      "speed": 1.0,
+      "ui_frames": 121,
+      "video": true,
+      "volume": 70.0
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": false,
+      "name": "cancelled",
+      "path_open": false,
+      "paused": false,
+      "phase": "Ready",
+      "position": 7.433333333333334,
+      "seconds": 14.0143985,
+      "settings_open": false,
+      "speed": 1.0,
+      "ui_frames": 241,
+      "video": true,
+      "volume": 70.0
+    }
+  ],
+  "ui_frames": 273
+}

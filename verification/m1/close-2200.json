@@ -1,0 +1,151 @@
+{
+  "capture": {
+    "height": 704,
+    "rgba_bytes": 3815680,
+    "width": 1355
+  },
+  "elapsed_seconds": 2.2738177,
+  "minimized": false,
+  "mode": "software",
+  "opened_seconds": [
+    0.1946801
+  ],
+  "records": [
+    {
+      "audio_output": "",
+      "decoder": "no",
+      "duration": 30.0,
+      "error": null,
+      "loads": 1,
+      "paused": false,
+      "phase": "Ready",
+      "position": 0.0,
+      "renders": 3,
+      "seconds": 0.2067012,
+      "video": true
+    },
+    {
+      "audio_output": "",
+      "decoder": "no",
+      "duration": 30.0,
+      "error": null,
+      "loads": 1,
+      "paused": false,
+      "phase": "Ready",
+      "position": 0.0,
+      "renders": 9,
+      "seconds": 0.4372088,
+      "video": true
+    },
+    {
+      "audio_output": "wasapi",
+      "decoder": "no",
+      "duration": 30.0,
+      "error": null,
+      "loads": 1,
+      "paused": false,
+      "phase": "Ready",
+      "position": 0.13333333333333333,
+      "renders": 18,
+      "seconds": 0.6687415,
+      "video": true
+    },
+    {
+      "audio_output": "wasapi",
+      "decoder": "no",
+      "duration": 30.0,
+      "error": null,
+      "loads": 1,
+      "paused": false,
+      "phase": "Ready",
+      "position": 0.36666666666666664,
+      "renders": 24,
+      "seconds": 0.8765584,
+      "video": true
+    },
+    {
+      "audio_output": "wasapi",
+      "decoder": "no",
+      "duration": 30.0,
+      "error": null,
+      "loads": 1,
+      "paused": false,
+      "phase": "Ready",
+      "position": 0.6333333333333333,
+      "renders": 30,
+      "seconds": 1.0805537,
+      "video": true
+    },
+    {
+      "audio_output": "wasapi",
+      "decoder": "no",
+      "duration": 30.0,
+      "error": null,
+      "loads": 1,
+      "paused": true,
+      "phase": "Ready",
+      "position": 0.8666666666666667,
+      "renders": 37,
+      "seconds": 1.2874053,
+      "video": true
+    },
+    {
+      "audio_output": "wasapi",
+      "decoder": "no",
+      "duration": 30.0,
+      "error": null,
+      "loads": 1,
+      "paused": true,
+      "phase": "Ready",
+      "position": 0.8666666666666667,
+      "renders": 41,
+      "seconds": 1.4896676,
+      "video": true
+    },
+    {
+      "audio_output": "wasapi",
+      "decoder": "no",
+      "duration": 30.0,
+      "error": null,
+      "loads": 1,
+      "paused": true,
+      "phase": "Ready",
+      "position": 0.8666666666666667,
+      "renders": 45,
+      "seconds": 1.6922378999999999,
+      "video": true
+    },
+    {
+      "audio_output": "wasapi",
+      "decoder": "no",
+      "duration": 30.0,
+      "error": null,
+      "loads": 1,
+      "paused": true,
+      "phase": "Ready",
+      "position": 0.8666666666666667,
+      "renders": 49,
+      "seconds": 1.8950152999999998,
+      "video": true
+    },
+    {
+      "audio_output": "wasapi",
+      "decoder": "no",
+      "duration": 30.0,
+      "error": null,
+      "loads": 1,
+      "paused": true,
+      "phase": "Ready",
+      "position": 0.8666666666666667,
+      "renders": 53,
+      "seconds": 2.097784,
+      "video": true
+    }
+  ],
+  "rendering_error": null,
+  "restored": false,
+  "schema_version": 1,
+  "shutdown_seconds": 0.0226288,
+  "status": "session_exited",
+  "steps": 1
+}

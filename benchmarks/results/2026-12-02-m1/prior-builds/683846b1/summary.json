@@ -1,0 +1,47 @@
+[
+    {
+        "mode":  "empty",
+        "sample_interval_ms":  250,
+        "stable_interval_seconds":  [
+                                        4.2420716999999994,
+                                        11.9035488
+                                    ],
+        "total_machine_cpu_percent":  0.010197119821711665,
+        "mean_working_set_mib":  136.828125,
+        "mean_private_mib":  96.0625,
+        "final_handles":  608,
+        "close_to_exit_seconds":  0.58515399999999929,
+        "exit_code":  0,
+        "limitation":  "One 12-second normal session per mode; samples after 4 seconds; no verification repaint timer/readback; not the release budget protocol."
+    },
+    {
+        "mode":  "software",
+        "sample_interval_ms":  250,
+        "stable_interval_seconds":  [
+                                        4.2523366,
+                                        11.9555028
+                                    ],
+        "total_machine_cpu_percent":  0.638941815899026,
+        "mean_working_set_mib":  361.08346354166667,
+        "mean_private_mib":  319.67434895833333,
+        "final_handles":  953,
+        "close_to_exit_seconds":  2.0123798999999991,
+        "exit_code":  0,
+        "limitation":  "One 12-second normal session per mode; samples after 4 seconds; no verification repaint timer/readback; not the release budget protocol."
+    },
+    {
+        "mode":  "auto",
+        "sample_interval_ms":  250,
+        "stable_interval_seconds":  [
+                                        4.2397773,
+                                        11.934287
+                                    ],
+        "total_machine_cpu_percent":  0.49751383119316889,
+        "mean_working_set_mib":  311.658203125,
+        "mean_private_mib":  267.21263020833334,
+        "final_handles":  823,
+        "close_to_exit_seconds":  0.84874610000000139,
+        "exit_code":  0,
+        "limitation":  "One 12-second normal session per mode; samples after 4 seconds; no verification repaint timer/readback; not the release budget protocol."
+    }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "foreground": "TEXT",
+    "background": "BACKGROUND",
+    "ratio": 16.874576360444586,
+    "minimum": 4.5
+  },
+  {
+    "foreground": "SECONDARY",
+    "background": "BACKGROUND",
+    "ratio": 9.954908091343203,
+    "minimum": 4.5
+  },
+  {
+    "foreground": "ERROR",
+    "background": "BACKGROUND",
+    "ratio": 10.943954547620518,
+    "minimum": 4.5
+  },
+  {
+    "foreground": "BOUNDARY",
+    "background": "BACKGROUND",
+    "ratio": 4.107850421855167,
+    "minimum": 3
+  },
+  {
+    "foreground": "ACCENT",
+    "background": "BACKGROUND",
+    "ratio": 8.967862869116571,
+    "minimum": 3
+  },
+  {
+    "foreground": "TEXT",
+    "background": "PANEL",
+    "ratio": 15.316457497394317,
+    "minimum": 4.5
+  },
+  {
+    "foreground": "SECONDARY",
+    "background": "PANEL",
+    "ratio": 9.035718788706102,
+    "minimum": 4.5
+  },
+  {
+    "foreground": "ERROR",
+    "background": "PANEL",
+    "ratio": 9.933441355894796,
+    "minimum": 4.5
+  },
+  {
+    "foreground": "BOUNDARY",
+    "background": "PANEL",
+    "ratio": 3.7285508713263087,
+    "minimum": 3
+  },
+  {
+    "foreground": "ACCENT",
+    "background": "PANEL",
+    "ratio": 8.139812671046267,
+    "minimum": 3
+  },
+  {
+    "foreground": "TEXT",
+    "background": "RAISED",
+    "ratio": 13.227568694533428,
+    "minimum": 4.5
+  },
+  {
+    "foreground": "SECONDARY",
+    "background": "RAISED",
+    "ratio": 7.8034095679389015,
+    "minimum": 4.5
+  },
+  {
+    "foreground": "ERROR",
+    "background": "RAISED",
+    "ratio": 8.578698953760753,
+    "minimum": 4.5
+  },
+  {
+    "foreground": "BOUNDARY",
+    "background": "RAISED",
+    "ratio": 3.2200437202872547,
+    "minimum": 3
+  },
+  {
+    "foreground": "ACCENT",
+    "background": "RAISED",
+    "ratio": 7.0296889006622605,
+    "minimum": 3
+  }
+]

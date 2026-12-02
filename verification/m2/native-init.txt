@@ -1,0 +1,4 @@
+Engine initialized and destroyed successfully.
+mpv v0.42.0
+Client API 2.6
+Playback and rendering were not exercised.

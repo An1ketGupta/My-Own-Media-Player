@@ -1,0 +1,324 @@
+[
+    {
+        "seconds":  0.0052118,
+        "cpu_seconds":  0,
+        "working_set_bytes":  2723840,
+        "private_bytes":  491520,
+        "handles":  36
+    },
+    {
+        "seconds":  0.2769232,
+        "cpu_seconds":  0.296875,
+        "working_set_bytes":  126296064,
+        "private_bytes":  81375232,
+        "handles":  591
+    },
+    {
+        "seconds":  0.5428059,
+        "cpu_seconds":  0.296875,
+        "working_set_bytes":  126296064,
+        "private_bytes":  81375232,
+        "handles":  593
+    },
+    {
+        "seconds":  0.8102107,
+        "cpu_seconds":  0.296875,
+        "working_set_bytes":  126296064,
+        "private_bytes":  81375232,
+        "handles":  593
+    },
+    {
+        "seconds":  1.0778524999999999,
+        "cpu_seconds":  0.296875,
+        "working_set_bytes":  126296064,
+        "private_bytes":  81375232,
+        "handles":  593
+    },
+    {
+        "seconds":  1.3452482,
+        "cpu_seconds":  0.296875,
+        "working_set_bytes":  126300160,
+        "private_bytes":  81375232,
+        "handles":  593
+    },
+    {
+        "seconds":  1.613113,
+        "cpu_seconds":  0.296875,
+        "working_set_bytes":  126300160,
+        "private_bytes":  81375232,
+        "handles":  593
+    },
+    {
+        "seconds":  1.8677948999999998,
+        "cpu_seconds":  0.296875,
+        "working_set_bytes":  137338880,
+        "private_bytes":  94482432,
+        "handles":  607
+    },
+    {
+        "seconds":  2.1353279,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  2.4034709999999997,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  2.6687176999999997,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  2.9316673,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  3.1977853,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  3.4633217,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  3.7313658,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  3.9993448999999996,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  4.2670562,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  4.5377218,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  4.8046997,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  5.0685427999999995,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  5.3340999999999994,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  5.5993276,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  5.8647304999999994,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  6.1311775,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  6.3960928,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  6.6602317,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  6.9227511999999995,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  7.1875437999999994,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  7.4533473,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  7.717617,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  7.9826983999999994,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  8.2470324,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  8.5154787,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  8.7830021,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  9.050287599999999,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  9.3141860999999988,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  9.5804020999999988,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  9.8477339,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  10.1151669,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  10.3801661,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  10.645591,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  10.9092253,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  11.1744606,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  11.441661199999999,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  11.7090927,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    },
+    {
+        "seconds":  11.974868299999999,
+        "cpu_seconds":  0.3125,
+        "working_set_bytes":  143904768,
+        "private_bytes":  101154816,
+        "handles":  608
+    }
+]

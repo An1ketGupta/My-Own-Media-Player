@@ -1,0 +1,368 @@
+{
+  "captures": [
+    {
+      "height": 875,
+      "name": "empty",
+      "width": 1375
+    },
+    {
+      "height": 875,
+      "name": "playing",
+      "width": 1375
+    },
+    {
+      "height": 875,
+      "name": "paused",
+      "width": 1375
+    },
+    {
+      "height": 1080,
+      "name": "fullscreen",
+      "width": 1920
+    },
+    {
+      "height": 875,
+      "name": "settings",
+      "width": 1375
+    },
+    {
+      "height": 875,
+      "name": "audio",
+      "width": 1375
+    },
+    {
+      "height": 875,
+      "name": "failed",
+      "width": 1375
+    }
+  ],
+  "completed_steps": 41,
+  "expected_steps": 41,
+  "records": [
+    {
+      "layout": [
+        1100.0,
+        647.0
+      ],
+      "name": "capture:empty",
+      "pixels_per_point": 1.25,
+      "viewport": [
+        1100.0,
+        700.0
+      ]
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": false,
+      "name": "idle-start",
+      "path_open": false,
+      "paused": true,
+      "phase": "Empty",
+      "position": null,
+      "seconds": 5.0003427,
+      "settings_open": false,
+      "speed": 1.0,
+      "ui_frames": 10,
+      "video": false,
+      "volume": 70.0
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": false,
+      "name": "idle-end",
+      "path_open": false,
+      "paused": true,
+      "phase": "Empty",
+      "position": null,
+      "seconds": 8.0004651,
+      "settings_open": false,
+      "speed": 1.0,
+      "ui_frames": 11,
+      "video": false,
+      "volume": 70.0
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": false,
+      "name": "playing",
+      "path_open": false,
+      "paused": false,
+      "phase": "Ready",
+      "position": 4.366666666666666,
+      "seconds": 13.0187728,
+      "settings_open": false,
+      "speed": 1.0,
+      "ui_frames": 153,
+      "video": true,
+      "volume": 70.0
+    },
+    {
+      "layout": [
+        1100.0,
+        647.0
+      ],
+      "name": "capture:playing",
+      "pixels_per_point": 1.25,
+      "viewport": [
+        1100.0,
+        700.0
+      ]
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": false,
+      "name": "paused",
+      "path_open": false,
+      "paused": true,
+      "phase": "Ready",
+      "position": 4.9,
+      "seconds": 14.0002857,
+      "settings_open": false,
+      "speed": 1.0,
+      "ui_frames": 169,
+      "video": true,
+      "volume": 70.0
+    },
+    {
+      "layout": [
+        1100.0,
+        647.0
+      ],
+      "name": "capture:paused",
+      "pixels_per_point": 1.25,
+      "viewport": [
+        1100.0,
+        700.0
+      ]
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": false,
+      "name": "seek",
+      "path_open": false,
+      "paused": true,
+      "phase": "Ready",
+      "position": 9.9,
+      "seconds": 15.0006579,
+      "settings_open": false,
+      "speed": 1.0,
+      "ui_frames": 182,
+      "video": true,
+      "volume": 70.0
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": false,
+      "name": "shift-seek",
+      "path_open": false,
+      "paused": true,
+      "phase": "Ready",
+      "position": 0.0,
+      "seconds": 16.0002051,
+      "settings_open": false,
+      "speed": 1.0,
+      "ui_frames": 190,
+      "video": true,
+      "volume": 70.0
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": true,
+      "name": "transport",
+      "path_open": false,
+      "paused": true,
+      "phase": "Ready",
+      "position": 0.0,
+      "seconds": 17.5001956,
+      "settings_open": false,
+      "speed": 1.5,
+      "ui_frames": 202,
+      "video": true,
+      "volume": 75.0
+    },
+    {
+      "layout": [
+        1536.0,
+        864.0
+      ],
+      "name": "capture:fullscreen",
+      "pixels_per_point": 1.25,
+      "viewport": [
+        1536.0,
+        864.0
+      ]
+    },
+    {
+      "error": null,
+      "fullscreen": true,
+      "muted": true,
+      "name": "fullscreen",
+      "path_open": false,
+      "paused": true,
+      "phase": "Ready",
+      "position": 0.0,
+      "seconds": 19.20035,
+      "settings_open": false,
+      "speed": 1.5,
+      "ui_frames": 211,
+      "video": true,
+      "volume": 75.0
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": true,
+      "name": "windowed",
+      "path_open": false,
+      "paused": true,
+      "phase": "Ready",
+      "position": 0.0,
+      "seconds": 20.500693,
+      "settings_open": false,
+      "speed": 1.5,
+      "ui_frames": 217,
+      "video": true,
+      "volume": 75.0
+    },
+    {
+      "layout": [
+        1100.0,
+        647.0
+      ],
+      "name": "capture:settings",
+      "pixels_per_point": 1.25,
+      "viewport": [
+        1100.0,
+        700.0
+      ]
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": true,
+      "name": "panel-shortcuts",
+      "path_open": false,
+      "paused": true,
+      "phase": "Ready",
+      "position": 0.0,
+      "seconds": 23.0004766,
+      "settings_open": true,
+      "speed": 1.5,
+      "ui_frames": 243,
+      "video": true,
+      "volume": 75.0
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": true,
+      "name": "panel-closed",
+      "path_open": false,
+      "paused": true,
+      "phase": "Ready",
+      "position": 0.0,
+      "seconds": 23.5002968,
+      "settings_open": false,
+      "speed": 1.5,
+      "ui_frames": 253,
+      "video": true,
+      "volume": 75.0
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": true,
+      "name": "audio",
+      "path_open": false,
+      "paused": false,
+      "phase": "Ready",
+      "position": 4.01874135,
+      "seconds": 27.0002896,
+      "settings_open": false,
+      "speed": 1.5,
+      "ui_frames": 280,
+      "video": false,
+      "volume": 75.0
+    },
+    {
+      "layout": [
+        1100.0,
+        647.0
+      ],
+      "name": "capture:audio",
+      "pixels_per_point": 1.25,
+      "viewport": [
+        1100.0,
+        700.0
+      ]
+    },
+    {
+      "error": "This file could not be played. Open another file or retry.",
+      "fullscreen": false,
+      "muted": true,
+      "name": "failed",
+      "path_open": false,
+      "paused": true,
+      "phase": "Failed",
+      "position": null,
+      "seconds": 30.0007562,
+      "settings_open": false,
+      "speed": 1.5,
+      "ui_frames": 296,
+      "video": false,
+      "volume": 75.0
+    },
+    {
+      "layout": [
+        1100.0,
+        647.0
+      ],
+      "name": "capture:failed",
+      "pixels_per_point": 1.25,
+      "viewport": [
+        1100.0,
+        700.0
+      ]
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": true,
+      "name": "recovered",
+      "path_open": false,
+      "paused": false,
+      "phase": "Ready",
+      "position": 3.433333333333333,
+      "seconds": 33.0028724,
+      "settings_open": false,
+      "speed": 1.5,
+      "ui_frames": 380,
+      "video": true,
+      "volume": 75.0
+    },
+    {
+      "error": null,
+      "fullscreen": false,
+      "muted": true,
+      "name": "stopped",
+      "path_open": false,
+      "paused": true,
+      "phase": "Empty",
+      "position": null,
+      "seconds": 35.0004153,
+      "settings_open": false,
+      "speed": 1.5,
+      "ui_frames": 416,
+      "video": false,
+      "volume": 75.0
+    }
+  ],
+  "ui_frames": 419
+}

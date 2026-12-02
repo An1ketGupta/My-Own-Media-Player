@@ -1,0 +1,94 @@
+{
+  "captures": [
+    {
+      "height": 500,
+      "name": "minimum",
+      "width": 800
+    },
+    {
+      "height": 1000,
+      "name": "scale-100",
+      "width": 1600
+    },
+    {
+      "height": 1000,
+      "name": "scale-150",
+      "width": 1600
+    },
+    {
+      "height": 1000,
+      "name": "scale-200",
+      "width": 1600
+    },
+    {
+      "height": 1000,
+      "name": "settings-200",
+      "width": 1600
+    }
+  ],
+  "completed_steps": 14,
+  "expected_steps": 14,
+  "records": [
+    {
+      "layout": [
+        640.0,
+        347.0
+      ],
+      "name": "capture:minimum",
+      "pixels_per_point": 1.25,
+      "viewport": [
+        640.0,
+        400.0
+      ]
+    },
+    {
+      "layout": [
+        1280.0,
+        747.0
+      ],
+      "name": "capture:scale-100",
+      "pixels_per_point": 1.25,
+      "viewport": [
+        1280.0,
+        800.0
+      ]
+    },
+    {
+      "layout": [
+        853.34375,
+        480.34375
+      ],
+      "name": "capture:scale-150",
+      "pixels_per_point": 1.875,
+      "viewport": [
+        853.34375,
+        533.34375
+      ]
+    },
+    {
+      "layout": [
+        640.0,
+        347.0
+      ],
+      "name": "capture:scale-200",
+      "pixels_per_point": 2.5,
+      "viewport": [
+        640.0,
+        400.0
+      ]
+    },
+    {
+      "layout": [
+        640.0,
+        347.0
+      ],
+      "name": "capture:settings-200",
+      "pixels_per_point": 2.5,
+      "viewport": [
+        640.0,
+        400.0
+      ]
+    }
+  ],
+  "ui_frames": 171
+}

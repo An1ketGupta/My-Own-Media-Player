@@ -1,0 +1,43 @@
+name: Windows foundation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  foundation:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy --target x86_64-pc-windows-msvc
+      - name: Require committed dependency resolution
+        shell: pwsh
+        run: |
+          if (-not (Test-Path -LiteralPath Cargo.lock)) {
+            throw 'M0 dependency resolution is incomplete. Generate, review and commit Cargo.lock on a network-enabled machine.'
+          }
+      - run: python scripts/check_docs.py
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - run: cargo build --release --locked
+      - name: Missing-runtime diagnostic must fail cleanly
+        shell: pwsh
+        run: |
+          $output = & target/release/media-player.exe --check-engine --runtime-dir "$env:RUNNER_TEMP\mediaplayer-missing-runtime" 2>&1
+          if ($LASTEXITCODE -ne 1 -or "$output" -notmatch 'playback components are missing') {
+            throw "Unexpected missing-runtime outcome: $output"
+          }
+      - name: Acquire exact native runtime
+        shell: pwsh
+        run: ./scripts/Setup-Runtime.ps1
+      - name: Native initialization and teardown
+        shell: pwsh
+        run: |
+          & target/release/media-player.exe --check-engine --runtime-dir "$env:GITHUB_WORKSPACE\runtime\mpv"
+          if ($LASTEXITCODE -ne 0) { throw 'Native initialization failed; this is not a passing engine test.' }

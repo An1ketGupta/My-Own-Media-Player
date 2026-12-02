@@ -1,0 +1,47 @@
+﻿[
+    {
+        "mode":  "empty",
+        "sample_interval_ms":  250,
+        "stable_interval_seconds":  [
+                                        4.2460487,
+                                        11.930225199999999
+                                    ],
+        "total_machine_cpu_percent":  0.010166997075093215,
+        "mean_working_set_mib":  137.13671875,
+        "mean_private_mib":  96.4296875,
+        "final_handles":  608,
+        "close_to_exit_seconds":  1.7583654000000006,
+        "exit_code":  0,
+        "limitation":  "One 12-second normal session per mode; samples after 4 seconds; no verification repaint timer/readback; not the release budget protocol."
+    },
+    {
+        "mode":  "software",
+        "sample_interval_ms":  250,
+        "stable_interval_seconds":  [
+                                        4.240404,
+                                        11.942187599999999
+                                    ],
+        "total_machine_cpu_percent":  0.6086252540255741,
+        "mean_working_set_mib":  362.72473958333336,
+        "mean_private_mib":  321.48333333333335,
+        "final_handles":  953,
+        "close_to_exit_seconds":  0.81833050000000007,
+        "exit_code":  0,
+        "limitation":  "One 12-second normal session per mode; samples after 4 seconds; no verification repaint timer/readback; not the release budget protocol."
+    },
+    {
+        "mode":  "auto",
+        "sample_interval_ms":  250,
+        "stable_interval_seconds":  [
+                                        4.2323401999999994,
+                                        11.9305297
+                                    ],
+        "total_machine_cpu_percent":  0.44653356480767331,
+        "mean_working_set_mib":  317.14791666666667,
+        "mean_private_mib":  273.33138020833331,
+        "final_handles":  823,
+        "close_to_exit_seconds":  2.0082076000000004,
+        "exit_code":  0,
+        "limitation":  "One 12-second normal session per mode; samples after 4 seconds; no verification repaint timer/readback; not the release budget protocol."
+    }
+]

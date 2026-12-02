@@ -1,0 +1,422 @@
+use crate::ui::{self, Action, Icon};
+use eframe::egui;
+use media_player::interaction::{self, TransportSettings};
+use media_player::{
+    controller::Phase,
+    engine::{EngineStatus, EngineWorker, GlResolver, PlaybackSnapshot, VideoSurface},
+    platform::AppPaths,
+};
+use std::{
+    path::PathBuf,
+    sync::{Arc, atomic::Ordering},
+    time::{Duration, Instant},
+};
+pub struct FoundationApp {
+    worker: Option<EngineWorker>,
+    surface: Option<Arc<VideoSurface>>,
+    resolver: GlResolver,
+    snapshot: PlaybackSnapshot,
+    status: String,
+    path: String,
+    software: bool,
+    seek_preview: Option<f64>,
+    keyboard_seek: Option<f64>,
+    runtime: PathBuf,
+    paths: Option<AppPaths>,
+    warning: Option<String>,
+    startup: Option<PathBuf>,
+    verify: Option<PathBuf>,
+    files: Vec<PathBuf>,
+    started: Instant,
+    step: usize,
+    capture_requested: bool,
+    exercise_start: Option<Instant>,
+    opened_seconds: Vec<f64>,
+    records: Vec<serde_json::Value>,
+    last_record: Instant,
+    close_after_ms: Option<u64>,
+    close_started: Option<Instant>,
+    recovery_attempted: bool,
+    actions: Vec<Action>,
+    transport: TransportSettings,
+    requested_pause: Option<(media_player::controller::Generation, bool)>,
+    settings_open: bool,
+    diagnostics_open: bool,
+    help_open: bool,
+    path_open: bool,
+    fullscreen: bool,
+    reduced_motion: bool,
+    always_controls: bool,
+    last_interaction: Instant,
+    controls_hovered: bool,
+    picker: Option<media_player::engine::MediaPicker>,
+    engine_available: bool,
+    initializing: bool,
+    title: String,
+    ui_frames: u64,
+    probe: Option<InterfaceProbe>,
+    minimized: bool,
+    restored: bool,
+}
+impl FoundationApp {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        context: &eframe::CreationContext<'_>,
+        runtime: PathBuf,
+        paths: Option<AppPaths>,
+        warning: Option<String>,
+        files: Vec<PathBuf>,
+        software: bool,
+        verify: Option<PathBuf>,
+        close_after_ms: Option<u64>,
+        probe: Option<InterfaceProbe>,
+    ) -> Result<Self, std::io::Error> {
+        ui::configure(&context.egui_ctx);
+        let resolver = context
+            .get_proc_address
+            .clone()
+            .ok_or_else(|| std::io::Error::other("OpenGL resolver unavailable"))?;
+        let repaint = context.egui_ctx.clone();
+        let worker = EngineWorker::start(runtime.clone(), move || repaint.request_repaint())
+            .map_err(std::io::Error::other)?;
+        Ok(Self {
+            worker: Some(worker),
+            surface: None,
+            resolver,
+            snapshot: PlaybackSnapshot::default(),
+            status: "Checking playback components...".into(),
+            path: String::new(),
+            software,
+            seek_preview: None,
+            keyboard_seek: None,
+            runtime,
+            paths,
+            warning,
+            startup: files.first().cloned(),
+            verify,
+            files,
+            started: Instant::now(),
+            step: 0,
+            capture_requested: false,
+            exercise_start: None,
+            opened_seconds: Vec::new(),
+            records: Vec::new(),
+            last_record: Instant::now(),
+            close_after_ms,
+            close_started: None,
+            recovery_attempted: false,
+            actions: Vec::new(),
+            transport: TransportSettings::default(),
+            requested_pause: None,
+            settings_open: false,
+            diagnostics_open: false,
+            help_open: false,
+            path_open: false,
+            fullscreen: false,
+            reduced_motion: false,
+            always_controls: false,
+            last_interaction: Instant::now(),
+            controls_hovered: false,
+            picker: None,
+            engine_available: false,
+            initializing: true,
+            title: String::new(),
+            ui_frames: 0,
+            probe,
+            minimized: false,
+            restored: false,
+        })
+    }
+    fn open(&mut self, path: PathBuf) {
+        self.warning = None;
+        self.keyboard_seek = None;
+        self.seek_preview = None;
+        self.requested_pause = None;
+        self.last_interaction = Instant::now();
+        if self.surface.is_none() {
+            self.warning = Some("Playback components are unavailable. Retry setup first.".into());
+            return;
+        }
+        if let Some(worker) = &self.worker {
+            if worker.open(path, self.software) {
+                if self.verify.is_some() {
+                    self.opened_seconds
+                        .push(self.started.elapsed().as_secs_f64());
+                }
+            } else {
+                self.warning = Some("Playback is busy. Try again.".into());
+            }
+        }
+    }
+    fn exercise(&mut self, ctx: &egui::Context) {
+        ctx.request_repaint_after(Duration::from_millis(50));
+        let elapsed = self.started.elapsed().as_secs_f64();
+        if self
+            .close_after_ms
+            .is_some_and(|ms| self.started.elapsed().as_millis() >= ms as u128)
+        {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            return;
+        }
+        if elapsed >= 3.0
+            && self.exercise_start.is_none()
+            && !self.recovery_attempted
+            && self.snapshot.state.phase == Phase::Failed
+        {
+            self.recovery_attempted = true;
+            if let Some(path) = self.files.get(1).cloned() {
+                self.open(path);
+            }
+        }
+        if elapsed > 1.5
+            && !self.capture_requested
+            && self.snapshot.state.phase == Phase::Ready
+            && self.snapshot.has_video
+            && self
+                .snapshot
+                .state
+                .position
+                .is_some_and(|position| position >= 0.5)
+            && let Some(surface) = &self.surface
+        {
+            surface.request_capture();
+            self.capture_requested = true;
+        }
+        if self.last_record.elapsed() >= Duration::from_millis(200) && self.records.len() < 500 {
+            self.records.push(serde_json::json!({"seconds":elapsed,"phase":format!("{:?}",self.snapshot.state.phase),"position":self.snapshot.state.position,"duration":self.snapshot.state.duration,"paused":self.snapshot.state.paused,"decoder":self.snapshot.decoder,"audio_output":self.snapshot.audio_output,"video":self.snapshot.has_video,"loads":self.snapshot.loads,"renders":self.surface.as_ref().map(|s|s.frames.load(Ordering::Relaxed)),"error":self.snapshot.error,"volume":self.snapshot.confirmed_transport.volume,"muted":self.snapshot.confirmed_transport.muted,"speed":self.snapshot.confirmed_transport.speed}));
+            self.last_record = Instant::now();
+        }
+        if self.exercise_start.is_none()
+            && self.snapshot.state.phase == Phase::Ready
+            && self
+                .snapshot
+                .state
+                .position
+                .is_some_and(|position| position >= 0.4)
+        {
+            self.exercise_start = Some(Instant::now());
+        }
+        if elapsed > 45.0 {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+        let due = [1.0, 2.0, 3.0, 5.0, 7.0, 10.0, 13.0, 16.0, 19.0];
+        if let Some(start) = self.exercise_start {
+            let time = start.elapsed().as_secs_f64();
+            if time > 5.5 && !self.minimized {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                self.minimized = true;
+            }
+            if time > 6.2 && self.minimized && !self.restored {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+                self.restored = true;
+            }
+        }
+        if self.step < due.len()
+            && self
+                .exercise_start
+                .is_some_and(|start| start.elapsed().as_secs_f64() >= due[self.step])
+        {
+            match self.step {
+                0 => {
+                    if let Some(worker) = &self.worker {
+                        worker.pause(true);
+                    }
+                }
+                1 => {
+                    if let Some(worker) = &self.worker {
+                        worker.seek(6.0);
+                    }
+                }
+                2 => {
+                    if let Some(worker) = &self.worker {
+                        worker.pause(false);
+                    }
+                }
+                3 => ctx
+                    .send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(850.0, 600.0))),
+                4 => {
+                    if let Some(path) = self.files.get(1).cloned() {
+                        self.open(path);
+                    }
+                }
+                5 => {
+                    if let Some(path) = self.files.first().cloned() {
+                        self.open(path);
+                    }
+                }
+                6 => {
+                    for path in self.files.clone() {
+                        self.open(path);
+                    }
+                }
+                7 => {
+                    if let Some(worker) = &self.worker {
+                        worker.stop();
+                    }
+                }
+                _ => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+            }
+            self.step += 1;
+        }
+    }
+}
+impl eframe::App for FoundationApp {
+    fn raw_input_hook(&mut self, _ctx: &egui::Context, input: &mut egui::RawInput) {
+        if let Some(probe) = &mut self.probe {
+            input.events.append(&mut probe.input);
+        }
+    }
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if let Some(worker) = &self.worker {
+            while let Some(status) = worker.try_status() {
+                match status {
+                    EngineStatus::Initializing => {
+                        self.status = "Checking playback components...".into();
+                        self.initializing = true;
+                    }
+                    EngineStatus::Ready(info) => {
+                        self.status = info.version;
+                        self.engine_available = true;
+                        self.initializing = false;
+                    }
+                    EngineStatus::Surface(surface) => self.surface = Some(surface),
+                    EngineStatus::Unavailable(error) => {
+                        self.status = error.to_string();
+                        self.engine_available = false;
+                        self.initializing = false;
+                    }
+                    EngineStatus::Failure(error) => self.warning = Some(error),
+                    EngineStatus::Stopped => self.status = "Playback components stopped.".into(),
+                }
+            }
+            if let Some(snapshot) = worker.snapshot() {
+                self.snapshot = snapshot;
+            }
+            if worker.is_stopping() {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+        }
+        if let Some(surface) = &self.surface {
+            if let Some(error) = surface.error() {
+                self.warning = Some(error);
+            }
+            if surface.ready()
+                && let Some(path) = self.startup.take()
+            {
+                self.open(path);
+            }
+        }
+        if self.snapshot.state.phase != Phase::Ready
+            || self.keyboard_seek.is_some_and(|target| {
+                self.snapshot
+                    .state
+                    .position
+                    .is_some_and(|position| (position - target).abs() < 0.3)
+            })
+        {
+            self.keyboard_seek = None;
+        }
+        if let Some(mut probe) = self.probe.take() {
+            probe.tick(self, ctx);
+            self.probe = Some(probe);
+        }
+        self.handle_input(ctx);
+        if let Some(picker) = &self.picker {
+            match picker.try_recv() {
+                Ok(result) => {
+                    self.picker = None;
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+                    match result {
+                        Ok(Some(path)) => self.actions.push(Action::Open(path)),
+                        Ok(None) => {}
+                        Err(error) => self.warning = Some(error),
+                    }
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.picker = None;
+                    self.warning =
+                        Some("The file picker closed unexpectedly. Try Open path.".into());
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            }
+        }
+        for action in std::mem::take(&mut self.actions) {
+            self.dispatch(action, ctx);
+        }
+        if self.requested_pause.is_some_and(|(generation, paused)| {
+            generation != self.snapshot.state.generation || paused == self.snapshot.state.paused
+        }) {
+            self.requested_pause = None;
+        }
+        let title = self
+            .snapshot
+            .state
+            .media
+            .as_ref()
+            .and_then(|path| path.file_name())
+            .map(|name| format!("{} — MediaPlayer", name.to_string_lossy()))
+            .unwrap_or_else(|| "MediaPlayer".into());
+        if title != self.title {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
+            self.title = title;
+        }
+        if self.verify.is_some() {
+            self.exercise(ctx);
+        }
+        if ctx.input(|i| i.viewport().close_requested())
+            && let Some(worker) = &self.worker
+        {
+            self.close_started.get_or_insert(Instant::now());
+            worker.request_shutdown();
+        }
+    }
+    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.ui_frames += 1;
+        self.draw_ui(root);
+    }
+    fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
+        if let Some(worker) = &self.worker {
+            worker.request_shutdown();
+        }
+        if let (Some(surface), Some(gl)) = (&self.surface, gl) {
+            surface.close(gl);
+        }
+    }
+}
+impl Drop for FoundationApp {
+    fn drop(&mut self) {
+        // on_exit has freed the current-context renderer. Join and report I/O happen outside painting.
+        self.worker.take();
+        self.picker.take();
+        if let Some(probe) = self.probe.take() {
+            probe.finish(self.ui_frames);
+        }
+        if let Some(path) = &self.verify {
+            let capture = self
+                .surface
+                .as_ref()
+                .and_then(|surface| surface.take_capture());
+            let capture_info=capture.as_ref().map(|frame|serde_json::json!({"width":frame.width,"height":frame.height,"rgba_bytes":frame.rgba.len()}));
+            if let Some(frame) = capture
+                && std::fs::write(path.with_extension("rgba"), frame.rgba).is_err()
+            {
+                tracing::warn!("verification_capture_write_failed");
+            }
+            let report = serde_json::json!({"schema_version":1,"mode":if self.software{"software"}else{"auto"},"elapsed_seconds":self.started.elapsed().as_secs_f64(),"shutdown_seconds":self.close_started.map(|time|time.elapsed().as_secs_f64()),"steps":self.step,"opened_seconds":self.opened_seconds,"minimized":self.minimized,"restored":self.restored,"records":self.records,"ui_frames":self.ui_frames,"capture":capture_info,"status":"session_exited","rendering_error":self.surface.as_ref().and_then(|s|s.error())});
+            if serde_json::to_vec_pretty(&report)
+                .map_err(std::io::Error::other)
+                .and_then(|data| std::fs::write(path, data))
+                .is_err()
+            {
+                tracing::warn!("verification_report_write_failed");
+            }
+        }
+    }
+}
+
+#[path = "app_ui.rs"]
+mod view;
+
+#[path = "interface_probe.rs"]
+mod probe;
+pub use probe::InterfaceProbe;

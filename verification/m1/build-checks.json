@@ -1,0 +1,62 @@
+{
+    "schema_version":  1,
+    "started_utc":  "2026-12-02T05:37:47.7128934Z",
+    "requested_rust":  "1.99.1",
+    "selected_toolchain":  "1.99.1",
+    "automated_result":  "passed; desktop and remaining provenance gates still need verification",
+    "desktop_result":  "not run; actual window/readiness/retry/close observations required",
+    "milestone_result":  "M0 incomplete until all documented gates pass",
+    "checks":  [
+                   {
+                       "name":  "compiler",
+                       "exit_code":  0,
+                       "expected_exit":  0,
+                       "passed":  true
+                   },
+                   {
+                       "name":  "msvc-linker-sdk",
+                       "exit_code":  0,
+                       "expected_exit":  0,
+                       "passed":  true
+                   },
+                   {
+                       "name":  "format",
+                       "exit_code":  0,
+                       "expected_exit":  0,
+                       "passed":  true
+                   },
+                   {
+                       "name":  "clippy",
+                       "exit_code":  0,
+                       "expected_exit":  0,
+                       "passed":  true
+                   },
+                   {
+                       "name":  "unit-tests",
+                       "exit_code":  0,
+                       "expected_exit":  0,
+                       "passed":  true
+                   },
+                   {
+                       "name":  "release-build",
+                       "exit_code":  0,
+                       "expected_exit":  0,
+                       "passed":  true
+                   },
+                   {
+                       "name":  "missing-runtime",
+                       "exit_code":  1,
+                       "expected_exit":  1,
+                       "passed":  true
+                   },
+                   {
+                       "name":  "native-initialization",
+                       "exit_code":  0,
+                       "expected_exit":  0,
+                       "passed":  true
+                   }
+               ],
+    "cargo_lock_sha256":  "937d9f4f790a182ea4bb03e4b87205e209eb6c97c1c32a95d866c8099a049ab1",
+    "executable_sha256":  "d71c652a16e276f0dc89e29d9d56a7358b8b3574fc9aad284f9cbe036871ce96",
+    "finished_utc":  "2026-12-02T05:38:08.1041715Z"
+}

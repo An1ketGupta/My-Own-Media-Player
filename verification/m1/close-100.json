@@ -1,0 +1,16 @@
+{
+  "capture": null,
+  "elapsed_seconds": 0.6366805,
+  "minimized": false,
+  "mode": "software",
+  "opened_seconds": [
+    0.6037893
+  ],
+  "records": [],
+  "rendering_error": null,
+  "restored": false,
+  "schema_version": 1,
+  "shutdown_seconds": 0.0324079,
+  "status": "session_exited",
+  "steps": 0
+}
