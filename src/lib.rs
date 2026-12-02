@@ -9,6 +9,7 @@ pub mod interaction;
 pub mod engine;
 pub mod platform;
 pub mod playlist;
+pub mod preferences;
 pub mod queue;
 pub mod resume;
 pub mod storage;
