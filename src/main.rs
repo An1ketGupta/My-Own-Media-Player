@@ -130,7 +130,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     };
     tracing::info!(
         app_version = env!("CARGO_PKG_VERSION"),
-        milestone = "M4",
+        milestone = "M5",
         "application_start"
     );
     let result = if options.check_engine {
@@ -181,7 +181,14 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 )?))
             }),
         )
-        .map_err(|error| Box::new(error) as Box<dyn std::error::Error>)
+        .map_err(|error| {
+            // Rare and intermittent on this machine: no matching OpenGL pixel format at startup.
+            tracing::warn!("window_start_failed");
+            Box::new(std::io::Error::other(format!(
+                "MediaPlayer could not open its window. Start it again; if this keeps happening, update the graphics driver.
+Details: {error}"
+            ))) as Box<dyn std::error::Error>
+        })
     };
     if let Some(guard) = &log_guard {
         tracing::info!(

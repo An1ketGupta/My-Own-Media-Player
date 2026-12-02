@@ -69,6 +69,17 @@ def sockets_of(pid):
     return owned
 
 
+def session_log_lines(since):
+    """Diagnostics lines written at or after `since` (UTC ISO prefix compare), all rotated files."""
+    directory = Path(os.environ['LOCALAPPDATA']) / 'MediaPlayer' / 'logs'
+    lines = []
+    for path in sorted(directory.glob('player*.log')):
+        for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
+            if line[:26] >= since:
+                lines.append(line)
+    return lines
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/media-player.exe')
@@ -117,6 +128,7 @@ def main():
     session = output / 'session'
     script.write_text(json.dumps({'output': str(session), 'steps': steps}, indent=2), encoding='utf-8')
     socket_samples = []
+    log_since = time.strftime('%Y-%m-%dT%H:%M:%S', time.gmtime(time.time() - 1))
     try:
         process = subprocess.Popen([str(binary), '--runtime-dir', str(ROOT / 'runtime/mpv'), '--data-dir',
                                     str(output / 'data'), '--verify-interface', str(script)],
@@ -148,6 +160,15 @@ def main():
         owned = [s for sample in socket_samples for s in sample['sockets']]
         assert not owned, ('App owned network sockets', owned)
         assert all(sha256(media / n) == h for n, h in hashes.items()), 'Fixtures changed'
+        # Diagnostics must not contain media/subtitle paths, file names, URLs or the listener.
+        log = session_log_lines(log_since)
+        needles = [str(output), output.name, 'normal', 'disguised', 'remote', '.mp4', '.mkv', '.srt', '.m3u8',
+                   'http', str(listener.port), 'Local subtitle']
+        leaks = [line for line in log if any(n.lower() in line.lower() for n in needles)]
+        summary['log'] = {'lines': len(log), 'events': sorted({line.split()[2] for line in log if len(line.split()) > 2}),
+                          'leaks': leaks}
+        assert log, 'No diagnostics lines from this session'
+        assert not leaks, ('Diagnostics contain private values', leaks)
         summary['status'] = 'passed'
     finally:
         listener.close()

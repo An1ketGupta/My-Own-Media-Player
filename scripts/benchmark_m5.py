@@ -81,6 +81,10 @@ def stats(values):
             'p95': ordered[max(0, math.ceil(0.95 * len(ordered)) - 1)], 'min': ordered[0], 'max': ordered[-1]}
 
 
+class SessionFailed(Exception):
+    """The app exited unsuccessfully; carries the first stderr line."""
+
+
 class Runner:
     def __init__(self, binary, output):
         self.binary = binary
@@ -121,7 +125,9 @@ class Runner:
             sampler.close()
             if process.poll() is None:
                 process.kill()
-        assert code == 0, f'{name}: exit {code}'
+        if code != 0:
+            detail = (directory / 'stderr.txt').read_text(encoding='utf-8', errors='replace').strip()
+            raise SessionFailed(f'{name}: exit {code}: {detail.splitlines()[0] if detail else "no output"}')
         report = json.loads((directory / 'probe' / 'report.json').read_text(encoding='utf-8'))
         assert report['completed_steps'] == report['expected_steps'], f'{name}: probe incomplete'
         (directory / 'samples.json').write_text(json.dumps(samples), encoding='utf-8')
@@ -149,7 +155,12 @@ def launch_and_open(runner, video, runs):
         steps = [dict(at=2.5, action='open', path=str(video), measure='frame', label='open'),
                  dict(at=5.0, action='record', name='opened'),
                  dict(at=5.0, action='close')]
-        report, _, times = runner.session(f'launch-{index + 1}', steps)
+        try:
+            report, _, times = runner.session(f'launch-{index + 1}', steps)
+        except SessionFailed as failure:
+            # Kept as a failed sample, never silently dropped.
+            rows.append({'run': index + 1, 'failed': str(failure)})
+            continue
         opened = next(t for t in report['timings'] if t['label'] == 'open')
         record = report['records'][0]
         rows.append({'run': index + 1, 'launch_seconds': (report['ready_unix_ms'] - times['launched_ms']) / 1000,
@@ -277,10 +288,12 @@ def main():
     try:
         if 'launch' in only:
             rows = launch_and_open(runner, video, args.runs)
-            summary['launch'] = {'samples': rows, 'launch_seconds': stats([r['launch_seconds'] for r in rows]),
-                                 'open_seconds': stats([r['open_seconds'] for r in rows if r['open_seconds'] is not None]),
-                                 'open_timeouts': sum(r['open_seconds'] is None for r in rows),
-                                 'close_seconds': stats([r['close_seconds'] for r in rows])}
+            ok = [r for r in rows if 'failed' not in r]
+            summary['launch'] = {'samples': rows, 'failed_launches': len(rows) - len(ok),
+                                 'launch_seconds': stats([r['launch_seconds'] for r in ok]),
+                                 'open_seconds': stats([r['open_seconds'] for r in ok if r['open_seconds'] is not None]),
+                                 'open_timeouts': sum(r['open_seconds'] is None for r in ok),
+                                 'close_seconds': stats([r['close_seconds'] for r in ok])}
         if 'seek' in only:
             report = seek_and_input(runner, video, args.runs)
             timings = report['timings']
