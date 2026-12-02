@@ -679,7 +679,7 @@ impl FoundationApp {
                 if let Some(probe) = &mut self.probe {
                     probe.viewport_size = viewport.size();
                 }
-                let response = ui.allocate_rect(viewport, egui::Sense::click());
+                let response = ui.allocate_rect(viewport, egui::Sense::CLICK);
                 if response.clicked() {
                     ctx.memory_mut(|m| {
                         if let Some(id) = m.focused() {
