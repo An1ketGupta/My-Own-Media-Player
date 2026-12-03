@@ -37,7 +37,7 @@ second machine or manual observation, and are not claimed.
 | Idle memory and CPU | Pass: 102–141 MiB, 0.0% | [rerun](../../benchmarks/results/2026-12-02-m5-rerun/README.md) |
 | 1080p working set | Pass: median 324 MiB (full suite), 318 MiB (quiet rerun), budget 350 | [rerun](../../benchmarks/results/2026-12-02-m5-rerun/README.md) |
 | 1080p CPU | Pass: about 0.5% | [rerun](../../benchmarks/results/2026-12-02-m5-rerun/README.md) |
-| Dropped frames | Pass on the quiet rerun (0/0/0). One full-suite run had an unexplained 30 s render stall (909 drops); watch item | [rerun](../../benchmarks/results/2026-12-02-m5-rerun/README.md) |
+| Dropped frames | Pass on the quiet rerun (0/0/0). One full-suite run lost 909 frames while the desktop had minimized the test window (explained under Open) | [rerun](../../benchmarks/results/2026-12-02-m5-rerun/README.md) |
 | Input feedback | Pass: pause p95 72 ms (engine-confirmed), volume p95 13 ms, 10k-queue volume ≤ 8 ms | [rerun](../../benchmarks/results/2026-12-02-m5-rerun/README.md) |
 | 4K (Auto) | Pass: 606–647 MiB, < 1% CPU, 0 drops | [matrix](../../benchmarks/results/2026-12-02-m5-rerun/matrix.json) |
 | Codec matrix | Pass: H.264, HEVC 8/10-bit, VP9, AV1, MPEG-2, MPEG-4 Part 2 in MP4/MKV/WebM/MOV/TS/PS/AVI, Software and Auto, 0 drops | [compatibility](../../docs/compatibility.md) |
@@ -68,8 +68,15 @@ minimum window size after a scale change, and same-frame seek clicks.
 
 ## Open
 
-- **Render stall:** an intermittent stall of about 30 s occurred in two first-of-set runs on this
-  machine. Check on a second machine.
+- **Render stall — explained 2026-12-03:** the 909-drop run (`025-playback-1`) is the only
+  playback run whose probe report shows window restores (2). The shared desktop minimized the test
+  window; eframe does not paint a minimized window, so the engine counted every frame as dropped
+  until the probe restored the window at its next step, up to 60 s later. Reproduced: minimizing
+  the player during playback drops every frame while minimized; covering it with another window
+  does not. This is a harness artefact, not a playback defect (audio and position continue). The
+  probe now restores a minimized window at once, records `window_restores` in every sample, and
+  `benchmark_m5.py` lists `runs_with_hidden_window`. The earlier 66-drop run had no restore and
+  is still unexplained (about 2 s of frames); check on a second machine.
 - **Measurement gaps:**
   - Observed A/V offset (needs capture equipment).
   - Screen-capture confirmation of first-frame timing.

@@ -256,7 +256,10 @@ def resources(runner, video, runs, idle_seconds, playback_seconds, warmup):
         warm, last = report['records'][0], report['records'][-1]
         row.update({'decoder': last['decoder'], 'phase': last['phase'], 'position': last['position'],
                     'frame_counters_warm': warm['frame_counters'], 'frame_counters_end': last['frame_counters'],
-                    'new_frames_window': last['new_frames'] - warm['new_frames']})
+                    'new_frames_window': last['new_frames'] - warm['new_frames'],
+                    # A minimized window is not painted, so its frames count as dropped. Such a
+                    # run measures the desktop, not rendering; it is reported but flagged.
+                    'window_restores': last.get('window_restores', 0) - warm.get('window_restores', 0)})
         playback.append(row)
     return idle, playback
 
@@ -347,7 +350,9 @@ def main():
                                    'cpu_percent_median_of_runs': statistics.median(r['cpu_percent_median_interval'] for r in playback),
                                    'dropped_after_warmup': dropped,
                                    'dropped_percent': [100 * d / max(1, r['new_frames_window'])
-                                                       for d, r in zip(dropped, playback)]}
+                                                       for d, r in zip(dropped, playback)],
+                                   'runs_with_hidden_window': [i + 1 for i, r in enumerate(playback)
+                                                               if r['window_restores'] > 0]}
         if 'queue' in only:
             summary['queue_10k'] = large_queue(runner, video, 10000)
         summary['status'] = 'completed'

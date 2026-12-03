@@ -50,6 +50,12 @@ and all three quiet reruns had no drops. The first baseline also lost frames in 
 drops). The dropped-frames budget therefore passes on the quiet rerun, but an intermittent render
 stall stays an open watch item, to be checked on a second machine.
 
+*Update 2026-12-03:* that run's probe report records two window restores, and it is the only
+playback run with any. The desktop had minimized the test window, which is not painted while
+minimized, so its frames were dropped until the probe restored it at the next step. See
+[M5 evidence](../../../verification/m5/README.md#open). The probe now restores at once and the
+benchmark flags such runs.
+
 **Pause latency** improved because an accepted pause command now triggers an immediate engine
 sample instead of waiting up to 250 ms for the next periodic one (commit e6af5eb).
 

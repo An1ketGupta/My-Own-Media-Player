@@ -31,6 +31,10 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Added
 
+- Developer probe: a minimized test window is restored at once (not at the next step), and every
+  record carries `window_restores`; `benchmark_m5.py` reports `runs_with_hidden_window`. This
+  explains the M5 "30 s render stall": the desktop had minimized the test window.
+
 - A generated Blu-ray PGS subtitle fixture (`scripts/pgs_fixture.py`) and an automated PGS session in
   `verify_m3.py`: the track is labelled `PGS image`, selected by default, drawn, hidden by Off and
   shown again. See [M3 evidence](verification/m3/README.md).
