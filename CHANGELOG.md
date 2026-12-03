@@ -34,6 +34,11 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Added
 
+- `scripts/verify_upgrade.py`: installs an older and a newer installer in turn and checks the
+  version, engine, untouched state files, a surviving saved playlist and a clean uninstall. It
+  passes for 0.1.0-alpha.1 → a test-only 0.1.0-alpha.2 build
+  ([evidence](verification/m6/upgrade-check.json)).
+
 - `scripts/native_inventory.py` and [native-inventory.json](verification/m6/native-inventory.json):
   the playback engine's embedded build configurations, 17 component versions found in the DLL, and
   58 enabled components without an embedded version.

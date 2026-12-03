@@ -1,0 +1,71 @@
+{
+  "old": {
+    "installer": "Hushframe-0.1.0-alpha.1-x64-setup.exe",
+    "sha256": "5d51583d537eff2207bde10a584d797bc6bd52d7244b9d8e05260bc0cb0cc638",
+    "install": {
+      "code": 0,
+      "entry": {
+        "DisplayName": "Hushframe",
+        "DisplayVersion": "0.1.0-alpha.1",
+        "InstallLocation": "C:\\Users\\gupta\\AppData\\Local\\Programs\\Hushframe",
+        "UninstallString": "\"C:\\Users\\gupta\\AppData\\Local\\Programs\\Hushframe\\Uninstall.exe\""
+      },
+      "help": [
+        "Hushframe 0.1.0-alpha.1"
+      ]
+    },
+    "launch": {
+      "windows_closed": 2,
+      "exit_code": 0
+    },
+    "schema_version": 1
+  },
+  "new": {
+    "installer": "Hushframe-0.1.0-alpha.2-x64-setup.exe",
+    "sha256": "b70321f4649cd159a16f7da03afc63a7078e0babc8054b71afdf3e11e6d05ffe",
+    "install": {
+      "code": 0,
+      "entry": {
+        "DisplayName": "Hushframe",
+        "DisplayVersion": "0.1.0-alpha.2",
+        "InstallLocation": "C:\\Users\\gupta\\AppData\\Local\\Programs\\Hushframe",
+        "UninstallString": "\"C:\\Users\\gupta\\AppData\\Local\\Programs\\Hushframe\\Uninstall.exe\""
+      },
+      "help": [
+        "Hushframe 0.1.0-alpha.2"
+      ],
+      "check_engine": 0,
+      "state_unchanged_by_installer": true,
+      "state_files": 1
+    },
+    "launch": {
+      "windows_closed": 2,
+      "exit_code": 0
+    },
+    "marker_playlist_kept": true,
+    "schema_version": 1
+  },
+  "status": "passed",
+  "limits": "Development machine, silent installs only; interactive installer pages and a clean machine are separate manual checks.",
+  "person_state_moved_aside": 1,
+  "uninstall": {
+    "code": 0,
+    "executable_removed": true,
+    "directory_removed": true,
+    "entry_removed": true,
+    "user_state_kept": true
+  },
+  "checks": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "person_state_restored": true,
+  "cleanup_errors": []
+}
