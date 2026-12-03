@@ -41,7 +41,7 @@ The engine is copied only after each file matches its acquisition receipt. `lice
 5. Test the ZIP on a clean supported Windows machine from a directory with spaces/non-ASCII characters and with no globally installed mpv.
 6. Build and test the installer, installation into a normal user location, launch, upgrade, rollback considerations and uninstall. `python scripts/verify_upgrade.py --old <previous setup.exe> --new <new setup.exe>` automates the silent upgrade path.
 7. If signing is configured and authorized, sign through protected release credentials, then verify signature and final checksums. No signing identity exists yet.
-8. Assemble release notes with actual features, known limits, verified codecs/platforms and evidence links. Update the changelog.
+8. Assemble release notes with actual features, known limits, verified codecs/platforms and evidence links, starting from the [draft](release-notes-draft.md). Update the changelog.
 9. Publish only through the authorized repository/release workflow. Creating these docs does not publish or upload anything.
 
 ## Clean-machine acceptance

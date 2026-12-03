@@ -34,6 +34,7 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Added
 
+- A draft of the first preview's release notes (`docs/release-notes-draft.md`), unpublished, with features, known limits and evidence links; the packaged README lists the menu keys.
 - `scripts/verify_upgrade.py`: installs an older and a newer installer in turn and checks the
   version, engine, untouched state files, a surviving saved playlist and a clean uninstall. It
   passes for 0.1.0-alpha.1 → a test-only 0.1.0-alpha.2 build
