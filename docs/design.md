@@ -74,6 +74,8 @@ Use an opaque panel surface behind transport text and controls so their readabil
 | File error | Short explanation, retry/locate/open actions; queue remains usable |
 | Engine unavailable | Setup explanation and diagnostics access; file playback disabled |
 
+While the controls are visible over video, subtitles move up just above them (never above mid-picture) and return to their normal position when the controls hide.
+
 Controls do not disappear while paused, a menu is open, keyboard focus is inside them, the pointer is over them, seeking is in progress, or an actionable message is visible.
 
 ## Transport behavior

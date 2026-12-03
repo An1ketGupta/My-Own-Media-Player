@@ -101,6 +101,8 @@ three subtitle tracks (English text, French styled, German bitmap).
 - [ ] Subtitles menu lists three tracks plus Off. Each one, when selected, shows on the video;
       Off hides subtitles.
 - [ ] The German bitmap subtitle appears as an image on the picture.
+- [ ] Move the mouse while English subtitles show: the text moves up above the controls, and moves
+      back down when the controls hide. Check text and bitmap subtitles.
 - [ ] `[` and `]` shift subtitle timing by 0.1 s, with a short message; the delay resets when you
       open another file.
 - [ ] Ctrl+Shift+O loads `styled.ass` and its styling (colors/position) appears.

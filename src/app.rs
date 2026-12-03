@@ -98,6 +98,8 @@ pub struct FoundationApp {
     menu_ids: [egui::Id; 5],
     /// Keyboard menu access waiting for the next frame: which menu, and whether to open it.
     menu_access: Option<MenuAccess>,
+    /// Subtitle position last sent to the engine (100 = normal; lower while controls show).
+    subtitle_position: u8,
     ui_frames: u64,
     probe: Option<InterfaceProbe>,
     minimized: bool,
@@ -242,6 +244,7 @@ impl FoundationApp {
             fit_budget: 20,
             menu_ids: [egui::Id::NULL; 5],
             menu_access: None,
+            subtitle_position: 100,
             ui_frames: 0,
             probe,
             minimized: false,

@@ -50,7 +50,8 @@ and are not committed.
 ## Findings not fixed in this run
 
 - While the controls are visible, they cover subtitles placed at the bottom of the picture. The
-  subtitles show again once the controls hide.
+  subtitles show again once the controls hide. **Fixed** afterwards: subtitles move above the
+  visible controls and return when they hide (checked with app captures).
 - After a scale change makes the restored window larger than the work area, it is not clamped back
   on screen. At launch on 125%, part of the window starts off-screen. **Fixed** afterwards: the
   window is fitted to the monitor's work area at launch and after each scale change.

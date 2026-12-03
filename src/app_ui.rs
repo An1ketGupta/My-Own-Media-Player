@@ -909,6 +909,8 @@ impl FoundationApp {
                     ctx.request_repaint_after(next);
                 }
                 self.controls_hovered = false;
+                // Fraction of the video area the controls cover, while they are drawn.
+                let mut covered = None;
                 if opacity > 0.0 && self.engine_available {
                     let rect = egui::Rect::from_min_max(
                         egui::pos2(viewport.left() + 16.0, viewport.bottom() - 120.0),
@@ -928,6 +930,15 @@ impl FoundationApp {
                         .response
                         .rect
                         .contains(ctx.pointer_hover_pos().unwrap_or(egui::pos2(-1.0, -1.0)));
+                    covered =
+                        Some((viewport.bottom() - result.response.rect.top()) / viewport.height());
+                }
+                let position = interaction::subtitle_position(covered);
+                if self.subtitle_position != position
+                    && let Some(worker) = &self.worker
+                    && worker.set_subtitle_position(position)
+                {
+                    self.subtitle_position = position;
                 }
             });
         self.panels(&ctx);

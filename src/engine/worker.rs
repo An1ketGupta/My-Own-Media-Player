@@ -92,6 +92,8 @@ enum Command {
     Track(Generation, TrackKind, Option<i64>),
     AddSubtitle(Generation, PathBuf),
     SubtitleDelay(Generation, f64),
+    /// Vertical subtitle position in percent of the picture height (100 = bottom).
+    SubtitlePosition(u8),
 }
 struct Action {
     generation: Generation,
@@ -596,6 +598,15 @@ impl EngineWorker {
                                     &["set", "sub-delay", &format!("{value:.1}")],
                                 ));
                             }
+                            Command::SubtitlePosition(percent) => {
+                                let generation = view.lock().map(|v| v.state.generation).ok();
+                                if let Some(generation) = generation {
+                                    actions.push_back(Action::new(
+                                        generation,
+                                        &["set", "sub-pos", &percent.min(100).to_string()],
+                                    ));
+                                }
+                            }
                             Command::Settings(settings) => {
                                 let generation = view.lock().map(|v| v.state.generation).ok();
                                 if let Some(generation) = generation {
@@ -933,6 +944,10 @@ impl EngineWorker {
             tracks::clamp_delay(seconds),
         ))
     }
+    /// Move subtitles up so visible controls do not cover them; 100 is the normal position.
+    pub fn set_subtitle_position(&self, percent: u8) -> bool {
+        self.push(Command::SubtitlePosition(percent.min(100)))
+    }
     /// Session preferences apply to the next open; they never change the current item.
     pub fn set_preferences(&self, preferences: TrackPreferences) -> bool {
         let Ok(mut value) = self.snapshot.try_lock() else {
@@ -988,6 +1003,9 @@ impl EngineWorker {
             Command::Settings(_) => queue
                 .items
                 .retain(|item| !matches!(item, Command::Settings(_))),
+            Command::SubtitlePosition(_) => queue
+                .items
+                .retain(|item| !matches!(item, Command::SubtitlePosition(_))),
             _ => {}
         }
         if queue.items.len() >= 128 {

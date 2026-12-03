@@ -46,6 +46,17 @@ pub fn overlay(elapsed: Duration, pinned: bool, reduced_motion: bool) -> (f32, O
     )
 }
 
+/// Subtitle position (percent of the picture height, 100 = normal) that keeps subtitles just above
+/// controls covering `covered` (0..1) of the bottom of the video area. Never above mid-picture.
+pub fn subtitle_position(covered: Option<f32>) -> u8 {
+    let Some(covered) = covered.filter(|c| c.is_finite() && *c > 0.0) else {
+        return 100;
+    };
+    (100.0 - covered.min(1.0) * 100.0 - 2.0)
+        .clamp(50.0, 100.0)
+        .floor() as u8
+}
+
 pub fn timestamp(seconds: Option<f64>) -> String {
     let Some(seconds) = seconds.filter(|v| v.is_finite() && *v >= 0.0) else {
         return "--:--".into();
@@ -235,6 +246,16 @@ mod tests {
             fit_window([f32::NAN, 0.0, 1.0, 1.0], [1.0, 1.0], work, [1.0, 1.0]),
             None
         );
+    }
+    #[test]
+    fn subtitles_move_above_visible_controls_and_back() {
+        assert_eq!(subtitle_position(None), 100);
+        assert_eq!(subtitle_position(Some(0.0)), 100);
+        assert_eq!(subtitle_position(Some(f32::NAN)), 100);
+        // 120-point transport on a 600-point video area covers 20%.
+        assert_eq!(subtitle_position(Some(0.2)), 78);
+        // A tiny window never pushes subtitles above the middle.
+        assert_eq!(subtitle_position(Some(0.9)), 50);
     }
     #[test]
     fn unknown_and_invalid_times_are_never_invented_durations() {

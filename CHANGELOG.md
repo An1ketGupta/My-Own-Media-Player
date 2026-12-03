@@ -24,6 +24,8 @@ User-visible changes and significant repository milestones are recorded here. Th
 - Menus work from the keyboard: F10 moves focus to the menu bar, Alt+F/P/A/S/V open the File,
   Playback, Audio, Subtitles and View menus, and arrow keys move through an open menu. Whatever has
   keyboard focus, including menu entries, now shows a clear accent outline.
+- Subtitles move up above the controls while they are showing, instead of being hidden behind
+  them, and return to the bottom when the controls hide.
 - These were found in a [desktop-controlled acceptance run](verification/manual-run-2026-12-02.md)
   of the M2–M4 manual checklist.
 
