@@ -31,6 +31,10 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Added
 
+- `scripts/native_inventory.py` and [native-inventory.json](verification/m6/native-inventory.json):
+  the playback engine's embedded build configurations, 17 component versions found in the DLL, and
+  58 enabled components without an embedded version.
+
 - Developer probe: a minimized test window is restored at once (not at the next step), and every
   record carries `window_restores`; `benchmark_m5.py` reports `runs_with_hidden_window`. This
   explains the M5 "30 s render stall": the desktop had minimized the test window.

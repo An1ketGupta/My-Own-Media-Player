@@ -1,0 +1,176 @@
+{
+  "subject": {
+    "file": "libmpv-2.dll",
+    "sha256": "94fb87247732c59915cd59808bc582e843a71c22214b7b6c1e5563aa8149cef4",
+    "bytes": 125790720,
+    "archive_url": "https://github.com/mpv-player/mpv/releases/download/v0.42.0/libmpv-v0.42.0-x86_64-w64-mingw32-lgpl.zip",
+    "archive_sha256": "8e5f77430efc53ef175804ba6618527e3af0448a0dcabf04d3cc72659d1a6fce"
+  },
+  "method": "Version strings embedded in the DLL; configurations as embedded by the mpv and FFmpeg builds. Not an authoritative SBOM: a component without an embedded version is listed as enabled, version unknown.",
+  "components_with_versions": [
+    {
+      "component": "mpv",
+      "version": "0.42.0",
+      "evidence": "mpv v0.42.0",
+      "license_family_upstream": "LGPL-2.1-or-later (built with -Dgpl=false)"
+    },
+    {
+      "component": "FFmpeg",
+      "version": "git-2026-11-04-baa68e6",
+      "evidence": "FFmpeg version git-2026-11-04-baa68e6",
+      "license_family_upstream": "LGPL-3.0-or-later (--enable-version3, no GPL parts)"
+    },
+    {
+      "component": "libavcodec",
+      "version": "63.26.100",
+      "evidence": "Lavc63.26.100",
+      "license_family_upstream": "LGPL (FFmpeg)"
+    },
+    {
+      "component": "libavformat",
+      "version": "63.18.100",
+      "evidence": "Lavf63.18.100",
+      "license_family_upstream": "LGPL (FFmpeg)"
+    },
+    {
+      "component": "FriBidi",
+      "version": "1.0.17",
+      "evidence": "Shaper: FriBidi 1.0.17 (SIMPLE) HarfBuzz-ng %s (COMPLEX)",
+      "license_family_upstream": "LGPL-2.1-or-later"
+    },
+    {
+      "component": "libpng",
+      "version": "1.8.0.git",
+      "evidence": "libpng version 1.8.0.git",
+      "license_family_upstream": "libpng-2.0"
+    },
+    {
+      "component": "zlib",
+      "version": "1.3.2.1",
+      "evidence": "deflate 1.3.2.1 Copyright 1995-2026 Jean-loup Gailly and Mark Adler",
+      "license_family_upstream": "Zlib"
+    },
+    {
+      "component": "OpenSSL",
+      "version": "3.6.5",
+      "evidence": "OpenSSL 3.6.5 29 Sep 2026",
+      "license_family_upstream": "Apache-2.0"
+    },
+    {
+      "component": "libbluray",
+      "version": "1.5.1",
+      "evidence": "libbluray version 1.5.1",
+      "license_family_upstream": "LGPL-2.1-or-later"
+    },
+    {
+      "component": "libudfread",
+      "version": "1.2.0",
+      "evidence": "libudfread 1.2.0",
+      "license_family_upstream": "LGPL-2.1-or-later"
+    },
+    {
+      "component": "libarchive",
+      "version": "3.9.0dev",
+      "evidence": "libarchive 3.9.0dev",
+      "license_family_upstream": "BSD-2-Clause"
+    },
+    {
+      "component": "libsoxr",
+      "version": "0.1.3",
+      "evidence": "libsoxr-0.1.3",
+      "license_family_upstream": "LGPL-2.1-or-later"
+    },
+    {
+      "component": "libvorbis",
+      "version": "1.3.7",
+      "evidence": "Xiph.Org libVorbis 1.3.7",
+      "license_family_upstream": "BSD-3-Clause"
+    },
+    {
+      "component": "libtheora",
+      "version": "1.2.0",
+      "evidence": "Xiph.Org libtheora 1.2.0 20250329 (Ptalarbvorm)",
+      "license_family_upstream": "BSD-3-Clause"
+    },
+    {
+      "component": "libaom",
+      "version": "3.15.2",
+      "evidence": "AOMedia Project AV1 Decoder v3.15.2",
+      "license_family_upstream": "BSD-2-Clause"
+    },
+    {
+      "component": "glslang",
+      "version": "16.6.0",
+      "evidence": "OpenGL ES GLSL 3.20 glslang Khronos. 16.6.0",
+      "license_family_upstream": "BSD-3-Clause and others"
+    },
+    {
+      "component": "LuaJIT",
+      "version": "2.1.1793383622",
+      "evidence": "LuaJIT 2.1.1793383622",
+      "license_family_upstream": "MIT"
+    }
+  ],
+  "enabled_without_embedded_version": [
+    "amf",
+    "aribb24",
+    "aribcaption",
+    "ass",
+    "curl",
+    "d3d11",
+    "dav1d",
+    "ffnvcodec",
+    "fontconfig",
+    "freetype",
+    "gme",
+    "gmp",
+    "harfbuzz",
+    "iconv",
+    "javascript",
+    "jxl",
+    "kvazaar",
+    "lcevc-dec",
+    "lcms2",
+    "lv2",
+    "lzma",
+    "mp3lame",
+    "oapv",
+    "opencl",
+    "opencore-amrnb",
+    "opencore-amrwb",
+    "openh264",
+    "openjpeg",
+    "openmpt",
+    "opus",
+    "placebo",
+    "rist",
+    "schannel",
+    "sdl2",
+    "shaderc",
+    "sixel",
+    "snappy",
+    "spirv-cross",
+    "srt",
+    "ssh",
+    "subrandr",
+    "svtav1",
+    "twolame",
+    "uavs3d",
+    "uchardet",
+    "vaapi",
+    "vapoursynth",
+    "vmaf",
+    "vpl",
+    "vpx",
+    "vulkan",
+    "vvenc",
+    "webp",
+    "win32-smtc",
+    "xml2",
+    "zimg",
+    "zmq",
+    "zvbi"
+  ],
+  "mpv_build_configuration": "-Dbuildtype=release -Dwerror=true -Dlibmpv=true -Dtests=true -Dprefer_static=true -Ddefault_library=shared '-Dc_link_args=-lgomp -L/opt/ffbuild/lib -liconv' '-Dcpp_link_args=-lgomp -L/opt/ffbuild/lib -liconv' -Dgpl=false -Dforce_fallback_for=mujs -Dmujs:werror=false -Dmujs:default_library=static -Dlua=luajit -Damf=enabled -Dd3d11=enabled -Diconv=enabled -Djavascript=enabled -Dlcms2=enabled -Dlibarchive=enabled -Dlibbluray=enabled -Dlibcurl=enabled -Dshaderc=enabled -Dsixel=enabled -Dspirv-cross=enabled -Dsubrandr=enabled -Duchardet=enabled -Dvapoursynth=enabled -Dvulkan=enabled -Dwin32-smtc=enabled -Dzimg=enabled --cross-file=/cross.meson",
+  "ffmpeg_configure": "--prefix=/opt/ffbuild --pkg-config-flags=--static --pkg-config=pkg-config --cross-prefix=x86_64-w64-mingw32- --arch=x86_64 --target-os=mingw32 --enable-version3 --disable-debug --disable-w32threads --enable-pthreads --enable-iconv --enable-zlib --enable-libxml2 --enable-libvmaf --enable-fontconfig --enable-libharfbuzz --enable-libfreetype --enable-libfribidi --enable-lcms2 --enable-vulkan --enable-libdav1d --enable-libvorbis --enable-librav1e --enable-librsvg --disable-libxcb --disable-xlib --disable-libpulse --enable-gmp --enable-lzma --enable-liblcevc-dec --enable-opencl --enable-amf --enable-libaom --disable-avisynth --enable-chromaprint --disable-libdavs2 --disable-libdvdread --disable-libdvdnav --disable-libfdk-aac --enable-ffnvcodec --enable-cuda-llvm --disable-frei0r --enable-libgme --enable-libkvazaar --enable-libaribb24 --enable-libaribcaption --enable-libass --enable-libbluray --enable-libcurl --enable-libjxl --enable-libmp3lame --enable-libopus --enable-libplacebo --enable-librist --enable-libssh --enable-libtheora --enable-libvpx --enable-libwebp --enable-libzmq --enable-lv2 --enable-libvpl --enable-openal --enable-liboapv --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libopenh264 --enable-libopenjpeg --enable-libopenmpt --disable-librubberband --enable-schannel --enable-sdl2 --enable-libsnappy --enable-libsoxr --enable-libsrt --enable-libsvtav1 --enable-libtwolame --enable-libuavs3d --disable-libdrm --enable-vaapi --enable-vapoursynth --disable-libvidstab --enable-libvvenc --disable-whisper --disable-libx264 --disable-libx265 --disable-libxavs2 --disable-libxvid --enable-libzimg --enable-libzvbi --extra-cflags=-DLIBTWOLAME_STATIC --extra-cxxflags= --extra-libs=-lgomp --extra-ldflags=-pthread --extra-ldexeflags= --cc=x86_64-w64-mingw32-gcc --cxx=x86_64-w64-mingw32-g++ --ar=x86_64-w64-mingw32-gcc-ar --ranlib=x86_64-w64-mingw32-gcc-ranlib --nm=x86_64-w64-mingw32-gcc-nm --enable-static --disable-shared --disable-doc --disable-programs --disable-librav1e --disable-librsvg --disable-openal"
+}

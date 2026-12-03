@@ -1,6 +1,6 @@
 # Third-party dependencies and distribution
 
-Status: Cargo.lock is resolved and the pinned native archive is acquired/initialized locally. M6 packaging generates the shipped Rust crate inventory, license texts and notices from the resolved graph ([package_windows.py](../scripts/package_windows.py), [M6 evidence](../verification/m6/README.md)). A per-library version list for the statically linked native engine remains open.
+Status: Cargo.lock is resolved and the pinned native archive is acquired/initialized locally. M6 packaging generates the shipped Rust crate inventory, license texts and notices from the resolved graph ([package_windows.py](../scripts/package_windows.py), [M6 evidence](../verification/m6/README.md)). An evidence-based inventory of the statically linked native engine ([native-inventory.json](../verification/m6/native-inventory.json), from [native_inventory.py](../scripts/native_inventory.py)) lists versions where the libraries embed them; the rest are recorded as enabled with unknown versions.
 
 ## Planned inventory
 
