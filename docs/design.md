@@ -130,6 +130,8 @@ Disable Resume videos when history is off and explain why. Resume rules and rete
 | [ / ] | Subtitle delay -0.1 / +0.1 seconds |
 | Ctrl+, | Settings |
 | Ctrl+Q | Close window |
+| F10 | Move focus to the menu bar (File) |
+| Alt+F / P / A / S / V | Open the File / Playback / Audio / Subtitles / View menu |
 
 Do not intercept character/arrow shortcuts while a text field, slider, menu, or native dialog owns the relevant input. Slider arrows adjust the focused slider. Space activates a focused button before acting as a global play shortcut. Do not process one action through both egui and mpv key bindings.
 

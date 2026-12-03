@@ -503,7 +503,7 @@ impl FoundationApp {
                 .frame(egui::Frame::new().fill(ui::PANEL).inner_margin(8.0))
                 .show(root, |ui| {
                     egui::MenuBar::new().ui(ui, |ui| {
-                        ui.menu_button("File", |ui| {
+                        let file = ui.menu_button("File", |ui| {
                             if ui
                                 .add_enabled(
                                     self.engine_available && self.picker.is_none(),
@@ -557,7 +557,8 @@ impl FoundationApp {
                                 self.enqueue(Action::Close, &ctx);
                             }
                         });
-                        ui.menu_button("Playback", |ui| {
+                        self.menu_ids[0] = file.response.id;
+                        let playback = ui.menu_button("Playback", |ui| {
                             let loaded =
                                 matches!(self.snapshot.state.phase, Phase::Ready | Phase::Ended);
                             if ui
@@ -612,7 +613,8 @@ impl FoundationApp {
                             });
                             ui.menu_button("Speed", |ui| self.speed_menu(ui));
                         });
-                        ui.menu_button("Audio", |ui| {
+                        self.menu_ids[1] = playback.response.id;
+                        let audio = ui.menu_button("Audio", |ui| {
                             if ui
                                 .checkbox(&mut self.transport.muted.clone(), "Mute    M")
                                 .clicked()
@@ -630,8 +632,10 @@ impl FoundationApp {
                             ui.label("Audio track");
                             self.track_list(ui, TrackKind::Audio);
                         });
-                        ui.menu_button("Subtitles", |ui| self.subtitle_menu(ui));
-                        ui.menu_button("View", |ui| {
+                        self.menu_ids[2] = audio.response.id;
+                        let subtitles = ui.menu_button("Subtitles", |ui| self.subtitle_menu(ui));
+                        self.menu_ids[3] = subtitles.response.id;
+                        let view = ui.menu_button("View", |ui| {
                             if ui
                                 .button(if self.fullscreen {
                                     "Leave fullscreen    F"
@@ -659,6 +663,7 @@ impl FoundationApp {
                                 ui.close();
                             }
                         });
+                        self.menu_ids[4] = view.response.id;
                         if ui.button("Settings").clicked() {
                             self.toggle_panel(ui::Panel::Settings);
                         }
@@ -1272,7 +1277,7 @@ impl FoundationApp {
         let mut help = self.help_open;
         egui::Window::new("Keyboard shortcuts").open(&mut help).default_width(360.0).show(ctx, |ui| {
             egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
-                for (key,action) in [("Ctrl+O","Open files"),("Ctrl+L","Show / hide queue"),("PageUp / PageDown","Previous / next queue item"),("Space","Play / pause / replay"),("Left / Right","Seek 5 seconds"),("Shift+Left / Right","Seek 30 seconds"),("Up / Down","Change volume by 5%"),("M","Mute / unmute"),("F","Toggle fullscreen"),("Ctrl+Shift+O","Load subtitle file"),("[ / ]","Subtitles 0.1 seconds earlier / later"),("Esc","Close popup or panel; leave fullscreen"),("Ctrl+,","Settings"),("Ctrl+Q","Close window"),("Tab / Shift+Tab","Move keyboard focus")] {
+                for (key,action) in [("Ctrl+O","Open files"),("Ctrl+L","Show / hide queue"),("PageUp / PageDown","Previous / next queue item"),("Space","Play / pause / replay"),("Left / Right","Seek 5 seconds"),("Shift+Left / Right","Seek 30 seconds"),("Up / Down","Change volume by 5%"),("M","Mute / unmute"),("F","Toggle fullscreen"),("Ctrl+Shift+O","Load subtitle file"),("[ / ]","Subtitles 0.1 seconds earlier / later"),("Esc","Close popup or panel; leave fullscreen"),("Ctrl+,","Settings"),("Ctrl+Q","Close window"),("Tab / Shift+Tab","Move keyboard focus"),("F10","Move focus to the menu bar"),("Alt+F, P, A, S, V","Open the File, Playback, Audio, Subtitles or View menu"),("Arrow keys / Enter","Move within an open menu / choose")] {
                     ui.horizontal_wrapped(|ui| { ui.strong(key); ui.label(action); });
                 }
                 ui.label("Focused buttons use Space. Focused sliders use arrow keys. Click the viewing area or press Esc to return to playback shortcuts.");

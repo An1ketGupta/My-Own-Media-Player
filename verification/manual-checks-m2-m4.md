@@ -47,7 +47,9 @@ Open `video test.mp4` with Ctrl+O, typing the path in the dialog and pressing En
 - [ ] With a transport button focused, Space activates that button (not play/pause).
 - [ ] With the seek or volume slider focused, arrow keys adjust that slider only.
 - [ ] Tab reaches the menu bar; in an open menu, arrow keys move, Enter activates and Esc closes.
-      (There is no Alt/F10 shortcut; note whether you expected one.)
+- [ ] F10 puts focus on File; Left/Right move along the menu bar. Alt+F, Alt+P, Alt+A, Alt+S and
+      Alt+V open File, Playback, Audio, Subtitles and View. A clear blue outline shows the focused
+      entry at every step.
 - [ ] Ctrl+, opens Settings; Esc closes it. Esc closes a popup first, then the panel, then
       fullscreen.
 - [ ] Typing in a text field (Settings language fields, or the playlist name in the queue panel)

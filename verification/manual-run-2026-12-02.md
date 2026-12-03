@@ -61,7 +61,9 @@ and are not committed.
   **Fixed** afterwards: same-name saves ask Replace / Save as new / Cancel; Delete and Clear history
   ask first, and Settings confirms "History cleared.".
 - Arrow keys do not visibly move within an open menu. The menu-bar focus indicator is faint. There
-  is no Alt/F10 menu access. The native picker is unowned by design (ADR 0006).
+  is no Alt/F10 menu access. The native picker is unowned by design (ADR 0006). **Fixed**
+  afterwards: a 2-point accent outline marks the focused control, including menu entries; F10 and
+  Alt+F/P/A/S/V reach the menus.
 
 ## Not covered
 

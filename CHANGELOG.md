@@ -21,6 +21,9 @@ User-visible changes and significant repository milestones are recorded here. Th
   "History cleared." afterwards. Saving a playlist under a name that is already used asks whether
   to replace it or save as `Name (2)` instead of silently creating a second one. Saved playlist
   entry counts refresh after Reload.
+- Menus work from the keyboard: F10 moves focus to the menu bar, Alt+F/P/A/S/V open the File,
+  Playback, Audio, Subtitles and View menus, and arrow keys move through an open menu. Whatever has
+  keyboard focus, including menu entries, now shows a clear accent outline.
 - These were found in a [desktop-controlled acceptance run](verification/manual-run-2026-12-02.md)
   of the M2–M4 manual checklist.
 
