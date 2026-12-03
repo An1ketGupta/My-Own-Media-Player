@@ -1,3 +1,4 @@
+use super::library::{Confirm, HISTORY_CLEARED};
 use super::*;
 use media_player::tracks::{self, TrackKind};
 
@@ -192,6 +193,8 @@ impl FoundationApp {
             }
             Action::StartOver => self.start_over(),
             Action::SavePlaylist(as_new) => self.save_playlist(as_new),
+            Action::ReplacePlaylist(id, revision) => self.replace_playlist(id, revision),
+            Action::ClearHistory => self.clear_history(),
             Action::LoadPlaylist(id) => {
                 self.library_request(media_player::persistence::Request::LoadPlaylist(id));
             }
@@ -1207,8 +1210,25 @@ impl FoundationApp {
                 if !self.library.history_enabled {
                     ui.colored_label(ui::SECONDARY, "Resume videos needs Record history. Turning history off removed recent files and resume points.");
                 }
-                if ui.button("Clear history").clicked() {
-                    self.clear_history();
+                if self.library.confirm == Some(Confirm::ClearHistory) {
+                    ui.label("Clear recent files and resume points? This cannot be undone.");
+                    ui.horizontal(|ui| {
+                        if ui.button("Clear history").clicked() {
+                            self.actions.push(Action::ClearHistory);
+                        }
+                        if ui.button("Cancel").clicked() {
+                            self.library.confirm = None;
+                        }
+                    });
+                } else {
+                    ui.horizontal(|ui| {
+                        if ui.button("Clear history…").clicked() {
+                            self.library.confirm = Some(Confirm::ClearHistory);
+                        }
+                        if self.notice.as_ref().is_some_and(|(text, _)| text == HISTORY_CLEARED) {
+                            ui.colored_label(ui::SECONDARY, "History cleared.");
+                        }
+                    });
                 }
                 ui.label("Clearing history removes recent files and resume points. Saved playlists and the queue keep their items.");
                 ui.separator();

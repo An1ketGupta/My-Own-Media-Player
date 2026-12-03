@@ -153,6 +153,10 @@ Start the player twice with the same command so both use the same data folder.
 - [ ] Play `long video.mkv` to about 1 minute, then close the window. Restart: the queue is back,
       stopped, and nothing plays by itself.
 - [ ] Press Play: it continues near 1 minute with `Resumed at …`; Start over goes back to 0.
+- [ ] Saving a new playlist under a name already in the list (try different capitals) asks
+      whether to Replace it or Save as new; Save as new creates `Name (2)`; Cancel changes nothing.
+- [ ] Delete on a saved playlist asks first; Cancel keeps it, Delete playlist removes it.
+- [ ] Settings > History > Clear history… asks first, and "History cleared." appears afterwards.
 - [ ] Settings > History > Clear history removes recent files and resume points but keeps
       playlists and the queue.
 

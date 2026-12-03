@@ -55,9 +55,11 @@ and are not committed.
   on screen. At launch on 125%, part of the window starts off-screen. **Fixed** afterwards: the
   window is fitted to the monitor's work area at launch and after each scale change.
 - A saved playlist's button keeps its old entry count after Reload in the stale window, until the
-  next restart.
+  next restart. **Fixed** afterwards: loading a playlist refreshes the saved-playlist list.
 - Saving under an existing name creates a second playlist with the same name, which the data
   model allows. Delete has no confirmation or undo. Clear history gives no confirmation message.
+  **Fixed** afterwards: same-name saves ask Replace / Save as new / Cancel; Delete and Clear history
+  ask first, and Settings confirms "History cleared.".
 - Arrow keys do not visibly move within an open menu. The menu-bar focus indicator is faint. There
   is no Alt/F10 menu access. The native picker is unowned by design (ADR 0006).
 

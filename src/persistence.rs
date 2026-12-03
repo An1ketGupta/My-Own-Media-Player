@@ -404,7 +404,13 @@ impl<N: Fn()> Worker<N> {
                     return;
                 };
                 match store.playlist(id) {
-                    Ok(playlist) => self.out.reply(Reply::Playlist(playlist)),
+                    Ok(playlist) => {
+                        self.out.reply(Reply::Playlist(playlist));
+                        // Another window may have changed it: refresh names and entry counts.
+                        if let Ok(list) = store.playlists() {
+                            self.out.reply(Reply::Playlists(list));
+                        }
+                    }
                     Err(error) => self.out.fail(&error, error.category()),
                 }
             }

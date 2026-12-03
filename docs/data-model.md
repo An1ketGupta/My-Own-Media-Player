@@ -115,7 +115,7 @@ The database enforces structural invariants; [resume eligibility](playback.md#re
 
 Keep up to 100 recent records and 1,000 resume records, trimming oldest timestamps after writes. Separate these limits so a less-recent long video may still have resume state. Prune unreferenced media rows after trimming when they belong to no recent/progress record or saved/current queue.
 
-History enabled defaults true. Turning it off deletes recent and resume records and stops new history/progress writes. Named playlists and the persisted queue still contain their required paths; the UI explains this distinction. Clear history removes recent/progress records and prunes unused media rows. Clear queue and Delete saved playlist are separate actions and never delete source files. Logs are independently clearable.
+History enabled defaults true. Turning it off deletes recent and resume records and stops new history/progress writes. Named playlists and the persisted queue still contain their required paths; the UI explains this distinction. Clear history removes recent/progress records and prunes unused media rows. Clear queue and Delete saved playlist are separate actions and never delete source files. Delete saved playlist and Clear history ask for confirmation first because they cannot be undone. Saving a new playlist under a name already used (ignoring case) asks whether to replace that playlist or save under a new name such as `Name (2)`; names are not unique in storage, but the interface does not create duplicates silently. Logs are independently clearable.
 
 ## Preferences
 

@@ -65,6 +65,10 @@ pub enum Action {
     SavePlaylist(bool),
     LoadPlaylist(i64),
     DeletePlaylist(i64),
+    /// Overwrite the saved playlist (id, revision) with the queue after the person confirmed.
+    ReplacePlaylist(i64, i64),
+    /// Remove recent files and resume points after the person confirmed.
+    ClearHistory,
     /// Queue conflict with another window: `true` keeps this window's draft.
     ResolveQueue(bool),
 }

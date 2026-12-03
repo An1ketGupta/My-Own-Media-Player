@@ -14,6 +14,8 @@ use media_player::tracks;
 const PREFERENCE_SAVE_INTERVAL: Duration = Duration::from_millis(750);
 /// A resume lookup that takes longer than this opens from the start instead of waiting.
 const PREPARE_TIMEOUT: Duration = Duration::from_millis(1500);
+/// Shown both as a notice and beside the Settings button that caused it.
+pub(super) const HISTORY_CLEARED: &str = "History cleared";
 
 /// An open waiting for its resume lookup.
 pub(super) struct Preparing {
@@ -61,6 +63,41 @@ pub(super) struct Library {
     pub forced_software: bool,
     /// Playlist import that should start playing when it arrives.
     pub play_import: bool,
+    /// A destructive or overwriting action waiting for the person's confirmation.
+    pub confirm: Option<Confirm>,
+}
+
+/// Actions that ask first because they cannot be undone.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) enum Confirm {
+    DeletePlaylist {
+        id: i64,
+        name: String,
+    },
+    /// Saving would overwrite a different saved playlist with the same name.
+    ReplacePlaylist {
+        id: i64,
+        revision: i64,
+        name: String,
+    },
+    ClearHistory,
+}
+
+/// `name`, or `name (2)`, `name (3)`… — the first that no saved playlist uses (ignoring case).
+pub(super) fn unique_playlist_name(name: &str, playlists: &[PlaylistSummary]) -> String {
+    let taken = |candidate: &str| {
+        playlists
+            .iter()
+            .any(|p| p.name.trim().to_lowercase() == candidate.to_lowercase())
+    };
+    let name = name.trim();
+    if !taken(name) {
+        return name.to_string();
+    }
+    (2..)
+        .map(|n| format!("{name} ({n})"))
+        .find(|candidate| !taken(candidate))
+        .expect("an unused suffix exists")
 }
 
 impl FoundationApp {
@@ -271,9 +308,10 @@ impl FoundationApp {
     }
 
     pub(super) fn clear_history(&mut self) {
+        self.library.confirm = None;
         if self.library_request(Request::ClearHistory) {
             self.library.recent.clear();
-            self.notice = Some(("History cleared".into(), Instant::now()));
+            self.notice = Some((HISTORY_CLEARED.into(), Instant::now()));
         }
     }
 
@@ -654,11 +692,45 @@ impl FoundationApp {
             .as_ref()
             .filter(|(_, _, source)| !as_new && *source == name)
             .map(|(id, revision, _)| (*id, *revision));
+        let name = if as_new {
+            unique_playlist_name(&name, &self.library.playlists)
+        } else {
+            name
+        };
+        if existing.is_none()
+            && let Some(other) = self
+                .library
+                .playlists
+                .iter()
+                .find(|p| p.name.trim().to_lowercase() == name.to_lowercase())
+        {
+            // Never silently create a second playlist with the same name; ask first.
+            self.library.confirm = Some(Confirm::ReplacePlaylist {
+                id: other.id,
+                revision: other.revision,
+                name: other.name.clone(),
+            });
+            return;
+        }
+        self.library.playlist_name = name.clone();
         let entries = self.queue_labels();
         self.library_request(Request::SavePlaylist {
             name,
             entries,
             existing,
+        });
+    }
+
+    pub(super) fn replace_playlist(&mut self, id: i64, revision: i64) {
+        let Some(Confirm::ReplacePlaylist { name, .. }) = self.library.confirm.take() else {
+            return;
+        };
+        let entries = self.queue_labels();
+        self.library.playlist_name = name.clone();
+        self.library_request(Request::SavePlaylist {
+            name,
+            entries,
+            existing: Some((id, revision)),
         });
     }
 
@@ -886,6 +958,31 @@ impl FoundationApp {
                 self.enqueue(Action::SavePlaylist(false), &ctx);
             }
         });
+        if let Some(Confirm::ReplacePlaylist { id, revision, name }) = self.library.confirm.clone()
+        {
+            ui.colored_label(
+                ui::TEXT,
+                format!(
+                    "A playlist named “{name}” already exists. Replace its items with this queue?"
+                ),
+            );
+            ui.horizontal(|ui| {
+                if ui.button("Replace").clicked() {
+                    self.enqueue(Action::ReplacePlaylist(id, revision), &ctx);
+                }
+                if ui
+                    .button("Save as new")
+                    .on_hover_text("Keep both under different names")
+                    .clicked()
+                {
+                    self.library.confirm = None;
+                    self.enqueue(Action::SavePlaylist(true), &ctx);
+                }
+                if ui.button("Cancel").clicked() {
+                    self.library.confirm = None;
+                }
+            });
+        }
         if self.library.playlist_conflict {
             ui.colored_label(
                 ui::ERROR,
@@ -943,14 +1040,41 @@ impl FoundationApp {
                         {
                             self.enqueue(Action::LoadPlaylist(playlist.id), &ctx);
                         }
-                        if ui
-                            .small_button("Delete")
-                            .on_hover_text("Delete this saved playlist. Media files are kept.")
-                            .clicked()
+                        let asking = matches!(
+                            &self.library.confirm,
+                            Some(Confirm::DeletePlaylist { id, .. }) if *id == playlist.id
+                        );
+                        if !asking
+                            && ui
+                                .small_button("Delete")
+                                .on_hover_text("Delete this saved playlist. Media files are kept.")
+                                .clicked()
                         {
-                            self.enqueue(Action::DeletePlaylist(playlist.id), &ctx);
+                            self.library.confirm = Some(Confirm::DeletePlaylist {
+                                id: playlist.id,
+                                name: playlist.name.clone(),
+                            });
                         }
                     });
+                    if matches!(
+                        &self.library.confirm,
+                        Some(Confirm::DeletePlaylist { id, .. }) if *id == playlist.id
+                    ) {
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(format!(
+                                "Delete “{}”? This cannot be undone. Media files are kept.",
+                                playlist.name
+                            ));
+                            let delete = ui.button("Delete playlist");
+                            if delete.clicked() {
+                                self.library.confirm = None;
+                                self.enqueue(Action::DeletePlaylist(playlist.id), &ctx);
+                            }
+                            if ui.button("Cancel").clicked() {
+                                self.library.confirm = None;
+                            }
+                        });
+                    }
                 }
             });
     }
@@ -994,4 +1118,26 @@ pub(super) fn is_playlist(path: &std::path::Path) -> bool {
     path.extension()
         .and_then(|e| e.to_str())
         .is_some_and(|e| e.eq_ignore_ascii_case("m3u") || e.eq_ignore_ascii_case("m3u8"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn summary(id: i64, name: &str) -> PlaylistSummary {
+        PlaylistSummary {
+            id,
+            name: name.into(),
+            revision: 1,
+            entries: 0,
+        }
+    }
+
+    #[test]
+    fn new_playlist_names_never_collide_ignoring_case_and_spaces() {
+        let saved = [summary(1, "Road trip"), summary(2, "road trip (2)")];
+        assert_eq!(unique_playlist_name("  Evening ", &saved), "Evening");
+        assert_eq!(unique_playlist_name("ROAD TRIP", &saved), "ROAD TRIP (3)");
+        assert_eq!(unique_playlist_name("Road trip", &[]), "Road trip");
+    }
 }
