@@ -60,6 +60,12 @@ pub struct FoundationApp {
     title: String,
     /// Scale factor the minimum window size was last applied at.
     window_scale: Option<f32>,
+    /// Frames left in which to check that the whole window is on the usable desktop. Set at
+    /// launch and after a display scale change, when Windows may leave it partly off-screen.
+    fit_checks: u8,
+    /// Re-checks still allowed in this round, so an uncooperative window cannot cause a
+    /// repaint loop.
+    fit_budget: u8,
     ui_frames: u64,
     probe: Option<InterfaceProbe>,
     minimized: bool,
@@ -76,6 +82,56 @@ pub struct FoundationApp {
     close_flushed: bool,
 }
 impl FoundationApp {
+    /// Move or shrink a restored window that extends past the monitor's usable area.
+    fn keep_window_on_screen(&mut self, ctx: &egui::Context) {
+        let (outer, inner, scale, unrestored) = ctx.input(|i| {
+            let v = i.viewport();
+            (
+                v.outer_rect,
+                v.inner_rect,
+                v.native_pixels_per_point,
+                v.maximized == Some(true)
+                    || v.fullscreen == Some(true)
+                    || v.minimized == Some(true),
+            )
+        });
+        let (Some(outer), Some(inner), Some(scale)) = (outer, inner, scale) else {
+            // Not known yet; try again next frame.
+            self.recheck_window_fit(ctx);
+            return;
+        };
+        if unrestored || scale <= 0.0 {
+            return;
+        }
+        let center = outer.center() * scale;
+        let Some(work) =
+            media_player::engine::work_area_near(center.x.round() as i32, center.y.round() as i32)
+        else {
+            return;
+        };
+        let work = work.map(|v| v as f32 / scale);
+        if let Some(fit) = interaction::fit_window(
+            [outer.min.x, outer.min.y, outer.max.x, outer.max.y],
+            [inner.width(), inner.height()],
+            work,
+            MIN_WINDOW_SIZE,
+        ) {
+            tracing::info!("window_moved_on_screen");
+            if let Some(size) = fit.inner_size {
+                ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(size.into()));
+            }
+            ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(fit.position.into()));
+            // Confirm on the next frame once Windows has applied the change.
+            self.recheck_window_fit(ctx);
+        }
+    }
+    fn recheck_window_fit(&mut self, ctx: &egui::Context) {
+        if self.fit_budget > 0 {
+            self.fit_budget -= 1;
+            self.fit_checks = self.fit_checks.max(1);
+            ctx.request_repaint();
+        }
+    }
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         context: &eframe::CreationContext<'_>,
@@ -150,6 +206,8 @@ impl FoundationApp {
             initializing: true,
             title: String::new(),
             window_scale: None,
+            fit_checks: 3,
+            fit_budget: 20,
             ui_frames: 0,
             probe,
             minimized: false,
@@ -441,8 +499,14 @@ impl eframe::App for FoundationApp {
                 .is_some_and(|applied| (applied - scale).abs() > 0.001)
             {
                 ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(MIN_WINDOW_SIZE.into()));
+                self.fit_checks = 3;
+                self.fit_budget = 20;
             }
             self.window_scale = Some(scale);
+        }
+        if self.fit_checks > 0 && self.probe.is_none() {
+            self.fit_checks -= 1;
+            self.keep_window_on_screen(ctx);
         }
         if self.verify.is_some() {
             self.exercise(ctx);

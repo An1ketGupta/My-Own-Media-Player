@@ -13,6 +13,7 @@ use libloading::Library;
 use super::{EngineError, EngineInfo, VerifiedRuntime};
 
 pub(super) mod dialog;
+pub(super) mod display;
 pub(super) mod playback;
 
 #[repr(C)]

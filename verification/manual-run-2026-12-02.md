@@ -52,7 +52,8 @@ and are not committed.
 - While the controls are visible, they cover subtitles placed at the bottom of the picture. The
   subtitles show again once the controls hide.
 - After a scale change makes the restored window larger than the work area, it is not clamped back
-  on screen. At launch on 125%, part of the window starts off-screen.
+  on screen. At launch on 125%, part of the window starts off-screen. **Fixed** afterwards: the
+  window is fitted to the monitor's work area at launch and after each scale change.
 - A saved playlist's button keeps its old entry count after Reload in the stale window, until the
   next restart.
 - Saving under an existing name creates a second playlist with the same name, which the data

@@ -15,6 +15,8 @@ User-visible changes and significant repository milestones are recorded here. Th
   running under the row buttons.
 - The window keeps its 640×400 minimum size after the display scale changes.
 - A quick tap on the seek bar (press and release in one frame) now seeks.
+- The window is moved, and shrunk if needed, onto the usable desktop at launch and after a display
+  scale change, so its title bar and transport are never left off-screen or under the taskbar.
 - These were found in a [desktop-controlled acceptance run](verification/manual-run-2026-12-02.md)
   of the M2–M4 manual checklist.
 

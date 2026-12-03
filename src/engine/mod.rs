@@ -4,6 +4,7 @@ mod runtime;
 mod worker;
 
 pub use ffi::dialog::{MediaPicker, PickerKind};
+pub use ffi::display::work_area_near;
 pub use ffi::playback::{GlResolver, VideoSurface};
 pub use runtime::{RuntimeManifest, VerifiedRuntime, verify_runtime};
 pub use worker::{EngineStatus, EngineWorker, FrameCounters, OpenRequest, PlaybackSnapshot};
