@@ -122,8 +122,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Verify-M0.ps1
 The runner saves actual command output/JSON under ignored .build/m0-verification. It verifies the
 exact compiler version and real linker before building, then checks missing-runtime and native
 initialization/destruction. -Bootstrap allows generation of a missing lockfile/acquisition of a
-missing runtime; it does not install system tools or certify desktop observations. Hosted CI is
-defined but has not been run. Hardware/media/performance checks remain separate.
+missing runtime; it does not install system tools or certify desktop observations. Hosted CI
+([ci.yml](../.github/workflows/ci.yml)) runs on every push; see [M5 evidence](../verification/m5/README.md#open)
+for its status. Hardware/media/performance checks remain separate.
 
 ## Source and state
 

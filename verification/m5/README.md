@@ -87,6 +87,11 @@ minimum window size after a scale change, and same-frame seek clicks.
   - A VLC comparison.
 - **Earlier milestones:** physical-device input, Narrator speech, 200% and cross-monitor DPI
   (M2); real Blu-ray PGS tracks (M3; a generated PGS fixture now passes automatically); and Explorer drop (M4) remain manual.
-- **Hosted CI:** not run.
+- **Hosted CI:** runs 1–21 on GitHub all failed. Formatting, Clippy, tests and the release build
+  passed on the runner; the "Missing-runtime diagnostic" step then failed because GitHub ends
+  `pwsh` steps with `exit $LASTEXITCODE`, so the expected exit code 1 failed the step. Fixed
+  2026-12-03 (stderr captured with `Continue`, exit code checked, then cleared); the runtime
+  download and engine check steps, which never ran on GitHub, pass locally. A green hosted run is
+  not yet observed.
 
 This is local evidence, not release certification.

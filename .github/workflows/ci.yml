@@ -12,7 +12,7 @@ jobs:
   foundation:
     runs-on: windows-2025
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install pinned Rust toolchain
         run: rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy --target x86_64-pc-windows-msvc
       - name: Require committed dependency resolution
@@ -29,10 +29,17 @@ jobs:
       - name: Missing-runtime diagnostic must fail cleanly
         shell: pwsh
         run: |
-          $output = & target/release/hushframe.exe --check-engine --runtime-dir "$env:RUNNER_TEMP\mediaplayer-missing-runtime" 2>&1
-          if ($LASTEXITCODE -ne 1 -or "$output" -notmatch 'playback components are missing') {
-            throw "Unexpected missing-runtime outcome: $output"
+          # The engine is expected to fail here. Capture its message without treating stderr as a
+          # step error, check it, then clear LASTEXITCODE: GitHub ends pwsh steps with
+          # `exit $LASTEXITCODE`, which would otherwise turn the expected failure into a red step.
+          $ErrorActionPreference = 'Continue'
+          $output = & target/release/hushframe.exe --check-engine --runtime-dir "$env:RUNNER_TEMP\mediaplayer-missing-runtime" 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          $ErrorActionPreference = 'Stop'
+          if ($code -ne 1 -or $output -notmatch 'playback components are missing') {
+            throw "Unexpected missing-runtime outcome ($code): $output"
           }
+          $global:LASTEXITCODE = 0
       - name: Acquire exact native runtime
         shell: pwsh
         run: ./scripts/Setup-Runtime.ps1

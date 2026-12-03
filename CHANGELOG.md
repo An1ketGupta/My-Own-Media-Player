@@ -6,6 +6,9 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Fixed
 
+- Hosted CI: the missing-runtime check no longer fails the job after passing (GitHub ends `pwsh`
+  steps with `exit $LASTEXITCODE`). `actions/checkout` moves to v5 (Node 24).
+
 - Pause and play are confirmed by the engine within about 70 ms (p95), down from about 290 ms.
 
 - Tab now moves through the right-hand transport controls in screen order (Tracks, More, Queue,
