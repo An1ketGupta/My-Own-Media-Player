@@ -75,6 +75,7 @@ For every tested fixture record: fixture ID and SHA-256, app commit/build, OS/ar
 | Generated 2160p30 HEVC Main/AAC MKV and 2160p30 H.264/AAC MP4 | Software / no; Auto / d3d11va-copy | Pass: 0 dropped frames; Auto 606–647 MiB, Software 881–918 MiB working set | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
 | 1080p H.264 with dense external SRT and styled/moving ASS | Software and Auto | Pass: subtitle-loaded playback, 0 dropped frames | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
 | Generated MP3, FLAC, WAV, M4A/AAC, Ogg/Vorbis and Opus audio files | Auto / no video | Pass: open and progress | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
-| Other listed containers/codecs (WMV/ASF, Ogg video), PGS subtitles, AMD/NVIDIA rendering paths and other platforms | Not measured | Not tested | M7 or later |
+| Generated MKV with one Blu-ray PGS subtitle (single caption, `pgs_fixture.py`) | Auto | Pass: PGS image label, default selected, rendered, Off and reselect | [M3 evidence](../verification/m3/README.md) |
+| Other listed containers/codecs (WMV/ASF, Ogg video), real disc-ripped PGS tracks, AMD/NVIDIA rendering paths and other platforms | Not measured | Not tested | M7 or later |
 
 Use Pass, Fail, or Not tested. A software fallback pass and a hardware-decode pass are different results. Publish only claims justified by the dated release matrix.

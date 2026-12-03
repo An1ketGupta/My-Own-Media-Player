@@ -1,7 +1,7 @@
 {
-  "binary_sha256": "ecd170b6a932ab75170206a72a5cee3e15ea7d23f7e3dfdd1b9614c3e82f59d0",
+  "binary_sha256": "ec841da18beec75b49ab73d7accc5b137b65b6a6d5f60d4b75b1b3e5e1cbb8de",
   "fixtures": {
-    "tracks test.mkv": "35fdba870612935e2f2a5f5d155d9aec329c9f74df0072f348a10de8bdc2a653",
+    "tracks test.mkv": "66c4d7057141acdf4921d6bbaebc53a93d24005b8db234958aa43ae3669e72d1",
     "subtitle test.mp4": "3aa01ab21859f86fd1d885434442beecf6d68f38c5eda6d6a3b60cab9d6092f5",
     "subtitle test.srt": "846a5c4cf3f2eb2fa4ca3750f641fd0556fff60059fd46f3126dd467a2e75442",
     "subtitle test.en.vtt": "32378458723dcdbbd10d2218df26d86d60f0634bd4586509c7696cf59b85ef40",
@@ -12,25 +12,57 @@
     "bitmap.idx": "ecb31190f06cff5a93475c4563ee0843bd45d9b90cc1a54020106edafa513aef",
     "bitmap.sub": "91eec0bbe025cf06ac1adf25cd9846b11da20bcc79b8aa23648793845ddb22fb",
     "eng.srt": "3698e07ebeeb341044b18a762d92fa1ee602ec7acb5914aa218b940fb49e9d95",
-    "fre.ass": "24bbf987c164be67ddf9ffa1d36958983d76af330d05c9c6595d7fb0c379bb0c"
+    "fre.ass": "24bbf987c164be67ddf9ffa1d36958983d76af330d05c9c6595d7fb0c379bb0c",
+    "pgs test.sup": "ddbc7a755ada097f3641361f3f8e24eca2985f65ae74f8c5a9d1bc49d77e6bb3",
+    "pgs test.mkv": "b2dd4548bb97f80aba037315b3769989503837f4fe253e75d9eb25d867eb0312"
   },
   "sessions": {
     "embedded": {
       "records": [
         {
+          "av_offset": 9.999012516442862e-06,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "tracks test.mkv",
           "muted": false,
           "name": "loaded",
+          "new_frames": 94,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 3.44,
+          "playlists": [],
+          "position": 3.5999999999999996,
           "preference_error": null,
-          "seconds": 7.0114953,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "tracks test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "tracks test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 102,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 7.0229103,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -82,8 +114,11 @@
               "selected": false
             }
           ],
-          "ui_frames": 51,
+          "transport_volume": 70.0,
+          "ui_frames": 110,
+          "unix_ms": 1796316951714,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
@@ -100,19 +135,49 @@
           ]
         },
         {
+          "av_offset": 1.3599999972385701e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "tracks test.mkv",
           "muted": false,
           "name": "off",
+          "new_frames": 199,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 7.52,
+          "playlists": [],
+          "position": 7.68,
           "preference_error": null,
-          "seconds": 11.2027251,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "tracks test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "tracks test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 207,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 11.2222927,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -164,25 +229,58 @@
               "selected": false
             }
           ],
-          "ui_frames": 57,
+          "transport_volume": 70.0,
+          "ui_frames": 215,
+          "unix_ms": 1796316955913,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
         {
+          "av_offset": -0.005399957974771635,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "tracks test.mkv",
           "muted": false,
           "name": "audio-2",
+          "new_frames": 232,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 8.959999999999999,
+          "playlists": [],
+          "position": 9.0,
           "preference_error": null,
-          "seconds": 12.5019753,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "tracks test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "tracks test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 240,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 12.5235293,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -234,8 +332,11 @@
               "selected": false
             }
           ],
-          "ui_frames": 90,
+          "transport_volume": 70.0,
+          "ui_frames": 248,
+          "unix_ms": 1796316957214,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
@@ -252,19 +353,49 @@
           ]
         },
         {
+          "av_offset": 9.844378607043458e-06,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "tracks test.mkv",
           "muted": false,
           "name": "text",
+          "new_frames": 337,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 13.04,
+          "playlists": [],
+          "position": 13.36,
           "preference_error": null,
-          "seconds": 16.7056083,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "tracks test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "tracks test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 345,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 16.7267385,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -316,8 +447,11 @@
               "selected": false
             }
           ],
-          "ui_frames": 195,
+          "transport_volume": 70.0,
+          "ui_frames": 353,
+          "unix_ms": 1796316961418,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
@@ -334,19 +468,49 @@
           ]
         },
         {
+          "av_offset": 1.3299999404220442e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "tracks test.mkv",
           "muted": false,
           "name": "bitmap",
+          "new_frames": 449,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 17.68,
+          "playlists": [],
+          "position": 17.72,
           "preference_error": null,
-          "seconds": 21.226043400000002,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "tracks test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "tracks test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 457,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 21.2062314,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -398,8 +562,11 @@
               "selected": true
             }
           ],
-          "ui_frames": 308,
+          "transport_volume": 70.0,
+          "ui_frames": 465,
+          "unix_ms": 1796316965897,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
@@ -416,19 +583,49 @@
           ]
         },
         {
+          "av_offset": 9.08999999779947e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "tracks test.mkv",
           "muted": false,
           "name": "styled",
+          "new_frames": 562,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 22.279999999999998,
+          "playlists": [],
+          "position": 22.32,
           "preference_error": null,
-          "seconds": 25.707115,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "tracks test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "tracks test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 570,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 25.7261896,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -480,25 +677,58 @@
               "selected": false
             }
           ],
-          "ui_frames": 420,
+          "transport_volume": 70.0,
+          "ui_frames": 578,
+          "unix_ms": 1796316970417,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
         {
+          "av_offset": 1.6299999978708346e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "tracks test.mkv",
           "muted": false,
           "name": "invalid",
+          "new_frames": 594,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 23.56,
+          "playlists": [],
+          "position": 23.599999999999998,
           "preference_error": null,
-          "seconds": 27.025938,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "tracks test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "tracks test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 602,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 27.006827,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -550,8 +780,11 @@
               "selected": false
             }
           ],
-          "ui_frames": 453,
+          "transport_volume": 70.0,
+          "ui_frames": 610,
+          "unix_ms": 1796316971698,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": "That track is no longer available."
         }
@@ -566,19 +799,49 @@
     "external": {
       "records": [
         {
+          "av_offset": 1.7400000000222793e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.0,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "subtitle test.mp4",
           "muted": false,
           "name": "sidecars",
+          "new_frames": 93,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 3.36,
+          "playlists": [],
+          "position": 3.6,
           "preference_error": null,
-          "seconds": 7.015738,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "subtitle test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "subtitle test.mp4"
+          ],
+          "reduced_motion": false,
+          "renders": 103,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 7.0360774,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -614,8 +877,11 @@
               "selected": false
             }
           ],
-          "ui_frames": 119,
+          "transport_volume": 70.0,
+          "ui_frames": 111,
+          "unix_ms": 1796316982459,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
@@ -644,19 +910,49 @@
           ]
         },
         {
+          "av_offset": 1.3399999992780298e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.0,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "subtitle test.mp4",
           "muted": false,
           "name": "delay",
+          "new_frames": 193,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 7.48,
+          "playlists": [],
+          "position": 7.44,
           "preference_error": null,
-          "seconds": 11.0162141,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "subtitle test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "subtitle test.mp4"
+          ],
+          "reduced_motion": false,
+          "renders": 203,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 11.0373162,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": -8.0,
           "tracks": [
             {
@@ -692,25 +988,58 @@
               "selected": false
             }
           ],
-          "ui_frames": 229,
+          "transport_volume": 70.0,
+          "ui_frames": 211,
+          "unix_ms": 1796316986461,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
         {
+          "av_offset": 1.4600000006359526e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.0,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "subtitle test.mp4",
           "muted": false,
           "name": "delay-key",
+          "new_frames": 218,
           "notice": "Subtitle delay -7.9 s",
           "path_open": false,
           "paused": false,
           "phase": "Ready",
+          "playlists": [],
           "position": 8.48,
           "preference_error": null,
-          "seconds": 12.0161879,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "subtitle test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "subtitle test.mp4"
+          ],
+          "reduced_motion": false,
+          "renders": 228,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 12.0367927,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": -7.9,
           "tracks": [
             {
@@ -746,25 +1075,58 @@
               "selected": false
             }
           ],
-          "ui_frames": 255,
+          "transport_volume": 70.0,
+          "ui_frames": 236,
+          "unix_ms": 1796316987460,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
         {
+          "av_offset": 1.2600000007606527e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.0,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "subtitle test.mp4",
           "muted": false,
           "name": "delay-reset",
+          "new_frames": 243,
           "notice": "Subtitle delay 0.0 s",
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 9.28,
+          "playlists": [],
+          "position": 9.52,
           "preference_error": null,
-          "seconds": 13.0166858,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "subtitle test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "subtitle test.mp4"
+          ],
+          "reduced_motion": false,
+          "renders": 253,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 13.0376142,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -800,8 +1162,11 @@
               "selected": false
             }
           ],
-          "ui_frames": 280,
+          "transport_volume": 70.0,
+          "ui_frames": 261,
+          "unix_ms": 1796316988461,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
@@ -818,19 +1183,49 @@
           ]
         },
         {
+          "av_offset": 0.00012150000000871186,
+          "decoder": "d3d11va-copy",
+          "duration": 60.0,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "subtitle test.mp4",
           "muted": false,
           "name": "explicit",
+          "new_frames": 360,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 14.16,
+          "playlists": [],
+          "position": 14.120000000000001,
           "preference_error": null,
-          "seconds": 17.7005775,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "subtitle test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "subtitle test.mp4"
+          ],
+          "reduced_motion": false,
+          "renders": 370,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 17.7177183,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -874,8 +1269,11 @@
               "selected": true
             }
           ],
-          "ui_frames": 422,
+          "transport_volume": 70.0,
+          "ui_frames": 378,
+          "unix_ms": 1796316993141,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
@@ -892,19 +1290,49 @@
           ]
         },
         {
+          "av_offset": 1.1199999976230224e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.0,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "subtitle test.mp4",
           "muted": false,
           "name": "unicode",
+          "new_frames": 473,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 18.52,
+          "playlists": [],
+          "position": 18.72,
           "preference_error": null,
-          "seconds": 22.2167971,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "subtitle test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "subtitle test.mp4"
+          ],
+          "reduced_motion": false,
+          "renders": 483,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 22.2364868,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -956,25 +1384,58 @@
               "selected": true
             }
           ],
-          "ui_frames": 539,
+          "transport_volume": 70.0,
+          "ui_frames": 491,
+          "unix_ms": 1796316997660,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
         {
+          "av_offset": 1.6099999976176838e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.0,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "subtitle test.mp4",
           "muted": false,
           "name": "missing",
+          "new_frames": 493,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 19.28,
+          "playlists": [],
+          "position": 19.48,
           "preference_error": null,
-          "seconds": 23.0168582,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "subtitle test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "subtitle test.mp4"
+          ],
+          "reduced_motion": false,
+          "renders": 503,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 23.039253,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -1026,25 +1487,58 @@
               "selected": true
             }
           ],
-          "ui_frames": 562,
+          "transport_volume": 70.0,
+          "ui_frames": 511,
+          "unix_ms": 1796316998463,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": "This subtitle file could not be loaded. Check that it is a readable SRT, ASS/SSA or WebVTT file."
         },
         {
+          "av_offset": 5.4999999760663165e-06,
+          "decoder": "d3d11va-copy",
+          "duration": 60.0,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "subtitle test.mp4",
           "muted": false,
           "name": "garbage",
+          "new_frames": 543,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 21.32,
+          "playlists": [],
+          "position": 21.52,
           "preference_error": null,
-          "seconds": 25.0157722,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "subtitle test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "subtitle test.mp4"
+          ],
+          "reduced_motion": false,
+          "renders": 553,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 25.037875,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -1096,25 +1590,58 @@
               "selected": true
             }
           ],
-          "ui_frames": 616,
+          "transport_volume": 70.0,
+          "ui_frames": 561,
+          "unix_ms": 1796317000461,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": "This subtitle file could not be loaded. Check that it is a readable SRT, ASS/SSA or WebVTT file."
         },
         {
+          "av_offset": 2.3199999976436514e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.0,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "subtitle test.mp4",
           "muted": false,
           "name": "delay-before-replace",
+          "new_frames": 568,
           "notice": "Subtitle delay +1.0 s",
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 22.36,
+          "playlists": [],
+          "position": 22.56,
           "preference_error": null,
-          "seconds": 26.0165235,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "subtitle test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "subtitle test.mp4"
+          ],
+          "reduced_motion": false,
+          "renders": 578,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 26.0378375,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 1.0,
           "tracks": [
             {
@@ -1166,25 +1693,59 @@
               "selected": true
             }
           ],
-          "ui_frames": 643,
+          "transport_volume": 70.0,
+          "ui_frames": 586,
+          "unix_ms": 1796317001461,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": "This subtitle file could not be loaded. Check that it is a readable SRT, ASS/SSA or WebVTT file."
         },
         {
+          "av_offset": 1.2698141874906144e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "tracks test.mkv",
           "muted": false,
           "name": "replaced",
+          "new_frames": 669,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 3.5999999999999996,
+          "playlists": [],
+          "position": 3.36,
           "preference_error": null,
-          "seconds": 30.0304462,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "tracks test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "tracks test.mkv",
+            "subtitle test.mp4"
+          ],
+          "reduced_motion": false,
+          "renders": 680,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 30.0001327,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -1236,25 +1797,59 @@
               "selected": false
             }
           ],
-          "ui_frames": 746,
+          "transport_volume": 70.0,
+          "ui_frames": 690,
+          "unix_ms": 1796317005423,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
         {
+          "av_offset": 1.639987993945491e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "tracks test.mkv",
           "muted": false,
           "name": "superseded",
+          "new_frames": 797,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 4.28,
+          "playlists": [],
+          "position": 4.3999999999999995,
           "preference_error": null,
-          "seconds": 35.0179359,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "tracks test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "tracks test.mkv",
+            "subtitle test.mp4"
+          ],
+          "reduced_motion": false,
+          "renders": 812,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 35.0002462,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -1306,25 +1901,59 @@
               "selected": false
             }
           ],
-          "ui_frames": 788,
+          "transport_volume": 70.0,
+          "ui_frames": 824,
+          "unix_ms": 1796317010423,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
         {
+          "av_offset": 1.6599999993677228e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.0,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "subtitle test.mp4",
           "muted": false,
           "name": "dropped-pair",
+          "new_frames": 924,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 3.72,
+          "playlists": [],
+          "position": 4.64,
           "preference_error": null,
-          "seconds": 40.0756622,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "subtitle test.mp4"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "subtitle test.mp4",
+            "tracks test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 942,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 40.0306358,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -1368,8 +1997,11 @@
               "selected": true
             }
           ],
-          "ui_frames": 788,
+          "transport_volume": 70.0,
+          "ui_frames": 956,
+          "unix_ms": 1796317015454,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         }
@@ -1408,19 +2040,49 @@
           ]
         },
         {
+          "av_offset": 1.8399475209956995e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "tracks test.mkv",
           "muted": false,
           "name": "clicked",
+          "new_frames": 100,
           "notice": null,
           "path_open": false,
           "paused": true,
           "phase": "Ready",
-          "position": 3.76,
+          "playlists": [],
+          "position": 3.84,
           "preference_error": null,
-          "seconds": 13.5006192,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "tracks test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "tracks test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 164,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 13.5008177,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -1472,8 +2134,11 @@
               "selected": false
             }
           ],
-          "ui_frames": 229,
+          "transport_volume": 70.0,
+          "ui_frames": 173,
+          "unix_ms": 1796317031477,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         }
@@ -1486,40 +2151,91 @@
     "preferences": {
       "records": [
         {
+          "av_offset": null,
+          "decoder": "",
+          "duration": null,
           "error": null,
+          "frame_counters": null,
           "fullscreen": false,
+          "history": true,
+          "media": null,
           "muted": false,
           "name": "empty-subtitle",
+          "new_frames": 0,
           "notice": null,
           "path_open": false,
           "paused": true,
           "phase": "Empty",
+          "playlists": [],
           "position": null,
           "preference_error": null,
-          "seconds": 2.8008801,
+          "queue": [],
+          "queue_open": false,
+          "recent": [],
+          "reduced_motion": false,
+          "renders": 6,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 2.8006209,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [],
-          "ui_frames": 12,
+          "transport_volume": 70.0,
+          "ui_frames": 13,
+          "unix_ms": 1796317036893,
           "video": false,
+          "video_codec": "",
           "volume": 70.0,
           "warning": "Open a video first, then load subtitles."
         },
         {
+          "av_offset": 1.0298141874809374e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "tracks test.mkv",
           "muted": false,
           "name": "off",
+          "new_frames": 91,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 3.32,
+          "playlists": [],
+          "position": 3.36,
           "preference_error": null,
-          "seconds": 7.0118082,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "tracks test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "tracks test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 105,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 7.0234525,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -1571,25 +2287,58 @@
               "selected": false
             }
           ],
-          "ui_frames": 106,
+          "transport_volume": 70.0,
+          "ui_frames": 113,
+          "unix_ms": 1796317041116,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
         {
+          "av_offset": 1.7398141874874762e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "tracks test.mkv",
           "muted": false,
           "name": "always",
+          "new_frames": 193,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 3.28,
+          "playlists": [],
+          "position": 3.36,
           "preference_error": null,
-          "seconds": 11.0270512,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "tracks test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "tracks test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 208,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 11.0168777,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -1641,25 +2390,58 @@
               "selected": true
             }
           ],
-          "ui_frames": 168,
+          "transport_volume": 70.0,
+          "ui_frames": 218,
+          "unix_ms": 1796317045109,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         },
         {
+          "av_offset": 2.3499111265062878e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
           "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
           "fullscreen": false,
+          "history": true,
+          "media": "tracks test.mkv",
           "muted": false,
           "name": "invalid-language",
+          "new_frames": 203,
           "notice": null,
           "path_open": false,
           "paused": false,
           "phase": "Ready",
-          "position": 3.6799999999999997,
+          "playlists": [],
+          "position": 3.6399999999999997,
           "preference_error": "Use language codes such as en, eng or pt-BR. “xx1” is not recognized.",
-          "seconds": 11.4713566,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "tracks test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "tracks test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 218,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 11.4171749,
           "settings_open": false,
+          "software": false,
           "speed": 1.0,
+          "storage_started": true,
           "subtitle_delay": 0.0,
           "tracks": [
             {
@@ -1711,15 +2493,221 @@
               "selected": true
             }
           ],
-          "ui_frames": 168,
+          "transport_volume": 70.0,
+          "ui_frames": 228,
+          "unix_ms": 1796317045509,
           "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
           "volume": 70.0,
           "warning": null
         }
       ],
       "bright_pixels": {}
+    },
+    "pgs": {
+      "records": [
+        {
+          "av_offset": 1.409901251656076e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
+          "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
+          "fullscreen": false,
+          "history": true,
+          "media": "pgs test.mkv",
+          "muted": false,
+          "name": "loaded",
+          "new_frames": 96,
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 3.5999999999999996,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "pgs test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "pgs test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 104,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 7.0175764,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.0,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 — AAC",
+              "selected": true
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Blu-ray — German, PGS image, Default",
+              "selected": true
+            }
+          ],
+          "transport_volume": 70.0,
+          "ui_frames": 112,
+          "unix_ms": 1796317055207,
+          "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:pgs-on",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:pgs-off",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        },
+        {
+          "av_offset": 1.0199999851384645e-05,
+          "decoder": "d3d11va-copy",
+          "duration": 60.023,
+          "error": null,
+          "frame_counters": {
+            "decoder_dropped": 0,
+            "delayed": 0,
+            "dropped": 0
+          },
+          "fullscreen": false,
+          "history": true,
+          "media": "pgs test.mkv",
+          "muted": false,
+          "name": "off",
+          "new_frames": 176,
+          "notice": null,
+          "path_open": false,
+          "paused": false,
+          "phase": "Ready",
+          "playlists": [],
+          "position": 6.96,
+          "preference_error": null,
+          "queue": [
+            {
+              "active": true,
+              "failed": false,
+              "name": "pgs test.mkv"
+            }
+          ],
+          "queue_open": false,
+          "recent": [
+            "pgs test.mkv"
+          ],
+          "reduced_motion": false,
+          "renders": 184,
+          "repeat": "off",
+          "resume_video": true,
+          "resumed": null,
+          "seconds": 10.2172736,
+          "settings_open": false,
+          "software": false,
+          "speed": 1.0,
+          "storage_started": true,
+          "subtitle_delay": 0.0,
+          "tracks": [
+            {
+              "codec": "h264",
+              "external": false,
+              "id": 1,
+              "kind": "Video",
+              "label": "Video 1",
+              "selected": true
+            },
+            {
+              "codec": "aac",
+              "external": false,
+              "id": 1,
+              "kind": "Audio",
+              "label": "Audio 1 — AAC",
+              "selected": true
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "external": false,
+              "id": 1,
+              "kind": "Subtitle",
+              "label": "Blu-ray — German, PGS image, Default",
+              "selected": false
+            }
+          ],
+          "transport_volume": 70.0,
+          "ui_frames": 192,
+          "unix_ms": 1796317058407,
+          "video": true,
+          "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "volume": 70.0,
+          "warning": null
+        },
+        {
+          "layout": [
+            1100.0,
+            647.0
+          ],
+          "name": "capture:pgs-again",
+          "pixels_per_point": 1.25,
+          "viewport": [
+            1100.0,
+            700.0
+          ]
+        }
+      ],
+      "bright_pixels": {
+        "pgs-on": 7401,
+        "pgs-off": 0,
+        "pgs-again": 7401
+      }
     }
   },
   "status": "passed",
-  "limits": "Generated synthetic fixtures; app framebuffer captures and confirmed engine properties. Audible track difference, PGS, attached fonts and complex-script shaping quality are not judged automatically."
+  "limits": "Generated synthetic fixtures; app framebuffer captures and confirmed engine properties. Audible track difference, PGS, attached fonts and complex-script shaping quality are not judged automatically. PGS uses a generated single-caption stream, not a disc rip."
 }

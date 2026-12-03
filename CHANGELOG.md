@@ -31,6 +31,10 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Added
 
+- A generated Blu-ray PGS subtitle fixture (`scripts/pgs_fixture.py`) and an automated PGS session in
+  `verify_m3.py`: the track is labelled `PGS image`, selected by default, drawn, hidden by Off and
+  shown again. See [M3 evidence](verification/m3/README.md).
+
 - M6 Windows release packaging, complete locally. The product is now **Hushframe**
   (`hushframe.exe`) under GPL-3.0-or-later, with its own icon and version information.
   `scripts/package_windows.py` builds a portable ZIP and a per-user installer that needs no

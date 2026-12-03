@@ -110,11 +110,14 @@ three subtitle tracks (English text, French styled, German bitmap).
 - [ ] Loading `garbage.ass` shows a clear message and playback continues.
 - [ ] `unicode ü 字幕.vtt` loads and displays its text correctly.
 
-A Blu-ray PGS subtitle file is not generated yet; leave that item unticked until one is provided.
+`pgs test.mkv` is a generated Blu-ray PGS fixture (`python scripts/pgs_fixture.py
+.build\manualixtures`). If you have a real Blu-ray rip (MKV with a PGS track, or a `.sup`
+file), try that too and note what it was.
 The attached-font check uses `attached font.mkv` and `no attached font.mkv`: the first renders in a
 serif font, the second in the system sans-serif fallback.
 
-- [ ] PGS subtitle displays (needs a file).
+- [ ] `pgs test.mkv` shows a white "PGS OK" caption in a box mid-picture; Subtitles > Off hides it.
+- [ ] (Optional) A real Blu-ray PGS track displays and stays in sync.
 - [ ] A subtitle using a font attached to the MKV renders in that font.
 
 ## M4: Queue, playlists and resume

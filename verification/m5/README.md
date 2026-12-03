@@ -79,7 +79,7 @@ minimum window size after a scale change, and same-frame seek clicks.
   - A second machine.
   - A VLC comparison.
 - **Earlier milestones:** physical-device input, Narrator speech, 200% and cross-monitor DPI
-  (M2); PGS subtitles (M3); and Explorer drop (M4) remain manual.
+  (M2); real Blu-ray PGS tracks (M3; a generated PGS fixture now passes automatically); and Explorer drop (M4) remain manual.
 - **Hosted CI:** not run.
 
 This is local evidence, not release certification.

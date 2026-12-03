@@ -63,7 +63,7 @@ Initial fixture IDs:
 | E01 | Empty, truncated, invalid and missing files |
 | E02 | Extreme track count/metadata, large playlist and invalid URL lines |
 
-M1 generated V01-style H.264/AAC, A01 PCM WAV and E01 invalid-byte fixtures with hashes and generation instructions in its [evidence](../verification/m1/README.md). M3 generated a V02-style MKV (two audio tracks, SRT, ASS and a DVD bitmap subtitle; no attached fonts), S01 SRT/ASS/WebVTT samples including Arabic, Japanese and Devanagari text, and invalid/missing subtitle cases; hashes are in its [summary](../verification/m3/tracks/summary.json). PGS and the other rows remain plans. Each concrete format gets a unique sub-ID and hash when acquired. An AV1 pass does not satisfy VP9 coverage or vice versa.
+M1 generated V01-style H.264/AAC, A01 PCM WAV and E01 invalid-byte fixtures with hashes and generation instructions in its [evidence](../verification/m1/README.md). M3 generated a V02-style MKV (two audio tracks, SRT, ASS and a DVD bitmap subtitle; no attached fonts), S01 SRT/ASS/WebVTT samples including Arabic, Japanese and Devanagari text, and invalid/missing subtitle cases; hashes are in its [summary](../verification/m3/tracks/summary.json). A generated single-caption PGS MKV ([pgs_fixture.py](../scripts/pgs_fixture.py)) covers S02's PGS half; real disc rips and the other rows remain plans. Each concrete format gets a unique sub-ID and hash when acquired. An AV1 pass does not satisfy VP9 coverage or vice versa.
 
 ## Important boundaries
 

@@ -10,6 +10,8 @@ import json
 import os
 from pathlib import Path
 import struct
+
+import pgs_fixture
 import subprocess
 import uuid
 import zlib
@@ -144,6 +146,7 @@ def fixtures(directory, ffmpeg):
     (directory / 'garbage.ass').write_bytes(bytes(range(256)) * 8)
     names = ['tracks test.mkv', 'subtitle test.mp4', 'subtitle test.srt', 'subtitle test.en.vtt', 'other.srt',
              'styled.ass', 'unicode ü 字幕.vtt', 'garbage.ass', 'bitmap.idx', 'bitmap.sub', 'eng.srt', 'fre.ass']
+    names += pgs_fixture.make(directory, ffmpeg, BACKGROUND)
     return {name: sha256(directory / name) for name in names}
 
 
@@ -163,8 +166,8 @@ def main():
     summary = {'binary_sha256': sha256(binary), 'fixtures': fixtures(media, args.ffmpeg), 'sessions': {},
                'status': 'incomplete',
                'limits': 'Generated synthetic fixtures; app framebuffer captures and confirmed engine '
-                         'properties. Audible track difference, PGS, attached fonts and complex-script '
-                         'shaping quality are not judged automatically.'}
+                         'properties. Audible track difference, attached fonts and complex-script '
+                         'shaping quality are not judged automatically. PGS uses a generated single-caption stream, not a disc rip.'}
     mkv, mp4 = media / 'tracks test.mkv', media / 'subtitle test.mp4'
 
     def run(name, steps):
@@ -294,6 +297,16 @@ def main():
         assert 'German' in selected(always, 'Subtitle')[0]['label'], always
         assert 'Japanese' in selected(always, 'Audio')[0]['label'], always
         assert 'xx1' in (r['invalid-language']['preference_error'] or ''), r['invalid-language']
+        # Blu-ray PGS: generated .sup stream muxed into MKV; default track shown, Off hides it.
+        r, b = run('pgs', [
+            s(3, 'open', path=str(media / 'pgs test.mkv')), s(7, 'record', name='loaded'), s(7.2, 'capture', name='pgs-on'),
+            s(7.5, 'track', kind='subtitle', index=0), s(10, 'capture', name='pgs-off'), s(10.2, 'record', name='off'),
+            s(10.5, 'track', kind='subtitle', index=1), s(13, 'capture', name='pgs-again'), s(13.5, 'close')])
+        pgs = tracks(r['loaded'], 'Subtitle')
+        assert len(pgs) == 1 and pgs[0]['codec'] == 'hdmv_pgs_subtitle' and 'PGS image' in pgs[0]['label'], pgs
+        assert selected(r['loaded'], 'Subtitle'), 'Default PGS track not selected'
+        assert not selected(r['off'], 'Subtitle'), r['off']
+        assert b['pgs-on'] > 400 and b['pgs-again'] > 400 and b['pgs-off'] < 50, b
         summary['status'] = 'passed'
     finally:
         (output / 'summary.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding='utf-8')

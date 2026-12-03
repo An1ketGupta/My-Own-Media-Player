@@ -1,16 +1,17 @@
 # M3 tracks and subtitles verification
 
 Date: 2026-12-02. Track and subtitle support is implemented. Native checks pass locally with
-generated SRT, ASS, WebVTT and embedded DVD bitmap fixtures. The complete M3 gate is **pending**
-PGS (Blu-ray) bitmap and attached-font fixtures, plus a listener confirming the audio-track
-difference. Automated engine/framebuffer checks are kept distinct from those observations.
+generated SRT, ASS, WebVTT, embedded DVD bitmap and (since 2026-12-03) Blu-ray PGS fixtures.
+Attached fonts and the audio-track difference were checked in the desktop-controlled run; a
+person listening to the track difference and viewing a real Blu-ray PGS track remain manual.
+Automated engine/framebuffer checks are kept distinct from those observations.
 
 ## Desktop-controlled acceptance run
 
 The [2026-12-02 run](../manual-run-2026-12-02.md) measured the output device with loopback capture:
 the Main track produced 440 Hz and Commentary 660 Hz. Attached-font rendering passes with a rebuilt
 fixture (serif with the font attached, fallback without). Every other subtitle item on the manual
-checklist was observed in the player. PGS remains pending.
+checklist was observed in the player. PGS was added afterwards as an automated check (below).
 
 ## Implemented scope
 
@@ -47,6 +48,7 @@ python scripts/check_docs.py
 | Replacement races | Pass: subtitle requested with a load superseded 50 ms later did not attach to the newer item; media plus subtitle drop selected that subtitle |
 | Preferences | Pass: Off starts without subtitles; Always + `de` selects German bitmap; audio `ja` selects Japanese; invalid code rejected |
 | Pointer path | Pass: Subtitles menu and Tracks popup opened by injected clicks; clicking an audio entry switched track |
+| Blu-ray PGS (2026-12-03) | Pass: generated `.sup` (PCS/WDS/PDS/ODS/END) muxed into MKV; labelled `PGS image`, default selected, caption drawn (7401 bright pixels), Off hides it (0), reselect shows it again (7401). [Capture](tracks/pgs-on.png) |
 | Regressions | Pass: M1 playback (three sessions, five close cases) and all four M2 interface sessions |
 
 [Track summary](tracks/summary.json) holds fixture hashes, confirmed track state and measured
@@ -60,6 +62,10 @@ Regression summaries: [playback](playback-regression.json), [interface](interfac
 
 ## Limits and observations
 
+- The PGS fixture comes from [pgs_fixture.py](../../scripts/pgs_fixture.py): one bordered
+  "PGS OK" caption written segment by segment, because no common encoder writes PGS. It proves
+  decoding, selection and composition, not coverage of real disc rips (multiple objects,
+  cropping, palette updates).
 - Fixtures are generated locally. The DVD subtitle is a hand-built VobSub rectangle muxed by
   FFmpeg; it proves bitmap selection and composition, not real-world DVD authoring coverage.
 - WebVTT escapes positioning tags, so its cue stays at the bottom. That capture is measured below
