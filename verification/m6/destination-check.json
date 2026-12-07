@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-07",
+  "platform": "Windows 11 x64 development machine",
+  "version": "0.1.0-alpha.1",
+  "fixture": "A custom installation directory containing a generated runtime/unrelated.txt file",
+  "previous_installer": {
+    "sha256": "a1b7a0a7541c670ad46c98e5e309d2df13a8e5f2f1ca354eca18aea9d427465e",
+    "exit_code": 0,
+    "unrelated_file_preserved": false,
+    "registered": true
+  },
+  "repaired_installer": {
+    "sha256": "c68e25bd8c3a5994a77ba43c32954372a9628c82441981299d4e3918276f8ae1",
+    "exit_code": 2,
+    "unrelated_file_preserved": true,
+    "registered": false
+  },
+  "same_version_silent_reinstall": {
+    "state_files_compared": 1,
+    "database_unchanged_by_installer": true,
+    "test_playlist_present_after_startup": true,
+    "engine_initialized": true,
+    "application_removed_on_uninstall": true,
+    "database_preserved_on_uninstall": true
+  }
+}

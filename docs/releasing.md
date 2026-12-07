@@ -8,6 +8,8 @@ Produce an x64 portable ZIP first, then a per-user Windows installer. The instal
 
 The ZIP is portable for distribution, but user state remains in the platform app-data directories. A fully self-contained portable-data mode is deferred. Linux/macOS packages have their own later acceptance gates.
 
+The installer accepts a new or empty directory for the first install. Reinstall or upgrade in the registered Hushframe directory. Setup checks the destination before replacing bundle files, including when invoked silently.
+
 ## Version and identity
 
 The first preview version is `0.1.0-alpha.1`; semantic versioning follows. No release has been published. [ADR 0009](decisions/0009-m6-release-identity.md) settles identity: product **Hushframe**, executable `hushframe.exe`, publisher text "Hushframe contributors", an application-owned icon and the GPL-3.0-or-later license. These are recorded in Cargo metadata, the executable's version resource, the installer and the notices. Release artifact URLs are assigned only when publishing is authorized.
@@ -52,6 +54,7 @@ The engine is copied only after each file matches its acquisition receipt. `lice
 - User app-data directories are writable and no state is written into protected installation folders.
 - 100%, 150% and 200% DPI, fullscreen, keyboard focus and native file dialogs work.
 - A new install and an upgrade preserve existing compatible settings/playlists.
+- Setup refuses a first install into an occupied directory before changing any files there.
 - A future-schema database is preserved and reported, not overwritten by an older version.
 - Uninstall removes installed application files and optional shortcuts. User state is retained unless the user explicitly selects removal.
 - File associations are opt-in through Windows-supported mechanisms; the installer never silently takes over defaults.

@@ -69,6 +69,15 @@ directory and are not committed.
 The privacy run passed the development runtime folder explicitly; the packaged runtime has the same
 DLL hash.
 
+## Install destination regression (2026-12-07)
+
+On the development machine the earlier preview installer accepted a folder with an unrelated
+generated file under `runtime` and removed the file. The repaired installer refused the same
+destination with exit code 2, preserved the file, and created no uninstall entry. A silent
+reinstall from the previous installer to the repaired installer of the same preview version
+preserved a populated test database byte-for-byte. The test playlist survived application startup
+and the database survived silent uninstall. [Results](destination-check.json)
+
 ## Open
 
 - **Clean machine:** run the [clean-machine acceptance](../../docs/releasing.md#clean-machine-acceptance)

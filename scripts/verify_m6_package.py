@@ -114,6 +114,26 @@ def wait_for_removal(path, seconds=60):
     return not Path(path).exists()
 
 
+def check_occupied_destination(installer, output):
+    target = output / 'occupied destination'
+    sentinel = target / 'runtime' / 'unrelated.txt'
+    sentinel.parent.mkdir(parents=True)
+    sentinel.write_text('Unrelated file', encoding='utf-8')
+    before = sha256(sentinel)
+    # NSIS requires /D last and unquoted, even when the destination contains spaces.
+    command = subprocess.list2cmdline([str(installer), '/S']) + f' /D={target}'
+    code = subprocess.run(command, timeout=120).returncode
+    entry = uninstall_entry()
+    uninstaller = target / 'Uninstall.exe'
+    if uninstaller.is_file() and entry and Path(entry['InstallLocation']).resolve() == target.resolve():
+        subprocess.run([str(uninstaller), '/S'], timeout=120, check=True)
+        wait_for_removal(uninstaller)
+    result = {'code': code, 'unrelated_file_preserved': sentinel.is_file() and sha256(sentinel) == before,
+              'registered': entry is not None}
+    assert code != 0 and result['unrelated_file_preserved'] and entry is None, result
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--package-dir', type=Path, help='.build/package/<version> (default: newest)')
@@ -195,6 +215,8 @@ def main():
             target = Path(os.environ['LOCALAPPDATA']) / 'Programs' / PRODUCT
             shortcut = Path(os.environ['APPDATA']) / 'Microsoft' / 'Windows' / 'Start Menu' / 'Programs' / f'{PRODUCT}.lnk'
             assert not target.exists(), f'{target} already exists; uninstall first'
+            assert uninstall_entry() is None and not shortcut.exists(), 'Existing Hushframe registration or shortcut'
+            checks['occupied_destination'] = check_occupied_destination(installer, output)
             first = subprocess.run([str(installer), '/S'], timeout=300).returncode
             installed = {'code': first, 'files': len(tree(target)) if target.exists() else 0,
                          'shortcut': shortcut.exists(), 'entry': uninstall_entry()}

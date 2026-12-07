@@ -17,6 +17,9 @@ Status as of 2026-12-02: M0, M1, M5 and M6 complete locally; M2, M3 and M4 imple
 
 M0 can create a storage test harness without implementing all M4 behavior. M1 should establish the rendering and shutdown architecture before broad UI work. M3 fixtures can be prepared while M2 is in progress, but no milestone is complete without its gate.
 
+M6 now verifies that Setup refuses an occupied first-install destination and that a silent
+reinstall retains populated state. See the [destination regression](../verification/m6/README.md#install-destination-regression-2026-12-07).
+
 M0 now has exact direct dependency requirements, a requested Rust pin, dynamic-loading decision,
 runtime acquisition/integrity checks, a setup window, bounded diagnostics, authored tests and a
 Windows CI definition. The executable, native initialization and desktop setup/error flows passed on the development machine.

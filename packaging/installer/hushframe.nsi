@@ -37,6 +37,7 @@ VIAddVersionKey "LegalCopyright" "GPL-3.0-or-later"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${SOURCE_DIR}\licenses\Hushframe-GPL-3.0-or-later.txt"
 !insertmacro MUI_PAGE_COMPONENTS
+!define MUI_DIRECTORYPAGE_TEXT_TOP "Choose a new or empty folder, or keep the folder where Hushframe is already installed."
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -47,8 +48,54 @@ VIAddVersionKey "LegalCopyright" "GPL-3.0-or-later"
 
 !insertmacro MUI_LANGUAGE "English"
 
+; Only a registered installation can contain the bundle directories we replace below.
+Function CheckInstallDirectory
+  ReadRegStr $0 HKCU "${UNINSTALL_KEY}" "InstallLocation"
+  StrCmp $0 "" check_empty
+  GetFullPathName $0 "$0"
+  GetFullPathName $1 "$INSTDIR"
+  StrCmp $0 $1 0 invalid
+  IfFileExists "$INSTDIR\Uninstall.exe" 0 check_empty
+  IfFileExists "$INSTDIR\BUILD_INFO.json" valid check_empty
+
+check_empty:
+  IfFileExists "$INSTDIR\*.*" 0 valid
+  ClearErrors
+  FindFirst $0 $1 "$INSTDIR\*"
+  IfErrors invalid
+next_entry:
+  StrCmp $1 "" empty
+  StrCmp $1 "." skip_entry
+  StrCmp $1 ".." skip_entry
+  FindClose $0
+  Goto invalid
+skip_entry:
+  FindNext $0 $1
+  Goto next_entry
+empty:
+  FindClose $0
+valid:
+  ClearErrors
+  Return
+invalid:
+  SetErrors
+FunctionEnd
+
+Function .onVerifyInstDir
+  Call CheckInstallDirectory
+  IfErrors 0 +2
+  Abort
+FunctionEnd
+
 Section "Hushframe (required)" SecApp
   SectionIn RO
+  ; Silent installs skip the directory page, so check again before touching files.
+  Call CheckInstallDirectory
+  IfErrors 0 destination_ready
+  MessageBox MB_OK|MB_ICONSTOP "Choose a new or empty folder, or use the existing Hushframe installation folder." /SD IDOK
+  SetErrorLevel 2
+  Abort
+destination_ready:
   SetOutPath "$INSTDIR"
   ; An upgrade replaces the whole bundle so no stale engine file survives next to a new executable.
   RMDir /r "$INSTDIR\runtime"
