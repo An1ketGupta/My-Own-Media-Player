@@ -22,6 +22,8 @@ jobs:
             throw 'M0 dependency resolution is incomplete. Generate, review and commit Cargo.lock on a network-enabled machine.'
           }
       - run: python scripts/check_docs.py
+      - run: python scripts/test_verify_upgrade.py
+      - run: python scripts/test_benchmark_m5.py
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked

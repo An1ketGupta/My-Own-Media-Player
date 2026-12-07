@@ -74,7 +74,7 @@ minimum window size after a scale change, and same-frame seek clicks.
   until the probe restored the window at its next step, up to 60 s later. Reproduced: minimizing
   the player during playback drops every frame while minimized; covering it with another window
   does not. This is a harness artefact, not a playback defect (audio and position continue). The
-  probe now restores a minimized window at once, records `window_restores` in every sample, and
+  probe now restores a minimized window at once, records `window_restores` for each session, and
   `benchmark_m5.py` lists `runs_with_hidden_window`. The earlier 66-drop run had no restore and
   is still unexplained (about 2 s of frames); check on a second machine.
 - **Measurement gaps:**

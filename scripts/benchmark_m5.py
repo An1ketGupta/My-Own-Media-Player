@@ -119,8 +119,9 @@ class Runner:
         command = [str(self.binary), '--runtime-dir', str(ROOT / 'runtime/mpv'), '--data-dir', str(data),
                    *extra, '--verify-interface', str(script)]
         launched_ms = time.time() * 1000
-        process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=open(directory / 'stderr.txt', 'wb'),
-                                   creationflags=subprocess.CREATE_NO_WINDOW)
+        with (directory / 'stderr.txt').open('wb') as stderr:
+            process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=stderr,
+                                       creationflags=subprocess.CREATE_NO_WINDOW)
         samples = []
         sampler = Sampler(process.pid)
         started = time.perf_counter()
@@ -148,12 +149,13 @@ class Runner:
                 process.kill()
             if reader:
                 reader.join(timeout=90)
+            # Keep raw samples even when an interrupted probe cannot produce a valid row.
+            (directory / 'samples.json').write_text(json.dumps(samples), encoding='utf-8')
         if code != 0:
             detail = (directory / 'stderr.txt').read_text(encoding='utf-8', errors='replace').strip()
             raise SessionFailed(f'{name}: exit {code}: {detail.splitlines()[0] if detail else "no output"}')
         report = json.loads((directory / 'probe' / 'report.json').read_text(encoding='utf-8'))
         assert report['completed_steps'] == report['expected_steps'], f'{name}: probe incomplete'
-        (directory / 'samples.json').write_text(json.dumps(samples), encoding='utf-8')
         return report, samples, {'launched_ms': launched_ms, 'exited_ms': exited_ms, 'gpu': gpu.get('value')}
 
 
@@ -259,7 +261,7 @@ def resources(runner, video, runs, idle_seconds, playback_seconds, warmup):
                     'new_frames_window': last['new_frames'] - warm['new_frames'],
                     # A minimized window is not painted, so its frames count as dropped. Such a
                     # run measures the desktop, not rendering; it is reported but flagged.
-                    'window_restores': last.get('window_restores', 0) - warm.get('window_restores', 0)})
+                    'window_restores': report['window_restores']})
         playback.append(row)
     return idle, playback
 
