@@ -46,6 +46,9 @@ The engine is copied only after each file matches its acquisition receipt. `lice
 8. Assemble release notes with actual features, known limits, verified codecs/platforms and evidence links, starting from the [draft](release-notes-draft.md). Update the changelog.
 9. Publish only through the authorized repository/release workflow. Creating these docs does not publish or upload anything.
 
+Run `python scripts/test_verify_upgrade.py` to verify that a failed test setup preserves state. The
+test injects a backup failure in generated data and checks that no installer starts.
+
 ## Clean-machine acceptance
 
 - The app resolves its private runtime independent of the working directory or an unrelated mpv installation.

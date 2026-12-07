@@ -57,6 +57,7 @@ def main():
     elsewhere.mkdir()
     backup = output / 'person-state-backup'
     moved = []
+    backup_complete = False
     summary = {'old': {'installer': old.name, 'sha256': sha256(old)},
                'new': {'installer': new.name, 'sha256': sha256(new)}, 'status': 'incomplete',
                'limits': 'Development machine, silent installs only; interactive installer pages and a clean '
@@ -71,6 +72,7 @@ def main():
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     shutil.move(str(source), str(destination))
                     moved.append((source, destination))
+        backup_complete = True
         summary['person_state_moved_aside'] = len(moved)
 
         code = subprocess.run([str(old), '/S'], timeout=300).returncode
@@ -120,13 +122,16 @@ def main():
     finally:
         # Remove the experiment's state and put the person's own state back.
         cleanup_errors = []
-        for path in state_paths():
-            for suffix in ('', '-wal', '-shm'):
-                candidate = Path(str(path) + suffix)
-                try:
-                    candidate.unlink(missing_ok=True)
-                except OSError as error:
-                    cleanup_errors.append(f'{candidate}: {error}')
+        # A failed backup leaves real files at their original paths. Only clear paths
+        # once every original has been moved aside and the experiment could create state.
+        if backup_complete:
+            for path in state_paths():
+                for suffix in ('', '-wal', '-shm'):
+                    candidate = Path(str(path) + suffix)
+                    try:
+                        candidate.unlink(missing_ok=True)
+                    except OSError as error:
+                        cleanup_errors.append(f'{candidate}: {error}')
         for source, destination in moved:
             try:
                 source.parent.mkdir(parents=True, exist_ok=True)

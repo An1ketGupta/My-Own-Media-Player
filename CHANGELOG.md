@@ -7,6 +7,7 @@ User-visible changes and significant repository milestones are recorded here. Th
 ### Fixed
 
 - Windows Setup rejects occupied first-install destinations before it can replace unrelated files.
+- The local upgrade verifier preserves existing state when a backup fails partway through.
 
 - M3U8 exports preserve filenames beginning with `#` and resolve relative launch paths before
   writing. The player reports an error if the export would exceed its import limits.
