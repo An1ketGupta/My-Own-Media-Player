@@ -455,11 +455,13 @@ impl<N: Fn()> Worker<N> {
             Request::Export { path, entries } => {
                 let base = path.parent().unwrap_or(Path::new("")).to_path_buf();
                 let result = playlist::export(&entries, &base)
-                    .map_err(|playlist::ExportError::NotRepresentable(index)| {
-                        format!(
+                    .map_err(|error| match error {
+                        playlist::ExportError::NotRepresentable(index) => format!(
                             "Item {} has a name that cannot be written to a playlist file. Nothing was exported.",
                             index + 1
-                        )
+                        ),
+                        playlist::ExportError::TooLarge =>
+                            "This playlist is too large to export. Remove some items and try again.".into(),
                     })
                     .and_then(|text| {
                         write_atomic(&path, text.as_bytes())
@@ -503,14 +505,15 @@ fn coalesce(batch: Vec<Request>) -> Vec<Request> {
 }
 
 fn read_playlist(path: &Path) -> Result<Import, String> {
+    use std::io::Read;
+
     let too_large = "This playlist is larger than 2 MB and was not imported.";
-    let metadata = std::fs::metadata(path)
+    let file = std::fs::File::open(path)
         .map_err(|_| "The playlist file could not be opened.".to_string())?;
-    if metadata.len() > playlist::MAX_BYTES as u64 {
-        return Err(too_large.into());
-    }
-    let bytes =
-        std::fs::read(path).map_err(|_| "The playlist file could not be opened.".to_string())?;
+    let mut bytes = Vec::new();
+    file.take(playlist::MAX_BYTES as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "The playlist file could not be read.".to_string())?;
     let base = path.parent().unwrap_or(Path::new(""));
     playlist::parse(&bytes, base).map_err(|error| match error {
         ImportError::TooLarge => too_large.into(),

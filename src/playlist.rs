@@ -107,22 +107,48 @@ fn normalize(path: &Path) -> PathBuf {
 
 #[derive(Debug, Eq, PartialEq)]
 pub enum ExportError {
-    /// This entry's native path cannot be written as UTF-8 without loss.
+    /// This entry cannot be represented as a playable path line.
     NotRepresentable(usize),
+    TooLarge,
 }
 
 /// Write M3U8 with a header, display labels and relative paths when the entry is inside
 /// `base`'s folder tree; otherwise absolute. Refuses lossy output instead of altering a path.
 pub fn export(entries: &[(PathBuf, String)], base: &Path) -> Result<String, ExportError> {
+    if entries.len() > MAX_ENTRIES {
+        return Err(ExportError::TooLarge);
+    }
     let mut out = String::from("#EXTM3U\n");
     for (index, (path, label)) in entries.iter().enumerate() {
-        let written = path.strip_prefix(base).unwrap_or(path);
+        let path = std::path::absolute(path).map_err(|_| ExportError::NotRepresentable(index))?;
+        let written = path.strip_prefix(base).unwrap_or(&path);
         let text = written
             .to_str()
-            .filter(|text| !text.contains(['\n', '\r']))
+            .filter(|text| !text.is_empty() && text.trim_end() == *text)
             .ok_or(ExportError::NotRepresentable(index))?;
+        // An explicit relative prefix keeps the importer from treating a filename
+        // as a comment or trimming its leading whitespace.
+        let escaped;
+        let text = if written.is_relative() {
+            escaped = format!("./{text}");
+            &escaped
+        } else {
+            text
+        };
+        if text.len() > MAX_LINE_BYTES || entry(text, base).is_err() {
+            return Err(ExportError::NotRepresentable(index));
+        }
         let label: String = label.chars().filter(|c| !c.is_control()).collect();
-        out.push_str(&format!("#EXTINF:-1,{label}\n{text}\n"));
+        let metadata = format!("#EXTINF:-1,{label}");
+        if metadata.len() <= MAX_LINE_BYTES {
+            out.push_str(&metadata);
+            out.push('\n');
+        }
+        out.push_str(text);
+        out.push('\n');
+        if out.len() > MAX_BYTES {
+            return Err(ExportError::TooLarge);
+        }
     }
     Ok(out)
 }
@@ -190,6 +216,27 @@ mod tests {
             ]
         );
         assert!(back.skipped.is_empty());
+    }
+
+    #[test]
+    fn export_preserves_comment_like_filenames() {
+        let base = std::env::current_dir().unwrap();
+        let filename = Path::new("# live recording.mp3");
+        let path = base.join(filename);
+        let text = export(&[(filename.into(), "Recording".into())], &base).unwrap();
+        let imported = parse(text.as_bytes(), &base).unwrap();
+        assert_eq!(imported.entries, [path]);
+        assert!(imported.skipped.is_empty());
+    }
+
+    #[test]
+    fn export_refuses_playlists_too_large_to_import() {
+        let base = std::env::current_dir().unwrap();
+        let entry = (base.join("a".repeat(250)).join("song.mp3"), String::new());
+        assert_eq!(
+            export(&vec![entry; MAX_ENTRIES], &base),
+            Err(ExportError::TooLarge)
+        );
     }
 
     #[cfg(windows)]

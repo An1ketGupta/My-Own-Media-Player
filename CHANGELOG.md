@@ -6,6 +6,9 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Fixed
 
+- M3U8 exports preserve filenames beginning with `#` and resolve relative launch paths before
+  writing. The player reports an error if the export would exceed its import limits.
+
 - Hosted CI: the missing-runtime check no longer fails the job after passing (GitHub ends `pwsh`
   steps with `exit $LASTEXITCODE`). `actions/checkout` moves to v5 (Node 24).
 

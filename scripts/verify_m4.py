@@ -48,7 +48,7 @@ def fixtures(directory, ffmpeg):
     video('long video.mkv', 150, '0x402020')
     audio('b second.mp3', 3, 550)
     audio('c third.flac', 3, 660)
-    audio('ünïcode 曲.mp3', 3, 770)
+    audio('# ünïcode 曲.mp3', 3, 770)
     (directory / 'broken.mp4').write_bytes(bytes(range(256)) * 16)
     sub = directory / 'lists'
     sub.mkdir()
@@ -56,7 +56,7 @@ def fixtures(directory, ffmpeg):
         '﻿#EXTM3U\r\n#EXTINF:3,Second\r\n../b second.mp3\r\n'
         'https://example.invalid/stream.mp3\r\nnested.m3u8\r\n\r\n#EXTINF:3,Third\r\n../c third.flac\r\n',
         encoding='utf-8')
-    names = ['a first.mp4', 'long video.mkv', 'b second.mp3', 'c third.flac', 'ünïcode 曲.mp3', 'broken.mp4',
+    names = ['a first.mp4', 'long video.mkv', 'b second.mp3', 'c third.flac', '# ünïcode 曲.mp3', 'broken.mp4',
              'lists/list.m3u8']
     return {name: sha256(directory / name) for name in names}
 
@@ -80,7 +80,7 @@ def main():
                          'app records and app-owned captures. Drag reordering by pointer, two simultaneous '
                          'windows, audible output and the native file dialogs are not exercised here.'}
     a, b, c = media / 'a first.mp4', media / 'b second.mp3', media / 'c third.flac'
-    uni, broken, long = media / 'ünïcode 曲.mp3', media / 'broken.mp4', media / 'long video.mkv'
+    uni, broken, long = media / '# ünïcode 曲.mp3', media / 'broken.mp4', media / 'long video.mkv'
 
     def run(name, data, steps, files=()):
         session = output / name
@@ -126,7 +126,7 @@ def main():
             s(25.7, 'repeat', mode='all'), s(31, 'record', name='wrapped'),
             s(31.2, 'remove', index=1), s(32.5, 'record', name='removed-active'),
             s(32.7, 'add_files', paths=[str(c), str(uni)]), s(33, 'record', name='added'),
-            s(33.2, 'export', path=str(output / 'exported.m3u8')),
+            s(33.2, 'export', path=str(media / 'exported.m3u8')),
             s(33.4, 'save_playlist', name='Road trip'), s(34.5, 'record', name='saved'),
             s(34.7, 'key', key='L', ctrl=True), s(35.2, 'record', name='queue-shown'), s(35.5, 'capture', name='queue-panel'),
             s(36, 'key', key='Down'), s(36.5, 'record', name='volume'), s(37, 'close')])
@@ -148,9 +148,9 @@ def main():
         assert names(ra) == ['b second.mp3'] and ra['media'] == 'b second.mp3' and ra['phase'] == 'Ready', ra
         assert not ra['paused'], 'Removing the playing entry keeps playing its replacement'
         added = r['added']
-        assert names(added) == ['b second.mp3', 'c third.flac', 'ünïcode 曲.mp3'] and added['media'] == 'b second.mp3', added
-        exported = (output / 'exported.m3u8').read_text(encoding='utf-8')
-        assert exported.startswith('#EXTM3U\n') and 'fixtures/ünïcode 曲.mp3' in exported.replace('\\', '/'), exported
+        assert names(added) == ['b second.mp3', 'c third.flac', '# ünïcode 曲.mp3'] and added['media'] == 'b second.mp3', added
+        exported = (media / 'exported.m3u8').read_text(encoding='utf-8')
+        assert exported.startswith('#EXTM3U\n') and './# ünïcode 曲.mp3' in exported.replace('\\', '/'), exported
         assert {'name': 'Road trip', 'entries': 3} in r['saved']['playlists'], r['saved']
         assert r['queue-shown']['queue_open'], r['queue-shown']
         assert abs(r['volume']['volume'] - 65.0) < 0.5, r['volume']
@@ -160,10 +160,11 @@ def main():
             s(3, 'record', name='restored'), s(3.5, 'capture', name='restored'),
             s(4, 'import', path=str(media / 'lists' / 'list.m3u8')), s(5.5, 'record', name='imported'),
             s(5.7, 'drop', paths=[str(media / 'lists' / 'list.m3u8'), str(a)]), s(6, 'record', name='mixed-drop'),
-            s(6.2, 'load_playlist', name='Road trip'), s(9, 'record', name='loaded-playlist'), s(9.5, 'close')])
+            s(6.2, 'load_playlist', name='Road trip'), s(9, 'record', name='loaded-playlist'),
+            s(9.2, 'import', path=str(media / 'exported.m3u8')), s(10.5, 'record', name='reimported'), s(11, 'close')])
         restored = r['restored']
         assert restored['storage_started'] and restored['phase'] == 'Empty', ('Restore stopped, no autoplay', restored)
-        assert names(restored) == ['b second.mp3', 'c third.flac', 'ünïcode 曲.mp3'], restored
+        assert names(restored) == ['b second.mp3', 'c third.flac', '# ünïcode 曲.mp3'], restored
         assert restored['repeat'] == 'all' and restored['queue_open'], restored
         assert abs(restored['transport_volume'] - 65.0) < 0.5, ('Saved volume restored', restored)
         assert {'name': 'Road trip', 'entries': 3} in restored['playlists'], restored
@@ -173,8 +174,10 @@ def main():
         assert imported['notice'] == 'Imported 2 items; 2 lines were skipped', imported
         assert 'one playlist at a time' in (r['mixed-drop']['warning'] or ''), r['mixed-drop']
         lp = r['loaded-playlist']
-        assert names(lp) == ['b second.mp3', 'c third.flac', 'ünïcode 曲.mp3'], lp
+        assert names(lp) == ['b second.mp3', 'c third.flac', '# ünïcode 曲.mp3'], lp
         assert lp['media'] in ('b second.mp3', 'c third.flac') and lp['phase'] in ('Ready', 'Ended'), lp
+
+        assert names(r['reimported']) == names(lp) * 2, r['reimported']
 
         watched = output / 'data-resume'
         r = run('resume-save', watched, [

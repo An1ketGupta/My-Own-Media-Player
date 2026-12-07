@@ -90,7 +90,7 @@ On a load failure, mark the entry and try the next candidate once. Maintain an a
 
 Saved playlists are explicit snapshots, separate from the current queue draft. Editing a queue loaded from a saved playlist does not modify the saved playlist until Save. Restore the last queue on launch in a stopped state; do not autoplay on application startup without a file argument or user action.
 
-Support UTF-8 M3U8 and UTF-8 M3U input initially. Skip blank lines and recognized comments/metadata, resolve relative paths against the playlist directory, and reject nested playlists, URL schemes and executable directives. Limits: 2 MiB per playlist, 10,000 entries, 32 KiB per line. Report skipped/invalid lines. Export M3U8 with a header, readable display labels, and relative paths when representable; otherwise absolute local paths. If a native path cannot round-trip through UTF-8, report it and refuse a silent lossy export. Internal playlists still preserve native paths.
+Support UTF-8 M3U8 and UTF-8 M3U input initially. Skip blank lines and recognized comments/metadata, resolve relative paths against the playlist directory, and reject nested playlists, URL schemes and executable directives. Limits: 2 MiB per playlist, 10,000 entries, 32 KiB per line. Report skipped/invalid lines. Export M3U8 with a header, readable display labels that fit the line limit, and relative paths for files under the export directory. Use absolute local paths for other files. Report unrepresentable paths or an export that exceeds the import limits before writing the destination. Internal playlists still preserve native paths.
 
 ## Resume playback
 
