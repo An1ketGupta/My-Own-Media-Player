@@ -70,7 +70,7 @@ Use an opaque panel surface behind transport text and controls so their readabil
 | Loading | File name and unobtrusive progress indicator; open another item remains possible |
 | Video playing | Video with transport shown on interaction |
 | Paused | Last frame, visible transport, clearly indicated paused state |
-| Audio only | Static artwork if safely available; otherwise a simple music symbol, title/artist and transport |
+| Audio only | Cover art or the chosen visual above the title and artist; otherwise a simple music symbol, title/artist and transport |
 | Ended | Retained last frame where available, replay action and queue access |
 | File error | Short explanation, retry/locate/open actions; queue remains usable |
 | Engine unavailable | Setup explanation and diagnostics access; file playback disabled |
@@ -86,6 +86,10 @@ While video is playing, hide transport after 2.5 seconds without relevant intera
 The seek bar shows elapsed and total time; unknown duration uses a neutral track with no draggable thumb. During dragging show the target timestamp, but issue the final seek on release. Small marks below the bar show chapter starts, and an accent bracket shows the A–B loop. Hover thumbnails are deferred. The final seek behavior and keyboard increments are specified in [playback](playback.md).
 
 Volume has a mute toggle and 0-150 slider. A compact popup offers track selection and speed. Track labels combine name, language, codec when useful, and forced/default indicators; supply Audio 1 or Subtitle 1 when metadata is absent.
+
+## Cover art and visuals
+
+Files without video show their embedded cover, scaled to fit between the menu and the title. Audio > Visuals replaces it with Bars, Waves or Stereo scope, drawn in the accent color on black; Off is the default. The choice is saved and applies to every file without video, and changing it does not interrupt the sound. Reduce motion turns visuals off and disables the menu. The controls stay visible for audio, except over a cover or visual in fullscreen, where they fade as for video.
 
 ## Mini view
 
@@ -155,6 +159,7 @@ These are the defaults. View > Keyboard shortcuts lists every command: choose on
 | J / K | Sound 0.05 seconds earlier / later |
 | A / C / Z | Next aspect ratio / crop / zoom |
 | Shift+S | Take a snapshot |
+| V | Next visual for audio |
 | T | Always on top |
 | Ctrl+M | Mini view |
 | Ctrl+I | Media information |

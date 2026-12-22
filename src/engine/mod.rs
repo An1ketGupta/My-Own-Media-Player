@@ -12,7 +12,7 @@ pub use ffi::taskbar::{Taskbar, TaskbarState};
 pub use ffi::tray::{Tray, TrayEvent, TrayItem, TrayState};
 pub use runtime::{RuntimeManifest, VerifiedRuntime, verify_runtime};
 pub use worker::{
-    AudioDevice, EngineStatus, EngineWorker, FrameCounters, InfoSection, OpenRequest,
+    AudioDevice, Backdrop, EngineStatus, EngineWorker, FrameCounters, InfoSection, OpenRequest,
     PlaybackSnapshot,
 };
 

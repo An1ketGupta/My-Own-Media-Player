@@ -134,6 +134,7 @@ preferred_subtitle_languages = []
 subtitle_mode = "auto"
 shuffle = false
 audio_device = "auto"
+visual = "off"
 
 [subtitles]
 scale = 1.0

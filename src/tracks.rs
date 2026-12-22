@@ -40,6 +40,8 @@ pub struct TrackInfo {
     pub default: bool,
     pub forced: bool,
     pub external: bool,
+    /// A still cover picture instead of a video.
+    pub artwork: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]

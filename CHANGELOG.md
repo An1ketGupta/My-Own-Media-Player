@@ -19,6 +19,7 @@ User-visible changes and significant repository milestones are recorded here. Th
 - **Icon next to the clock:** optional; click it to hide or show the window, right-click for playback
   controls.
 - **Taskbar preview buttons:** previous, play/pause and next.
+- **Visuals:** Audio > Visuals draws bars, waves or a stereo scope for files without video.
 - **Close at the end:** Playback > Close when the queue ends closes the window after the last item.
 - **Shortcuts:** every shortcut can be changed under View > Keyboard shortcuts. Media keys and global
   shortcuts can work while another app is in front; this is off by default.
@@ -26,6 +27,8 @@ User-visible changes and significant repository milestones are recorded here. Th
 ### Fixed
 
 - Play pressed right after a frame step starts playback; the key press could be lost.
+- Audio files with cover art are treated as audio: the cover, title and controls stay visible, and playback
+  starts at the beginning instead of resuming.
 - Open path is ready for typing or pasting as soon as it opens, replaces the path from last time, and
   accepts the quotes that Copy as path adds in Explorer.
 - Web addresses get a clear "not supported" message instead of being queued as files that couldn't play.

@@ -1,5 +1,5 @@
 use eframe::egui::{self, Color32, Pos2, Stroke, Vec2};
-use media_player::adjust::Ratio;
+use media_player::adjust::{Ratio, Visual};
 use media_player::queue::{EntryId, Repeat, SortBy};
 use media_player::tracks::TrackKind;
 use std::path::PathBuf;
@@ -46,6 +46,7 @@ pub enum Feature {
     Crop(Option<Ratio>),
     Zoom(f64),
     Snapshot,
+    Visual(Visual),
     OnTop(bool),
     /// Small window with one row of controls.
     MiniView(bool),

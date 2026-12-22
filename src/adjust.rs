@@ -109,6 +109,55 @@ pub fn audio_delay_label(seconds: f64) -> String {
     }
 }
 
+/// Moving picture drawn from the sound of files without video.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Visual {
+    #[default]
+    Off,
+    Bars,
+    Waves,
+    Scope,
+}
+impl Visual {
+    pub const ALL: [Self; 4] = [Self::Off, Self::Bars, Self::Waves, Self::Scope];
+    /// Name in the settings file.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Off => "off",
+            Self::Bars => "bars",
+            Self::Waves => "waves",
+            Self::Scope => "scope",
+        }
+    }
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Off => "Off",
+            Self::Bars => "Bars",
+            Self::Waves => "Waves",
+            Self::Scope => "Stereo scope",
+        }
+    }
+    pub fn next(self) -> Self {
+        let index = Self::ALL.iter().position(|v| *v == self).unwrap_or(0);
+        Self::ALL[(index + 1) % Self::ALL.len()]
+    }
+    /// Engine filter graph that plays audio track `id` and draws it. `Off` only plays it, which
+    /// replaces a running graph without interrupting the sound.
+    pub fn graph(self, id: i64) -> String {
+        let draw = match self {
+            Self::Off => return format!("[aid{id}]anull[ao]"),
+            Self::Bars => {
+                "showfreqs=s=1280x720:rate=30:mode=bar:ascale=sqrt:fscale=log:win_size=2048:averaging=3:colors=0x80B7FF|0x80B7FF"
+            }
+            Self::Waves => {
+                "showwaves=s=1280x720:r=30:mode=cline:draw=full:scale=sqrt:colors=0x80B7FF|0x80B7FF"
+            }
+            Self::Scope => "avectorscope=s=720x720:r=30:zoom=1.5:draw=line:rc=128:gc=183:bc=255",
+        };
+        format!("[aid{id}]asplit[ao][sound];[sound]{draw},format=yuv420p[vo]")
+    }
+}
+
 /// Loop between two points of the current file.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct LoopPoints {

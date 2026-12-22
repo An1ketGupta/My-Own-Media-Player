@@ -658,6 +658,7 @@ impl FoundationApp {
                                     );
                                 }
                                 self.sound_menu(ui);
+                                self.visual_menu(ui);
                                 ui.separator();
                                 ui.label("Audio track");
                                 self.track_list(ui, TrackKind::Audio);
@@ -762,14 +763,18 @@ impl FoundationApp {
                 if response.double_clicked() {
                     self.enqueue(Action::Fullscreen, &ctx);
                 }
+                let backdrop = self.backdrop();
+                let picture = self.picture_area(viewport, mini);
                 if let Some(surface) = &self.surface {
                     ui.painter().add(egui::PaintCallback {
-                        rect: viewport,
+                        rect: picture,
                         callback: Arc::new(surface.callback(self.resolver.clone())),
                     });
                 }
                 let phase = self.snapshot.state.phase.clone();
-                if !matches!(phase, Phase::Ready | Phase::Ended) || !self.snapshot.has_video {
+                if !self.snapshot.has_video && !backdrop
+                    || !matches!(phase, Phase::Ready | Phase::Ended)
+                {
                     ui.painter().rect_filled(viewport, 0.0, ui::BACKGROUND);
                 }
                 // Screen content stays clear of the bottom transport and its seek preview.
@@ -862,6 +867,7 @@ impl FoundationApp {
                                         }
                                     });
                                 }
+                                Phase::Ready | Phase::Ended if backdrop => {}
                                 Phase::Ready | Phase::Ended if !self.snapshot.has_video => {
                                     let (rect, _) = ui.allocate_exact_size(
                                         egui::Vec2::splat(if mini { 40.0 } else { 64.0 }),
@@ -874,14 +880,7 @@ impl FoundationApp {
                                         if mini { 32.0 } else { 48.0 },
                                         ui::ACCENT,
                                     );
-                                    if self.snapshot.title.is_empty() {
-                                        self.media_name(ui);
-                                    } else {
-                                        ui.heading(&self.snapshot.title);
-                                    }
-                                    if !self.snapshot.artist.is_empty() {
-                                        ui.colored_label(ui::SECONDARY, &self.snapshot.artist);
-                                    }
+                                    self.playing_title(ui);
                                     ui.label(if phase == Phase::Ended {
                                         "Playback finished"
                                     } else if self.snapshot.state.paused {
@@ -895,6 +894,15 @@ impl FoundationApp {
                         }
                     });
                 });
+                if backdrop && !mini && picture != viewport {
+                    let line = egui::Rect::from_min_max(
+                        egui::pos2(viewport.left() + 24.0, picture.bottom() + 8.0),
+                        egui::pos2(viewport.right() - 24.0, viewport.bottom() - 124.0),
+                    );
+                    ui.scope_builder(egui::UiBuilder::new().max_rect(line), |ui| {
+                        ui.vertical_centered(|ui| self.playing_title(ui));
+                    });
+                }
                 if let Some(warning) = self.warning.clone() {
                     let rect = egui::Rect::from_min_size(
                         viewport.min + egui::vec2(16.0, 16.0),
@@ -960,7 +968,7 @@ impl FoundationApp {
                 }
                 let pinned = phase != Phase::Ready
                     || self.snapshot.state.paused
-                    || !self.snapshot.has_video
+                    || (!self.snapshot.has_video && !(backdrop && self.fullscreen))
                     || self.always_controls
                     || self.settings_open
                     || self.help_open
@@ -1025,6 +1033,36 @@ impl FoundationApp {
                 }
             });
         self.panels(&ctx);
+    }
+    /// Cover art or a visual fills the picture area.
+    pub(super) fn backdrop(&self) -> bool {
+        self.snapshot.backdrop != media_player::engine::Backdrop::None
+            && matches!(self.snapshot.state.phase, Phase::Ready | Phase::Ended)
+    }
+    /// Where the picture goes. Cover art and visuals stay clear of the title and the controls,
+    /// which remain visible for audio, except in fullscreen.
+    fn picture_area(&self, viewport: egui::Rect, mini: bool) -> egui::Rect {
+        if !self.backdrop() || self.fullscreen {
+            return viewport;
+        }
+        let mut area = viewport;
+        let below = if mini { 72.0 } else { 196.0 };
+        area.min.y += if mini { 0.0 } else { 12.0 };
+        area.max.y = (area.max.y - below).max(area.min.y + 1.0);
+        area
+    }
+    /// Title and artist of the current audio file.
+    fn playing_title(&self, ui: &mut egui::Ui) {
+        if self.snapshot.title.is_empty() {
+            self.media_name(ui);
+        } else {
+            ui.add(
+                egui::Label::new(egui::RichText::new(&self.snapshot.title).heading()).truncate(),
+            );
+        }
+        if !self.snapshot.artist.is_empty() {
+            ui.colored_label(ui::SECONDARY, &self.snapshot.artist);
+        }
     }
     pub(super) fn media_name(&self, ui: &mut egui::Ui) {
         if let Some(path) = &self.snapshot.state.media {

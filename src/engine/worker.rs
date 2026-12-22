@@ -1,6 +1,6 @@
 use super::{EngineError, EngineInfo, VideoSurface, ffi::playback::Backend, verify_runtime};
 use crate::{
-    adjust::{self, Chapter, LoopPoints, Picture, SubtitleStyle},
+    adjust::{self, Chapter, LoopPoints, Picture, SubtitleStyle, Visual},
     controller::{Generation, Phase, PlaybackEvent, PlaybackState},
     interaction::TransportSettings,
     resume::{self, Stored},
@@ -33,7 +33,10 @@ pub enum EngineStatus {
 #[derive(Clone, Debug, Default)]
 pub struct PlaybackSnapshot {
     pub state: PlaybackState,
+    /// The file has a real video; cover art and visuals do not count.
     pub has_video: bool,
+    /// What the picture area shows for a file without video.
+    pub backdrop: Backdrop,
     pub decoder: String,
     pub audio_output: String,
     pub error: Option<String>,
@@ -71,7 +74,17 @@ pub struct PlaybackSnapshot {
     /// Chosen output device; `auto` follows the Windows default.
     pub audio_device: String,
     pub audio_devices: Vec<AudioDevice>,
+    /// Saved visual for files without video.
+    pub visual: Visual,
     pub information: Option<(Generation, Vec<InfoSection>)>,
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Backdrop {
+    #[default]
+    None,
+    Artwork,
+    Visual,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -131,6 +144,8 @@ enum Command {
     /// Apply the style or device stored in the snapshot.
     SubtitleStyle,
     AudioDevice,
+    /// Show the visual stored in the snapshot.
+    Visual,
     RefreshDevices,
     Information(Generation),
 }
@@ -182,7 +197,11 @@ const PROPERTY_DEFAULTS: &[(&str, &str)] = &[
     ("sub-color", "#FFFFFFFF"),
     ("sub-codepage", "auto"),
     ("audio-device", "auto"),
+    (GRAPH, ""),
 ];
+/// Filter graph that draws visuals. While it is set, the engine ignores `aid`.
+const GRAPH: &str = "lavfi-complex";
+const VISUAL_FAILED: &str = "The visuals could not be shown for this file.";
 const TRACK_FAILED: &str = "That track could not be selected. Choose another track.";
 struct Queue {
     items: VecDeque<Command>,
@@ -346,7 +365,8 @@ impl EngineWorker {
                                 loading = None;
                                 let duration = engine.number(c"duration");
                                 let seekable = engine.flag(c"seekable");
-                                let has_video = engine.number(c"video-params/w").is_some();
+                                // Graphs are cleared before each load, so none is active here.
+                                let (has_video, backdrop) = read_picture(engine, false);
                                 let decoder =
                                     engine.text(c"hwdec-current").unwrap_or_else(|| "no".into());
                                 let title = engine.text(c"media-title").unwrap_or_default();
@@ -362,6 +382,7 @@ impl EngineWorker {
                                     )
                                 {
                                     value.has_video = has_video;
+                                    value.backdrop = backdrop;
                                     value.decoder = decoder;
                                     value.loads += 1;
                                     value.title = title;
@@ -369,6 +390,12 @@ impl EngineWorker {
                                     value.chapters = chapters;
                                     value.subtitle_delay = tracks::clamp_delay(delay);
                                     let mut follow = Vec::new();
+                                    if value.visual != Visual::Off
+                                        && !has_video
+                                        && let Some(id) = playing_audio(engine)
+                                    {
+                                        follow.push(set_graph(generation, value.visual, id));
+                                    }
                                     let (subtitles, found) = pending
                                         .take()
                                         .filter(|(owner, ..)| *owner == generation)
@@ -575,6 +602,8 @@ impl EngineWorker {
                                     plan = Some((generation, start, paused));
                                     let setup = [
                                         vec!["set".to_owned(), "aid".into(), "auto".into()],
+                                        // A visual switches the video track off.
+                                        vec!["set".into(), "vid".into(), "auto".into()],
                                         vec![
                                             "set".into(),
                                             "sid".into(),
@@ -676,7 +705,18 @@ impl EngineWorker {
                                     TrackKind::Subtitle => Some("sid"),
                                     TrackKind::Video => None,
                                 };
+                                let graph = applied.get(GRAPH).is_some_and(|g| !g.is_empty());
                                 match property {
+                                    Some("aid") if valid && graph => {
+                                        let visual =
+                                            view.lock().map(|v| v.visual).unwrap_or_default();
+                                        if let Some(id) = id {
+                                            actions.push_back(
+                                                set_graph(generation, visual, id)
+                                                    .tracks(TRACK_FAILED),
+                                            );
+                                        }
+                                    }
                                     Some(property) if valid => {
                                         let value =
                                             id.map_or_else(|| "no".into(), |id| id.to_string());
@@ -846,6 +886,28 @@ impl EngineWorker {
                                     ));
                                 }
                             }
+                            Command::Visual => {
+                                let current = view
+                                    .lock()
+                                    .ok()
+                                    .filter(|v| v.state.phase == Phase::Ready && !v.has_video)
+                                    .map(|v| (v.state.generation, v.visual, artwork(&v.tracks)));
+                                let graph = applied.get(GRAPH).is_some_and(|g| !g.is_empty());
+                                if let Some((generation, visual, artwork)) = current
+                                    && (graph || visual != Visual::Off)
+                                    && let Some(id) = playing_audio(engine)
+                                {
+                                    actions.push_back(set_graph(generation, visual, id));
+                                    if visual == Visual::Off
+                                        && let Some(id) = artwork
+                                    {
+                                        actions.push_back(Action::new(
+                                            generation,
+                                            &["set", "vid", &id.to_string()],
+                                        ));
+                                    }
+                                }
+                            }
                             Command::RefreshDevices => {
                                 let devices = read_devices(engine);
                                 if let Ok(mut value) = view.lock() {
@@ -932,9 +994,16 @@ impl EngineWorker {
                     value.state.phase == Phase::Ready
                         && Some(value.state.generation) == native_generation
                 });
+                let rebuilding = in_flight
+                    .iter()
+                    .map(|(_, action)| action)
+                    .chain(&actions)
+                    .any(|action| action.args.get(1).is_some_and(|name| name == GRAPH));
                 // The engine holds the file open at its end, so no END_FILE arrives. A user who
                 // is paused on the last frame has not finished the item.
+                // Rebuilding the audio output also reads as the end for a moment.
                 if ready
+                    && !(rebuilding && (in_flight.is_some() || !actions.is_empty()))
                     && engine.flag(c"eof-reached")
                     && !engine.flag(c"pause")
                     && let Some(generation) = native_generation
@@ -996,7 +1065,8 @@ impl EngineWorker {
                             let paused = stepping.is_some() || engine.flag(c"pause");
                             let decoder =
                                 engine.text(c"hwdec-current").unwrap_or_else(|| "no".into());
-                            let has_video = engine.number(c"video-params/w").is_some();
+                            let graph = applied.get(GRAPH).is_some_and(|g| g.contains("[vo]"));
+                            let (has_video, backdrop) = read_picture(engine, graph);
                             let audio_output = engine.text(c"current-ao").unwrap_or_default();
                             let confirmed_transport = TransportSettings {
                                 volume: engine.number(c"volume").unwrap_or(70.0),
@@ -1041,6 +1111,7 @@ impl EngineWorker {
                                 }
                                 value.decoder = decoder;
                                 value.has_video = has_video;
+                                value.backdrop = backdrop;
                                 value.audio_output = audio_output;
                                 value.confirmed_transport = confirmed_transport;
                                 value.subtitle_delay = tracks::clamp_delay(delay);
@@ -1057,6 +1128,14 @@ impl EngineWorker {
                                     && value.tracks.iter().any(|t| t.kind == TrackKind::Audio)
                                 {
                                     applied.insert("audio-device".into(), "auto".into());
+                                    // Without a graph the engine picks the track itself again.
+                                    let graph = applied.get(GRAPH).is_some_and(|g| !g.is_empty());
+                                    if graph {
+                                        actions.push_back(Action::new(
+                                            generation,
+                                            &["set", GRAPH, ""],
+                                        ));
+                                    }
                                     actions.push_back(Action::new(
                                         generation,
                                         &["set", "audio-device", "auto"],
@@ -1066,6 +1145,12 @@ impl EngineWorker {
                                             .tracks(TRACK_FAILED);
                                     action.done = Some(DEVICE_LOST.into());
                                     actions.push_back(action);
+                                    if graph && let Some(position) = position {
+                                        actions.push_back(Action::new(
+                                            generation,
+                                            &["seek", &position.to_string(), "absolute+exact"],
+                                        ));
+                                    }
                                 }
                                 refresh |= value.tracks.len() != count;
                             }
@@ -1344,6 +1429,15 @@ impl EngineWorker {
         drop(value);
         self.push(Command::AudioDevice)
     }
+    /// Choose the moving picture for files without video, now and from now on.
+    pub fn set_visual(&self, visual: Visual) -> bool {
+        let Ok(mut value) = self.snapshot.try_lock() else {
+            return false;
+        };
+        value.visual = visual;
+        drop(value);
+        self.push(Command::Visual)
+    }
     pub fn refresh_audio_devices(&self) -> bool {
         self.push(Command::RefreshDevices)
     }
@@ -1414,6 +1508,7 @@ impl EngineWorker {
             | Command::Loop(..)
             | Command::SubtitleStyle
             | Command::AudioDevice
+            | Command::Visual
             | Command::RefreshDevices
             | Command::Information(_) => {
                 let kind = std::mem::discriminant(&command);
@@ -1496,6 +1591,36 @@ fn clear_item(value: &mut PlaybackSnapshot) {
     value.picture = Picture::default();
     value.engine_picture = Default::default();
     value.information = None;
+    value.backdrop = Backdrop::None;
+}
+
+fn set_graph(generation: Generation, visual: Visual, id: i64) -> Action {
+    let mut action = Action::new(generation, &["set", GRAPH, &visual.graph(id)]);
+    action.message = Some(VISUAL_FAILED);
+    action
+}
+fn playing_audio(engine: &Backend) -> Option<i64> {
+    engine
+        .number(c"current-tracks/audio/id")
+        .map(|id| id as i64)
+}
+fn artwork(tracks: &[Track]) -> Option<i64> {
+    tracks
+        .iter()
+        .find(|track| track.kind == TrackKind::Video && track.info.artwork)
+        .map(|track| track.id)
+}
+/// Whether the file shows a real video, and what fills the picture area otherwise.
+fn read_picture(engine: &Backend, visual: bool) -> (bool, Backdrop) {
+    if engine.number(c"video-params/w").is_none() {
+        (false, Backdrop::None)
+    } else if visual {
+        (false, Backdrop::Visual)
+    } else if engine.flag(c"current-tracks/video/albumart") {
+        (false, Backdrop::Artwork)
+    } else {
+        (true, Backdrop::None)
+    }
 }
 
 /// The engine value of a saved subtitle style property; `None` for other properties.
@@ -1814,6 +1939,7 @@ fn read_tracks(engine: &Backend) -> Vec<Track> {
                 default: engine.flag(&property(index, "default")),
                 forced: engine.flag(&property(index, "forced")),
                 external: engine.flag(&property(index, "external")),
+                artwork: engine.flag(&property(index, "albumart")),
             },
             selected: engine.flag(&property(index, "selected")),
             ordinal: 0,

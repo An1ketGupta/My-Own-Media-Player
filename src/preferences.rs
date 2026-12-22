@@ -2,7 +2,7 @@
 //! are ignored; an unsupported schema version is preserved and never overwritten. Writes go to
 //! a sibling temporary file that atomically replaces the original, keeping a last-known-good
 //! backup. Callers run this off the UI painting path (storage worker).
-use crate::adjust::{SUBTITLE_COLORS, SUBTITLE_ENCODINGS, SubtitleStyle};
+use crate::adjust::{SUBTITLE_COLORS, SUBTITLE_ENCODINGS, SubtitleStyle, Visual};
 use crate::interaction::{MAX_VOLUME, TransportSettings};
 use crate::shortcuts::Shortcuts;
 use crate::tracks::{SubtitleMode, TrackPreferences, parse_languages};
@@ -69,6 +69,7 @@ pub struct Preferences {
     pub global_shortcuts: bool,
     /// Icon in the notification area that shows, hides and controls the window.
     pub tray_icon: bool,
+    pub visual: Visual,
 }
 impl Default for Preferences {
     fn default() -> Self {
@@ -89,6 +90,7 @@ impl Default for Preferences {
             shortcuts: Shortcuts::default(),
             global_shortcuts: false,
             tray_icon: false,
+            visual: Visual::Off,
         }
     }
 }
@@ -224,6 +226,13 @@ pub fn parse(text: &str) -> Result<Loaded, PreferencesError> {
     }
     if let Some(v) = reader.boolean("ui", "tray_icon") {
         p.tray_icon = v;
+    }
+    if let Some(v) = reader.choice(
+        "playback",
+        "visual",
+        &Visual::ALL.map(|visual| (visual.as_str(), visual)),
+    ) {
+        p.visual = v;
     }
     let entries = reader.texts("shortcuts");
     for id in p.shortcuts.restore(pairs(&entries)) {
@@ -361,7 +370,7 @@ pub fn serialize(p: &Preferences) -> String {
         "schema_version = {SCHEMA_VERSION}\n\n[playback]\nvolume = {:?}\nmuted = {}\nspeed = {:?}\n\
          hardware_decoding = \"{decoding}\"\npreferred_audio_languages = {}\n\
          preferred_subtitle_languages = {}\nsubtitle_mode = \"{mode}\"\n\
-         shuffle = {}\naudio_device = {}\n\n\
+         shuffle = {}\naudio_device = {}\nvisual = \"{}\"\n\n\
          [subtitles]\nscale = {:?}\nfont = \"{}\"\ncolor = \"{}\"\nencoding = \"{}\"\n\n\
          [history]\nenabled = {}\nresume_video = {}\n\n\
          [ui]\ntheme = \"dark\"\nreduced_motion = {}\nalways_show_controls = {}\nqueue_visible = {}\n\
@@ -375,6 +384,7 @@ pub fn serialize(p: &Preferences) -> String {
         langs(&p.tracks.subtitle_languages),
         p.shuffle,
         Value::String(p.audio_device.clone()),
+        p.visual.as_str(),
         p.subtitle_style.scale,
         p.subtitle_style.font.as_deref().unwrap_or(""),
         p.subtitle_style.color,
@@ -513,6 +523,7 @@ pub fn merge(base: &Preferences, current: &Preferences, disk: &Preferences) -> P
             &disk.global_shortcuts,
         ),
         tray_icon: pick(&base.tray_icon, &current.tray_icon, &disk.tray_icon),
+        visual: pick(&base.visual, &current.visual, &disk.visual),
     }
 }
 
@@ -606,6 +617,7 @@ mod tests {
         p.single_window = false;
         p.global_shortcuts = true;
         p.tray_icon = true;
+        p.visual = Visual::Waves;
         use crate::shortcuts::{Chord, Command};
         p.shortcuts.set(Command::Mute, Chord::parse("Ctrl+M"));
         p.shortcuts.set(Command::Crop, None);

@@ -271,6 +271,7 @@ impl FoundationApp {
             shortcuts: self.features.shortcuts.clone(),
             global_shortcuts: self.features.global_shortcuts,
             tray_icon: self.window.tray_icon,
+            visual: self.features.visual,
         }
     }
 
@@ -296,6 +297,7 @@ impl FoundationApp {
         self.features.shortcuts = preferences.shortcuts.clone();
         self.features.global_shortcuts = preferences.global_shortcuts;
         self.window.tray_icon = preferences.tray_icon;
+        self.features.visual = preferences.visual;
         self.library.sent_preferences = Some(self.current_preferences());
     }
 

@@ -1,7 +1,7 @@
 //! Everyday playback, picture, sound and shortcut features of the application shell.
 use super::*;
 use crate::ui::{Feature, Panel};
-use media_player::adjust::{self, LoopPoints, SubtitleStyle};
+use media_player::adjust::{self, LoopPoints, SubtitleStyle, Visual};
 use media_player::controller::Generation;
 use media_player::engine::{GlobalHotkeys, HotkeyEvent, InstanceServer};
 use media_player::media_files::FolderScan;
@@ -25,6 +25,7 @@ pub(super) struct Features {
     pub loop_points: Option<(Generation, LoopPoints)>,
     pub style: SubtitleStyle,
     pub audio_device: String,
+    pub visual: Visual,
     pub single_window: bool,
     pub shortcuts: Shortcuts,
     pub global_shortcuts: bool,
@@ -57,6 +58,7 @@ impl Features {
             loop_points: None,
             style: SubtitleStyle::default(),
             audio_device: "auto".into(),
+            visual: Visual::Off,
             single_window: true,
             shortcuts: Shortcuts::default(),
             global_shortcuts: false,
@@ -223,6 +225,7 @@ impl FoundationApp {
             Command::Crop => Action::Feature(Feature::Crop(adjust::next_ratio(picture.crop))),
             Command::Zoom => Action::Feature(Feature::Zoom(adjust::next_zoom(picture.zoom))),
             Command::Snapshot => Action::Feature(Feature::Snapshot),
+            Command::Visuals => Action::Feature(Feature::Visual(self.features.visual.next())),
             Command::Fullscreen => Action::Fullscreen,
             Command::MiniView => Action::Feature(Feature::MiniView(!self.window.mini)),
             Command::AlwaysOnTop => Action::Feature(Feature::OnTop(!self.features.on_top)),
@@ -338,6 +341,13 @@ impl FoundationApp {
                     self.refuse(true);
                 }
             }
+            Feature::Visual(visual) if self.reduced_motion && visual != Visual::Off => {
+                self.say("Visuals are off while Reduce motion is on");
+            }
+            Feature::Visual(visual) => {
+                self.features.visual = visual;
+                self.say(format!("Visuals: {}", visual.label()));
+            }
             Feature::OnTop(on_top) => {
                 self.features.on_top = on_top;
                 ctx.send_viewport_cmd(egui::ViewportCommand::WindowLevel(if on_top {
@@ -450,6 +460,14 @@ impl FoundationApp {
             }
             if self.snapshot.audio_device != self.features.audio_device {
                 worker.set_audio_device(self.features.audio_device.clone());
+            }
+            let visual = if self.reduced_motion {
+                Visual::Off
+            } else {
+                self.features.visual
+            };
+            if self.snapshot.visual != visual {
+                worker.set_visual(visual);
             }
         }
         if let Some(files) = self.features.scan.as_ref().and_then(FolderScan::try_files) {
@@ -834,6 +852,26 @@ impl FoundationApp {
         });
     }
 
+    /// Moving pictures for files without video.
+    pub(super) fn visual_menu(&mut self, ui: &mut egui::Ui) {
+        let label = self.features.menu("Visuals", Command::Visuals);
+        ui.add_enabled_ui(!self.reduced_motion, |ui| {
+            ui.menu_button(label, |ui| {
+                for visual in Visual::ALL {
+                    self.choice(
+                        ui,
+                        self.features.visual == visual,
+                        visual.label().into(),
+                        Feature::Visual(visual),
+                    );
+                }
+                ui.colored_label(ui::SECONDARY, "Shown for files without video.");
+            });
+        })
+        .response
+        .on_disabled_hover_text("Turn off Reduce motion in Settings to use visuals");
+    }
+
     /// Output device and synchronization entries of the Audio menu.
     pub(super) fn sound_menu(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
@@ -1155,6 +1193,8 @@ impl FoundationApp {
             "search": self.library.search,
             "matches": self.library.matches.as_ref().map(|(_, _, found)| found.clone()),
             "audio_device": f.audio_device,
+            "visual": f.visual.as_str(),
+            "backdrop": format!("{:?}", self.snapshot.backdrop),
             "audio_output": self.snapshot.audio_output,
             "audio_devices": self.snapshot.audio_devices.len(),
             "subtitle_style": [f.style.scale.to_string(), f.style.font.clone().unwrap_or_default(), f.style.color.to_owned(), f.style.encoding.to_owned()],

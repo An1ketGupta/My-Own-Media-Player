@@ -48,6 +48,7 @@ commands! {
     Crop, "crop", "Next crop", "C", false;
     Zoom, "zoom", "Next zoom", "Z", false;
     Snapshot, "snapshot", "Take a snapshot", "Shift+S", false;
+    Visuals, "visuals", "Next visual for audio", "V", false;
     Fullscreen, "fullscreen", "Fullscreen on / off", "F", false;
     MiniView, "mini_view", "Mini view on / off", "Ctrl+M", false;
     AlwaysOnTop, "always_on_top", "Always on top on / off", "T", false;

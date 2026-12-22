@@ -85,7 +85,7 @@ Reopen an eligible video, resume automatically after loading, and briefly displa
 
 ### Listen to audio
 
-Open an audio-only file and use the same transport and queue. Show title and artist when available; use a quiet static placeholder when artwork is unavailable. No animated visualizer runs by default.
+Open an audio-only file and use the same transport and queue. Show title and artist when available; show embedded cover art, or a quiet static placeholder without it. Visuals can be chosen and are off by default.
 
 ## Release success
 

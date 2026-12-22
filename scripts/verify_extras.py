@@ -73,7 +73,9 @@ class Checks:
 
     def run(self, name, steps, watch=None, extra=(), closes_itself=False):
         """One app session. `watch` runs beside it with the process id."""
-        session, script = self.output / name, self.output / f'{name}-script.json'
+        # A second session with the same name keeps the first one's saved data.
+        run = name if not (self.output / name).exists() else f'{name}-again'
+        session, script = self.output / run, self.output / f'{run}-script.json'
         script.write_text(json.dumps({'output': str(session), 'steps': steps}, ensure_ascii=False), encoding='utf-8')
         failures = []
 
@@ -82,7 +84,7 @@ class Checks:
                 watch(pid)
             except Exception as error:  # Reported by the main thread below.
                 failures.append(repr(error))
-        with (self.output / f'{name}.stderr').open('w', encoding='utf-8') as stderr:
+        with (self.output / f'{run}.stderr').open('w', encoding='utf-8') as stderr:
             process = subprocess.Popen([str(self.binary), '--runtime-dir', str(ROOT / 'runtime/mpv'), '--data-dir',
                                         str(self.output / f'data-{name}'), '--verify-interface', str(script), *extra],
                                        stdout=subprocess.DEVNULL, stderr=stderr)
@@ -105,7 +107,7 @@ class Checks:
             rgba = (session / f"{item['name']}.rgba").read_bytes()
             png(session / f"{item['name']}.png", item['width'], item['height'], rgba)
             images[item['name']] = (item['width'], item['height'], rgba)
-        self.summary['sessions'][name] = report
+        self.summary['sessions'][run] = report
         return {r['name']: r | r['features'] for r in report['records'] if 'features' in r}, images, report
 
     def fixtures(self):
@@ -114,6 +116,11 @@ class Checks:
                       'ultrafast', '-pix_fmt', 'yuv420p', name)
         self.make('-f', 'lavfi', '-i', 'sine=frequency=440:duration=30', '-metadata', 'title=Test tone', '-metadata',
                   'artist=Nobody', 'tone.flac')
+        self.make('-f', 'lavfi', '-i', 'color=red:s=300x300:d=0.1', '-frames:v', '1', 'red.png')
+        self.make('-f', 'lavfi', '-i', 'anoisesrc=d=30:c=pink:a=0.5:s=1,aeval=val(0)|0.6*val(0)+0.4*sin(500*t):c=stereo', '-i', 'red.png', '-map', '0', '-map', '1', '-c:a', 'flac',
+                  '-disposition:v', 'attached_pic', '-metadata', 'title=Covered', '-metadata', 'artist=Someone', 'covered.flac')
+        self.make('-f', 'lavfi', '-i', 'sine=frequency=440:duration=5', '-f', 'lavfi', '-i', 'sine=frequency=880:duration=5',
+                  '-map', '0', '-map', '1', '-c:a', 'flac', 'two tracks.mka')
 
     def check_queue(self):
         files = [str(self.media / n) for n in ('zebra.mkv', 'Ep 10.mkv', 'Ep 2.mp4')]
@@ -211,6 +218,39 @@ class Checks:
         assert r['paused']['paused'] and r['paused']['hidden'], 'Pause from the menu'
         assert r['next']['media'] == 'zebra.mkv' and not r['next']['hidden'] and not r['next']['paused'], 'Next from the taskbar'
         assert r['taskbar-pause']['paused'] and not r['off']['tray_shown']
+
+    def check_visuals(self):
+        files = [str(self.media / n) for n in ('covered.flac', 'two tracks.mka', 'zebra.mkv')]
+
+        def share(image, wanted):
+            """Part of the picture area, above the title and controls, whose pixels match."""
+            width, height, rgba = image
+            pixels = range(width * (height // 10) * 4, width * (height * 6 // 10) * 4, 16)
+            return sum(wanted(*rgba[i:i + 3]) for i in pixels) / len(pixels)
+        red = lambda r, g, b: r > 200 and g < 60 and b < 60
+        blue = lambda r, g, b: b > 100 and b > r + 20
+        r, images, _ = self.run('visuals', [
+            step(2.3, 'play_files', paths=files), record(4, 'cover'), capture(4.1, 'cover'), step(4.4, 'key', key='V'),
+            record(5.6, 'bars'), capture(5.7, 'bars'), step(6, 'key', key='V'), capture(7.2, 'waves'), step(7.4, 'key', key='V'),
+            capture(8.6, 'scope'), record(8.7, 'scope'), step(8.8, 'key', key='V'), record(10, 'off'), capture(10.1, 'off'),
+            step(10.3, 'key', key='V'), step(10.6, 'key', key='PageDown'), record(12, 'tracks'), step(12.1, 'track', kind='audio', index=2),
+            record(13.2, 'second-track'), record(18.5, 'video'), capture(18.6, 'video'), step(18.8, 'close')])
+        shares = {name: (round(share(images[name], red), 3), round(share(images[name], blue), 3)) for name in images if name != 'video'}
+        self.summary['visual_pixels'] = shares
+        assert not r['cover']['video'] and r['cover']['backdrop'] == 'Artwork' and shares['cover'][0] > .15, (r['cover'], shares)
+        assert r['bars']['backdrop'] == 'Visual' and r['bars']['visual'] == 'bars'
+        assert all(shares[n][0] == 0 and shares[n][1] > .002 for n in ('bars', 'waves', 'scope')), shares
+        moved = r['off']['position'] - r['cover']['position']
+        assert r['off']['backdrop'] == 'Artwork' and shares['off'][0] > .15 and 5 < moved < 7, ('Sound goes on', moved)
+        assert r['tracks']['media'] == 'two tracks.mka' and r['tracks']['backdrop'] == 'Visual'
+        selected = lambda name: [t['selected'] for t in r[name]['tracks'] if t['kind'] == 'Audio']
+        assert selected('tracks') == [True, False] and selected('second-track') == [False, True], r['second-track']['tracks']
+        assert r['second-track']['backdrop'] == 'Visual' and r['second-track']['position'] > r['tracks']['position'] + .5
+        assert r['video']['media'] == 'zebra.mkv' and r['video']['video'] and r['video']['backdrop'] == 'None', 'Video files are not affected'
+        kept, _, _ = self.run('visuals-kept', [
+            step(2.3, 'play_files', paths=files[1:2]), record(4, 'plain'), step(4.1, 'command', id='visuals'), step(4.8, 'close')])
+        again, _, _ = self.run('visuals-kept', [step(2.3, 'play_files', paths=files[1:2]), record(4, 'kept'), step(4.1, 'close')])
+        assert kept['plain']['backdrop'] == 'None' and again['kept']['backdrop'] == 'Visual', 'The choice is saved'
 
 
 def main():
