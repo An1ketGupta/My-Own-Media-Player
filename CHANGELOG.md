@@ -16,6 +16,7 @@ User-visible changes and significant repository milestones are recorded here. Pu
 ### Fixed
 
 - The app could freeze when a sound device refused surround passthrough.
+- A warning about saved data from a newer version could disappear when the app was started with a file.
 
 ## 0.1.0-alpha.1 (2026-12-22)
 

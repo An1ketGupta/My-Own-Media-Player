@@ -64,6 +64,8 @@ pub(super) struct Library {
     pub queue_conflict: Option<Option<QueueSnapshot>>,
     pub playlist_conflict: bool,
     pub storage_warning: Option<String>,
+    /// A problem with saved data found at startup. Opening a file must not hide it.
+    pub startup_warning: Option<String>,
     /// CLI --software forces software decoding regardless of the saved preference.
     pub forced_software: bool,
     /// Playlist import that should start playing when it arrives.
@@ -152,6 +154,7 @@ impl FoundationApp {
                 self.library.recent = recent;
                 self.library.playlists = playlists;
                 if let Some(warning) = warnings.into_iter().next() {
+                    self.library.startup_warning = Some(warning.clone());
                     self.library.storage_warning = Some(warning);
                 }
                 if self.startup.is_none()
@@ -392,7 +395,9 @@ impl FoundationApp {
         let Some(entry) = self.library.queue.active_entry().cloned() else {
             return;
         };
-        self.warning = None;
+        if self.warning != self.library.startup_warning {
+            self.warning = None;
+        }
         self.requested_delay = None;
         self.keyboard_seek = None;
         self.seek_preview = None;

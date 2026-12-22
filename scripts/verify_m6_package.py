@@ -200,6 +200,7 @@ def main():
         state = (result['report'] or {}).get('records', [{}])[0]
         checks['future_schema'] = {'code': result['code'], 'unchanged': sha256(future / 'player.sqlite3') == before,
                                    'warning': state.get('warning'), 'storage_started': state.get('storage_started')}
+        assert checks['future_schema']['unchanged'] and 'newer version' in (state.get('warning') or ''), checks['future_schema']
         # 5. Normal launch writes only to per-user application data.
         appdata = Path(os.environ['APPDATA']) / PRODUCT
         localdata = Path(os.environ['LOCALAPPDATA']) / PRODUCT
