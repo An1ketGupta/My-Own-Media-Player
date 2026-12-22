@@ -26,6 +26,8 @@ User-visible changes and significant repository milestones are recorded here. Th
 - **Update checks:** Settings can check GitHub for a newer version, on request or once a day at startup
   (off by default), and open the download page. Nothing is downloaded or installed.
 - **Visuals:** Audio > Visuals draws bars, waves or a stereo scope for files without video.
+- **Languages:** the interface is available in German, Spanish, French and Hindi as well as English. It
+  follows Windows unless a language is chosen under Settings > Appearance.
 - **Close at the end:** Playback > Close when the queue ends closes the window after the last item.
 - **Shortcuts:** every shortcut can be changed under View > Keyboard shortcuts. Media keys and global
   shortcuts can work while another app is in front; this is off by default.

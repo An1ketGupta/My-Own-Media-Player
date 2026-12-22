@@ -1,5 +1,6 @@
 //! Commands that a keyboard shortcut can trigger, their defaults, and validated key chords.
 //! Pure data: the application maps key names to its input library and Windows key codes.
+use crate::i18n::tr;
 use std::collections::BTreeMap;
 use std::fmt;
 
@@ -78,7 +79,7 @@ impl Command {
 }
 
 /// Key names accepted in settings, with the text shown to people.
-const KEYS: &[(&str, &str)] = &[
+pub(crate) const KEYS: &[(&str, &str)] = &[
     ("Space", "Space"),
     ("Left", "Left"),
     ("Right", "Right"),
@@ -152,14 +153,18 @@ impl Chord {
     }
     /// Text for the settings file; `parse` reads it back.
     pub fn stored(&self) -> String {
-        self.with_key(&self.key)
+        self.with_key(&self.key, |name| name)
     }
-    fn with_key(&self, key: &str) -> String {
+    fn with_key(&self, key: &str, shown: fn(&str) -> &str) -> String {
+        let part = |on: bool, name| match on {
+            true => format!("{}+", shown(name)),
+            false => String::new(),
+        };
         format!(
             "{}{}{}{key}",
-            if self.ctrl { "Ctrl+" } else { "" },
-            if self.alt { "Alt+" } else { "" },
-            if self.shift { "Shift+" } else { "" },
+            part(self.ctrl, "Ctrl"),
+            part(self.alt, "Alt"),
+            part(self.shift, "Shift"),
         )
     }
     /// Why this chord cannot be a shortcut inside the window.
@@ -194,7 +199,7 @@ impl fmt::Display for Chord {
             .iter()
             .find(|(name, _)| *name == self.key)
             .map_or(self.key.as_str(), |(_, shown)| shown);
-        f.write_str(&self.with_key(shown))
+        f.write_str(&self.with_key(tr(shown), tr))
     }
 }
 

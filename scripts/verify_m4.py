@@ -178,7 +178,7 @@ def main():
         assert {'a first.mp4', 'b second.mp3'} <= set(restored['recent']), restored['recent']
         imported = r['imported']
         assert names(imported)[3:] == ['b second.mp3', 'c third.flac'], imported
-        assert imported['notice'] == 'Imported 2 items; 2 lines were skipped', imported
+        assert imported['notice'] == 'Imported 2 items. Lines skipped: 2.', imported
         assert 'one playlist at a time' in (r['mixed-drop']['warning'] or ''), r['mixed-drop']
         lp = r['loaded-playlist']
         assert names(lp) == ['b second.mp3', 'c third.flac', '# ünïcode 曲.mp3'], lp

@@ -15,7 +15,7 @@ const PREFERENCE_SAVE_INTERVAL: Duration = Duration::from_millis(750);
 /// A resume lookup that takes longer than this opens from the start instead of waiting.
 const PREPARE_TIMEOUT: Duration = Duration::from_millis(1500);
 /// Shown both as a notice and beside the Settings button that caused it.
-pub(super) const HISTORY_CLEARED: &str = "History cleared";
+pub(super) const HISTORY_CLEARED: &str = "History cleared.";
 
 /// An open waiting for its resume lookup.
 pub(super) struct Preparing {
@@ -184,7 +184,7 @@ impl FoundationApp {
             Reply::PlaylistSaved { id, revision, name } => {
                 self.library.source = Some((id, revision, name.clone()));
                 self.library.playlist_conflict = false;
-                self.notice = Some((format!("Saved playlist “{name}”"), Instant::now()));
+                self.notice = Some((tr!("Saved playlist “{}”", name), Instant::now()));
             }
             Reply::PlaylistConflict => self.library.playlist_conflict = true,
             Reply::QueueConflict(latest) => self.library.queue_conflict = Some(latest),
@@ -196,7 +196,7 @@ impl FoundationApp {
                     .map(|name| name.to_string_lossy().into_owned())
                     .unwrap_or_default();
                 if count == 0 {
-                    self.warning = Some("This playlist has no local files to play.".into());
+                    self.warning = Some(tr("This playlist has no local files to play.").into());
                 } else {
                     self.library.source = None;
                     self.library.playlist_name = name;
@@ -207,14 +207,9 @@ impl FoundationApp {
                     }
                     self.notice = Some((
                         if skipped == 0 {
-                            format!("Imported {}", ui::counted(count, "item"))
+                            tr!("Imported {}", ui::items(count))
                         } else {
-                            format!(
-                                "Imported {}; {} {} skipped",
-                                ui::counted(count, "item"),
-                                ui::counted(skipped, "line"),
-                                if skipped == 1 { "was" } else { "were" }
-                            )
+                            tr!("Imported {}. Lines skipped: {}.", ui::items(count), skipped)
                         },
                         Instant::now(),
                     ));
@@ -222,7 +217,7 @@ impl FoundationApp {
             }
             Reply::Exported(path) => {
                 self.notice = Some((
-                    format!(
+                    tr!(
                         "Exported {}",
                         path.file_name().unwrap_or_default().to_string_lossy()
                     ),
@@ -242,7 +237,7 @@ impl FoundationApp {
             .is_some_and(|storage| storage.send(request));
         if !sent && self.library.persistence.is_some() {
             self.library.storage_warning =
-                Some("Your history could not be saved. Playback can continue.".into());
+                Some(tr("Your history could not be saved. Playback can continue.").into());
         }
         sent
     }
@@ -272,6 +267,7 @@ impl FoundationApp {
             global_shortcuts: self.features.global_shortcuts,
             tray_icon: self.window.tray_icon,
             visual: self.features.visual,
+            language: self.features.language,
             online: self.online.preferences(),
         }
     }
@@ -299,6 +295,7 @@ impl FoundationApp {
         self.features.global_shortcuts = preferences.global_shortcuts;
         self.window.tray_icon = preferences.tray_icon;
         self.features.visual = preferences.visual;
+        self.set_language(preferences.language);
         self.online.adopt(&preferences.online);
         self.library.sent_preferences = Some(self.current_preferences());
     }
@@ -359,7 +356,7 @@ impl FoundationApp {
         let accepted = self.library.queue.replace(paths.iter().cloned());
         if accepted < paths.len() {
             self.notice = Some((
-                format!(
+                tr!(
                     "The queue holds up to {} items; the rest were not added.",
                     media_player::queue::MAX_ENTRIES
                 ),
@@ -377,11 +374,11 @@ impl FoundationApp {
         self.library.queue_dirty = true;
         self.notice = Some((
             if accepted < wanted {
-                format!("Added {accepted} items; the queue is full")
+                tr!("Added {} items; the queue is full", accepted)
             } else if accepted == 1 {
-                "Added 1 item to the queue".into()
+                tr("Added 1 item to the queue").into()
             } else {
-                format!("Added {accepted} items to the queue")
+                tr!("Added {} items to the queue", accepted)
             },
             Instant::now(),
         ));
@@ -400,7 +397,8 @@ impl FoundationApp {
         self.library.resumed = None;
         self.last_interaction = Instant::now();
         if self.surface.is_none() {
-            self.warning = Some("Playback components are unavailable. Retry setup first.".into());
+            self.warning =
+                Some(tr("Playback components are unavailable. Retry setup first.").into());
             return;
         }
         self.library.token = self.library.token.wrapping_add(1);
@@ -450,7 +448,7 @@ impl FoundationApp {
                         .push(self.started.elapsed().as_secs_f64());
                 }
             }
-            None => self.warning = Some("Playback is busy. Try again.".into()),
+            None => self.warning = Some(tr("Playback is busy. Try again.").into()),
         }
     }
 
@@ -542,13 +540,13 @@ impl FoundationApp {
                         Advance::Play(_) => {
                             self.follow(advance, false);
                             self.notice = Some((
-                                format!("Skipped {name}: it could not be played"),
+                                tr!("Skipped {}: it could not be played", name),
                                 Instant::now(),
                             ));
                         }
                         Advance::Exhausted => {
                             self.warning = Some(
-                                "None of the remaining queue items could be played. Check the files, then choose one in the queue."
+                                tr("None of the remaining queue items could be played. Check the files, then choose one in the queue.")
                                     .into(),
                             );
                         }
@@ -601,11 +599,11 @@ impl FoundationApp {
             Advance::Play(_) => self.open_active(Vec::new(), false, true),
             Advance::Replay(_) => self.open_active(Vec::new(), false, false),
             Advance::Boundary if explicit => {
-                self.notice = Some(("No more items in that direction".into(), Instant::now()));
+                self.notice = Some((tr("No more items in that direction").into(), Instant::now()));
             }
             Advance::Boundary | Advance::Ended => {}
             Advance::Exhausted => {
-                self.warning = Some("None of the queue items could be played.".into());
+                self.warning = Some(tr("None of the queue items could be played.").into());
             }
         }
     }
@@ -714,7 +712,7 @@ impl FoundationApp {
     pub(super) fn save_playlist(&mut self, as_new: bool) {
         let name = self.library.playlist_name.trim().to_string();
         if name.is_empty() {
-            self.warning = Some("Name the playlist first.".into());
+            self.warning = Some(tr("Name the playlist first.").into());
             return;
         }
         let existing = self
@@ -800,7 +798,7 @@ impl FoundationApp {
                     self.actions.push(Action::AddSubtitle(path));
                 }
             }
-            ([], true) => self.warning = Some("Open a video first, then add subtitles.".into()),
+            ([], true) => self.warning = Some(tr("Open a video first, then add subtitles.").into()),
             ([], false) => self.play_paths(media, subtitles, ctx),
             ([playlist], true) if subtitles.is_empty() => {
                 self.library.play_import = true;
@@ -808,7 +806,7 @@ impl FoundationApp {
             }
             _ => {
                 self.warning =
-                    Some("Import one playlist at a time, separately from media files.".into());
+                    Some(tr("Import one playlist at a time, separately from media files.").into());
             }
         }
     }
@@ -840,16 +838,16 @@ impl FoundationApp {
         let count = self.library.queue.len();
         ui.horizontal(|ui| {
             if heading {
-                ui.heading("Queue");
+                ui.heading(tr("Queue"));
             }
-            ui.colored_label(ui::SECONDARY, ui::counted(count, "item"));
+            ui.colored_label(ui::SECONDARY, ui::items(count));
         });
         ui.horizontal_wrapped(|ui| {
-            ui.label("Repeat");
+            ui.label(tr("Repeat"));
             for (repeat, label) in [
-                (Repeat::Off, "Off"),
-                (Repeat::One, "One"),
-                (Repeat::All, "All"),
+                (Repeat::Off, tr("Off")),
+                (Repeat::One, tr("One")),
+                (Repeat::All, tr("All")),
             ] {
                 if ui
                     .selectable_label(self.library.queue.repeat() == repeat, label)
@@ -860,8 +858,10 @@ impl FoundationApp {
             }
             let shuffle = self.library.queue.shuffle();
             if ui
-                .selectable_label(shuffle, "Shuffle")
-                .on_hover_text("Play the queue in random order. The list stays as it is.")
+                .selectable_label(shuffle, tr("Shuffle"))
+                .on_hover_text(tr(
+                    "Play the queue in random order. The list stays as it is.",
+                ))
                 .clicked()
             {
                 self.enqueue(Action::Feature(ui::Feature::Shuffle(!shuffle)), &ctx);
@@ -869,25 +869,27 @@ impl FoundationApp {
         });
         ui.horizontal_wrapped(|ui| {
             if ui
-                .add_enabled(self.picker.is_none(), egui::Button::new("Add files…"))
+                .add_enabled(self.picker.is_none(), egui::Button::new(tr("Add files…")))
                 .clicked()
             {
                 self.enqueue(Action::AddDialog, &ctx);
             }
             if ui
-                .add_enabled(count > 0, egui::Button::new("Clear queue"))
-                .on_hover_text("Removes items from the queue only. Files are not deleted.")
+                .add_enabled(count > 0, egui::Button::new(tr("Clear queue")))
+                .on_hover_text(tr(
+                    "Removes items from the queue only. Files are not deleted.",
+                ))
                 .clicked()
             {
                 self.enqueue(Action::ClearQueue, &ctx);
             }
             ui.add_enabled_ui(count > 1, |ui| {
-                ui.menu_button("Sort", |ui| {
+                ui.menu_button(tr("Sort"), |ui| {
                     for (by, label) in [
-                        (SortBy::Name, "Name, A to Z"),
-                        (SortBy::NameReversed, "Name, Z to A"),
-                        (SortBy::Folder, "Folder"),
-                        (SortBy::Type, "File type"),
+                        (SortBy::Name, tr("Name, A to Z")),
+                        (SortBy::NameReversed, tr("Name, Z to A")),
+                        (SortBy::Folder, tr("Folder")),
+                        (SortBy::Type, tr("File type")),
                     ] {
                         if ui.button(label).clicked() {
                             self.enqueue(Action::Feature(ui::Feature::SortQueue(by)), &ctx);
@@ -896,20 +898,20 @@ impl FoundationApp {
                     }
                 })
                 .response
-                .on_hover_text("Reorder the list once");
+                .on_hover_text(tr("Reorder the list once"));
             });
         });
         ui.horizontal(|ui| {
             let field = ui.add(
                 egui::TextEdit::singleline(&mut self.library.search)
-                    .hint_text("Find in queue")
+                    .hint_text(tr("Find in queue"))
                     .char_limit(200)
                     .desired_width((ui.available_width() - 48.0).max(80.0)),
             );
             let value = self.library.search.clone();
             field.widget_info(|| egui::WidgetInfo {
-                label: Some("Find in queue".to_owned()),
-                ..egui::WidgetInfo::text_edit(true, &value, &value, "Find in queue")
+                label: Some(tr("Find in queue").to_owned()),
+                ..egui::WidgetInfo::text_edit(true, &value, &value, tr("Find in queue"))
             });
             if std::mem::take(&mut self.library.focus_search) {
                 field.request_focus();
@@ -925,9 +927,15 @@ impl FoundationApp {
                 self.enqueue(Action::SelectEntry(id), &ctx);
             }
             if !self.library.search.is_empty() {
-                let clear = ui.small_button("✕").on_hover_text("Show the whole queue");
+                let clear = ui
+                    .small_button("✕")
+                    .on_hover_text(tr("Show the whole queue"));
                 clear.widget_info(|| {
-                    egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, "Clear search")
+                    egui::WidgetInfo::labeled(
+                        egui::accesskit::Role::Button,
+                        true,
+                        tr("Clear search"),
+                    )
                 });
                 if clear.clicked() {
                     self.library.search.clear();
@@ -942,13 +950,13 @@ impl FoundationApp {
                 .show(ui, |ui| {
                     ui.colored_label(
                         ui::ERROR,
-                        "Another Hushframe window changed the saved queue. This window's queue is kept but no longer saved.",
+                        tr("Another Hushframe window changed the saved queue. This window's queue is kept but no longer saved."),
                     );
                     ui.horizontal_wrapped(|ui| {
-                        if latest.is_some() && ui.button("Load the other queue").clicked() {
+                        if latest.is_some() && ui.button(tr("Load the other queue")).clicked() {
                             self.enqueue(Action::ResolveQueue(false), &ctx);
                         }
-                        if ui.button("Keep this queue").clicked() {
+                        if ui.button(tr("Keep this queue")).clicked() {
                             self.enqueue(Action::ResolveQueue(true), &ctx);
                         }
                     });
@@ -958,13 +966,13 @@ impl FoundationApp {
         let active = self.library.queue.active();
         let list_height = (ui.available_height() - 210.0).max(120.0);
         if count == 0 {
-            ui.colored_label(ui::SECONDARY, "Open or drop files to build a queue.");
+            ui.colored_label(ui::SECONDARY, tr("Open or drop files to build a queue."));
         }
         let results = self.search_results();
         let searching = results.is_some();
         let shown = results.as_ref().map_or(count, Vec::len);
         if searching && shown == 0 && count > 0 {
-            ui.colored_label(ui::SECONDARY, "Nothing in the queue matches.");
+            ui.colored_label(ui::SECONDARY, tr("Nothing in the queue matches."));
         }
         // Rows are virtualized: only visible entries are named and laid out each frame, so a
         // 10,000-item queue costs the same per frame as a short one.
@@ -1017,11 +1025,11 @@ impl FoundationApp {
                             })
                             .inner
                             .on_hover_text(if failed {
-                                "Couldn't play this file. Double-click or press Enter to try again."
+                                tr("Couldn't play this file. Double-click or press Enter to try again.")
                             } else if searching {
-                                "Double-click or press Enter to play."
+                                tr("Double-click or press Enter to play.")
                             } else {
-                                "Double-click or press Enter to play. Drag to reorder."
+                                tr("Double-click or press Enter to play. Drag to reorder.")
                             });
                         if failed {
                             label.widget_info(|| {
@@ -1029,7 +1037,7 @@ impl FoundationApp {
                                     egui::accesskit::Role::Button,
                                     true,
                                     current,
-                                    format!("{}. {name}, couldn't play", index + 1),
+                                    tr!("{}. {}, couldn't play", index + 1, name),
                                 )
                             });
                         }
@@ -1058,9 +1066,9 @@ impl FoundationApp {
                         if named(
                             ui.add_enabled(up, egui::Button::new("↑").small()),
                             up,
-                            format!("Move {name} up"),
+                            tr!("Move {} up", name),
                         )
-                        .on_hover_text("Move up")
+                        .on_hover_text(tr("Move up"))
                         .clicked()
                         {
                             self.enqueue(Action::MoveEntry(id, index - 1), &ctx);
@@ -1069,9 +1077,9 @@ impl FoundationApp {
                         if named(
                             ui.add_enabled(down, egui::Button::new("↓").small()),
                             down,
-                            format!("Move {name} down"),
+                            tr!("Move {} down", name),
                         )
-                        .on_hover_text("Move down")
+                        .on_hover_text(tr("Move down"))
                         .clicked()
                         {
                             self.enqueue(Action::MoveEntry(id, index + 1), &ctx);
@@ -1079,9 +1087,9 @@ impl FoundationApp {
                         if named(
                             ui.small_button("✕"),
                             true,
-                            format!("Remove {name} from queue"),
+                            tr!("Remove {} from queue", name),
                         )
-                        .on_hover_text("Remove from queue (the file is kept)")
+                        .on_hover_text(tr("Remove from queue (the file is kept)"))
                         .clicked()
                         {
                             self.enqueue(Action::RemoveEntry(id), &ctx);
@@ -1097,19 +1105,19 @@ impl FoundationApp {
             self.enqueue(Action::MoveEntry(id, to), &ctx);
         }
         ui.separator();
-        ui.strong("Saved playlists");
+        ui.strong(tr("Saved playlists"));
         ui.horizontal(|ui| {
             let field = ui.add(
                 egui::TextEdit::singleline(&mut self.library.playlist_name)
-                    .hint_text("Playlist name")
+                    .hint_text(tr("Playlist name"))
                     .char_limit(120)
                     .desired_width(150.0),
             );
             // The hint is only a placeholder; screen readers need a name for the field.
             let value = self.library.playlist_name.clone();
             field.widget_info(|| egui::WidgetInfo {
-                label: Some("Playlist name".to_owned()),
-                ..egui::WidgetInfo::text_edit(true, &value, &value, "Playlist name")
+                label: Some(tr("Playlist name").to_owned()),
+                ..egui::WidgetInfo::text_edit(true, &value, &value, tr("Playlist name"))
             });
             let updates = self
                 .library
@@ -1119,7 +1127,11 @@ impl FoundationApp {
             if ui
                 .add_enabled(
                     count > 0,
-                    egui::Button::new(if updates { "Save" } else { "Save as playlist" }),
+                    egui::Button::new(if updates {
+                        tr("Save")
+                    } else {
+                        tr("Save as playlist")
+                    }),
                 )
                 .clicked()
             {
@@ -1130,23 +1142,24 @@ impl FoundationApp {
         {
             ui.colored_label(
                 ui::TEXT,
-                format!(
-                    "A playlist named “{name}” already exists. Replace its items with this queue?"
+                tr!(
+                    "A playlist named “{}” already exists. Replace its items with this queue?",
+                    name
                 ),
             );
             ui.horizontal(|ui| {
-                if ui.button("Replace").clicked() {
+                if ui.button(tr("Replace")).clicked() {
                     self.enqueue(Action::ReplacePlaylist(id, revision), &ctx);
                 }
                 if ui
-                    .button("Save as new")
-                    .on_hover_text("Keep both under different names")
+                    .button(tr("Save as new"))
+                    .on_hover_text(tr("Keep both under different names"))
                     .clicked()
                 {
                     self.library.confirm = None;
                     self.enqueue(Action::SavePlaylist(true), &ctx);
                 }
-                if ui.button("Cancel").clicked() {
+                if ui.button(tr("Cancel")).clicked() {
                     self.library.confirm = None;
                 }
             });
@@ -1154,19 +1167,19 @@ impl FoundationApp {
         if self.library.playlist_conflict {
             ui.colored_label(
                 ui::ERROR,
-                "This playlist was changed in another window. Reload it or save this queue as a new playlist.",
+                tr("This playlist was changed in another window. Reload it or save this queue as a new playlist."),
             );
             ui.horizontal(|ui| {
                 if let Some((id, ..)) = self.library.source
-                    && ui.button("Reload").clicked()
+                    && ui.button(tr("Reload")).clicked()
                 {
                     self.library.playlist_conflict = false;
                     self.enqueue(Action::LoadPlaylist(id), &ctx);
                 }
-                if ui.button("Save as new").clicked() {
+                if ui.button(tr("Save as new")).clicked() {
                     self.library.playlist_conflict = false;
                     self.library.playlist_name =
-                        format!("{} (copy)", self.library.playlist_name.trim());
+                        tr!("{} (copy)", self.library.playlist_name.trim());
                     self.library.source = None;
                     self.enqueue(Action::SavePlaylist(true), &ctx);
                 }
@@ -1174,8 +1187,8 @@ impl FoundationApp {
         }
         ui.horizontal_wrapped(|ui| {
             if ui
-                .add_enabled(self.picker.is_none(), egui::Button::new("Import…"))
-                .on_hover_text("Add an M3U or M3U8 playlist to the queue")
+                .add_enabled(self.picker.is_none(), egui::Button::new(tr("Import…")))
+                .on_hover_text(tr("Add an M3U or M3U8 playlist to the queue"))
                 .clicked()
             {
                 self.enqueue(Action::ImportDialog, &ctx);
@@ -1183,9 +1196,9 @@ impl FoundationApp {
             if ui
                 .add_enabled(
                     self.picker.is_none() && count > 0,
-                    egui::Button::new("Export…"),
+                    egui::Button::new(tr("Export…")),
                 )
-                .on_hover_text("Save the queue as an M3U8 playlist file")
+                .on_hover_text(tr("Save the queue as an M3U8 playlist file"))
                 .clicked()
             {
                 self.enqueue(Action::ExportDialog, &ctx);
@@ -1197,13 +1210,13 @@ impl FoundationApp {
             .max_height(120.0)
             .show(ui, |ui| {
                 if playlists.is_empty() {
-                    ui.colored_label(ui::SECONDARY, "No saved playlists yet.");
+                    ui.colored_label(ui::SECONDARY, tr("No saved playlists yet."));
                 }
                 for playlist in playlists {
                     ui.horizontal(|ui| {
                         if ui
                             .button(format!("{} ({})", playlist.name, playlist.entries))
-                            .on_hover_text("Replace the queue with this playlist and play")
+                            .on_hover_text(tr("Replace the queue with this playlist and play"))
                             .clicked()
                         {
                             self.enqueue(Action::LoadPlaylist(playlist.id), &ctx);
@@ -1214,8 +1227,10 @@ impl FoundationApp {
                         );
                         if !asking
                             && ui
-                                .small_button("Delete")
-                                .on_hover_text("Delete this saved playlist. Media files are kept.")
+                                .small_button(tr("Delete"))
+                                .on_hover_text(tr(
+                                    "Delete this saved playlist. Media files are kept.",
+                                ))
                                 .clicked()
                         {
                             self.library.confirm = Some(Confirm::DeletePlaylist {
@@ -1229,16 +1244,16 @@ impl FoundationApp {
                         Some(Confirm::DeletePlaylist { id, .. }) if *id == playlist.id
                     ) {
                         ui.horizontal_wrapped(|ui| {
-                            ui.label(format!(
+                            ui.label(tr!(
                                 "Delete “{}”? This cannot be undone. Media files are kept.",
                                 playlist.name
                             ));
-                            let delete = ui.button("Delete playlist");
+                            let delete = ui.button(tr("Delete playlist"));
                             if delete.clicked() {
                                 self.library.confirm = None;
                                 self.enqueue(Action::DeletePlaylist(playlist.id), &ctx);
                             }
-                            if ui.button("Cancel").clicked() {
+                            if ui.button(tr("Cancel")).clicked() {
                                 self.library.confirm = None;
                             }
                         });
@@ -1252,7 +1267,7 @@ impl FoundationApp {
         let ctx = ui.ctx().clone();
         if self.library.history_enabled && !self.library.recent.is_empty() {
             ui.add_space(12.0);
-            ui.strong("Recent");
+            ui.strong(tr("Recent"));
             for item in self.library.recent.clone().into_iter().take(5) {
                 if ui
                     .link(display_name(&item.path))
@@ -1266,9 +1281,9 @@ impl FoundationApp {
         if !self.library.queue.is_empty() {
             ui.add_space(8.0);
             if ui
-                .button(format!(
+                .button(tr!(
                     "Resume queue ({})",
-                    ui::counted(self.library.queue.len(), "item")
+                    ui::items(self.library.queue.len())
                 ))
                 .clicked()
             {

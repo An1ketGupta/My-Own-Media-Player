@@ -59,18 +59,19 @@ impl FoundationApp {
                 if self.snapshot.state.phase == Phase::Ready {
                     self.start_picker(media_player::engine::PickerKind::Subtitle, ctx);
                 } else {
-                    self.warning = Some("Open a video first, then load subtitles.".into());
+                    self.warning = Some(tr("Open a video first, then load subtitles.").into());
                 }
             }
             Action::AddSubtitle(path) => {
                 if self.snapshot.state.phase != Phase::Ready {
-                    self.warning = Some("Open a video first, then load subtitles.".into());
+                    self.warning = Some(tr("Open a video first, then load subtitles.").into());
                 } else if !self
                     .worker
                     .as_ref()
                     .is_some_and(|worker| worker.add_subtitle(path))
                 {
-                    self.warning = Some("Playback is busy. Try loading the subtitle again.".into());
+                    self.warning =
+                        Some(tr("Playback is busy. Try loading the subtitle again.").into());
                 }
             }
             Action::SelectTrack(kind, id) => {
@@ -79,7 +80,7 @@ impl FoundationApp {
                     .as_ref()
                     .is_some_and(|worker| worker.select_track(kind, id))
                 {
-                    self.warning = Some("That track is no longer available.".into());
+                    self.warning = Some(tr("That track is no longer available.").into());
                 }
             }
             Action::SubtitleDelay(delta) => {
@@ -109,7 +110,7 @@ impl FoundationApp {
                     if self.worker.as_ref().is_some_and(|w| w.pause(paused)) {
                         self.requested_pause = Some((self.snapshot.state.generation, paused));
                     } else {
-                        self.warning = Some("Playback is busy. Try again.".into());
+                        self.warning = Some(tr("Playback is busy. Try again.").into());
                     }
                 }
             }
@@ -175,7 +176,7 @@ impl FoundationApp {
             }
             Action::ExportDialog => {
                 if self.library.queue.is_empty() {
-                    self.warning = Some("Add items to the queue before exporting.".into());
+                    self.warning = Some(tr("Add items to the queue before exporting.").into());
                 } else {
                     self.start_picker(media_player::engine::PickerKind::ExportPlaylist, ctx);
                 }
@@ -183,7 +184,7 @@ impl FoundationApp {
             Action::Import(path) => {
                 self.library.play_import = self.library.queue.is_empty();
                 if self.library.persistence.is_none() {
-                    self.warning = Some("Playlists are unavailable right now.".into());
+                    self.warning = Some(tr("Playlists are unavailable right now.").into());
                 } else {
                     self.library_request(media_player::persistence::Request::Import(path));
                 }
@@ -265,7 +266,9 @@ impl FoundationApp {
         let repaint = ctx.clone();
         match media_player::engine::MediaPicker::start(kind, move || repaint.request_repaint()) {
             Ok(picker) => self.picker = Some(picker),
-            Err(_) => self.warning = Some("The file picker could not start. Try Open path.".into()),
+            Err(_) => {
+                self.warning = Some(tr("The file picker could not start. Try Open path.").into())
+            }
         }
     }
     fn set_delay(&mut self, delay: f64) {
@@ -279,11 +282,11 @@ impl FoundationApp {
         {
             self.requested_delay = Some((self.snapshot.state.generation, delay));
             self.notice = Some((
-                format!("Subtitle delay {}", tracks::delay_label(delay)),
+                tr!("Subtitle delay {}", tracks::delay_label(delay)),
                 Instant::now(),
             ));
         } else {
-            self.warning = Some("Playback is busy. Try the delay again.".into());
+            self.warning = Some(tr("Playback is busy. Try the delay again.").into());
         }
     }
     /// Delay shown to the user: the pending request, otherwise the confirmed value.
@@ -311,7 +314,7 @@ impl FoundationApp {
                     self.preferences = next;
                     self.preference_error = None;
                 } else {
-                    self.preference_error = Some("Settings are busy. Try again.".into());
+                    self.preference_error = Some(tr("Settings are busy. Try again.").into());
                 }
             }
             (Err(error), _) | (_, Err(error)) => self.preference_error = Some(error),
@@ -331,7 +334,7 @@ impl FoundationApp {
         ui.add_enabled_ui(ready, |ui| {
             if kind == TrackKind::Subtitle {
                 let off = !items.iter().any(|(_, _, selected)| *selected);
-                if ui.selectable_label(off, "Off").clicked() && !off {
+                if ui.selectable_label(off, tr("Off")).clicked() && !off {
                     self.enqueue(Action::SelectTrack(kind, None), &ctx);
                     ui.close();
                 }
@@ -340,9 +343,9 @@ impl FoundationApp {
                 ui.colored_label(
                     ui::SECONDARY,
                     match (kind, ready) {
-                        (_, false) => "Open a file to choose tracks",
-                        (TrackKind::Audio, true) => "No audio tracks",
-                        _ => "No subtitles in this file",
+                        (_, false) => tr("Open a file to choose tracks"),
+                        (TrackKind::Audio, true) => tr("No audio tracks"),
+                        _ => tr("No subtitles in this file"),
                     },
                 );
             }
@@ -364,7 +367,7 @@ impl FoundationApp {
                 ready && self.picker.is_none(),
                 egui::Button::new(
                     self.features
-                        .menu("Load subtitle file…", Command::LoadSubtitles),
+                        .menu(tr("Load subtitle file…"), Command::LoadSubtitles),
                 ),
             )
             .clicked()
@@ -377,10 +380,10 @@ impl FoundationApp {
                 self.can_find_subtitles(),
                 egui::Button::new(
                     self.features
-                        .menu("Find subtitles online…", Command::FindSubtitles),
+                        .menu(tr("Find subtitles online…"), Command::FindSubtitles),
                 ),
             )
-            .on_disabled_hover_text("Open a video first")
+            .on_disabled_hover_text(tr("Open a video first"))
             .clicked()
         {
             self.enqueue(
@@ -390,16 +393,13 @@ impl FoundationApp {
             ui.close();
         }
         ui.separator();
-        ui.label(format!(
-            "Delay: {}",
-            tracks::delay_label(self.shown_delay())
-        ));
+        ui.label(tr!("Delay: {}", tracks::delay_label(self.shown_delay())));
         ui.add_enabled_ui(ready, |ui| {
             ui.horizontal(|ui| {
                 if ui
-                    .button("Earlier")
+                    .button(tr("Earlier"))
                     .on_hover_text(self.features.tip(
-                        "Show subtitles 0.1 seconds earlier",
+                        tr("Show subtitles 0.1 seconds earlier"),
                         Command::SubtitleEarlier,
                     ))
                     .clicked()
@@ -407,16 +407,16 @@ impl FoundationApp {
                     self.enqueue(Action::SubtitleDelay(-tracks::DELAY_STEP), &ctx);
                 }
                 if ui
-                    .button("Later")
-                    .on_hover_text(
-                        self.features
-                            .tip("Show subtitles 0.1 seconds later", Command::SubtitleLater),
-                    )
+                    .button(tr("Later"))
+                    .on_hover_text(self.features.tip(
+                        tr("Show subtitles 0.1 seconds later"),
+                        Command::SubtitleLater,
+                    ))
                     .clicked()
                 {
                     self.enqueue(Action::SubtitleDelay(tracks::DELAY_STEP), &ctx);
                 }
-                if ui.button("Reset").clicked() {
+                if ui.button(tr("Reset")).clicked() {
                     self.enqueue(Action::ResetSubtitleDelay, &ctx);
                 }
             });
@@ -432,7 +432,7 @@ impl FoundationApp {
         {
             self.transport = settings;
         } else {
-            self.warning = Some("Playback is busy. Try the control again.".into());
+            self.warning = Some(tr("Playback is busy. Try the control again.").into());
         }
     }
     pub(super) fn handle_input(&mut self, ctx: &egui::Context) {
@@ -529,7 +529,7 @@ impl FoundationApp {
     }
     pub(super) fn speed_menu(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        ui.label("Playback speed");
+        ui.label(tr("Playback speed"));
         for speed in [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0] {
             if ui
                 .selectable_label(
@@ -550,14 +550,19 @@ impl FoundationApp {
                 .frame(egui::Frame::new().fill(ui::PANEL).inner_margin(8.0))
                 .show(root, |ui| {
                     egui::MenuBar::new().ui(ui, |ui| {
-                        let file = ui.menu_button("File", |ui| {
+                        let file = ui.menu_button(tr("File"), |ui| {
                             let available = self.engine_available && self.picker.is_none();
-                            self.command_item(ui, available, "Open files…", Command::OpenFiles);
-                            self.command_item(ui, available, "Open folder…", Command::OpenFolder);
+                            self.command_item(ui, available, tr("Open files…"), Command::OpenFiles);
+                            self.command_item(
+                                ui,
+                                available,
+                                tr("Open folder…"),
+                                Command::OpenFolder,
+                            );
                             if ui
                                 .add_enabled(
                                     self.engine_available && self.picker.is_none(),
-                                    egui::Button::new("Add to queue…"),
+                                    egui::Button::new(tr("Add to queue…")),
                                 )
                                 .clicked()
                             {
@@ -565,7 +570,10 @@ impl FoundationApp {
                                 ui.close();
                             }
                             if ui
-                                .add_enabled(self.engine_available, egui::Button::new("Open path…"))
+                                .add_enabled(
+                                    self.engine_available,
+                                    egui::Button::new(tr("Open path…")),
+                                )
                                 .clicked()
                             {
                                 self.toggle_panel(ui::Panel::Path);
@@ -575,7 +583,7 @@ impl FoundationApp {
                             if ui
                                 .add_enabled(
                                     self.picker.is_none(),
-                                    egui::Button::new("Import playlist…"),
+                                    egui::Button::new(tr("Import playlist…")),
                                 )
                                 .clicked()
                             {
@@ -585,7 +593,7 @@ impl FoundationApp {
                             if ui
                                 .add_enabled(
                                     self.picker.is_none() && !self.library.queue.is_empty(),
-                                    egui::Button::new("Export queue as playlist…"),
+                                    egui::Button::new(tr("Export queue as playlist…")),
                                 )
                                 .clicked()
                             {
@@ -593,26 +601,31 @@ impl FoundationApp {
                                 ui.close();
                             }
                             ui.separator();
-                            self.command_item(ui, true, "Close", Command::Quit);
+                            self.command_item(ui, true, tr("Close"), Command::Quit);
                         });
                         self.menu_ids[0] = file.response.id;
-                        let playback = ui.menu_button("Playback", |ui| {
+                        let playback = ui.menu_button(tr("Playback"), |ui| {
                             tall_menu(ui, |ui| {
                                 let loaded = matches!(
                                     self.snapshot.state.phase,
                                     Phase::Ready | Phase::Ended
                                 );
-                                self.command_item(ui, loaded, "Play / pause", Command::PlayPause);
+                                self.command_item(
+                                    ui,
+                                    loaded,
+                                    tr("Play / pause"),
+                                    Command::PlayPause,
+                                );
                                 let opened = self.snapshot.state.media.is_some();
-                                self.command_item(ui, opened, "Stop", Command::Stop);
+                                self.command_item(ui, opened, tr("Stop"), Command::Stop);
                                 let queued = self.library.queue.len() > 1;
-                                self.command_item(ui, queued, "Previous", Command::Previous);
-                                self.command_item(ui, queued, "Next", Command::Next);
-                                ui.menu_button("Repeat", |ui| {
+                                self.command_item(ui, queued, tr("Previous"), Command::Previous);
+                                self.command_item(ui, queued, tr("Next"), Command::Next);
+                                ui.menu_button(tr("Repeat"), |ui| {
                                     for (repeat, label) in [
-                                        (media_player::queue::Repeat::Off, "Off"),
-                                        (media_player::queue::Repeat::One, "Repeat one"),
-                                        (media_player::queue::Repeat::All, "Repeat all"),
+                                        (media_player::queue::Repeat::Off, tr("Off")),
+                                        (media_player::queue::Repeat::One, tr("Repeat one")),
+                                        (media_player::queue::Repeat::All, tr("Repeat all")),
                                     ] {
                                         if ui
                                             .selectable_label(
@@ -629,7 +642,7 @@ impl FoundationApp {
                                 if ui
                                     .checkbox(
                                         &mut self.library.queue.shuffle(),
-                                        self.features.menu("Shuffle", Command::Shuffle),
+                                        self.features.menu(tr("Shuffle"), Command::Shuffle),
                                     )
                                     .clicked()
                                 {
@@ -640,28 +653,30 @@ impl FoundationApp {
                                 if ui
                                     .checkbox(
                                         &mut self.features.quit_at_end.clone(),
-                                        self.features
-                                            .menu("Close when the queue ends", Command::QuitAtEnd),
+                                        self.features.menu(
+                                            tr("Close when the queue ends"),
+                                            Command::QuitAtEnd,
+                                        ),
                                     )
-                                    .on_hover_text("For this window only, until you close it")
+                                    .on_hover_text(tr("For this window only, until you close it"))
                                     .clicked()
                                 {
                                     let action = self.command_action(Command::QuitAtEnd);
                                     self.enqueue(action, &ctx);
                                     ui.close();
                                 }
-                                ui.menu_button("Speed", |ui| self.speed_menu(ui));
+                                ui.menu_button(tr("Speed"), |ui| self.speed_menu(ui));
                                 ui.separator();
                                 self.position_menu(ui);
                             });
                         });
                         self.menu_ids[1] = playback.response.id;
-                        let audio = ui.menu_button("Audio", |ui| {
+                        let audio = ui.menu_button(tr("Audio"), |ui| {
                             tall_menu(ui, |ui| {
                                 if ui
                                     .checkbox(
                                         &mut self.transport.muted.clone(),
-                                        self.features.menu("Mute", Command::Mute),
+                                        self.features.menu(tr("Mute"), Command::Mute),
                                     )
                                     .clicked()
                                 {
@@ -671,7 +686,7 @@ impl FoundationApp {
                                 if ui
                                     .add(
                                         egui::Slider::new(&mut volume, 0.0..=MAX_VOLUME)
-                                            .text("Volume (%)"),
+                                            .text(tr("Volume (%)")),
                                     )
                                     .changed()
                                 {
@@ -684,41 +699,42 @@ impl FoundationApp {
                                 self.visual_menu(ui);
                                 self.cover_menu(ui);
                                 ui.separator();
-                                ui.label("Audio track");
+                                ui.label(tr("Audio track"));
                                 self.track_list(ui, TrackKind::Audio);
                             });
                         });
                         self.menu_ids[2] = audio.response.id;
-                        let video = ui.menu_button("Video", |ui| {
+                        let video = ui.menu_button(tr("Video"), |ui| {
                             tall_menu(ui, |ui| self.video_menu(ui));
                         });
                         self.menu_ids[3] = video.response.id;
-                        let subtitles = ui.menu_button("Subtitles", |ui| {
+                        let subtitles = ui.menu_button(tr("Subtitles"), |ui| {
                             tall_menu(ui, |ui| self.subtitle_menu(ui));
                         });
                         self.menu_ids[4] = subtitles.response.id;
-                        let view = ui.menu_button("View", |ui| {
+                        let view = ui.menu_button(tr("View"), |ui| {
                             let text = if self.fullscreen {
-                                "Leave fullscreen"
+                                tr("Leave fullscreen")
                             } else {
-                                "Fullscreen"
+                                tr("Fullscreen")
                             };
                             self.command_item(ui, true, text, Command::Fullscreen);
                             if ui
                                 .checkbox(
                                     &mut self.library.queue_open.clone(),
-                                    self.features.menu("Queue", Command::ToggleQueue),
+                                    self.features.menu(tr("Queue"), Command::ToggleQueue),
                                 )
                                 .clicked()
                             {
                                 self.enqueue(Action::ToggleQueue, &ctx);
                                 ui.close();
                             }
-                            self.command_item(ui, true, "Mini view", Command::MiniView);
+                            self.command_item(ui, true, tr("Mini view"), Command::MiniView);
                             if ui
                                 .checkbox(
                                     &mut self.features.on_top.clone(),
-                                    self.features.menu("Always on top", Command::AlwaysOnTop),
+                                    self.features
+                                        .menu(tr("Always on top"), Command::AlwaysOnTop),
                                 )
                                 .clicked()
                             {
@@ -729,21 +745,21 @@ impl FoundationApp {
                             self.command_item(
                                 ui,
                                 true,
-                                "Media information",
+                                tr("Media information"),
                                 Command::MediaInformation,
                             );
                             ui.separator();
-                            if ui.button("Keyboard shortcuts").clicked() {
+                            if ui.button(tr("Keyboard shortcuts")).clicked() {
                                 self.toggle_panel(ui::Panel::Help);
                                 ui.close();
                             }
-                            if ui.button("Diagnostics").clicked() {
+                            if ui.button(tr("Diagnostics")).clicked() {
                                 self.toggle_panel(ui::Panel::Diagnostics);
                                 ui.close();
                             }
                         });
                         self.menu_ids[5] = view.response.id;
-                        if ui.button("Settings").clicked() {
+                        if ui.button(tr("Settings")).clicked() {
                             self.toggle_panel(ui::Panel::Settings);
                         }
                     });
@@ -814,19 +830,19 @@ impl FoundationApp {
                         ui.add_space((content.height() * above).max(0.0));
                         if !self.engine_available {
                             ui.heading(if self.initializing {
-                                "Getting ready"
+                                tr("Getting ready")
                             } else {
-                                "Playback unavailable"
+                                tr("Playback unavailable")
                             });
                             ui.label(if self.initializing {
-                                "Checking playback components…"
+                                tr("Checking playback components…")
                             } else {
-                                "Set up the playback components to open audio and video."
+                                tr("Set up the playback components to open audio and video.")
                             });
-                            if !self.initializing && ui.button("Retry setup").clicked() {
+                            if !self.initializing && ui.button(tr("Retry setup")).clicked() {
                                 self.enqueue(Action::Retry, &ctx);
                             }
-                            if ui.button("Diagnostics").clicked() {
+                            if ui.button(tr("Diagnostics")).clicked() {
                                 self.toggle_panel(ui::Panel::Diagnostics);
                             }
                         } else {
@@ -835,12 +851,12 @@ impl FoundationApp {
                                     ui.heading("Hushframe");
                                     ui.colored_label(
                                         ui::SECONDARY,
-                                        "Your audio and video, ready to play.",
+                                        tr("Your audio and video, ready to play."),
                                     );
                                     if ui
                                         .add_enabled(
                                             self.picker.is_none(),
-                                            egui::Button::new("Open file")
+                                            egui::Button::new(tr("Open file"))
                                                 .min_size(egui::vec2(132.0, 40.0)),
                                         )
                                         .clicked()
@@ -850,10 +866,11 @@ impl FoundationApp {
                                     ui.colored_label(
                                         ui::SECONDARY,
                                         match self.features.shortcuts.chord(Command::OpenFiles) {
-                                            Some(chord) => format!(
-                                                "Drop files or folders here · {chord} to browse"
+                                            Some(chord) => tr!(
+                                                "Drop files or folders here · {} to browse",
+                                                chord
                                             ),
-                                            None => "Drop files or folders here".into(),
+                                            None => tr("Drop files or folders here").into(),
                                         },
                                     );
                                     if !mini {
@@ -861,17 +878,17 @@ impl FoundationApp {
                                     }
                                 }
                                 Phase::Loading => {
-                                    ui.heading("Opening file…");
+                                    ui.heading(tr("Opening file…"));
                                     self.media_name(ui);
                                 }
                                 Phase::Failed => {
-                                    ui.heading("This file could not be opened");
+                                    ui.heading(tr("This file could not be opened"));
                                     self.media_name(ui);
-                                    ui.label(
+                                    ui.label(tr(
                                         "Check that the file is available, or choose another file.",
-                                    );
+                                    ));
                                     ui.horizontal_wrapped(|ui| {
-                                        if ui.button("Retry file").clicked() {
+                                        if ui.button(tr("Retry file")).clicked() {
                                             if self.library.queue.active().is_some() {
                                                 self.enqueue(Action::PlayQueue, &ctx);
                                             } else if let Some(path) =
@@ -880,13 +897,13 @@ impl FoundationApp {
                                                 self.enqueue(Action::Open(path), &ctx);
                                             }
                                         }
-                                        if ui.button("Locate file…").clicked() {
+                                        if ui.button(tr("Locate file…")).clicked() {
                                             self.enqueue(Action::OpenDialog, &ctx);
                                         }
-                                        if ui.button("Open another file").clicked() {
+                                        if ui.button(tr("Open another file")).clicked() {
                                             self.enqueue(Action::OpenDialog, &ctx);
                                         }
-                                        if ui.button("Details").clicked() {
+                                        if ui.button(tr("Details")).clicked() {
                                             self.toggle_panel(ui::Panel::Diagnostics);
                                         }
                                     });
@@ -906,11 +923,11 @@ impl FoundationApp {
                                     );
                                     self.playing_title(ui);
                                     ui.label(if phase == Phase::Ended {
-                                        "Playback finished"
+                                        tr("Playback finished")
                                     } else if self.snapshot.state.paused {
-                                        "Paused"
+                                        tr("Paused")
                                     } else {
-                                        "Playing audio"
+                                        tr("Playing audio")
                                     });
                                 }
                                 _ => {}
@@ -938,8 +955,8 @@ impl FoundationApp {
                             .inner_margin(12.0)
                             .corner_radius(8)
                             .show(ui, |ui| {
-                                ui.colored_label(ui::ERROR, warning);
-                                if ui.button("Dismiss").clicked() {
+                                ui.colored_label(ui::ERROR, tr(warning.as_ref()));
+                                if ui.button(tr("Dismiss")).clicked() {
                                     self.warning = None;
                                 }
                             });
@@ -956,11 +973,11 @@ impl FoundationApp {
                             .corner_radius(8)
                             .show(ui, |ui| {
                                 ui.horizontal(|ui| {
-                                    ui.label(format!(
+                                    ui.label(tr!(
                                         "Resumed at {}",
                                         interaction::timestamp(Some(seconds))
                                     ));
-                                    let start_over = ui.button("Start over");
+                                    let start_over = ui.button(tr("Start over"));
                                     if start_over.clicked() {
                                         self.enqueue(Action::StartOver, &ctx);
                                     }
@@ -986,7 +1003,7 @@ impl FoundationApp {
                             .inner_margin(12.0)
                             .corner_radius(8)
                             .show(ui, |ui| {
-                                ui.label(notice);
+                                ui.label(tr(&notice));
                             });
                     });
                 }
@@ -1117,7 +1134,7 @@ impl FoundationApp {
                 egui::WidgetInfo::labeled(
                     egui::accesskit::Role::Slider,
                     seek.enabled(),
-                    "Seek position",
+                    tr("Seek position"),
                 )
             });
             if seek.dragged() {
@@ -1158,11 +1175,11 @@ impl FoundationApp {
             .map_or(self.snapshot.state.paused, |(_, paused)| paused);
         let label = self.features.tip(
             if ended {
-                "Replay"
+                tr("Replay")
             } else if paused {
-                "Play"
+                tr("Play")
             } else {
-                "Pause"
+                tr("Pause")
             },
             Command::PlayPause,
         );
@@ -1204,7 +1221,7 @@ impl FoundationApp {
             if ui::icon_button(
                 ui,
                 Icon::Stop,
-                "Stop playback",
+                tr("Stop playback"),
                 self.snapshot.state.media.is_some(),
             )
             .clicked()
@@ -1220,9 +1237,9 @@ impl FoundationApp {
                 },
                 &self.features.tip(
                     if self.transport.muted {
-                        "Unmute"
+                        tr("Unmute")
                     } else {
-                        "Mute"
+                        tr("Mute")
                     },
                     Command::Mute,
                 ),
@@ -1232,7 +1249,19 @@ impl FoundationApp {
             {
                 self.enqueue(Action::Mute, &ctx);
             }
-            ui.spacing_mut().slider_width = if ui.available_width() < 400.0 {
+            // Long words in some languages leave less room in a small window. The volume control
+            // then gives way, so that the last buttons stay inside. Widths come from the last frame.
+            let group_id = ui.scope_id().with("transport_trailing_width");
+            let menus_id = ui.scope_id().with("transport_menus_width");
+            let last_width = |id| {
+                ui.ctx()
+                    .data(|data| data.get_temp::<f32>(id))
+                    .unwrap_or(0.0)
+            };
+            let (reserved, menus) = (last_width(group_id), last_width(menus_id));
+            const VOLUME: f32 = 160.0;
+            let crowded = ui.available_width() < VOLUME + menus + reserved;
+            ui.spacing_mut().slider_width = if crowded || ui.available_width() < 400.0 {
                 72.0
             } else {
                 100.0
@@ -1240,84 +1269,86 @@ impl FoundationApp {
             let mut volume = self.transport.volume;
             let slider = ui.add(egui::Slider::new(&mut volume, 0.0..=MAX_VOLUME).show_value(false));
             slider.widget_info(|| {
-                egui::WidgetInfo::labeled(egui::accesskit::Role::Slider, true, "Volume percent")
+                egui::WidgetInfo::labeled(egui::accesskit::Role::Slider, true, tr("Volume percent"))
             });
             if slider.changed() {
                 self.enqueue(Action::Volume(volume - self.transport.volume), &ctx);
             }
-            ui.label(format!("{:.0}%", self.transport.volume))
-                .on_hover_text("Above 100% is louder than the recording and can distort");
+            let loud = tr("Above 100% is louder than the recording and can distort");
+            if crowded {
+                slider.on_hover_text(format!("{:.0}%. {loud}", self.transport.volume));
+            } else {
+                ui.label(format!("{:.0}%", self.transport.volume))
+                    .on_hover_text(loud);
+            }
+            let menus_start = ui.cursor().left();
             let speed = ui
                 .menu_button(format!("{}×", self.transport.speed), |ui| {
                     self.speed_menu(ui)
                 })
                 .response;
-            let speed_name = format!("Playback speed {}×", self.transport.speed);
+            let speed_name = tr!("Playback speed {}×", self.transport.speed);
             speed.widget_info(|| {
                 egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, &speed_name)
             });
-            speed.on_hover_text("Playback speed");
-            ui.menu_button("Tracks", |ui| {
+            speed.on_hover_text(tr("Playback speed"));
+            ui.menu_button(tr("Tracks"), |ui| {
                 tall_menu(ui, |ui| {
-                    ui.strong("Audio");
+                    ui.strong(tr("Audio"));
                     self.track_list(ui, TrackKind::Audio);
                     ui.separator();
-                    ui.strong("Subtitles");
+                    ui.strong(tr("Subtitles"));
                     self.subtitle_menu(ui);
                 });
             })
             .response
-            .on_hover_text("Audio and subtitle tracks");
+            .on_hover_text(tr("Audio and subtitle tracks"));
+            let menus_width = ui.cursor().left() - menus_start;
             // Right-align the trailing group while creating its widgets in visual order, so
             // keyboard focus moves left to right. The group's width comes from the previous
             // frame; a change discards the frame so the alignment settles before display.
             let status = if ended {
-                "Finished"
+                tr("Finished")
             } else if !ready {
                 ""
             } else if paused {
-                "Paused"
+                tr("Paused")
             } else {
-                "Playing"
+                tr("Playing")
             };
-            let show_status = !status.is_empty() && ui.available_width() > 300.0;
-            let group_id = ui.scope_id().with("transport_trailing_width");
-            let reserved = ui
-                .ctx()
-                .data(|data| data.get_temp::<f32>(group_id))
-                .unwrap_or(0.0);
+            let show_status = !status.is_empty() && ui.available_width() > 380.0;
             ui.add_space((ui.available_width() - reserved).max(0.0));
             let group = ui.horizontal(|ui| {
                 if show_status {
                     ui.label(status);
                 }
-                ui.menu_button("More", |ui| {
-                    if ui.button("Open files…").clicked() {
+                ui.menu_button(tr("More"), |ui| {
+                    if ui.button(tr("Open files…")).clicked() {
                         self.enqueue(Action::OpenDialog, &ctx);
                         ui.close();
                     }
-                    ui.menu_button("Video", |ui| self.video_menu(ui));
+                    ui.menu_button(tr("Video"), |ui| self.video_menu(ui));
                     if !self.fullscreen {
-                        self.command_item(ui, true, "Mini view", Command::MiniView);
+                        self.command_item(ui, true, tr("Mini view"), Command::MiniView);
                     }
-                    if ui.button("Media information").clicked() {
+                    if ui.button(tr("Media information")).clicked() {
                         self.toggle_panel(ui::Panel::Information);
                         ui.close();
                     }
-                    if ui.button("Settings").clicked() {
+                    if ui.button(tr("Settings")).clicked() {
                         self.toggle_panel(ui::Panel::Settings);
                         ui.close();
                     }
-                    if ui.button("Keyboard shortcuts").clicked() {
+                    if ui.button(tr("Keyboard shortcuts")).clicked() {
                         self.toggle_panel(ui::Panel::Help);
                         ui.close();
                     }
                 });
                 if ui
-                    .selectable_label(self.library.queue_open, "Queue")
+                    .selectable_label(self.library.queue_open, tr("Queue"))
                     .on_hover_text(
                         self.features
-                            .tip("Show or hide the queue", Command::ToggleQueue),
+                            .tip(tr("Show or hide the queue"), Command::ToggleQueue),
                     )
                     .clicked()
                 {
@@ -1328,9 +1359,9 @@ impl FoundationApp {
                     Icon::Fullscreen,
                     &self.features.tip(
                         if self.fullscreen {
-                            "Leave fullscreen"
+                            tr("Leave fullscreen")
                         } else {
-                            "Fullscreen"
+                            tr("Fullscreen")
                         },
                         Command::Fullscreen,
                     ),
@@ -1342,8 +1373,12 @@ impl FoundationApp {
                 }
             });
             let width = group.response.rect.width();
-            if (width - reserved).abs() > 0.5 {
-                ui.ctx().data_mut(|data| data.insert_temp(group_id, width));
+            self.controls_fit = group.response.rect.right() <= ui.max_rect().right() + 0.5;
+            if (width - reserved).abs() > 0.5 || (menus_width - menus).abs() > 0.5 {
+                ui.ctx().data_mut(|data| {
+                    data.insert_temp(group_id, width);
+                    data.insert_temp(menus_id, menus_width);
+                });
                 ui.ctx().request_discard("transport trailing group resized");
             }
         });
@@ -1355,7 +1390,7 @@ impl FoundationApp {
             && ctx.content_rect().width() < 900.0
         {
             let mut open = true;
-            egui::Window::new("Queue")
+            egui::Window::new(tr("Queue"))
                 .open(&mut open)
                 .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-8.0, 48.0))
                 .default_width(280.0)
@@ -1365,27 +1400,27 @@ impl FoundationApp {
             self.library.queue_open &= open;
         }
         let mut settings = self.settings_open;
-        egui::Window::new("Settings").open(&mut settings).collapsible(false).resizable(true).default_width(380.0).show(ctx, |ui| {
+        egui::Window::new(tr("Settings")).open(&mut settings).collapsible(false).resizable(true).default_width(380.0).show(ctx, |ui| {
             egui::ScrollArea::vertical().max_height((ctx.content_rect().height()-100.0).clamp(120.0,320.0)).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible).show(ui, |ui| {
-                ui.label(if self.library.persistence.is_some() { "Changes are saved automatically." } else { "Changes apply for this session." });
-                ui.heading("Playback");
+                ui.label(if self.library.persistence.is_some() { tr("Changes are saved automatically.") } else { tr("Changes apply for this session.") });
+                ui.heading(tr("Playback"));
                 ui.add_enabled_ui(!self.library.forced_software, |ui| {
-                    ui.checkbox(&mut self.software, "Use software decoding").on_hover_text("Applies when you open or retry a file. Leave off for Auto.");
+                    ui.checkbox(&mut self.software, tr("Use software decoding")).on_hover_text(tr("Applies when you open or retry a file. Leave off for Auto."));
                 });
                 if self.library.forced_software {
-                    ui.colored_label(ui::SECONDARY, "Software decoding was requested when Hushframe started.");
+                    ui.colored_label(ui::SECONDARY, tr("Software decoding was requested when Hushframe started."));
                 }
-                ui.label("Decoding changes apply on the next open.");
-                ui.menu_button(format!("Speed: {}×",self.transport.speed), |ui| self.speed_menu(ui));
-                ui.label("Preferred audio languages");
-                let audio = ui.add(egui::TextEdit::singleline(&mut self.audio_languages).hint_text("e.g. en, ja").desired_width(f32::INFINITY));
+                ui.label(tr("Decoding changes apply on the next open."));
+                ui.menu_button(tr!("Speed: {}×",self.transport.speed), |ui| self.speed_menu(ui));
+                ui.label(tr("Preferred audio languages"));
+                let audio = ui.add(egui::TextEdit::singleline(&mut self.audio_languages).hint_text(tr!("e.g. {}", "en, ja")).desired_width(f32::INFINITY));
                 ui.separator();
-                ui.heading("Subtitles");
+                ui.heading(tr("Subtitles"));
                 ui.horizontal_wrapped(|ui| {
                     for (mode, label, hint) in [
-                        (tracks::SubtitleMode::Auto, "Auto", "Use preferred languages and the file's forced/default subtitles"),
-                        (tracks::SubtitleMode::Off, "Off", "Start without subtitles"),
-                        (tracks::SubtitleMode::Always, "Always", "Show a subtitle whenever one is available"),
+                        (tracks::SubtitleMode::Auto, tr("Auto"), tr("Use preferred languages and the file's forced/default subtitles")),
+                        (tracks::SubtitleMode::Off, tr("Off"), tr("Start without subtitles")),
+                        (tracks::SubtitleMode::Always, tr("Always"), tr("Show a subtitle whenever one is available")),
                     ] {
                         if ui.radio(self.preferences.subtitle_mode == mode, label).on_hover_text(hint).clicked() {
                             self.preferences.subtitle_mode = mode;
@@ -1393,67 +1428,68 @@ impl FoundationApp {
                         }
                     }
                 });
-                ui.label("Preferred subtitle languages");
-                let subtitles = ui.add(egui::TextEdit::singleline(&mut self.subtitle_languages).hint_text("e.g. en, fr").desired_width(f32::INFINITY));
+                ui.label(tr("Preferred subtitle languages"));
+                let subtitles = ui.add(egui::TextEdit::singleline(&mut self.subtitle_languages).hint_text(tr!("e.g. {}", "en, fr")).desired_width(f32::INFINITY));
                 if audio.lost_focus() || subtitles.lost_focus() {
                     self.apply_preferences();
                 }
                 if let Some(error) = &self.preference_error {
-                    ui.colored_label(ui::ERROR, error);
+                    ui.colored_label(ui::ERROR, tr(error));
                 }
-                ui.label("Track preferences apply when you open a file. Your choices in the Tracks menu always win for the current file.");
+                ui.label(tr("Track preferences apply when you open a file. Your choices in the Tracks menu always win for the current file."));
                 ui.separator();
-                ui.heading("History");
+                ui.heading(tr("History"));
                 let mut history = self.library.history_enabled;
-                if ui.checkbox(&mut history, "Record history").on_hover_text("Remember recently played files and where you stopped watching").changed() {
+                if ui.checkbox(&mut history, tr("Record history")).on_hover_text(tr("Remember recently played files and where you stopped watching")).changed() {
                     self.set_history(history);
                 }
                 ui.add_enabled_ui(self.library.history_enabled, |ui| {
-                    ui.checkbox(&mut self.library.resume_video, "Resume videos").on_hover_text("Continue videos from where you stopped. Audio always starts at the beginning.");
+                    ui.checkbox(&mut self.library.resume_video, tr("Resume videos")).on_hover_text(tr("Continue videos from where you stopped. Audio always starts at the beginning."));
                 });
                 if !self.library.history_enabled {
-                    ui.colored_label(ui::SECONDARY, "Resume videos needs Record history. Turning history off removed recent files and resume points.");
+                    ui.colored_label(ui::SECONDARY, tr("Resume videos needs Record history. Turning history off removed recent files and resume points."));
                 }
                 if self.library.confirm == Some(Confirm::ClearHistory) {
-                    ui.label("Clear recent files and resume points? This cannot be undone.");
+                    ui.label(tr("Clear recent files and resume points? This cannot be undone."));
                     ui.horizontal(|ui| {
-                        if ui.button("Clear history").clicked() {
+                        if ui.button(tr("Clear history")).clicked() {
                             self.actions.push(Action::ClearHistory);
                         }
-                        if ui.button("Cancel").clicked() {
+                        if ui.button(tr("Cancel")).clicked() {
                             self.library.confirm = None;
                         }
                     });
                 } else {
                     ui.horizontal(|ui| {
-                        if ui.button("Clear history…").clicked() {
+                        if ui.button(tr("Clear history…")).clicked() {
                             self.library.confirm = Some(Confirm::ClearHistory);
                         }
                         if self.notice.as_ref().is_some_and(|(text, _)| text == HISTORY_CLEARED) {
-                            ui.colored_label(ui::SECONDARY, "History cleared.");
+                            ui.colored_label(ui::SECONDARY, tr("History cleared."));
                         }
                     });
                 }
-                ui.label("Clearing history removes recent files and resume points. Saved playlists and the queue keep their items.");
+                ui.label(tr("Clearing history removes recent files and resume points. Saved playlists and the queue keep their items."));
                 ui.separator();
-                ui.heading("Appearance");
-                ui.checkbox(&mut self.always_controls, "Always show controls");
-                ui.checkbox(&mut self.reduced_motion, "Reduce motion");
-                ui.checkbox(&mut self.features.single_window, "Open files in the window that is already open").on_hover_text("Turn off to get a new window for each file you open from another app");
-                ui.checkbox(&mut self.window.tray_icon, "Show an icon next to the clock").on_hover_text("Click the icon to hide or show the window. Right-click it for playback controls.");
-                ui.label("Reduced motion disables control fades. Enable Always show controls to keep them visible.");
+                ui.heading(tr("Appearance"));
+                self.language_setting(ui);
+                ui.checkbox(&mut self.always_controls, tr("Always show controls"));
+                ui.checkbox(&mut self.reduced_motion, tr("Reduce motion"));
+                ui.checkbox(&mut self.features.single_window, tr("Open files in the window that is already open")).on_hover_text(tr("Turn off to get a new window for each file you open from another app"));
+                ui.checkbox(&mut self.window.tray_icon, tr("Show an icon next to the clock")).on_hover_text(tr("Click the icon to hide or show the window. Right-click it for playback controls."));
+                ui.label(tr("Reduced motion disables control fades. Enable Always show controls to keep them visible."));
                 ui.separator();
                 self.cover_settings(ui);
                 ui.separator();
                 self.update_settings(ui);
                 ui.separator();
-                if ui.button("Diagnostics").clicked() { self.toggle_panel(ui::Panel::Diagnostics); }
-                if ui.button("Done").clicked() { self.settings_open = false; }
+                if ui.button(tr("Diagnostics")).clicked() { self.toggle_panel(ui::Panel::Diagnostics); }
+                if ui.button(tr("Done")).clicked() { self.settings_open = false; }
             });
         });
         self.settings_open &= settings;
         let mut diagnostics = self.diagnostics_open;
-        egui::Window::new("Diagnostics")
+        egui::Window::new(tr("Diagnostics"))
             .open(&mut diagnostics)
             .default_width(420.0)
             .show(ctx, |ui| {
@@ -1461,26 +1497,26 @@ impl FoundationApp {
                     .max_height(300.0)
                     .show(ui, |ui| {
                         ui.label(format!("Hushframe {}", env!("CARGO_PKG_VERSION")));
-                        ui.label(&self.status);
-                        ui.label(format!("Decoder: {}", self.snapshot.decoder));
-                        ui.label(format!("Audio output: {}", self.snapshot.audio_output));
+                        ui.label(tr(&self.status));
+                        ui.label(tr!("Decoder: {}", self.snapshot.decoder));
+                        ui.label(tr!("Audio output: {}", self.snapshot.audio_output));
                         if let Some(error) = &self.snapshot.error {
-                            ui.colored_label(ui::ERROR, error);
+                            ui.colored_label(ui::ERROR, tr(error));
                         }
-                        ui.label("Playback components");
+                        ui.label(tr("Playback components"));
                         ui.monospace(self.runtime.display().to_string());
                         if let Some(paths) = &self.paths {
-                            ui.label("Local logs");
+                            ui.label(tr("Local logs"));
                             ui.monospace(paths.logs.display().to_string());
                         }
-                        if !self.engine_available && ui.button("Retry setup").clicked() {
+                        if !self.engine_available && ui.button(tr("Retry setup")).clicked() {
                             self.enqueue(Action::Retry, ctx);
                         }
                     });
             });
         self.diagnostics_open = diagnostics;
         let mut help = self.help_open;
-        egui::Window::new("Keyboard shortcuts")
+        egui::Window::new(tr("Keyboard shortcuts"))
             .open(&mut help)
             .default_width(460.0)
             .show(ctx, |ui| self.shortcut_panel(ui));
@@ -1489,15 +1525,15 @@ impl FoundationApp {
         }
         self.help_open = help;
         let mut path_open = self.path_open;
-        egui::Window::new("Open path")
+        egui::Window::new(tr("Open path"))
             .open(&mut path_open)
             .default_width(420.0)
             .collapsible(false)
             .show(ctx, |ui| {
-                ui.label("Local audio or video file");
+                ui.label(tr("Local audio or video file"));
                 let mut field = egui::TextEdit::singleline(&mut self.path)
                     .desired_width(f32::INFINITY)
-                    .hint_text("Paste a file path")
+                    .hint_text(tr("Paste a file path"))
                     .show(ui);
                 if std::mem::take(&mut self.focus_path) {
                     field.response.request_focus();
@@ -1513,7 +1549,7 @@ impl FoundationApp {
                     field.response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                 // Copy as path in Explorer puts quotes around the path.
                 let path = self.path.trim().trim_matches('"').to_owned();
-                if (ui.button("Open").clicked() || entered) && !path.is_empty() {
+                if (ui.button(tr("Open")).clicked() || entered) && !path.is_empty() {
                     if media_player::playlist::is_url(&path) {
                         self.path_error = Some(ui::ADDRESS_UNSUPPORTED);
                         self.focus_path = true;
@@ -1523,7 +1559,7 @@ impl FoundationApp {
                     }
                 }
                 if let Some(error) = self.path_error {
-                    ui.colored_label(ui::ERROR, error);
+                    ui.colored_label(ui::ERROR, tr(error));
                 }
             });
         self.path_open &= path_open;

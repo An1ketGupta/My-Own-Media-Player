@@ -439,6 +439,27 @@ class Checks:
             assert not list((self.output / 'data-subtitles/Subtitles').iterdir()), 'Clearing history removes downloads'
 
 
+    def check_languages(self):
+        files = [str(self.media / n) for n in ('covered.flac', 'zebra.mkv')]
+        shown = {}
+        for code, title in (('de', 'Einstellungen'), ('es', 'Ajustes'), ('fr', 'Paramètres'), ('hi', 'सेटिंग्स')):
+            r, _, _ = self.run('language-' + code, [
+                record(2.2, 'english'), step(2.3, 'language', code=code), capture(3, 'welcome'), step(3.1, 'play_files', paths=files),
+                step(3.5, 'command', id='visuals'), record(4, 'notice'), capture(4.1, 'playing'), step(4.4, 'settings'),
+                capture(5.2, 'settings'), step(5.4, 'shortcuts_panel'), capture(6.2, 'shortcuts'),
+                step(6.4, 'shortcuts_panel'), step(6.5, 'size', width=640, height=400), capture(7.5, 'smallest'), record(7.6, 'smallest'), step(7.7, 'close')])
+            catalog = json.loads((ROOT / f'locales/{code}.json').read_text(encoding='utf-8'))
+            assert catalog['Settings'] == title
+            assert r['english']['language'] is None and r['notice']['language'] == code
+            assert r['smallest']['controls_fit'], f'The control row is cut off in {code}'
+            wanted = catalog['Visuals: {}'].replace('{}', catalog['Bars'])
+            assert r['notice']['notice'] == wanted, (r['notice']['notice'], wanted)
+            again, _, _ = self.run('language-' + code, [record(2.2, 'kept'), step(2.4, 'close')])
+            assert again['kept']['language'] == code, 'The choice is saved'
+            shown[code] = r['notice']['notice']
+        self.summary['languages'] = shown
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/hushframe.exe')

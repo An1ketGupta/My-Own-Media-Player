@@ -1,4 +1,6 @@
 //! Windows dialog calls share the audited native boundary. No engine/core is used here.
+use crate::i18n::tr;
+use crate::tr;
 use std::path::PathBuf;
 use std::sync::{
     Arc,
@@ -169,11 +171,12 @@ fn choose_folder() -> Selection {
     const FILE_SYSTEM_PATH: u32 = 0x8005_8000;
     const CANCELLED: i32 = 0x8007_04C7_u32 as i32;
     let failed = |code: i32| {
-        Err(format!(
-            "The folder picker could not open (code {code:#x}). Drop the folder on the window instead."
+        Err(tr!(
+            "The folder picker could not open (code {}). Drop the folder on the window instead.",
+            format!("{code:#x}")
         ))
     };
-    let title: Vec<u16> = "Open folder\0".encode_utf16().collect();
+    let title: Vec<u16> = tr("Open folder").encode_utf16().chain([0]).collect();
     // SAFETY: Runs on the dedicated dialog thread, which initializes COM for itself and leaves
     // it afterwards. Each vtable slot is transmuted to its documented `system` signature and
     // called on the live object that owns it. Every returned interface is released once, the
@@ -257,22 +260,30 @@ pub fn choose(kind: PickerKind) -> Selection {
         os::windows::ffi::{OsStrExt, OsStringExt},
     };
     use windows_sys::Win32::UI::Controls::Dialogs::*;
-    const MEDIA: &str = "Audio and video\0*.mp4;*.mkv;*.webm;*.avi;*.mov;*.m4v;*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac;*.wmv;*.flv;*.mpg;*.mpeg;*.ts;*.m2ts;*.ogv;*.3gp;*.wma;*.aiff;*.mka\0All files\0*.*\0\0";
-    const PLAYLISTS: &str = "Playlists\0*.m3u8;*.m3u\0\0";
+    const MEDIA: &str = "*.mp4;*.mkv;*.webm;*.avi;*.mov;*.m4v;*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac;*.wmv;*.flv;*.mpg;*.mpeg;*.ts;*.m2ts;*.ogv;*.3gp;*.wma;*.aiff;*.mka";
+    let all = tr("All files");
+    let media = format!("{}\0{MEDIA}\0{all}\0*.*\0\0", tr("Audio and video"));
+    let playlists = format!("{}\0*.m3u8;*.m3u\0\0", tr("Playlists"));
     let (filter, title) = match kind {
-        PickerKind::Media | PickerKind::Folder => (MEDIA, "Open audio or video\0"),
-        PickerKind::AddMedia => (MEDIA, "Add to queue\0"),
+        PickerKind::Media | PickerKind::Folder => (media, tr("Open audio or video")),
+        PickerKind::AddMedia => (media, tr("Add to queue")),
         PickerKind::Subtitle => (
-            "Subtitles\0*.srt;*.ass;*.ssa;*.vtt\0All files\0*.*\0\0",
-            "Load subtitle file\0",
+            format!(
+                "{}\0*.srt;*.ass;*.ssa;*.vtt\0{all}\0*.*\0\0",
+                tr("Subtitles")
+            ),
+            tr("Load subtitle file"),
         ),
-        PickerKind::ImportPlaylist => (PLAYLISTS, "Import playlist\0"),
-        PickerKind::ExportPlaylist => ("M3U8 playlist\0*.m3u8\0\0", "Export playlist\0"),
+        PickerKind::ImportPlaylist => (playlists, tr("Import playlist")),
+        PickerKind::ExportPlaylist => (
+            format!("{}\0*.m3u8\0\0", tr("M3U8 playlist")),
+            tr("Export playlist"),
+        ),
     };
     let saving = kind == PickerKind::ExportPlaylist;
     let extension: Vec<u16> = "m3u8\0".encode_utf16().collect();
     let filter: Vec<u16> = filter.encode_utf16().collect();
-    let title: Vec<u16> = title.encode_utf16().collect();
+    let title: Vec<u16> = title.encode_utf16().chain([0]).collect();
     let initial_directory: Vec<u16> = std::env::current_dir()
         .ok()
         .map(|path| path.as_os_str().encode_wide().chain(Some(0)).collect())
@@ -333,8 +344,9 @@ pub fn choose(kind: PickerKind) -> Selection {
         if code == 0 {
             Ok(Vec::new())
         } else {
-            Err(format!(
-                "The file picker could not open (code {code}). Try Open path instead."
+            Err(tr!(
+                "The file picker could not open (code {}). Try Open path instead.",
+                code
             ))
         }
     }

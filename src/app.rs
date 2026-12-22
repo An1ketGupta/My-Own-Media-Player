@@ -1,6 +1,8 @@
 use crate::ui::{self, Action, Icon};
 use eframe::egui;
+use media_player::i18n::tr;
 use media_player::interaction::{self, TransportSettings};
+use media_player::tr;
 use media_player::{
     controller::Phase,
     engine::{EngineStatus, EngineWorker, GlResolver, PlaybackSnapshot, VideoSurface},
@@ -54,6 +56,8 @@ pub struct FoundationApp {
     status: String,
     path: String,
     path_error: Option<&'static str>,
+    /// Whether the control row fit in the window when last drawn, for the developer checks.
+    controls_fit: bool,
     focus_path: bool,
     software: bool,
     seek_preview: Option<f64>,
@@ -216,9 +220,10 @@ impl FoundationApp {
             surface: None,
             resolver,
             snapshot: PlaybackSnapshot::default(),
-            status: "Checking playback components...".into(),
+            status: tr("Checking playback components...").into(),
             path: String::new(),
             path_error: None,
+            controls_fit: true,
             focus_path: false,
             software,
             seek_preview: None,
@@ -458,7 +463,7 @@ impl eframe::App for FoundationApp {
             while let Some(status) = worker.try_status() {
                 match status {
                     EngineStatus::Initializing => {
-                        self.status = "Checking playback components...".into();
+                        self.status = tr("Checking playback components...").into();
                         self.initializing = true;
                     }
                     EngineStatus::Ready(info) => {
@@ -474,7 +479,9 @@ impl eframe::App for FoundationApp {
                     }
                     EngineStatus::Failure(error) => self.warning = Some(error),
                     EngineStatus::Notice(text) => self.notice = Some((text, Instant::now())),
-                    EngineStatus::Stopped => self.status = "Playback components stopped.".into(),
+                    EngineStatus::Stopped => {
+                        self.status = tr("Playback components stopped.").into()
+                    }
                 }
             }
             if let Some(snapshot) = worker.snapshot() {
@@ -550,7 +557,7 @@ impl eframe::App for FoundationApp {
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                     self.picker = None;
                     self.warning =
-                        Some("The file picker closed unexpectedly. Try Open path.".into());
+                        Some(tr("The file picker closed unexpectedly. Try Open path.").into());
                 }
                 Err(std::sync::mpsc::TryRecvError::Empty) => {}
             }

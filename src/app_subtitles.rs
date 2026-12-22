@@ -71,7 +71,7 @@ impl FoundationApp {
         s.busy = sent;
         s.message = (!sent).then(|| {
             (
-                "The lookup could not start. Try again in a moment.".into(),
+                tr("The lookup could not start. Try again in a moment.").into(),
                 true,
             )
         });
@@ -119,14 +119,14 @@ impl FoundationApp {
                 s.account = Some(user);
                 s.focus = true;
                 (!saved).then(|| {
-                    let text = "Windows could not store or remove the account. Your change lasts until you close Hushframe.";
+                    let text = tr("Windows could not store or remove the account. Your change lasts until you close Hushframe.");
                     (text.into(), true)
                 })
             }
             Reply::Subtitles(Ok(found)) => {
                 let none = found.is_empty().then(|| {
                     (
-                        "No subtitles were found. Try a shorter title.".into(),
+                        tr("No subtitles were found. Try a shorter title.").into(),
                         false,
                     )
                 });
@@ -140,10 +140,11 @@ impl FoundationApp {
                 if generation == current {
                     self.actions.push(Action::AddSubtitle(path));
                 }
-                let left = remaining.map_or(String::new(), |left| {
-                    format!(" Downloads left today: {left}.")
-                });
-                Some((format!("Subtitles added.{left}"), false))
+                let text = match remaining {
+                    Some(left) => tr!("Subtitles added. Downloads left today: {}.", left),
+                    None => tr("Subtitles added.").into(),
+                };
+                Some((text, false))
             }
             Reply::Subtitles(Err(error))
             | Reply::Downloaded {
@@ -155,15 +156,15 @@ impl FoundationApp {
 
     pub(super) fn subtitle_search_panel(&mut self, ctx: &egui::Context) {
         let mut open = self.subtitle_search.open;
-        egui::Window::new("Find subtitles online")
+        egui::Window::new(tr("Find subtitles online"))
             .open(&mut open)
             .default_width(460.0)
             .collapsible(false)
             .show(ctx, |ui| match self.subtitle_search.account.clone() {
                 None => {
-                    ui.label("Checking your saved account…");
+                    ui.label(tr("Checking your saved account…"));
                     if let Some((text, true)) = &self.subtitle_search.message {
-                        ui.colored_label(ui::ERROR, text);
+                        ui.colored_label(ui::ERROR, tr(text.as_ref()));
                     }
                 }
                 Some(None) => self.account_form(ui),
@@ -172,16 +173,16 @@ impl FoundationApp {
         self.subtitle_search.open &= open;
     }
     fn account_form(&mut self, ui: &mut egui::Ui) {
-        ui.label("Subtitles come from OpenSubtitles.com. You need a free account there and your own API key, which you create on their website.");
-        if ui.button("Open the OpenSubtitles website").clicked() {
+        ui.label(tr("Subtitles come from OpenSubtitles.com. You need a free account there and your own API key, which you create on their website."));
+        if ui.button(tr("Open the OpenSubtitles website")).clicked() {
             self.look_up(Job::OpenAccountPage, &ui.ctx().clone());
         }
         let s = &mut self.subtitle_search;
         let mut entered = false;
         for (label, value, hidden) in [
-            ("API key", &mut s.form.key, true),
-            ("User name", &mut s.form.user, false),
-            ("Password", &mut s.form.password, true),
+            (tr("API key"), &mut s.form.key, true),
+            (tr("User name"), &mut s.form.user, false),
+            (tr("Password"), &mut s.form.password, true),
         ] {
             let label = ui.label(label);
             let field = ui
@@ -196,9 +197,9 @@ impl FoundationApp {
             }
             entered |= field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
         }
-        ui.label("Windows Credential Manager keeps them for you. They are only sent to OpenSubtitles.com.");
+        ui.label(tr("Windows Credential Manager keeps them for you. They are only sent to OpenSubtitles.com."));
         let ready = s.form.complete() && !s.busy;
-        let save = ui.add_enabled(ready, egui::Button::new("Save account"));
+        let save = ui.add_enabled(ready, egui::Button::new(tr("Save account")));
         if save.clicked() || (entered && ready) {
             let account = std::mem::take(&mut s.form);
             self.subtitle_job(Job::SaveSubtitleAccount(account), &ui.ctx().clone());
@@ -207,38 +208,42 @@ impl FoundationApp {
     }
     fn subtitle_message(&self, ui: &mut egui::Ui) {
         if self.subtitle_search.busy {
-            ui.colored_label(ui::SECONDARY, "Working…");
+            ui.colored_label(ui::SECONDARY, tr("Working…"));
         } else if let Some((text, problem)) = &self.subtitle_search.message {
-            ui.colored_label(if *problem { ui::ERROR } else { ui::TEXT }, text);
+            ui.colored_label(if *problem { ui::ERROR } else { ui::TEXT }, tr(text));
         }
     }
     fn search_form(&mut self, ui: &mut egui::Ui, user: &str) {
         let ctx = ui.ctx().clone();
         let usable = self.can_find_subtitles();
         let s = &mut self.subtitle_search;
-        let label = ui.label("Title");
+        let label = ui.label(tr("Title"));
         let field = ui
             .add(egui::TextEdit::singleline(&mut s.text).desired_width(f32::INFINITY))
             .labelled_by(label.id);
         if std::mem::take(&mut s.focus) {
             field.request_focus();
         }
-        let label = ui.label("Languages");
+        let label = ui.label(tr("Languages"));
         let codes = ui
             .add(
                 egui::TextEdit::singleline(&mut s.languages)
-                    .hint_text("e.g. en, fr")
+                    .hint_text(tr!("e.g. {}", "en, fr"))
                     .desired_width(f32::INFINITY),
             )
             .labelled_by(label.id);
         let entered = (field.lost_focus() || codes.lost_focus())
             && ui.input(|i| i.key_pressed(egui::Key::Enter));
         let ready = usable && !s.busy && !s.text.trim().is_empty();
-        if ui.add_enabled(ready, egui::Button::new("Search")).clicked() || (entered && ready) {
+        if ui
+            .add_enabled(ready, egui::Button::new(tr("Search")))
+            .clicked()
+            || (entered && ready)
+        {
             self.search_subtitles(&ctx);
         }
         if !usable {
-            ui.label("Open a video to search for its subtitles.");
+            ui.label(tr("Open a video to search for its subtitles."));
         }
         self.subtitle_message(ui);
         let mut chosen = None;
@@ -257,13 +262,13 @@ impl FoundationApp {
                     for found in results {
                         ui.push_id(found.id, |ui| {
                             ui.horizontal(|ui| {
-                                let button = egui::Button::new("Download");
+                                let button = egui::Button::new(tr("Download"));
                                 let button = ui.add_enabled(usable && !busy, button);
                                 button.widget_info(|| {
                                     egui::WidgetInfo::labeled(
                                         egui::Role::Button,
                                         usable && !busy,
-                                        format!("Download {}", found.release),
+                                        tr!("Download {}", found.release),
                                     )
                                 });
                                 if button.clicked() {
@@ -284,16 +289,16 @@ impl FoundationApp {
         }
         ui.separator();
         ui.horizontal_wrapped(|ui| {
-            ui.label(format!("Account: {user}"));
+            ui.label(tr!("Account: {}", user));
             if ui
-                .add_enabled(!busy, egui::Button::new("Forget account"))
+                .add_enabled(!busy, egui::Button::new(tr("Forget account")))
                 .clicked()
             {
                 self.subtitle_search.results = None;
                 self.subtitle_job(Job::ForgetSubtitleAccount, &ctx);
             }
         });
-        ui.label("Searching sends the title, the languages and a fingerprint of the video file to OpenSubtitles.com.");
+        ui.label(tr("Searching sends the title, the languages and a fingerprint of the video file to OpenSubtitles.com."));
     }
     /// Values for developer verification records.
     pub(super) fn subtitle_search_record(&self) -> serde_json::Value {
@@ -339,17 +344,17 @@ impl FoundationApp {
 fn details(found: &Found) -> String {
     let mut parts = vec![found.language.clone()];
     if found.exact {
-        parts.push("Matches this file".into());
+        parts.push(tr("Matches this file").into());
     }
     if found.hearing_impaired {
-        parts.push("For hard of hearing".into());
+        parts.push(tr("For hard of hearing").into());
     }
     if found.machine_translated {
-        parts.push("Machine translated".into());
+        parts.push(tr("Machine translated").into());
     }
     parts.push(match found.downloads {
-        1 => "1 download".into(),
-        count => format!("{count} downloads"),
+        1 => tr("1 download").into(),
+        count => tr!("{} downloads", count),
     });
     parts.join(" · ")
 }

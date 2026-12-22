@@ -17,6 +17,7 @@ Decision records capture context, alternatives, the selected direction and conse
 | [0010: Everyday controls, one shared window and global shortcuts](0010-everyday-controls.md) | Accepted; native feature checks passed | 2026-12-22 |
 | [0011: Mini view, icon next to the clock and taskbar buttons](0011-window-controls.md) | Accepted; native checks passed | 2026-12-22 |
 | [0012: Online lookups](0012-online-lookups.md) | Accepted; native checks passed | 2026-12-22 |
+| [0013: Interface languages](0013-interface-languages.md) | Accepted; native checks passed, native-speaker review pending | 2026-12-22 |
 
 Accepted means a selected direction, not a benchmark result or a completed implementation.
 

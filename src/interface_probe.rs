@@ -70,6 +70,9 @@ enum Operation {
     GlobalShortcuts {
         enabled: bool,
     },
+    Language {
+        code: String,
+    },
     CheckUpdates,
     OpenDownloadPage,
     /// One step of the subtitle search panel with its typed values.
@@ -452,6 +455,9 @@ impl InterfaceProbe {
                         )))
                 }
                 Operation::Search { text } => app.library.search = text.clone(),
+                Operation::Language { code } => {
+                    app.set_language(media_player::i18n::Language::parse(code));
+                }
                 Operation::CheckUpdates => app.check_for_updates(false, ctx),
                 Operation::OpenDownloadPage => app.open_download_page(ctx),
                 Operation::FindSubtitles { step, values } => app.probe_subtitles(step, values, ctx),

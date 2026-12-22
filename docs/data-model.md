@@ -154,6 +154,7 @@ queue_visible = false
 single_window = true
 global_shortcuts = false
 tray_icon = false
+language = "system"          # or en, de, es, fr, hi
 
 [online]
 check_updates = false

@@ -40,3 +40,14 @@ pub fn work_area_near(x: i32, y: i32) -> Option<[i32; 4]> {
 pub fn work_area_near(_x: i32, _y: i32) -> Option<[i32; 4]> {
     None
 }
+
+/// Identifier of the language Windows shows its own interface in.
+#[cfg(windows)]
+pub fn windows_language() -> u16 {
+    // SAFETY: Takes no arguments and only reads the user's setting.
+    unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() }
+}
+#[cfg(not(windows))]
+pub fn windows_language() -> u16 {
+    0
+}

@@ -3,6 +3,7 @@
 //! a sibling temporary file that atomically replaces the original, keeping a last-known-good
 //! backup. Callers run this off the UI painting path (storage worker).
 use crate::adjust::{SUBTITLE_COLORS, SUBTITLE_ENCODINGS, SubtitleStyle, Visual};
+use crate::i18n::Language;
 use crate::interaction::{MAX_VOLUME, TransportSettings};
 use crate::shortcuts::Shortcuts;
 use crate::tracks::{SubtitleMode, TrackPreferences, parse_languages};
@@ -70,6 +71,8 @@ pub struct Preferences {
     /// Icon in the notification area that shows, hides and controls the window.
     pub tray_icon: bool,
     pub visual: Visual,
+    /// `None` follows Windows.
+    pub language: Option<Language>,
     pub online: OnlinePreferences,
 }
 /// Lookups that may run on their own, all off by default.
@@ -101,6 +104,7 @@ impl Default for Preferences {
             global_shortcuts: false,
             tray_icon: false,
             visual: Visual::Off,
+            language: None,
             online: OnlinePreferences::default(),
         }
     }
@@ -244,6 +248,12 @@ pub fn parse(text: &str) -> Result<Loaded, PreferencesError> {
         &Visual::ALL.map(|visual| (visual.as_str(), visual)),
     ) {
         p.visual = v;
+    }
+    if let Some(v) = reader.value("ui", "language", |v| match v.as_str()? {
+        "system" => Some(None),
+        code => Language::parse(code).map(Some),
+    }) {
+        p.language = v;
     }
     if let Some(v) = reader.boolean("online", "check_updates") {
         p.online.check_updates = v;
@@ -396,7 +406,7 @@ pub fn serialize(p: &Preferences) -> String {
          [subtitles]\nscale = {:?}\nfont = \"{}\"\ncolor = \"{}\"\nencoding = \"{}\"\n\n\
          [history]\nenabled = {}\nresume_video = {}\n\n\
          [ui]\ntheme = \"dark\"\nreduced_motion = {}\nalways_show_controls = {}\nqueue_visible = {}\n\
-         single_window = {}\nglobal_shortcuts = {}\ntray_icon = {}\n\n\
+         single_window = {}\nglobal_shortcuts = {}\ntray_icon = {}\nlanguage = \"{}\"\n\n\
          [online]\ncheck_updates = {}\nlast_update_check = {}\nfind_art = {}\n\n\
          [shortcuts]\n{}\n[global_shortcuts]\n{}\n\
          [diagnostics]\nlevel = \"{}\"\n",
@@ -420,6 +430,7 @@ pub fn serialize(p: &Preferences) -> String {
         p.single_window,
         p.global_shortcuts,
         p.tray_icon,
+        p.language.map_or("system", Language::code),
         p.online.check_updates,
         p.online.last_update_check,
         p.online.find_art,
@@ -550,6 +561,7 @@ pub fn merge(base: &Preferences, current: &Preferences, disk: &Preferences) -> P
         ),
         tray_icon: pick(&base.tray_icon, &current.tray_icon, &disk.tray_icon),
         visual: pick(&base.visual, &current.visual, &disk.visual),
+        language: pick(&base.language, &current.language, &disk.language),
         online: OnlinePreferences {
             check_updates: pick(
                 &base.online.check_updates,
@@ -661,6 +673,7 @@ mod tests {
         p.global_shortcuts = true;
         p.tray_icon = true;
         p.visual = Visual::Waves;
+        p.language = Some(Language::Hindi);
         p.online.check_updates = true;
         p.online.find_art = true;
         p.online.last_update_check = 1_790_000_000;

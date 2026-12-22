@@ -91,7 +91,7 @@ impl FoundationApp {
         }
         self.online.checking = self.look_up(Job::CheckUpdates { automatic }, ctx);
         self.online.update = (!self.online.checking && !automatic)
-            .then(|| ("Updates could not be checked right now.".into(), true));
+            .then(|| (tr("Updates could not be checked right now.").into(), true));
     }
     pub(super) fn open_download_page(&mut self, ctx: &egui::Context) {
         self.look_up(Job::OpenDownloadPage, ctx);
@@ -118,7 +118,7 @@ impl FoundationApp {
                 Reply::Updates { automatic, result } => self.update_checked(automatic, result),
                 Reply::Art { generation, result } => self.cover_found(generation, result),
                 Reply::PageFailed => {
-                    self.warning = Some("The web page could not be opened.".into());
+                    self.warning = Some(tr("The web page could not be opened.").into());
                 }
                 reply => self.subtitle_reply(reply),
             }
@@ -153,7 +153,7 @@ impl FoundationApp {
             self.online.art_wanted = Some((generation, asked));
         }
         if asked {
-            self.notice = Some(("Looking for cover art…".into(), Instant::now()));
+            self.notice = Some((tr("Looking for cover art…").into(), Instant::now()));
         }
     }
     fn cover_found(&mut self, generation: Generation, result: Result<Option<PathBuf>, String>) {
@@ -167,9 +167,9 @@ impl FoundationApp {
                 if let Some(worker) = &self.worker {
                     worker.show_artwork(generation, path);
                 }
-                "Cover art found".to_owned()
+                tr("Cover art found").to_owned()
             }
-            Ok(None) => "No cover art was found".to_owned(),
+            Ok(None) => tr("No cover art was found").to_owned(),
             Err(error) => error,
         };
         if asked && generation == self.snapshot.state.generation {
@@ -178,11 +178,13 @@ impl FoundationApp {
     }
     /// Cover lookup entry of the Audio menu.
     pub(super) fn cover_menu(&mut self, ui: &mut egui::Ui) {
-        let button = egui::Button::new("Find cover art online");
+        let button = egui::Button::new(tr("Find cover art online"));
         if ui
             .add_enabled(self.can_find_cover(), button)
-            .on_hover_text("Sends the artist and album name to MusicBrainz")
-            .on_disabled_hover_text("Open an audio file that names its artist and has no cover yet")
+            .on_hover_text(tr("Sends the artist and album name to MusicBrainz"))
+            .on_disabled_hover_text(tr(
+                "Open an audio file that names its artist and has no cover yet",
+            ))
             .clicked()
         {
             self.find_cover(true, &ui.ctx().clone());
@@ -191,13 +193,13 @@ impl FoundationApp {
     }
     /// Automatic cover lookup on the settings page.
     pub(super) fn cover_settings(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Cover art");
+        ui.heading(tr("Cover art"));
         ui.checkbox(
             &mut self.online.find_art,
-            "Look for missing cover art online",
+            tr("Look for missing cover art online"),
         )
-        .on_hover_text("When you open an audio file without a cover");
-        ui.label("Looking for a cover sends the artist and album name to MusicBrainz and the Cover Art Archive. Clearing history removes covers found this way.");
+        .on_hover_text(tr("When you open an audio file without a cover"));
+        ui.label(tr("Looking for a cover sends the artist and album name to MusicBrainz and the Cover Art Archive. Clearing history removes covers found this way."));
     }
     fn update_checked(&mut self, automatic: bool, result: Result<Update, String>) {
         self.online.checking = false;
@@ -208,44 +210,48 @@ impl FoundationApp {
         self.online.update = match result {
             Ok(Update::Available(version)) => {
                 self.online.newer = true;
-                let text = format!("Hushframe {version} is available.");
+                let text = tr!("Hushframe {} is available.", version);
                 if automatic {
                     self.notice = Some((
-                        format!("{text} Open Settings to download it."),
+                        tr!("{} Open Settings to download it.", text),
                         Instant::now(),
                     ));
                 }
                 Some((text, false))
             }
-            Ok(Update::Current) => Some(("You have the newest version.".into(), false)),
-            Ok(Update::None) => Some(("No versions have been published yet.".into(), false)),
+            Ok(Update::Current) => Some((tr("You have the newest version.").into(), false)),
+            Ok(Update::None) => Some((tr("No versions have been published yet.").into(), false)),
             Err(_) if automatic => None,
             Err(error) => Some((error, true)),
         };
     }
     /// Update controls of the settings page.
     pub(super) fn update_settings(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Updates");
+        ui.heading(tr("Updates"));
         ui.checkbox(
             &mut self.online.check_updates,
-            "Check for updates when Hushframe starts",
+            tr("Check for updates when Hushframe starts"),
         )
-        .on_hover_text("At most once a day. Nothing is downloaded or installed.");
+        .on_hover_text(tr(
+            "At most once a day. Nothing is downloaded or installed.",
+        ));
         ui.horizontal_wrapped(|ui| {
-            let button = egui::Button::new("Check for updates");
+            let button = egui::Button::new(tr("Check for updates"));
             if ui.add_enabled(!self.online.checking, button).clicked() {
                 self.check_for_updates(false, &ui.ctx().clone());
             }
-            if self.online.newer && ui.button("Open download page").clicked() {
+            if self.online.newer && ui.button(tr("Open download page")).clicked() {
                 self.open_download_page(&ui.ctx().clone());
             }
             if self.online.checking {
-                ui.colored_label(ui::SECONDARY, "Checking…");
+                ui.colored_label(ui::SECONDARY, tr("Checking…"));
             } else if let Some((text, problem)) = &self.online.update {
-                ui.colored_label(if *problem { ui::ERROR } else { ui::TEXT }, text);
+                ui.colored_label(if *problem { ui::ERROR } else { ui::TEXT }, tr(text));
             }
         });
-        ui.label("Checking asks GitHub for the list of Hushframe versions.");
+        ui.label(tr(
+            "Checking asks GitHub for the list of Hushframe versions.",
+        ));
     }
     /// Values for developer verification records.
     pub(super) fn online_record(&self) -> serde_json::Value {

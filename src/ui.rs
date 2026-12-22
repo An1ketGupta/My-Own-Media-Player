@@ -1,6 +1,8 @@
 use eframe::egui::{self, Color32, Pos2, Stroke, Vec2};
 use media_player::adjust::{Ratio, Visual};
+use media_player::i18n::tr;
 use media_player::queue::{EntryId, Repeat, SortBy};
+use media_player::tr;
 use media_player::tracks::TrackKind;
 use std::path::PathBuf;
 
@@ -15,9 +17,12 @@ pub const ERROR: Color32 = Color32::from_rgb(255, 180, 171);
 pub const ADDRESS_UNSUPPORTED: &str =
     "Hushframe plays files on this computer. Web addresses are not supported.";
 
-/// "1 item", "2 items".
-pub fn counted(count: usize, noun: &str) -> String {
-    format!("{count} {noun}{}", if count == 1 { "" } else { "s" })
+pub fn items(count: usize) -> String {
+    if count == 1 {
+        tr("1 item").into()
+    } else {
+        tr!("{} items", count)
+    }
 }
 
 #[derive(Clone, Copy)]

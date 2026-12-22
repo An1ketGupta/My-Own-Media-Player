@@ -182,13 +182,13 @@ impl FoundationApp {
         let can_play = matches!(phase, Phase::Ready | Phase::Ended)
             || (*phase == Phase::Empty && !self.library.queue.is_empty());
         let can_step = self.library.queue.len() > 1;
-        let play = if playing { "Pause" } else { "Play" };
+        let play = if playing { tr("Pause") } else { tr("Play") };
         if let Some(taskbar) = &self.window.taskbar {
             taskbar.update(&TaskbarState {
                 playing,
                 can_play,
                 can_step,
-                labels: ["Previous".into(), play.into(), "Next".into()],
+                labels: [tr("Previous").into(), play.into(), tr("Next").into()],
             });
             while let Some(command) = taskbar.try_click() {
                 self.actions.push(self.command_action(command));
@@ -216,13 +216,25 @@ impl FoundationApp {
             items: vec![
                 item(
                     TrayEvent::ToggleWindow,
-                    if away { "Show window" } else { "Hide window" },
+                    if away {
+                        tr("Show window")
+                    } else {
+                        tr("Hide window")
+                    },
                     true,
                 ),
                 item(TrayEvent::Command(Command::PlayPause), play, can_play),
-                item(TrayEvent::Command(Command::Previous), "Previous", can_step),
-                item(TrayEvent::Command(Command::Next), "Next", can_step),
-                item(TrayEvent::Command(Command::Quit), "Close Hushframe", true),
+                item(
+                    TrayEvent::Command(Command::Previous),
+                    tr("Previous"),
+                    can_step,
+                ),
+                item(TrayEvent::Command(Command::Next), tr("Next"), can_step),
+                item(
+                    TrayEvent::Command(Command::Quit),
+                    tr("Close Hushframe"),
+                    true,
+                ),
             ],
         };
         match &self.window.tray {
@@ -234,7 +246,7 @@ impl FoundationApp {
                     Err(_) => {
                         self.window.tray_failed = true;
                         self.warning =
-                            Some("The icon next to the clock could not be shown.".into());
+                            Some(tr("The icon next to the clock could not be shown.").into());
                     }
                 }
                 self.window.tray_state = state;
@@ -269,11 +281,11 @@ impl FoundationApp {
             for (icon, text, command, action) in [
                 (
                     Icon::Previous,
-                    "Previous",
+                    tr("Previous"),
                     Command::Previous,
                     Action::Previous,
                 ),
-                (Icon::Next, "Next", Command::Next, Action::Next),
+                (Icon::Next, tr("Next"), Command::Next, Action::Next),
             ] {
                 let label = self.features.tip(text, command);
                 if ui::icon_button(ui, icon, &label, queued).clicked() {
@@ -283,7 +295,7 @@ impl FoundationApp {
             self.seek_bar(ui, 46.0);
             let label = self
                 .features
-                .tip("Back to the full window", Command::MiniView);
+                .tip(tr("Back to the full window"), Command::MiniView);
             if ui::icon_button(ui, Icon::Window, &label, true).clicked() {
                 self.enqueue(Action::Feature(ui::Feature::MiniView(false)), &ctx);
             }

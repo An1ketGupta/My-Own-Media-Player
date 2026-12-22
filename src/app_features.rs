@@ -4,8 +4,10 @@ use crate::ui::{Feature, Panel};
 use media_player::adjust::{self, LoopPoints, SubtitleStyle, Visual};
 use media_player::controller::Generation;
 use media_player::engine::{GlobalHotkeys, HotkeyEvent, InstanceServer};
+use media_player::i18n::{self, Language, tr};
 use media_player::media_files::FolderScan;
 use media_player::shortcuts::{Chord, Command, Shortcuts};
+use media_player::tr;
 use media_player::tracks;
 
 /// Selecting several files in Explorer starts one process per file. Files that arrive this
@@ -26,6 +28,8 @@ pub(super) struct Features {
     pub style: SubtitleStyle,
     pub audio_device: String,
     pub visual: Visual,
+    /// `None` follows Windows.
+    pub language: Option<Language>,
     pub single_window: bool,
     pub shortcuts: Shortcuts,
     pub global_shortcuts: bool,
@@ -59,6 +63,7 @@ impl Features {
             style: SubtitleStyle::default(),
             audio_device: "auto".into(),
             visual: Visual::Off,
+            language: None,
             single_window: true,
             shortcuts: Shortcuts::default(),
             global_shortcuts: false,
@@ -248,12 +253,12 @@ impl FoundationApp {
         let open = matches!(self.snapshot.state.phase, Phase::Ready | Phase::Ended);
         if !open || (needs_video && !self.snapshot.has_video) {
             self.say(if needs_video {
-                "Open a video to use this"
+                tr("Open a video to use this")
             } else {
-                "Open a file to use this"
+                tr("Open a file to use this")
             });
         } else {
-            self.warning = Some("Playback is busy. Try the control again.".into());
+            self.warning = Some(tr("Playback is busy. Try the control again.").into());
         }
     }
 
@@ -295,14 +300,18 @@ impl FoundationApp {
                 match target {
                     Some(target) => self.dispatch(Action::Seek(target), ctx),
                     None if self.snapshot.chapters.is_empty() => {
-                        self.say("This file has no chapters");
+                        self.say(tr("This file has no chapters"));
                     }
-                    None => self.say("No more chapters in that direction"),
+                    None => self.say(tr("No more chapters in that direction")),
                 }
             }
             Feature::Shuffle(shuffle) => {
                 self.library.queue.set_shuffle(shuffle);
-                self.say(if shuffle { "Shuffle on" } else { "Shuffle off" });
+                self.say(if shuffle {
+                    tr("Shuffle on")
+                } else {
+                    tr("Shuffle off")
+                });
             }
             Feature::AudioDelay(delta) => {
                 let next = adjust::clamp_audio_delay(self.shown_audio_delay() + delta);
@@ -314,24 +323,24 @@ impl FoundationApp {
                 picture.aspect = aspect;
                 self.set_picture(
                     picture,
-                    format!("Aspect ratio: {}", adjust::ratio_label(aspect)),
+                    tr!("Aspect ratio: {}", adjust::ratio_label(aspect)),
                 );
             }
             Feature::Crop(crop) => {
                 let mut picture = self.snapshot.picture;
                 picture.crop = crop;
-                let label = crop.map_or("None".into(), |_| adjust::ratio_label(crop));
-                self.set_picture(picture, format!("Crop: {label}"));
+                let label = crop.map_or(tr("None").into(), |_| adjust::ratio_label(crop));
+                self.set_picture(picture, tr!("Crop: {}", label));
             }
             Feature::Zoom(zoom) => {
                 let mut picture = self.snapshot.picture;
                 picture.zoom = zoom;
-                self.set_picture(picture, format!("Zoom: {:.0}%", zoom * 100.0));
+                self.set_picture(picture, tr!("Zoom: {}%", (zoom * 100.0).round()));
             }
             Feature::Snapshot => {
                 let Some(directory) = self.features.snapshots.clone() else {
                     self.warning = Some(
-                        "Your Pictures folder could not be found, so snapshots cannot be saved."
+                        tr("Your Pictures folder could not be found, so snapshots cannot be saved.")
                             .into(),
                     );
                     return;
@@ -346,11 +355,11 @@ impl FoundationApp {
                 }
             }
             Feature::Visual(visual) if self.reduced_motion && visual != Visual::Off => {
-                self.say("Visuals are off while Reduce motion is on");
+                self.say(tr("Visuals are off while Reduce motion is on"));
             }
             Feature::Visual(visual) => {
                 self.features.visual = visual;
-                self.say(format!("Visuals: {}", visual.label()));
+                self.say(tr!("Visuals: {}", tr(visual.label())));
             }
             Feature::OnTop(on_top) => {
                 self.features.on_top = on_top;
@@ -360,9 +369,9 @@ impl FoundationApp {
                     egui::WindowLevel::Normal
                 }));
                 self.say(if on_top {
-                    "Always on top on"
+                    tr("Always on top on")
                 } else {
-                    "Always on top off"
+                    tr("Always on top off")
                 });
             }
             Feature::MiniView(mini) => self.set_mini(mini, ctx),
@@ -374,9 +383,9 @@ impl FoundationApp {
             Feature::QuitAtEnd(quit) => {
                 self.features.quit_at_end = quit;
                 self.say(if quit {
-                    "Hushframe will close when the queue ends"
+                    tr("Hushframe will close when the queue ends")
                 } else {
-                    "Hushframe will stay open when the queue ends"
+                    tr("Hushframe will stay open when the queue ends")
                 });
             }
             Feature::SortQueue(by) => {
@@ -410,9 +419,9 @@ impl FoundationApp {
         self.features.loop_points = Some((self.snapshot.state.generation, points));
         let time = |seconds| interaction::timestamp(Some(seconds));
         self.say(match (points.start, points.end) {
-            (Some(start), Some(end)) => format!("Looping {} to {}", time(start), time(end)),
-            (Some(start), None) => format!("Loop starts at {}. Choose the end next.", time(start)),
-            _ => "Loop cleared".into(),
+            (Some(start), Some(end)) => tr!("Looping {} to {}", time(start), time(end)),
+            (Some(start), None) => tr!("Loop starts at {}. Choose the end next.", time(start)),
+            _ => tr("Loop cleared").into(),
         });
     }
     /// The requested audio delay until the engine confirms it.
@@ -431,7 +440,7 @@ impl FoundationApp {
             return self.refuse(false);
         }
         self.features.requested_audio_delay = Some((self.snapshot.state.generation, delay));
-        self.say(format!("Audio delay {}", adjust::audio_delay_label(delay)));
+        self.say(tr!("Audio delay {}", adjust::audio_delay_label(delay)));
     }
     fn set_picture(&mut self, picture: adjust::Picture, message: String) {
         if self.snapshot.has_video
@@ -477,7 +486,7 @@ impl FoundationApp {
         if let Some(files) = self.features.scan.as_ref().and_then(FolderScan::try_files) {
             self.features.scan = None;
             if files.is_empty() {
-                self.warning = Some("This folder has no audio or video files.".into());
+                self.warning = Some(tr("This folder has no audio or video files.").into());
             } else {
                 self.route_files(files, ctx);
             }
@@ -499,7 +508,7 @@ impl FoundationApp {
         let repaint = ctx.clone();
         match FolderScan::start(paths, move || repaint.request_repaint()) {
             Ok(scan) => self.features.scan = Some(scan),
-            Err(_) => self.warning = Some("The folder could not be opened. Try again.".into()),
+            Err(_) => self.warning = Some(tr("The folder could not be opened. Try again.").into()),
         }
     }
 
@@ -582,7 +591,7 @@ impl FoundationApp {
         };
         let Some(chord) = chord else {
             self.features.shortcut_message =
-                Some("That key cannot be a shortcut. Press another, or Esc to cancel.".into());
+                Some(tr("That key cannot be a shortcut. Press another, or Esc to cancel.").into());
             return;
         };
         self.change_shortcut(command, global, Some(chord));
@@ -598,7 +607,7 @@ impl FoundationApp {
         });
         if let Some(reason) = refusal {
             self.features.shortcut_message =
-                Some(format!("{reason} Press another, or Esc to cancel."));
+                Some(tr!("{} Press another, or Esc to cancel.", tr(reason)));
             return;
         }
         self.features.recording = None;
@@ -610,13 +619,14 @@ impl FoundationApp {
             shortcuts.set(command, chord)
         };
         self.features.shortcut_message = Some(match (text, previous) {
-            (Some(text), Some(previous)) => format!(
-                "{text} moved from “{}” to “{}”.",
-                previous.label(),
-                command.label()
+            (Some(text), Some(previous)) => tr!(
+                "{} moved from “{}” to “{}”.",
+                text,
+                tr(previous.label()),
+                tr(command.label())
             ),
-            (Some(text), None) => format!("{text} now does “{}”.", command.label()),
-            (None, _) => format!("“{}” has no shortcut.", command.label()),
+            (Some(text), None) => tr!("{} now does “{}”.", text, tr(command.label())),
+            (None, _) => tr!("“{}” has no shortcut.", tr(command.label())),
         });
     }
 
@@ -630,21 +640,25 @@ impl FoundationApp {
         .map(Chord::to_string);
         ui.horizontal(|ui| {
             let text = if recording {
-                "Press keys…".to_owned()
+                tr("Press keys…").to_owned()
             } else {
-                chord.clone().unwrap_or_else(|| "None".into())
+                chord.clone().unwrap_or_else(|| tr("None").into())
             };
             let button = ui.add(
                 egui::Button::new(text)
                     .selected(recording)
                     .min_size(egui::vec2(140.0, 36.0)),
             );
-            let current = chord.clone().unwrap_or_else(|| "none".into());
+            let current = chord.clone().unwrap_or_else(|| tr("None").into());
             button.widget_info(|| {
                 egui::WidgetInfo::labeled(
                     egui::accesskit::Role::Button,
                     true,
-                    format!("Change shortcut for {}, now {current}", command.label()),
+                    tr!(
+                        "Change shortcut for {}, now {}",
+                        tr(command.label()),
+                        current
+                    ),
                 )
             });
             if button.clicked() {
@@ -652,23 +666,23 @@ impl FoundationApp {
                 self.features.recorded = None;
                 self.features.shortcut_message = None;
             }
-            let clear = ui.add_enabled(chord.is_some(), egui::Button::new("Clear"));
+            let clear = ui.add_enabled(chord.is_some(), egui::Button::new(tr("Clear")));
             clear.widget_info(|| {
                 egui::WidgetInfo::labeled(
                     egui::accesskit::Role::Button,
                     chord.is_some(),
-                    format!("Clear shortcut for {}", command.label()),
+                    tr!("Clear shortcut for {}", tr(command.label())),
                 )
             });
             if clear.clicked() {
                 self.change_shortcut(command, global, None);
             }
-            ui.label(command.label());
+            ui.label(tr(command.label()));
         });
     }
 
     pub(super) fn shortcut_panel(&mut self, ui: &mut egui::Ui) {
-        ui.label("Choose a shortcut, then press the keys you want.");
+        ui.label(tr("Choose a shortcut, then press the keys you want."));
         // Fixed height, so the list does not move when a message appears.
         ui.allocate_ui(egui::vec2(ui.available_width(), 40.0), |ui| {
             ui.set_min_height(40.0);
@@ -683,18 +697,18 @@ impl FoundationApp {
                     self.shortcut_row(ui, *command, false);
                 }
                 ui.separator();
-                ui.heading("While using other apps");
+                ui.heading(tr("While using other apps"));
                 ui.checkbox(
                     &mut self.features.global_shortcuts,
-                    "Use media keys and global shortcuts",
+                    tr("Use media keys and global shortcuts"),
                 )
-                .on_hover_text("Control Hushframe while another app is in front");
+                .on_hover_text(tr("Control Hushframe while another app is in front"));
                 if self.features.global_shortcuts {
-                    ui.label("The play, stop, next and previous keys on your keyboard or headset control Hushframe. You can also add your own.");
+                    ui.label(tr("The play, stop, next and previous keys on your keyboard or headset control Hushframe. You can also add your own."));
                     if !self.features.unavailable.is_empty() {
                         ui.colored_label(
                             ui::ERROR,
-                            format!(
+                            tr!(
                                 "Another app already uses: {}",
                                 self.features.unavailable.join(", ")
                             ),
@@ -705,29 +719,29 @@ impl FoundationApp {
                     }
                 }
                 ui.separator();
-                ui.heading("Fixed keys");
+                ui.heading(tr("Fixed keys"));
                 for (key, action) in [
-                    ("Esc", "Close a popup or panel; leave fullscreen or the mini view"),
-                    ("Tab / Shift+Tab", "Move keyboard focus"),
-                    ("F10", "Move focus to the menu bar"),
+                    ("Esc", tr("Close a popup or panel; leave fullscreen or the mini view")),
+                    ("Tab / Shift+Tab", tr("Move keyboard focus")),
+                    ("F10", tr("Move focus to the menu bar")),
                     (
                         "Alt+F, P, A, D, S, V",
-                        "Open the File, Playback, Audio, Video, Subtitles or View menu",
+                        tr("Open the File, Playback, Audio, Video, Subtitles or View menu"),
                     ),
-                    ("Arrow keys / Enter", "Move within an open menu / choose"),
+                    (tr("Arrow keys / Enter"), tr("Move within an open menu / choose")),
                 ] {
                     ui.horizontal_wrapped(|ui| {
                         ui.strong(key);
                         ui.label(action);
                     });
                 }
-                ui.label("Focused buttons use Space. Focused sliders use arrow keys. Click the viewing area or press Esc to return to playback shortcuts.");
-                ui.label("Double-click the viewing area to toggle fullscreen.");
+                ui.label(tr("Focused buttons use Space. Focused sliders use arrow keys. Click the viewing area or press Esc to return to playback shortcuts."));
+                ui.label(tr("Double-click the viewing area to toggle fullscreen."));
                 ui.separator();
-                if ui.button("Reset all shortcuts").clicked() {
+                if ui.button(tr("Reset all shortcuts")).clicked() {
                     self.features.shortcuts = Shortcuts::default();
                     self.features.recording = None;
-                    self.features.shortcut_message = Some("All shortcuts are back to normal.".into());
+                    self.features.shortcut_message = Some(tr("All shortcuts are back to normal.").into());
                 }
             });
     }
@@ -764,7 +778,7 @@ impl FoundationApp {
         let picture = self.snapshot.picture;
         let ratios = || std::iter::once(None).chain(adjust::RATIOS.iter().copied().map(Some));
         ui.add_enabled_ui(video, |ui| {
-            let label = self.features.menu("Aspect ratio", Command::AspectRatio);
+            let label = self.features.menu(tr("Aspect ratio"), Command::AspectRatio);
             ui.menu_button(label, |ui| {
                 for ratio in ratios() {
                     self.choice(
@@ -775,14 +789,14 @@ impl FoundationApp {
                     );
                 }
             });
-            let label = self.features.menu("Crop", Command::Crop);
+            let label = self.features.menu(tr("Crop"), Command::Crop);
             ui.menu_button(label, |ui| {
                 for ratio in ratios() {
-                    let label = ratio.map_or("None".into(), |_| adjust::ratio_label(ratio));
+                    let label = ratio.map_or(tr("None").into(), |_| adjust::ratio_label(ratio));
                     self.choice(ui, picture.crop == ratio, label, Feature::Crop(ratio));
                 }
             });
-            let label = self.features.menu("Zoom", Command::Zoom);
+            let label = self.features.menu(tr("Zoom"), Command::Zoom);
             ui.menu_button(label, |ui| {
                 for zoom in adjust::ZOOMS {
                     self.choice(
@@ -795,12 +809,12 @@ impl FoundationApp {
             });
         });
         ui.separator();
-        self.command_item(ui, video, "Take a snapshot", Command::Snapshot);
+        self.command_item(ui, video, tr("Take a snapshot"), Command::Snapshot);
         if let Some(directory) = &self.features.snapshots {
             // The last two folders are enough to recognize it; the tooltip has the full path.
             let parts: Vec<_> = directory.iter().collect();
             let short: PathBuf = parts[parts.len().saturating_sub(2)..].iter().collect();
-            ui.colored_label(ui::SECONDARY, format!("Saved in {}", short.display()))
+            ui.colored_label(ui::SECONDARY, tr!("Saved in {}", short.display()))
                 .on_hover_text(directory.display().to_string());
         }
     }
@@ -810,20 +824,20 @@ impl FoundationApp {
         let ready = self.snapshot.state.phase == Phase::Ready;
         let video = ready && self.snapshot.has_video;
         let seekable = ready && self.snapshot.state.seekable;
-        self.command_item(ui, seekable, "Jump to time…", Command::JumpToTime);
-        self.command_item(ui, video, "Previous frame", Command::FrameBack);
-        self.command_item(ui, video, "Next frame", Command::FrameForward);
+        self.command_item(ui, seekable, tr("Jump to time…"), Command::JumpToTime);
+        self.command_item(ui, video, tr("Previous frame"), Command::FrameBack);
+        self.command_item(ui, video, tr("Next frame"), Command::FrameForward);
         let text = match self.shown_loop() {
-            LoopPoints { end: Some(_), .. } => "Clear loop",
-            LoopPoints { start: Some(_), .. } => "Set loop end here",
-            _ => "Set loop start here",
+            LoopPoints { end: Some(_), .. } => tr("Clear loop"),
+            LoopPoints { start: Some(_), .. } => tr("Set loop end here"),
+            _ => tr("Set loop start here"),
         };
         self.command_item(ui, seekable, text, Command::LoopPoints);
         let chapters = self.snapshot.chapters.clone();
         ui.add_enabled_ui(seekable && !chapters.is_empty(), |ui| {
-            ui.menu_button("Chapters", |ui| {
-                self.command_item(ui, true, "Previous chapter", Command::PreviousChapter);
-                self.command_item(ui, true, "Next chapter", Command::NextChapter);
+            ui.menu_button(tr("Chapters"), |ui| {
+                self.command_item(ui, true, tr("Previous chapter"), Command::PreviousChapter);
+                self.command_item(ui, true, tr("Next chapter"), Command::NextChapter);
                 ui.separator();
                 let current = self
                     .snapshot
@@ -837,7 +851,7 @@ impl FoundationApp {
                             let title = chapter
                                 .title
                                 .clone()
-                                .unwrap_or_else(|| format!("Chapter {}", index + 1));
+                                .unwrap_or_else(|| tr!("Chapter {}", index + 1));
                             let time = interaction::timestamp(Some(chapter.start));
                             if ui
                                 .selectable_label(
@@ -856,30 +870,57 @@ impl FoundationApp {
         });
     }
 
+    pub(super) fn set_language(&mut self, language: Option<Language>) {
+        self.features.language = language;
+        i18n::set_language(language.unwrap_or_else(|| {
+            // Developer checks read English text whatever Windows uses.
+            if self.probe.is_some() || self.verify.is_some() {
+                Language::English
+            } else {
+                Language::from_windows(media_player::engine::windows_language())
+            }
+        }));
+    }
+    /// Language choice on the settings page.
+    pub(super) fn language_setting(&mut self, ui: &mut egui::Ui) {
+        let name = |language: Option<Language>| {
+            language.map_or_else(|| tr("Same as Windows"), Language::name)
+        };
+        let title = tr!("Language: {}", name(self.features.language));
+        ui.menu_button(title, |ui| {
+            for language in std::iter::once(None).chain(Language::ALL.map(Some)) {
+                let selected = self.features.language == language;
+                if ui.selectable_label(selected, name(language)).clicked() {
+                    self.set_language(language);
+                    ui.close();
+                }
+            }
+        });
+    }
     /// Moving pictures for files without video.
     pub(super) fn visual_menu(&mut self, ui: &mut egui::Ui) {
-        let label = self.features.menu("Visuals", Command::Visuals);
+        let label = self.features.menu(tr("Visuals"), Command::Visuals);
         ui.add_enabled_ui(!self.reduced_motion, |ui| {
             ui.menu_button(label, |ui| {
                 for visual in Visual::ALL {
                     self.choice(
                         ui,
                         self.features.visual == visual,
-                        visual.label().into(),
+                        tr(visual.label()).into(),
                         Feature::Visual(visual),
                     );
                 }
-                ui.colored_label(ui::SECONDARY, "Shown for files without video.");
+                ui.colored_label(ui::SECONDARY, tr("Shown for files without video."));
             });
         })
         .response
-        .on_disabled_hover_text("Turn off Reduce motion in Settings to use visuals");
+        .on_disabled_hover_text(tr("Turn off Reduce motion in Settings to use visuals"));
     }
 
     /// Output device and synchronization entries of the Audio menu.
     pub(super) fn sound_menu(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        ui.menu_button("Output device", |ui| {
+        ui.menu_button(tr("Output device"), |ui| {
             // Devices come and go, so look again while the list is open.
             if self
                 .features
@@ -900,9 +941,9 @@ impl FoundationApp {
                 .map(|device| (device.name.clone(), device.description.clone()))
                 .collect();
             if selected != "auto" && !devices.iter().any(|(name, _)| *name == selected) {
-                devices.push((selected.clone(), "Chosen device (not connected)".into()));
+                devices.push((selected.clone(), tr("Chosen device (not connected)").into()));
             }
-            devices.insert(0, ("auto".into(), "Windows default".into()));
+            devices.insert(0, ("auto".into(), tr("Windows default").into()));
             for (name, description) in devices {
                 if ui.selectable_label(name == selected, description).clicked() {
                     self.features.audio_device = name;
@@ -912,7 +953,7 @@ impl FoundationApp {
             }
         });
         ui.separator();
-        ui.label(format!(
+        ui.label(tr!(
             "Audio delay: {}",
             adjust::audio_delay_label(self.shown_audio_delay())
         ));
@@ -920,13 +961,13 @@ impl FoundationApp {
             ui.horizontal(|ui| {
                 for (text, hint, command) in [
                     (
-                        "Earlier",
-                        "Play sound 0.05 seconds earlier",
+                        tr("Earlier"),
+                        tr("Play sound 0.05 seconds earlier"),
                         Command::AudioEarlier,
                     ),
                     (
-                        "Later",
-                        "Play sound 0.05 seconds later",
+                        tr("Later"),
+                        tr("Play sound 0.05 seconds later"),
                         Command::AudioLater,
                     ),
                 ] {
@@ -939,7 +980,7 @@ impl FoundationApp {
                         self.enqueue(action, &ctx);
                     }
                 }
-                if ui.button("Reset").clicked() {
+                if ui.button(tr("Reset")).clicked() {
                     self.enqueue(Action::Feature(Feature::ResetAudioDelay), &ctx);
                 }
             });
@@ -948,9 +989,9 @@ impl FoundationApp {
 
     /// Look of text subtitles. Changes apply at once and are saved.
     pub(super) fn subtitle_appearance(&mut self, ui: &mut egui::Ui) {
-        ui.menu_button("Appearance", |ui| {
+        ui.menu_button(tr("Appearance"), |ui| {
             let style = &mut self.features.style;
-            ui.menu_button("Size", |ui| {
+            ui.menu_button(tr("Size"), |ui| {
                 for scale in adjust::SUBTITLE_SCALES {
                     if ui
                         .selectable_label(style.scale == *scale, format!("{:.0}%", scale * 100.0))
@@ -960,9 +1001,9 @@ impl FoundationApp {
                     }
                 }
             });
-            ui.menu_button("Font", |ui| {
+            ui.menu_button(tr("Font"), |ui| {
                 if ui
-                    .selectable_label(style.font.is_none(), "Default")
+                    .selectable_label(style.font.is_none(), tr("Default"))
                     .clicked()
                 {
                     style.font = None;
@@ -976,21 +1017,24 @@ impl FoundationApp {
                     }
                 }
             });
-            ui.menu_button("Color", |ui| {
+            ui.menu_button(tr("Color"), |ui| {
                 for (name, label, _) in adjust::SUBTITLE_COLORS {
-                    if ui.selectable_label(style.color == *name, *label).clicked() {
+                    if ui
+                        .selectable_label(style.color == *name, tr(label))
+                        .clicked()
+                    {
                         style.color = name;
                     }
                 }
             });
-            ui.menu_button("Text encoding", |ui| {
+            ui.menu_button(tr("Text encoding"), |ui| {
                 egui::ScrollArea::vertical()
                     .max_height(320.0)
                     .show(ui, |ui| {
                         for (name, label) in adjust::SUBTITLE_ENCODINGS {
                             if ui
-                                .selectable_label(style.encoding == *name, *label)
-                                .on_hover_text("For subtitle files that show wrong characters")
+                                .selectable_label(style.encoding == *name, tr(label))
+                                .on_hover_text(tr("For subtitle files that show wrong characters"))
                                 .clicked()
                             {
                                 style.encoding = name;
@@ -1001,7 +1045,7 @@ impl FoundationApp {
             if ui
                 .add_enabled(
                     *style != SubtitleStyle::default(),
-                    egui::Button::new("Reset appearance"),
+                    egui::Button::new(tr("Reset appearance")),
                 )
                 .clicked()
             {
@@ -1009,7 +1053,7 @@ impl FoundationApp {
             }
             ui.colored_label(
                 ui::SECONDARY,
-                "Styled and picture subtitles keep their own look.",
+                tr("Styled and picture subtitles keep their own look."),
             );
             ui.ctx().request_repaint_after(Duration::from_millis(100));
         });
@@ -1024,13 +1068,13 @@ impl FoundationApp {
     }
     pub(super) fn feature_panels(&mut self, ctx: &egui::Context) {
         let mut open = self.features.jump_open;
-        egui::Window::new("Jump to time")
+        egui::Window::new(tr("Jump to time"))
             .open(&mut open)
             .default_width(280.0)
             .collapsible(false)
             .resizable(false)
             .show(ctx, |ui| {
-                ui.label(format!(
+                ui.label(tr!(
                     "Time, up to {}",
                     interaction::timestamp(self.snapshot.state.duration)
                 ));
@@ -1046,17 +1090,17 @@ impl FoundationApp {
                     self.features.jump_error = None;
                 }
                 let entered = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-                if ui.button("Jump").clicked() || entered {
+                if ui.button(tr("Jump")).clicked() || entered {
                     self.jump(ctx);
                 }
                 if let Some(error) = self.features.jump_error {
-                    ui.colored_label(ui::ERROR, error);
+                    ui.colored_label(ui::ERROR, tr(error));
                 }
             });
         self.features.jump_open &= open;
 
         let mut open = self.features.information_open;
-        egui::Window::new("Media information")
+        egui::Window::new(tr("Media information"))
             .open(&mut open)
             .default_width(420.0)
             .collapsible(false)
@@ -1068,11 +1112,11 @@ impl FoundationApp {
         let state = &self.snapshot.state;
         let time = interaction::parse_timestamp(&self.features.jump_text);
         self.features.jump_error = match time {
-            None => Some("Type a time such as 1:23 or 1:02:03."),
-            _ if state.phase != Phase::Ready => Some("Open a file first."),
-            _ if !state.seekable => Some("This file cannot be moved to another time."),
+            None => Some(tr("Type a time such as 1:23 or 1:02:03.")),
+            _ if state.phase != Phase::Ready => Some(tr("Open a file first.")),
+            _ if !state.seekable => Some(tr("This file cannot be moved to another time.")),
             Some(time) if state.duration.is_some_and(|duration| time > duration) => {
-                Some("That is past the end of this file.")
+                Some(tr("That is past the end of this file."))
             }
             Some(time) => {
                 self.enqueue(Action::Seek(time), ctx);
@@ -1089,7 +1133,7 @@ impl FoundationApp {
             .clone()
             .filter(|_| matches!(state.phase, Phase::Ready | Phase::Ended))
         else {
-            ui.label("Open a file to see its details.");
+            ui.label(tr("Open a file to see its details."));
             return;
         };
         if self
@@ -1181,6 +1225,7 @@ impl FoundationApp {
             "taskbar_shown": self.window.taskbar_shown(),
             "path_text": self.path,
             "path_error": self.path_error,
+            "controls_fit": self.controls_fit,
             "jump_open": f.jump_open,
             "jump_error": f.jump_error,
             "information_open": f.information_open,
@@ -1199,6 +1244,7 @@ impl FoundationApp {
             "matches": self.library.matches.as_ref().map(|(_, _, found)| found.clone()),
             "audio_device": f.audio_device,
             "visual": f.visual.as_str(),
+            "language": f.language.map(Language::code),
             "backdrop": format!("{:?}", self.snapshot.backdrop),
             "audio_output": self.snapshot.audio_output,
             "audio_devices": self.snapshot.audio_devices.len(),

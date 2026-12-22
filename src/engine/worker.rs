@@ -4,8 +4,10 @@ use crate::{
     artwork::{self, ArtQuery},
     controller::{Generation, Phase, PlaybackEvent, PlaybackState},
     found_subtitles,
+    i18n::tr,
     interaction::TransportSettings,
     resume::{self, Stored},
+    tr,
     tracks::{self, SubtitleMode, Track, TrackInfo, TrackKind, TrackPreferences},
 };
 use std::ffi::CString;
@@ -354,7 +356,7 @@ impl EngineWorker {
                                     loading = None
                                 }
                                 let message = action.message.map_or_else(
-                                    || format!("Playback command failed (code {}).", event.error),
+                                    || tr!("Playback command failed (code {}).", event.error),
                                     str::to_owned,
                                 );
                                 tracing::warn!(code = event.error, "engine_command_rejected");
@@ -895,7 +897,7 @@ impl EngineWorker {
                                             &["screenshot-to-file", &path, "subtitles"],
                                         );
                                         action.message = Some(SNAPSHOT_FAILED);
-                                        action.done = Some(format!("Snapshot saved: {name}"));
+                                        action.done = Some(tr!("Snapshot saved: {}", name));
                                         actions.push_back(action);
                                     }
                                     None => {
@@ -1913,17 +1915,17 @@ fn read_information(engine: &Backend) -> Vec<InfoSection> {
             .map(|bits| format!("{:.0} kb/s", bits / 1000.0))
     };
     add(
-        "File",
+        tr("File"),
         vec![
-            ("Format", engine.text(c"file-format")),
+            (tr("Format"), engine.text(c"file-format")),
             (
-                "Size",
+                tr("Size"),
                 engine
                     .number(c"file-size")
                     .map(|bytes| format!("{:.1} MB", bytes / 1_000_000.0)),
             ),
             (
-                "Duration",
+                tr("Duration"),
                 engine
                     .number(c"duration")
                     .map(|seconds| crate::interaction::timestamp(Some(seconds))),
@@ -1939,31 +1941,34 @@ fn read_information(engine: &Backend) -> Vec<InfoSection> {
     };
     if engine.number(c"video-dec-params/w").is_some() {
         add(
-            "Video",
+            tr("Video"),
             vec![
-                ("Codec", engine.text(c"video-codec")),
+                (tr("Codec"), engine.text(c"video-codec")),
                 (
-                    "Resolution",
+                    tr("Resolution"),
                     size(c"video-dec-params/w", c"video-dec-params/h"),
                 ),
-                ("Displayed as", size(c"video-params/dw", c"video-params/dh")),
                 (
-                    "Frame rate",
+                    tr("Displayed as"),
+                    size(c"video-params/dw", c"video-params/dh"),
+                ),
+                (
+                    tr("Frame rate"),
                     engine
                         .number(c"container-fps")
                         .map(|fps| format!("{} fps", (fps * 1000.0).round() / 1000.0)),
                 ),
-                ("Bit rate", bitrate(c"video-bitrate")),
-                ("Pixel format", engine.text(c"video-params/pixelformat")),
-                ("Color", engine.text(c"video-params/colormatrix")),
-                ("Transfer", engine.text(c"video-params/gamma")),
+                (tr("Bit rate"), bitrate(c"video-bitrate")),
+                (tr("Pixel format"), engine.text(c"video-params/pixelformat")),
+                (tr("Color"), engine.text(c"video-params/colormatrix")),
+                (tr("Transfer"), engine.text(c"video-params/gamma")),
                 (
-                    "Decoding",
+                    tr("Decoding"),
                     engine.text(c"hwdec-current").map(|name| {
                         if name == "no" {
-                            "Software".into()
+                            tr("Software").into()
                         } else {
-                            format!("Hardware ({name})")
+                            tr!("Hardware ({})", name)
                         }
                     }),
                 ),
@@ -1971,17 +1976,17 @@ fn read_information(engine: &Backend) -> Vec<InfoSection> {
         );
     }
     add(
-        "Audio",
+        tr("Audio"),
         vec![
-            ("Codec", engine.text(c"audio-codec")),
+            (tr("Codec"), engine.text(c"audio-codec")),
             (
-                "Sample rate",
+                tr("Sample rate"),
                 engine
                     .number(c"audio-params/samplerate")
                     .map(|rate| format!("{rate:.0} Hz")),
             ),
-            ("Channels", engine.text(c"audio-params/channels")),
-            ("Bit rate", bitrate(c"audio-bitrate")),
+            (tr("Channels"), engine.text(c"audio-params/channels")),
+            (tr("Bit rate"), bitrate(c"audio-bitrate")),
         ],
     );
     let count = engine
@@ -1995,7 +2000,7 @@ fn read_information(engine: &Backend) -> Vec<InfoSection> {
         .map(|(key, value)| (key, value.chars().take(500).collect::<String>()))
         .collect();
     add(
-        "Tags",
+        tr("Tags"),
         tags.iter()
             .map(|(key, value)| (key.as_str(), Some(value.clone())))
             .collect(),

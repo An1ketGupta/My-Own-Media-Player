@@ -121,6 +121,10 @@ After automatic resume, show `Resumed at 12:34` with a Start over action for 8 s
 
 Useful messages include `This file could not be opened`, `The file has moved. Locate it to continue`, and `Your history could not be saved. Playback can continue`. Keep technical details in an expandable diagnostics view.
 
+## Languages
+
+The interface is available in English, German, Spanish, French and Hindi. Settings > Appearance > Language offers Same as Windows (the default) and each language by its own name; the choice applies at once and is saved. A Windows language without a translation gets English. Shortcut names follow the language, for example Strg+O in German. Names from files, technical values and the logs are not translated. Messages already on screen keep their language until they are replaced. To change or add text, write it in English inside `tr` or `tr!` and add it to every file in `locales/`; a test lists what is missing. See [ADR 0013](decisions/0013-interface-languages.md).
+
 ## Settings
 
 M2 implements session-only decoding, speed, Reduced motion and Always show controls, plus diagnostics. M3 adds subtitle mode and preferred audio/subtitle languages. M4 saves these settings and adds the History section; Diagnostics log-level controls remain a target. Only one application panel is open at a time; Esc closes a popup, then that panel, then fullscreen.

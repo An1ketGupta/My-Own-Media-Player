@@ -46,9 +46,11 @@ Windows CI definition. The executable, native initialization and desktop setup/e
 
 The owner asked for the everyday controls that VLC has and Hushframe lacked. All 17 are implemented: see [P13](product.md#first-release-requirements), [ADR 0010](decisions/0010-everyday-controls.md) and the [evidence](../verification/everyday-features.md).
 
+They then asked for queue search and sorting, a mini view with an icon next to the clock and taskbar buttons, closing when the queue ends, visuals, online subtitles, cover art, update checks and translations. All are implemented: see [P14](product.md#first-release-requirements), ADRs [0011](decisions/0011-window-controls.md), [0012](decisions/0012-online-lookups.md) and [0013](decisions/0013-interface-languages.md), and the [evidence](../verification/extras.md).
+
 ## Deferred backlog
 
-Network streams, media-library indexing/search, custom window chrome, thumbnail scrubbing, HDR-native output, casting, disc menus, equalizer/effects, plugin systems, automatic updates, and mobile support are candidates after the local player is dependable. Their ordering is not committed.
+Network streams, media-library indexing/search, custom window chrome, thumbnail scrubbing, HDR-native output, casting, disc menus, equalizer/effects, plugin systems, automatic installation of updates, and mobile support are candidates after the local player is dependable. Their ordering is not committed.
 
 ## Known technical risks and planned resolution
 

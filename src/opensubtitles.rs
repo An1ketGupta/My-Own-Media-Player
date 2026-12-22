@@ -305,7 +305,7 @@ fn results(value: &Value) -> Option<Vec<Found>> {
                 .iter()
                 .filter_map(|name| name.as_str().map(clean))
                 .find(|name| !name.is_empty())
-                .unwrap_or_else(|| "Unnamed".into());
+                .unwrap_or_else(|| crate::i18n::tr("Unnamed").into());
             Some(Found {
                 id: file["file_id"].as_u64()?,
                 release,

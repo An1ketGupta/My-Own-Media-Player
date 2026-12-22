@@ -2,6 +2,8 @@
 //!
 //! Engine track IDs are opaque values observed from libmpv. They are never derived from list
 //! position and never become preferences for unrelated files.
+use crate::i18n::tr;
+use crate::tr;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
@@ -70,16 +72,10 @@ impl Track {
                         .collect::<String>()
                 })
         };
-        let mut label = clean(&info.title).unwrap_or_else(|| {
-            format!(
-                "{} {}",
-                match self.kind {
-                    TrackKind::Video => "Video",
-                    TrackKind::Audio => "Audio",
-                    TrackKind::Subtitle => "Subtitle",
-                },
-                self.ordinal
-            )
+        let mut label = clean(&info.title).unwrap_or_else(|| match self.kind {
+            TrackKind::Video => tr!("Video {}", self.ordinal),
+            TrackKind::Audio => tr!("Audio {}", self.ordinal),
+            TrackKind::Subtitle => tr!("Subtitle {}", self.ordinal),
         });
         let mut details = Vec::new();
         if let Some(language) = clean(&info.language).filter(|value| value != "und") {
@@ -89,13 +85,13 @@ impl Track {
             details.push(codec.to_owned());
         }
         if info.forced {
-            details.push("Forced".into());
+            details.push(tr("Forced").into());
         }
         if info.default {
-            details.push("Default".into());
+            details.push(tr("Default").into());
         }
         if info.external {
-            details.push("External".into());
+            details.push(tr("External").into());
         }
         details.retain(|detail| !label.contains(detail.as_str()));
         if !details.is_empty() {
@@ -112,10 +108,10 @@ fn codec_name(codec: &str) -> Option<&'static str> {
         "subrip" | "srt" => "SRT",
         "ass" | "ssa" => "ASS",
         "webvtt" => "WebVTT",
-        "mov_text" => "Timed text",
-        "hdmv_pgs_subtitle" => "PGS image",
-        "dvd_subtitle" => "DVD image",
-        "dvb_subtitle" => "DVB image",
+        "mov_text" => tr("Timed text"),
+        "hdmv_pgs_subtitle" => tr("PGS image"),
+        "dvd_subtitle" => tr("DVD image"),
+        "dvb_subtitle" => tr("DVB image"),
         "aac" => "AAC",
         "ac3" => "AC-3",
         "eac3" => "E-AC-3",
@@ -133,19 +129,19 @@ fn codec_name(codec: &str) -> Option<&'static str> {
 /// Readable names for common ISO 639 codes; unknown codes are shown as supplied.
 fn language_name(code: &str) -> String {
     let name = match code.to_ascii_lowercase().as_str() {
-        "en" | "eng" => "English",
-        "ja" | "jpn" => "Japanese",
-        "fr" | "fre" | "fra" => "French",
-        "de" | "ger" | "deu" => "German",
-        "es" | "spa" => "Spanish",
-        "it" | "ita" => "Italian",
-        "pt" | "por" => "Portuguese",
-        "ru" | "rus" => "Russian",
-        "zh" | "chi" | "zho" => "Chinese",
-        "ko" | "kor" => "Korean",
-        "hi" | "hin" => "Hindi",
-        "ar" | "ara" => "Arabic",
-        "he" | "heb" => "Hebrew",
+        "en" | "eng" => tr("English"),
+        "ja" | "jpn" => tr("Japanese"),
+        "fr" | "fre" | "fra" => tr("French"),
+        "de" | "ger" | "deu" => tr("German"),
+        "es" | "spa" => tr("Spanish"),
+        "it" | "ita" => tr("Italian"),
+        "pt" | "por" => tr("Portuguese"),
+        "ru" | "rus" => tr("Russian"),
+        "zh" | "chi" | "zho" => tr("Chinese"),
+        "ko" | "kor" => tr("Korean"),
+        "hi" | "hin" => tr("Hindi"),
+        "ar" | "ara" => tr("Arabic"),
+        "he" | "heb" => tr("Hebrew"),
         _ => return code.to_owned(),
     };
     name.to_owned()
@@ -205,7 +201,7 @@ pub fn parse_languages(text: &str) -> Result<Vec<String>, String> {
             && item.chars().all(|c| c.is_ascii_alphabetic() || c == '-')
             && item.chars().next().is_some_and(|c| c.is_ascii_alphabetic());
         if !valid {
-            return Err(format!(
+            return Err(tr!(
                 "Use language codes such as en, eng or pt-BR. “{}” is not recognized.",
                 item.chars().take(16).collect::<String>()
             ));

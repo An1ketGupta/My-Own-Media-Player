@@ -481,7 +481,7 @@ impl<N: Fn()> Worker<N> {
                 let base = path.parent().unwrap_or(Path::new("")).to_path_buf();
                 let result = playlist::export(&entries, &base)
                     .map_err(|error| match error {
-                        playlist::ExportError::NotRepresentable(index) => format!(
+                        playlist::ExportError::NotRepresentable(index) => crate::tr!(
                             "Item {} has a name that cannot be written to a playlist file. Nothing was exported.",
                             index + 1
                         ),

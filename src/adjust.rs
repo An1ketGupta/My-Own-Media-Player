@@ -38,7 +38,7 @@ impl Default for Picture {
 
 pub fn ratio_label(ratio: Option<Ratio>) -> String {
     match ratio {
-        None => "Default".into(),
+        None => crate::i18n::tr("Default").into(),
         Some((w, 100)) => format!("{:.2}:1", f64::from(w) / 100.0),
         Some((w, h)) => format!("{w}:{h}"),
     }

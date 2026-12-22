@@ -6,6 +6,7 @@ pub mod artwork;
 pub mod controller;
 pub mod diagnostics;
 pub mod found_subtitles;
+pub mod i18n;
 pub mod interaction;
 // All native loading, pointers and unsafe operations are confined to this adapter.
 #[allow(unsafe_code)]

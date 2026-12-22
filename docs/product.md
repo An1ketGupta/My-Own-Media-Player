@@ -46,6 +46,7 @@ Primary user: an individual who regularly watches local videos or listens to loc
 | P11 | Privacy | No telemetry, and no network access during ordinary local playback. Online lookups run only when asked for or when their setting, off by default, is on |
 | P12 | Distribution | A clean Windows machine can launch the packaged player with its documented prerequisites and native dependencies |
 | P13 | Everyday controls | Picture shape and zoom, snapshots, jump to time, frame steps, A–B loop, chapters, audio delay and output device, shuffle, folder opening, subtitle appearance, media information and editable shortcuts work as described in [playback](playback.md) and [design](design.md); see the [evidence](../verification/everyday-features.md) |
+| P14 | Extras | Queue search and sorting, mini view, icon next to the clock, taskbar buttons, closing when the queue ends, visuals, online subtitles, cover art, update checks and interface languages work as described in [design](design.md); see the [evidence](../verification/extras.md) |
 
 For P10, all mandatory budgets must pass on the designated reference machine or be revised before release with a recorded rationale. An unmeasured result does not satisfy the requirement.
 
