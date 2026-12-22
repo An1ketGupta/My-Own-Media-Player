@@ -15,6 +15,8 @@ User-visible changes and significant repository milestones are recorded here. Pu
 
 ### Fixed
 
+- An imported playlist could make Windows contact a server chosen by whoever wrote it. Files on other computers
+  are now skipped with a message, unless the playlist is on the same network share.
 - The app could freeze when a sound device refused surround passthrough.
 - A warning about saved data from a newer version could disappear when the app was started with a file.
 

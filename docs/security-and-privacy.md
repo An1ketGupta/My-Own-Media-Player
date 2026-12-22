@@ -43,7 +43,7 @@ Resolve libmpv and its dependent DLLs from explicit, app-controlled locations. D
 
 Use an application-owned engine configuration. Disable implicit user mpv configuration and script loading, internet extraction helpers, engine-owned default input bindings and unexpected external commands. Select exact supported options using the pinned engine version. User advanced-config import is deferred.
 
-The first-release UI and playlist parser accept local paths, not network URLs. Reject unexpected protocols and nested playlists. Review and constrain engine protocol/redirect/network behavior for local inputs using supported build/runtime controls; containers can reference external resources. Offline verification must inspect actual engine traffic. Do not advertise a network-isolated sandbox solely because the URL entry field is absent.
+The first-release UI and playlist parser accept local paths, not network URLs. Reject unexpected protocols and nested playlists. An imported playlist cannot open paths on a network share other than its own ([playback](playback.md#queue-and-saved-playlists)). Review and constrain engine protocol/redirect/network behavior for local inputs using supported build/runtime controls; containers can reference external resources. Offline verification must inspect actual engine traffic. Do not advertise a network-isolated sandbox solely because the URL entry field is absent.
 
 ## Logs and diagnostics
 

@@ -10,6 +10,8 @@ pub enum Skip {
     TooLong,
     Url,
     NestedPlaylist,
+    /// A network or device path outside the playlist's own share.
+    Network,
     Invalid,
     OverLimit,
 }
@@ -88,7 +90,43 @@ fn entry(line: &str, base: &Path) -> Result<PathBuf, Skip> {
     } else {
         base.join(path)
     };
-    Ok(normalize(&resolved))
+    let resolved = normalize(&resolved);
+    if leaves_this_computer(&resolved, base) {
+        return Err(Skip::Network);
+    }
+    Ok(resolved)
+}
+
+/// Whether opening `path` could contact a server that the playlist file itself is not on. Windows
+/// may send the person's sign-in details to such a server, so a playlist must not choose it.
+/// Only drive letters and the share holding the playlist are accepted; other prefixes (device
+/// paths, `\\?\GLOBALROOT`) can also reach the network. Pure text: nothing is contacted here.
+fn leaves_this_computer(path: &Path, base: &Path) -> bool {
+    use std::path::Prefix;
+    let Some(Component::Prefix(prefix)) = path.components().next() else {
+        return false;
+    };
+    match prefix.kind() {
+        Prefix::Disk(_) | Prefix::VerbatimDisk(_) => false,
+        _ => share(path).is_none_or(|wanted| share(base).as_ref() != Some(&wanted)),
+    }
+}
+
+/// Server and share of a network path, comparable across its spellings.
+fn share(path: &Path) -> Option<(String, String)> {
+    use std::path::Prefix;
+    let Some(Component::Prefix(prefix)) = path.components().next() else {
+        return None;
+    };
+    let (Prefix::UNC(server, share) | Prefix::VerbatimUNC(server, share)) = prefix.kind() else {
+        return None;
+    };
+    let (server, share) = (server.to_str()?, share.to_str()?);
+    // `//?/UNC/server` reads as a server named "?", which would hide the real one.
+    if matches!(server, "" | "?" | ".") || share.is_empty() {
+        return None;
+    }
+    Some((server.to_lowercase(), share.to_lowercase()))
 }
 
 /// Remove `.` and resolve `..` lexically without touching the filesystem.
@@ -139,7 +177,9 @@ pub fn export(entries: &[(PathBuf, String)], base: &Path) -> Result<String, Expo
         } else {
             text
         };
-        if text.len() > MAX_LINE_BYTES || entry(text, base).is_err() {
+        // Network files are written for other players, although importing asks for them again.
+        let readable = matches!(entry(text, base), Ok(_) | Err(Skip::Network));
+        if text.len() > MAX_LINE_BYTES || !readable {
             return Err(ExportError::NotRepresentable(index));
         }
         let label: String = label.chars().filter(|c| !c.is_control()).collect();
@@ -192,6 +232,56 @@ mod tests {
             import.skipped,
             vec![(7, Skip::Url), (8, Skip::Url), (9, Skip::NestedPlaylist)]
         );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn network_paths_are_skipped_unless_the_playlist_is_on_that_share() {
+        let kinds = |lines: &[&str], base: &str| {
+            let import = parse(lines.join("\n").as_bytes(), Path::new(base)).unwrap();
+            assert!(
+                import
+                    .skipped
+                    .iter()
+                    .all(|(_, skip)| *skip == Skip::Network)
+            );
+            (import.entries.len(), import.skipped.len())
+        };
+        let outside = [
+            r"\\evil\share\a.mp4",
+            "//evil/share/a.mp4",
+            r"\/evil\share/a.mp4",
+            r"\\?\UNC\evil\share\a.mp4",
+            "//?/UNC/evil/share/a.mp4",
+            r"\\.\UNC\evil\share\a.mp4",
+            r"\\?\GLOBALROOT\Device\Mup\evil\share\a.mp4",
+            r"\\evil@SSL\DavWWWRoot\a.mp4",
+            r"\\127.0.0.1\c$\a.mp4",
+            r"\\nas\other\a.mp4",
+        ];
+        for base in ["C:/Lists", r"\\nas\films\lists", "//?/UNC/nas/films"] {
+            assert_eq!(kinds(&outside, base), (0, outside.len()), "{base}");
+        }
+        let same = [
+            r"\\NAS\Films\a.mp4",
+            "//nas/films/a.mp4",
+            r"\\?\UNC\nas\films\a.mp4",
+            "a.mp4",
+            r"..\b.mp4",
+            r"C:\Media\c.mp4",
+            r"\\?\C:\Media\c.mp4",
+        ];
+        for base in [r"\\nas\films\lists", r"\\?\UNC\nas\films\lists"] {
+            assert_eq!(kinds(&same, base), (same.len(), 0), "{base}");
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn network_files_can_still_be_exported() {
+        let entries = [(PathBuf::from(r"\\nas\films\a.mp4"), String::new())];
+        let text = export(&entries, Path::new("C:/Lists")).unwrap();
+        assert!(text.contains(r"\\nas\films\a.mp4"));
     }
 
     #[test]

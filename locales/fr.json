@@ -467,6 +467,7 @@
   "Shuffle on / off": "Lecture aléatoire oui / non",
   "Sign in…": "Se connecter…",
   "Size": "Taille",
+  "Skipped {} on other computers. A playlist from someone else could use them to contact a server. If you trust them, open those files yourself.": "Ignoré, car situé sur d’autres ordinateurs : {}. Une playlist reçue pourrait s’en servir pour contacter un serveur. Si vous faites confiance à ces fichiers, ouvrez-les vous-même.",
   "Skipped {}: it could not be played": "{} ignoré : lecture impossible",
   "Small speakers": "Petits haut-parleurs",
   "Smooth color bands": "Lisser les bandes de couleur",

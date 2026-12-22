@@ -467,6 +467,7 @@
   "Shuffle on / off": "Zufallswiedergabe ein / aus",
   "Sign in…": "Anmelden…",
   "Size": "Größe",
+  "Skipped {} on other computers. A playlist from someone else could use them to contact a server. If you trust them, open those files yourself.": "Übersprungen, weil auf anderen Computern: {}. Eine fremde Wiedergabeliste könnte darüber einen Server kontaktieren. Wenn Sie den Dateien vertrauen, öffnen Sie sie selbst.",
   "Skipped {}: it could not be played": "{} übersprungen: konnte nicht abgespielt werden",
   "Small speakers": "Kleine Lautsprecher",
   "Smooth color bands": "Farbstreifen glätten",

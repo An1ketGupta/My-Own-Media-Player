@@ -194,6 +194,11 @@ impl FoundationApp {
             Reply::QueueConflict(latest) => self.library.queue_conflict = Some(latest),
             Reply::Imported { path, import } => {
                 let skipped = import.skipped.len();
+                let network = import
+                    .skipped
+                    .iter()
+                    .filter(|(_, skip)| *skip == media_player::playlist::Skip::Network)
+                    .count();
                 let count = import.entries.len();
                 let name = path
                     .file_stem()
@@ -216,6 +221,13 @@ impl FoundationApp {
                             tr!("Imported {}. Lines skipped: {}.", ui::items(count), skipped)
                         },
                         Instant::now(),
+                    ));
+                }
+                // Last, so that opening the other entries does not clear it.
+                if network > 0 {
+                    self.warning = Some(tr!(
+                        "Skipped {} on other computers. A playlist from someone else could use them to contact a server. If you trust them, open those files yourself.",
+                        ui::items(network)
                     ));
                 }
             }
