@@ -1,6 +1,7 @@
 use super::{EngineError, EngineInfo, VideoSurface, ffi::playback::Backend, verify_runtime};
 use crate::{
     adjust::{self, Chapter, LoopPoints, Picture, SubtitleStyle, Visual},
+    artwork::{self, ArtQuery},
     controller::{Generation, Phase, PlaybackEvent, PlaybackState},
     interaction::TransportSettings,
     resume::{self, Stored},
@@ -37,6 +38,10 @@ pub struct PlaybackSnapshot {
     pub has_video: bool,
     /// What the picture area shows for a file without video.
     pub backdrop: Backdrop,
+    /// What to search for when the current audio file has no cover anywhere on this computer.
+    pub missing_art: Option<ArtQuery>,
+    /// Where pictures found online are kept.
+    pub art_folder: Option<PathBuf>,
     pub decoder: String,
     pub audio_output: String,
     pub error: Option<String>,
@@ -146,6 +151,8 @@ enum Command {
     AudioDevice,
     /// Show the visual stored in the snapshot.
     Visual,
+    /// Show this picture as the cover of the current audio file.
+    Artwork(Generation, PathBuf),
     RefreshDevices,
     Information(Generation),
 }
@@ -201,6 +208,7 @@ const PROPERTY_DEFAULTS: &[(&str, &str)] = &[
 ];
 /// Filter graph that draws visuals. While it is set, the engine ignores `aid`.
 const GRAPH: &str = "lavfi-complex";
+const ARTWORK_FAILED: &str = "The cover picture could not be shown.";
 const VISUAL_FAILED: &str = "The visuals could not be shown for this file.";
 const TRACK_FAILED: &str = "That track could not be selected. Choose another track.";
 struct Queue {
@@ -372,6 +380,29 @@ impl EngineWorker {
                                 let title = engine.text(c"media-title").unwrap_or_default();
                                 let artist =
                                     engine.text(c"metadata/by-key/artist").unwrap_or_default();
+                                let mut art = None;
+                                let mut missing_art = None;
+                                if !has_video && backdrop == Backdrop::None {
+                                    let tag = |name| engine.text(name).unwrap_or_default();
+                                    let album_artist = tag(c"metadata/by-key/album_artist");
+                                    let by = Some(album_artist).filter(|name| !name.is_empty());
+                                    missing_art = ArtQuery::new(
+                                        by.as_deref().unwrap_or(&artist),
+                                        &tag(c"metadata/by-key/album"),
+                                        &tag(c"metadata/by-key/title"),
+                                    );
+                                    let (media, folder) = view
+                                        .lock()
+                                        .map(|v| (v.state.media.clone(), v.art_folder.clone()))
+                                        .unwrap_or_default();
+                                    art = media
+                                        .as_deref()
+                                        .and_then(artwork::folder_image)
+                                        .or_else(|| {
+                                            artwork::cached(&folder?, missing_art.as_ref()?)
+                                        })
+                                        .and_then(|path| native_path_text(&path).ok());
+                                }
                                 let observed = read_tracks(engine);
                                 let chapters = read_chapters(engine);
                                 let delay = engine.number(c"sub-delay").unwrap_or(0.0);
@@ -383,6 +414,7 @@ impl EngineWorker {
                                 {
                                     value.has_video = has_video;
                                     value.backdrop = backdrop;
+                                    value.missing_art = missing_art.filter(|_| art.is_none());
                                     value.decoder = decoder;
                                     value.loads += 1;
                                     value.title = title;
@@ -395,6 +427,10 @@ impl EngineWorker {
                                         && let Some(id) = playing_audio(engine)
                                     {
                                         follow.push(set_graph(generation, value.visual, id));
+                                    }
+                                    if let Some(path) = &art {
+                                        let shown = value.visual == Visual::Off;
+                                        follow.push(add_artwork(generation, path, shown));
                                     }
                                     let (subtitles, found) = pending
                                         .take()
@@ -748,6 +784,19 @@ impl EngineWorker {
                                     }
                                 }
                             }
+                            Command::Artwork(generation, path) => {
+                                let wanted = view.lock().is_ok_and(|mut value| {
+                                    value.state.generation == generation
+                                        && value.state.phase == Phase::Ready
+                                        && !value.has_video
+                                        && value.missing_art.take().is_some()
+                                });
+                                if wanted && let Ok(path) = native_path_text(&path) {
+                                    let graph =
+                                        applied.get(GRAPH).is_some_and(|g| g.contains("[vo]"));
+                                    actions.push_back(add_artwork(generation, &path, !graph));
+                                }
+                            }
                             Command::SubtitleDelay(generation, seconds) => {
                                 let value = tracks::clamp_delay(seconds);
                                 actions.push_back(Action::new(
@@ -891,7 +940,9 @@ impl EngineWorker {
                                     .lock()
                                     .ok()
                                     .filter(|v| v.state.phase == Phase::Ready && !v.has_video)
-                                    .map(|v| (v.state.generation, v.visual, artwork(&v.tracks)));
+                                    .map(|v| {
+                                        (v.state.generation, v.visual, artwork_track(&v.tracks))
+                                    });
                                 let graph = applied.get(GRAPH).is_some_and(|g| !g.is_empty());
                                 if let Some((generation, visual, artwork)) = current
                                     && (graph || visual != Visual::Off)
@@ -1429,6 +1480,14 @@ impl EngineWorker {
         drop(value);
         self.push(Command::AudioDevice)
     }
+    pub fn set_art_folder(&self, folder: Option<PathBuf>) {
+        if let Ok(mut value) = self.snapshot.lock() {
+            value.art_folder = folder;
+        }
+    }
+    pub fn show_artwork(&self, generation: Generation, path: PathBuf) -> bool {
+        self.push(Command::Artwork(generation, path))
+    }
     /// Choose the moving picture for files without video, now and from now on.
     pub fn set_visual(&self, visual: Visual) -> bool {
         let Ok(mut value) = self.snapshot.try_lock() else {
@@ -1592,6 +1651,7 @@ fn clear_item(value: &mut PlaybackSnapshot) {
     value.engine_picture = Default::default();
     value.information = None;
     value.backdrop = Backdrop::None;
+    value.missing_art = None;
 }
 
 fn set_graph(generation: Generation, visual: Visual, id: i64) -> Action {
@@ -1604,7 +1664,11 @@ fn playing_audio(engine: &Backend) -> Option<i64> {
         .number(c"current-tracks/audio/id")
         .map(|id| id as i64)
 }
-fn artwork(tracks: &[Track]) -> Option<i64> {
+fn add_artwork(generation: Generation, path: &str, show: bool) -> Action {
+    let flag = if show { "select" } else { "auto" };
+    Action::new(generation, &["video-add", path, flag, "", "", "yes"]).tracks(ARTWORK_FAILED)
+}
+fn artwork_track(tracks: &[Track]) -> Option<i64> {
     tracks
         .iter()
         .find(|track| track.kind == TrackKind::Video && track.info.artwork)

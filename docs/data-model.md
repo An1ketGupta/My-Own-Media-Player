@@ -158,6 +158,7 @@ tray_icon = false
 [online]
 check_updates = false
 last_update_check = 0        # seconds since 1970; 0 = never
+find_art = false
 
 # Only shortcuts that differ from the defaults; "" means none.
 [shortcuts]
@@ -169,6 +170,8 @@ play_pause = "Ctrl+Alt+P"
 [diagnostics]
 level = "info"
 ```
+
+Covers found online are kept in `Artwork` beside the database, at most 500 of them, under names derived from artist and album. Clearing or turning off history deletes them; with history off a cover is only kept until the next one is saved.
 
 Validate enum values, ranges and finite floats. Shortcut entries accept only known commands and allowed key combinations; a rejected entry keeps its default. Unknown optional keys can be ignored for forward compatibility; an unsupported schema version must be reported and preserved rather than overwritten. Do not deserialize arbitrary mpv options or executable commands from the preferences file. Window geometry can be added as a versioned optional structure when implemented and must be clamped to the current work area.
 

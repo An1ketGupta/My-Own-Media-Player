@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 from ctypes import wintypes
+import shutil
 import subprocess
 import re
 import threading
@@ -165,6 +166,11 @@ class Checks:
                   '-disposition:v', 'attached_pic', '-metadata', 'title=Covered', '-metadata', 'artist=Someone', 'covered.flac')
         self.make('-f', 'lavfi', '-i', 'sine=frequency=440:duration=5', '-f', 'lavfi', '-i', 'sine=frequency=880:duration=5',
                   '-map', '0', '-map', '1', '-c:a', 'flac', 'two tracks.mka')
+        self.make('-i', 'tone.flac', '-c', 'copy', '-metadata', 'album=Quiet "Days" é', 'album.flac')
+        self.make('-i', 'red.png', 'red.jpg')
+        (self.media / 'folder').mkdir()
+        shutil.copy(self.media / 'tone.flac', self.media / 'folder/beside.flac')
+        shutil.copy(self.media / 'red.png', self.media / 'folder/Cover.PNG')
 
     def check_queue(self):
         files = [str(self.media / n) for n in ('zebra.mkv', 'Ep 10.mkv', 'Ep 2.mp4')]
@@ -320,6 +326,47 @@ class Checks:
         # Nothing listens any more.
         off, _, _ = self.run('updates', [step(2.3, 'check_updates'), record(6, 'offline'), step(6.1, 'close')], extra=web.arguments)
         assert 'could not be reached' in off['offline']['online']['update'], off['offline']['online']
+
+    def check_covers(self):
+        group = '11111111-2222-3333-4444-555555555555'
+        other = '99999999-2222-3333-4444-555555555555'
+        searches = []
+
+        def albums(query, headers, body):
+            searches.append(query['query'][0])
+            if len(searches) == 1:
+                return 503, {'error': 'busy'}
+            return 200, {'releases': [{'score': 100, 'release-group': {'id': other}}, {'score': 95, 'release-group': {'id': group}}]}
+        with Services({
+            '/musicbrainz.org/ws/2/release/': albums,
+            '/musicbrainz.org/ws/2/recording/': lambda query, headers, body: (200, {'recordings': []}),
+            f'/coverartarchive.org/release-group/{group}/front-500': lambda *_: (307, b'', {'Location': f'http://127.0.0.1:{web.port}/moved.jpg'}),
+            '/moved.jpg': lambda *_: (200, (self.media / 'red.jpg').read_bytes()),
+        }) as web:
+            files = [str(self.media / n) for n in ('album.flac', 'folder/beside.flac', 'tone.flac')]
+            r, images, _ = self.run('covers', [
+                step(2.3, 'play_files', paths=files), record(4, 'without'), step(4.1, 'find_cover'), record(7.4, 'found'), capture(7.5, 'found'),
+                step(7.8, 'key', key='PageDown'), record(9.3, 'beside'), step(9.4, 'key', key='PageDown'),
+                step(10.8, 'find_cover'), record(12.3, 'none'), step(12.5, 'close')], extra=web.arguments)
+            assert r['without']['backdrop'] == 'None' and r['without']['online']['can_find_cover'] and not r['without']['online']['started']
+            assert r['found']['backdrop'] == 'Artwork' and r['found']['notice'] == 'Cover art found' and not r['found']['video'], r['found']
+            assert r['found']['position'] > r['without']['position'] + 1, 'Sound goes on'
+            width, height, rgba = images['found']
+            middle = (height // 3 * width + width // 2) * 4
+            assert rgba[middle] > 200 and rgba[middle + 1] < 60, tuple(rgba[middle:middle + 3])
+            assert searches == ['release:"Quiet \\"Days\\" é" AND artist:"Nobody"'] * 2, 'A busy service is asked again'
+            assert r['beside']['media'] == 'beside.flac' and r['beside']['backdrop'] == 'Artwork' and not r['beside']['online']['can_find_cover']
+            assert r['none']['backdrop'] == 'None' and r['none']['notice'] == 'No cover art was found', r['none']['notice']
+            kept = list((self.output / 'data-covers/Artwork').iterdir())
+            assert len(kept) == 1 and kept[0].suffix == '.jpg', kept
+            before = len(web.requests)
+            again, _, _ = self.run('covers', [
+                step(2.3, 'play_files', paths=files[:1]), record(4, 'kept'), step(4.1, 'clear_history'), step(5, 'close')], extra=web.arguments)
+            assert again['kept']['backdrop'] == 'Artwork' and len(web.requests) == before, 'Found covers are reused'
+            assert not list((self.output / 'data-covers/Artwork').iterdir()), 'Clearing history removes covers'
+            alone, _, _ = self.run('covers', [
+                step(2, 'automatic', covers=True), step(2.3, 'play_files', paths=files[:1]), record(5, 'automatic'), step(5.1, 'close')], extra=web.arguments)
+            assert alone['automatic']['backdrop'] == 'Artwork' and alone['automatic']['notice'] is None, alone['automatic']
 
 
 def main():

@@ -2,6 +2,7 @@
 #![deny(unsafe_code)]
 
 pub mod adjust;
+pub mod artwork;
 pub mod controller;
 pub mod diagnostics;
 pub mod interaction;

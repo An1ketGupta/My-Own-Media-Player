@@ -659,6 +659,7 @@ impl FoundationApp {
                                 }
                                 self.sound_menu(ui);
                                 self.visual_menu(ui);
+                                self.cover_menu(ui);
                                 ui.separator();
                                 ui.label("Audio track");
                                 self.track_list(ui, TrackKind::Audio);
@@ -1417,6 +1418,8 @@ impl FoundationApp {
                 ui.checkbox(&mut self.features.single_window, "Open files in the window that is already open").on_hover_text("Turn off to get a new window for each file you open from another app");
                 ui.checkbox(&mut self.window.tray_icon, "Show an icon next to the clock").on_hover_text("Click the icon to hide or show the window. Right-click it for playback controls.");
                 ui.label("Reduced motion disables control fades. Enable Always show controls to keep them visible.");
+                ui.separator();
+                self.cover_settings(ui);
                 ui.separator();
                 self.update_settings(ui);
                 ui.separator();

@@ -19,6 +19,8 @@ User-visible changes and significant repository milestones are recorded here. Th
 - **Icon next to the clock:** optional; click it to hide or show the window, right-click for playback
   controls.
 - **Taskbar preview buttons:** previous, play/pause and next.
+- **Cover art:** Audio files without a cover use an image named cover, front, folder or album beside them.
+  Audio > Find cover art online searches MusicBrainz; a setting (off by default) does it for every file.
 - **Update checks:** Settings can check GitHub for a newer version, on request or once a day at startup
   (off by default), and open the download page. Nothing is downloaded or installed.
 - **Visuals:** Audio > Visuals draws bars, waves or a stereo scope for files without video.

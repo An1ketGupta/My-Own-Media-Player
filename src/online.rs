@@ -1,9 +1,13 @@
 //! Online lookups the person asks for. One thread, started by the first lookup, sends requests
 //! and turns the answers into typed replies. Ordinary playback never starts it.
+use crate::artwork::{self, ArtQuery};
+use crate::controller::Generation;
 use crate::engine::{WebError, WebRequest, open_page, send};
 use serde_json::Value;
 use std::cmp::Ordering;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, SyncSender};
+use std::time::{Duration, Instant};
 
 pub const DOWNLOAD_PAGE: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases");
 const RELEASES: &str =
@@ -17,8 +21,17 @@ const REFUSED: &str = "The service could not complete the request.";
 
 #[derive(Debug)]
 pub enum Job {
-    CheckUpdates { automatic: bool },
+    CheckUpdates {
+        automatic: bool,
+    },
     OpenDownloadPage,
+    FindArt {
+        generation: Generation,
+        query: ArtQuery,
+        folder: PathBuf,
+        /// Remember the picture for the next time.
+        keep: bool,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -28,6 +41,11 @@ pub enum Reply {
         result: Result<Update, String>,
     },
     PageFailed,
+    /// `None` when the services know no cover.
+    Art {
+        generation: Generation,
+        result: Result<Option<PathBuf>, String>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -93,8 +111,9 @@ impl Online {
         std::thread::Builder::new()
             .name("online".into())
             .spawn(move || {
+                let mut last_search = None;
                 while let Ok(job) = inbox.recv() {
-                    if let Some(reply) = perform(access, job) {
+                    if let Some(reply) = perform(access, job, &mut last_search) {
                         if outbox.send(reply).is_err() {
                             return;
                         }
@@ -113,7 +132,7 @@ impl Online {
     }
 }
 
-fn perform(access: Access, job: Job) -> Option<Reply> {
+fn perform(access: Access, job: Job, last_search: &mut Option<Instant>) -> Option<Reply> {
     match job {
         Job::CheckUpdates { automatic } => Some(Reply::Updates {
             automatic,
@@ -124,7 +143,125 @@ fn perform(access: Access, job: Job) -> Option<Reply> {
             let opened = access.local_port.is_some() || open_page(DOWNLOAD_PAGE);
             (!opened).then_some(Reply::PageFailed)
         }
+        Job::FindArt {
+            generation,
+            query,
+            folder,
+            keep,
+        } => {
+            // MusicBrainz allows one request per second.
+            if let Some(last) = *last_search {
+                std::thread::sleep(Duration::from_millis(1100).saturating_sub(last.elapsed()));
+            }
+            let result = find_art(access, &query, &folder, keep);
+            *last_search = Some(Instant::now());
+            Some(Reply::Art { generation, result })
+        }
     }
+}
+
+/// Percent-encode a query value.
+fn encode(text: &str) -> String {
+    text.bytes()
+        .map(|b| match b {
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                char::from(b).to_string()
+            }
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// Search MusicBrainz for the album, then ask the Cover Art Archive for its front cover.
+fn find_art(
+    access: Access,
+    query: &ArtQuery,
+    folder: &Path,
+    keep: bool,
+) -> Result<Option<PathBuf>, String> {
+    // Quoted phrases of the service's search language.
+    let phrase = |text: &str| format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""));
+    let kind = if query.is_album {
+        "release"
+    } else {
+        "recording"
+    };
+    let search = format!(
+        "{kind}:{} AND artist:{}",
+        phrase(&query.name),
+        phrase(&query.artist)
+    );
+    let request = WebRequest {
+        url: format!(
+            "https://musicbrainz.org/ws/2/{kind}/?query={}&fmt=json&limit=10",
+            encode(&search)
+        ),
+        headers: vec![("Accept", "application/json".into())],
+        ..WebRequest::default()
+    };
+    let (mut status, mut value) = access.json(request.clone())?;
+    // The service answers 503 while it is busy and asks clients to wait a second or more.
+    for wait in [2, 4] {
+        if status != 503 {
+            break;
+        }
+        std::thread::sleep(Duration::from_secs(wait));
+        (status, value) = access.json(request.clone())?;
+    }
+    if status != 200 {
+        return Err(refusal(status));
+    }
+    for group in album_groups(&value, kind).ok_or(UNEXPECTED)? {
+        let answer = send(&WebRequest {
+            url: access.url(&format!(
+                "https://coverartarchive.org/release-group/{group}/front-500"
+            )),
+            follow: true,
+            limit: artwork::MAX_BYTES,
+            local_port: access.local_port,
+            ..WebRequest::default()
+        })
+        .map_err(|error| failure(&error))?;
+        match answer.status {
+            200 => {
+                return artwork::store(folder, query, &answer.body, keep)
+                    .map(Some)
+                    .map_err(|error| {
+                        if error.kind() == std::io::ErrorKind::InvalidData {
+                            UNEXPECTED.into()
+                        } else {
+                            "The cover picture could not be saved.".into()
+                        }
+                    });
+            }
+            404 => {}
+            other => return Err(refusal(other)),
+        }
+    }
+    Ok(None)
+}
+
+/// Identifiers of the best matching albums, at most three.
+fn album_groups(value: &Value, kind: &str) -> Option<Vec<String>> {
+    let mut groups = Vec::new();
+    for found in value[format!("{kind}s")].as_array()? {
+        let sure = found["score"].as_u64().is_some_and(|score| score >= 85);
+        let releases = match kind {
+            "release" => std::slice::from_ref(found),
+            _ => found["releases"].as_array().map_or(&[][..], Vec::as_slice),
+        };
+        for release in releases.iter().filter(|_| sure) {
+            if let Some(id) = release["release-group"]["id"].as_str()
+                && id.len() == 36
+                && id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-')
+                && !groups.iter().any(|known| known == id)
+            {
+                groups.push(id.to_owned());
+            }
+        }
+    }
+    groups.truncate(3);
+    Some(groups)
 }
 
 fn check_updates(access: Access) -> Result<Update, String> {
@@ -298,6 +435,39 @@ mod tests {
             .and_then(|rest| rest.strip_suffix("/releases"))
             .unwrap();
         assert!(RELEASES.contains(&format!("/repos/{project}/releases")));
+    }
+
+    #[test]
+    fn only_sure_matches_with_valid_identifiers_are_used() {
+        let id = |n: u32| format!("00000000-0000-0000-0000-{n:012}");
+        let release = |n, score| json!({"score": score, "release-group": {"id": id(n)}});
+        let found = json!({"releases": [
+            release(1, 100), release(1, 100), release(2, 40),
+            {"score": 100, "release-group": {"id": "../../secret"}}, {"score": 100},
+            release(3, 90), release(4, 90), release(5, 90),
+        ]});
+        assert_eq!(
+            album_groups(&found, "release"),
+            Some(vec![id(1), id(3), id(4)])
+        );
+        let found =
+            json!({"recordings": [{"score": 99, "releases": [release(7, 0)]}, {"score": 99}]});
+        assert_eq!(album_groups(&found, "recording"), Some(vec![id(7)]));
+        assert_eq!(album_groups(&json!({"error": "x"}), "release"), None);
+        assert_eq!(encode("a\"b é&"), "a%22b%20%C3%A9%26");
+    }
+
+    /// Uses the internet.
+    #[test]
+    #[ignore]
+    fn live_cover_search() {
+        let folder = std::env::temp_dir().join(format!("hushframe-live-{}", std::process::id()));
+        let query = ArtQuery::new("The Beatles", "Abbey Road", "").unwrap();
+        let found = find_art(Access::default(), &query, &folder, true)
+            .unwrap()
+            .unwrap();
+        println!("{} bytes", std::fs::metadata(&found).unwrap().len());
+        std::fs::remove_dir_all(folder).unwrap();
     }
 
     /// Uses the internet: `cargo test --lib -- --ignored live_`.

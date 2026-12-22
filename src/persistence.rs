@@ -23,6 +23,12 @@ pub struct Locations {
     pub database: Option<PathBuf>,
     pub preferences: Option<PathBuf>,
 }
+impl Locations {
+    /// Folder for cover pictures found online.
+    pub fn artwork(&self) -> Option<PathBuf> {
+        Some(self.database.as_deref()?.with_file_name("Artwork"))
+    }
+}
 
 #[derive(Clone, Debug)]
 pub enum Progress {
@@ -170,6 +176,7 @@ pub fn identity(path: &Path) -> Option<(u64, i64)> {
 
 struct Worker<N: Fn()> {
     store: Option<Store>,
+    artwork: Option<PathBuf>,
     preferences_path: Option<PathBuf>,
     preferences_base: Preferences,
     preferences_locked: bool,
@@ -214,6 +221,7 @@ impl<N: Fn()> Worker<N> {
         };
         Self {
             store,
+            artwork: locations.artwork(),
             preferences_path: locations.preferences,
             preferences_base: Preferences::default(),
             preferences_locked: false,
@@ -362,6 +370,12 @@ impl<N: Fn()> Worker<N> {
                 self.out.reply(Reply::Prepared { token, start });
             }
             Request::ClearHistory => {
+                // Pictures tell which albums were played.
+                if let Some(folder) = &self.artwork
+                    && crate::artwork::clear(folder).is_err()
+                {
+                    tracing::warn!("artwork_clear_failed");
+                }
                 let Some(store) = self.store.as_mut() else {
                     return;
                 };

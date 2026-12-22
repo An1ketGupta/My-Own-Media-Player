@@ -1,7 +1,9 @@
 //! Online lookups the person asks for: controls and replies. Requests run in `online`.
 use super::*;
+use media_player::controller::Generation;
 use media_player::online::{Access, Job, Online, Reply, UPDATE_INTERVAL, Update};
 use media_player::preferences::OnlinePreferences;
+use std::collections::HashSet;
 use std::time::SystemTime;
 
 /// Text under an online control and whether it reports a problem.
@@ -12,6 +14,12 @@ pub(super) struct OnlineState {
     access: Option<Access>,
     service: Option<Online>,
     pub check_updates: bool,
+    pub find_art: bool,
+    art_folder: Option<PathBuf>,
+    /// The file whose cover is being looked up, and whether the person asked for it.
+    art_wanted: Option<(Generation, bool)>,
+    /// Albums already looked up on their own in this session.
+    art_tried: HashSet<String>,
     /// When versions were last compared, in seconds since 1970; zero for never.
     last_check: i64,
     /// The automatic check of this session is decided.
@@ -21,11 +29,15 @@ pub(super) struct OnlineState {
     available: bool,
 }
 impl OnlineState {
-    pub fn new(access: Option<Access>) -> Self {
+    pub fn new(access: Option<Access>, art_folder: Option<PathBuf>) -> Self {
         Self {
             access,
             service: None,
             check_updates: false,
+            find_art: false,
+            art_folder,
+            art_wanted: None,
+            art_tried: HashSet::new(),
             last_check: 0,
             startup_done: false,
             checking: false,
@@ -37,11 +49,13 @@ impl OnlineState {
         OnlinePreferences {
             check_updates: self.check_updates,
             last_update_check: self.last_check,
+            find_art: self.find_art,
         }
     }
     pub fn adopt(&mut self, preferences: &OnlinePreferences) {
         self.check_updates = preferences.check_updates;
         self.last_check = preferences.last_update_check;
+        self.find_art = preferences.find_art;
     }
 }
 fn unix_seconds() -> i64 {
@@ -87,14 +101,98 @@ impl FoundationApp {
                 self.check_for_updates(true, ctx);
             }
         }
+        if self.online.find_art
+            && self.snapshot.state.phase == Phase::Ready
+            && self.online.art_wanted.is_none()
+            && let Some(query) = &self.snapshot.missing_art
+            && !self.online.art_tried.contains(&query.key())
+        {
+            self.find_cover(false, ctx);
+        }
         while let Some(reply) = self.online.service.as_ref().and_then(Online::reply) {
             match reply {
                 Reply::Updates { automatic, result } => self.update_checked(automatic, result),
+                Reply::Art { generation, result } => self.cover_found(generation, result),
                 Reply::PageFailed => {
                     self.warning = Some("The download page could not be opened.".into());
                 }
             }
         }
+    }
+    /// Whether a cover can be looked up for the current file.
+    pub(super) fn can_find_cover(&self) -> bool {
+        self.snapshot.missing_art.is_some()
+            && self.online.art_folder.is_some()
+            && self.online.access.is_some()
+            && self.online.art_wanted.is_none()
+    }
+    pub(super) fn find_cover(&mut self, asked: bool, ctx: &egui::Context) {
+        if !self.can_find_cover() {
+            return;
+        }
+        let (Some(query), Some(folder)) = (
+            self.snapshot.missing_art.clone(),
+            self.online.art_folder.clone(),
+        ) else {
+            return;
+        };
+        let generation = self.snapshot.state.generation;
+        self.online.art_tried.insert(query.key());
+        let job = Job::FindArt {
+            generation,
+            query,
+            folder,
+            keep: self.library.history_enabled,
+        };
+        if self.look_up(job, ctx) {
+            self.online.art_wanted = Some((generation, asked));
+        }
+        if asked {
+            self.notice = Some(("Looking for cover art…".into(), Instant::now()));
+        }
+    }
+    fn cover_found(&mut self, generation: Generation, result: Result<Option<PathBuf>, String>) {
+        let asked = self
+            .online
+            .art_wanted
+            .take()
+            .is_some_and(|(owner, asked)| asked && owner == generation);
+        let text = match result {
+            Ok(Some(path)) => {
+                if let Some(worker) = &self.worker {
+                    worker.show_artwork(generation, path);
+                }
+                "Cover art found".to_owned()
+            }
+            Ok(None) => "No cover art was found".to_owned(),
+            Err(error) => error,
+        };
+        if asked && generation == self.snapshot.state.generation {
+            self.notice = Some((text, Instant::now()));
+        }
+    }
+    /// Cover lookup entry of the Audio menu.
+    pub(super) fn cover_menu(&mut self, ui: &mut egui::Ui) {
+        let button = egui::Button::new("Find cover art online");
+        if ui
+            .add_enabled(self.can_find_cover(), button)
+            .on_hover_text("Sends the artist and album name to MusicBrainz")
+            .on_disabled_hover_text("Open an audio file that names its artist and has no cover yet")
+            .clicked()
+        {
+            self.find_cover(true, &ui.ctx().clone());
+            ui.close();
+        }
+    }
+    /// Automatic cover lookup on the settings page.
+    pub(super) fn cover_settings(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Cover art");
+        ui.checkbox(
+            &mut self.online.find_art,
+            "Look for missing cover art online",
+        )
+        .on_hover_text("When you open an audio file without a cover");
+        ui.label("Looking for a cover sends the artist and album name to MusicBrainz and the Cover Art Archive. Clearing history removes covers found this way.");
     }
     fn update_checked(&mut self, automatic: bool, result: Result<Update, String>) {
         self.online.checking = false;
@@ -154,6 +252,8 @@ impl FoundationApp {
             "update_available": o.available,
             "check_updates": o.check_updates,
             "last_check": o.last_check,
+            "find_art": o.find_art,
+            "can_find_cover": self.can_find_cover(),
         })
     }
 }

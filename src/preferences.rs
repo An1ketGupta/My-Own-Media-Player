@@ -78,6 +78,8 @@ pub struct OnlinePreferences {
     pub check_updates: bool,
     /// Seconds since 1970 of the last successful check; zero for never.
     pub last_update_check: i64,
+    /// Look for missing cover art when an audio file opens.
+    pub find_art: bool,
 }
 impl Default for Preferences {
     fn default() -> Self {
@@ -246,6 +248,9 @@ pub fn parse(text: &str) -> Result<Loaded, PreferencesError> {
     if let Some(v) = reader.boolean("online", "check_updates") {
         p.online.check_updates = v;
     }
+    if let Some(v) = reader.boolean("online", "find_art") {
+        p.online.find_art = v;
+    }
     if let Some(v) = reader.value("online", "last_update_check", |v| {
         v.as_integer().filter(|seconds| *seconds >= 0)
     }) {
@@ -392,7 +397,7 @@ pub fn serialize(p: &Preferences) -> String {
          [history]\nenabled = {}\nresume_video = {}\n\n\
          [ui]\ntheme = \"dark\"\nreduced_motion = {}\nalways_show_controls = {}\nqueue_visible = {}\n\
          single_window = {}\nglobal_shortcuts = {}\ntray_icon = {}\n\n\
-         [online]\ncheck_updates = {}\nlast_update_check = {}\n\n\
+         [online]\ncheck_updates = {}\nlast_update_check = {}\nfind_art = {}\n\n\
          [shortcuts]\n{}\n[global_shortcuts]\n{}\n\
          [diagnostics]\nlevel = \"{}\"\n",
         p.transport.volume,
@@ -417,6 +422,7 @@ pub fn serialize(p: &Preferences) -> String {
         p.tray_icon,
         p.online.check_updates,
         p.online.last_update_check,
+        p.online.find_art,
         shortcuts(p.shortcuts.changes()),
         shortcuts(p.shortcuts.global_entries()),
         p.log_level.as_str(),
@@ -555,6 +561,11 @@ pub fn merge(base: &Preferences, current: &Preferences, disk: &Preferences) -> P
                 &current.online.last_update_check,
                 &disk.online.last_update_check,
             ),
+            find_art: pick(
+                &base.online.find_art,
+                &current.online.find_art,
+                &disk.online.find_art,
+            ),
         },
     }
 }
@@ -651,6 +662,7 @@ mod tests {
         p.tray_icon = true;
         p.visual = Visual::Waves;
         p.online.check_updates = true;
+        p.online.find_art = true;
         p.online.last_update_check = 1_790_000_000;
         use crate::shortcuts::{Chord, Command};
         p.shortcuts.set(Command::Mute, Chord::parse("Ctrl+M"));

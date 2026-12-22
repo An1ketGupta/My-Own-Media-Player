@@ -198,6 +198,8 @@ impl FoundationApp {
         let worker = EngineWorker::start(runtime.clone(), move || repaint.request_repaint())
             .map_err(std::io::Error::other)?;
         let repaint = context.egui_ctx.clone();
+        let art_folder = locations.artwork();
+        worker.set_art_folder(art_folder.clone());
         // Storage problems never block playback: without a worker the app runs in memory.
         let persistence = Persistence::start(locations, move || repaint.request_repaint())
             .map_err(|_| tracing::warn!("storage_worker_start_failed"))
@@ -277,7 +279,7 @@ impl FoundationApp {
             },
             features: Features::new(server, snapshots),
             window: WindowState::new(context),
-            online: OnlineState::new(access),
+            online: OnlineState::new(access, art_folder),
             close_flushed: false,
         })
     }

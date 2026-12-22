@@ -24,8 +24,9 @@ Ordinary playback makes no network request. These lookups run only when the pers
 | Lookup | Service | What is sent |
 |---|---|---|
 | Update check | GitHub | A request for the project's list of releases |
+| Cover art | MusicBrainz, then the Cover Art Archive and the Internet Archive, which stores its pictures | Artist and album name, or the title without an album, then the matching album's identifier |
 
-Every service also sees the computer's address and the client name `media-player v<version>`. Answers are untrusted: they are size-limited, parsed as data and shown as text. The app opens only its own fixed download page, never an address from an answer.
+Every service also sees the computer's address and the client name `media-player v<version>`. Answers are untrusted: they are size-limited, parsed as data and shown as text. The app opens only its own fixed download page, never an address from an answer. Cover pictures must be JPEG or PNG of at most 8 MB; the playback engine decodes them like any other cover.
 
 ## Trust boundaries
 

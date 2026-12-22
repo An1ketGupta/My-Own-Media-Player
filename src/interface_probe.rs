@@ -72,9 +72,13 @@ enum Operation {
     },
     CheckUpdates,
     OpenDownloadPage,
+    FindCover,
     /// Set the saved choices for automatic lookups.
     Automatic {
+        #[serde(default)]
         updates: bool,
+        #[serde(default)]
+        covers: bool,
     },
     Information,
     ShortcutsPanel,
@@ -444,7 +448,11 @@ impl InterfaceProbe {
                 Operation::Search { text } => app.library.search = text.clone(),
                 Operation::CheckUpdates => app.check_for_updates(false, ctx),
                 Operation::OpenDownloadPage => app.open_download_page(ctx),
-                Operation::Automatic { updates } => app.online.check_updates = *updates,
+                Operation::FindCover => app.find_cover(true, ctx),
+                Operation::Automatic { updates, covers } => {
+                    app.online.check_updates = *updates;
+                    app.online.find_art = *covers;
+                }
                 Operation::Information => app.toggle_panel(crate::ui::Panel::Information),
                 Operation::ShortcutsPanel => app.toggle_panel(crate::ui::Panel::Help),
                 Operation::Open { path } => app.actions.push(Action::Open(path.clone())),
