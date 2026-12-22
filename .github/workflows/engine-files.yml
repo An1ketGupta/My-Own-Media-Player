@@ -1,0 +1,46 @@
+# Keeps the exact playback engine archive named in packaging/mpv-runtime.json available.
+# Upstream replaces its development builds, so this copies the unchanged file, after checking its
+# SHA-256, to a pre-release of this repository. Run by hand once for each engine version.
+name: Host playback engine archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_url:
+        description: Where upstream serves the archive
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download, check and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM: ${{ inputs.upstream_url }}
+        run: |
+          set -euo pipefail
+          manifest=packaging/mpv-runtime.json
+          url=$(jq -r .archive_url "$manifest")
+          name=${url##*/}
+          tag=$(basename "$(dirname "$url")")
+          case "$tag" in engine-*) ;; *) echo "Unexpected tag $tag"; exit 1 ;; esac
+          curl -fsSL --proto '=https' --proto-redir '=https' -o "$name" "$UPSTREAM"
+          echo "$(jq -r .archive_sha256 "$manifest")  $name" | sha256sum -c -
+          cat > notes.md <<EOF
+          Files for building Hushframe. **This is not the app**; get that from the version releases.
+
+          Unchanged copy of mpv's own LGPL build of libmpv $(jq -r .version "$manifest") for Windows x64, kept
+          here because upstream replaces its development builds.
+
+          - Source: $(jq -r .source_url "$manifest")
+          - Built by: $(jq -r .build_workflow_url "$manifest")
+          - Libraries inside it, with sources and licenses: [components.json](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/packaging/native/components.json)
+          - SHA-256: \`$(jq -r .archive_sha256 "$manifest")\`
+          EOF
+          gh release create "$tag" "$name" --prerelease --target "$GITHUB_SHA" \
+            --title "Playback engine files ($(jq -r .version "$manifest"))" --notes-file notes.md

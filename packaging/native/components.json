@@ -1,0 +1,1399 @@
+{
+  "engine": "0.42.0-dev-gaf4a2cd74",
+  "recipes": "https://github.com/BtbN/FFmpeg-Builds/tree/ffcad35d070bd4931eca7d11357d5bf17a106f5a",
+  "components": [
+    {
+      "name": "AMF headers",
+      "license": "MIT",
+      "source": "https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git",
+      "revision": "57ee0cfb0e1a08d9041f77435653794c1b012be0",
+      "license_files": [
+        "licenses/amf-headers/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "aribb24",
+      "license": "LGPL-3.0-or-later",
+      "source": "https://github.com/nkoriyama/aribb24.git",
+      "revision": "5e9be272f96e00f15a2f3c5f8ba7e124862aec38",
+      "license_files": [
+        "licenses/aribb24/COPYING.txt"
+      ]
+    },
+    {
+      "name": "Brotli",
+      "license": "MIT",
+      "source": "https://github.com/google/brotli.git",
+      "revision": "3dce8720b74194027c7b4cf42dee5bd159786df5",
+      "license_files": [
+        "licenses/brotli/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "Chromaprint",
+      "license": "MIT AND LGPL-2.1-or-later",
+      "source": "https://github.com/acoustid/chromaprint.git",
+      "revision": "3b38c100022bdfb49be7797c4828a476f1621d55",
+      "license_files": [
+        "licenses/chromaprint/LICENSE.md"
+      ]
+    },
+    {
+      "name": "dav1d",
+      "license": "BSD-2-Clause",
+      "source": "https://code.videolan.org/videolan/dav1d.git",
+      "revision": "6c7bee685677fd997a431302be4fea8ea4017606",
+      "license_files": [
+        "licenses/dav1d/COPYING.txt",
+        "licenses/dav1d/doc-PATENTS.txt"
+      ]
+    },
+    {
+      "name": "fast_float",
+      "license": "MIT OR Apache-2.0 OR BSL-1.0",
+      "source": "https://github.com/fastfloat/fast_float.git",
+      "revision": "97b54ca9e75f5303507699d27c6b4f4efe4641a1",
+      "license_files": [
+        "licenses/fast-float/LICENSE-APACHE.txt",
+        "licenses/fast-float/LICENSE-BOOST.txt",
+        "licenses/fast-float/LICENSE-MIT.txt"
+      ]
+    },
+    {
+      "name": "FFmpeg",
+      "license": "LGPL-3.0-or-later (built with --enable-version3, without --enable-gpl)",
+      "source": "https://github.com/FFmpeg/FFmpeg.git",
+      "revision": "a6e9c950d7ca1bba1d137795ffaf3d63366a5a95",
+      "license_files": [
+        "licenses/ffmpeg/COPYING.GPLv2",
+        "licenses/ffmpeg/COPYING.GPLv3",
+        "licenses/ffmpeg/COPYING.LGPLv2.1",
+        "licenses/ffmpeg/COPYING.LGPLv3",
+        "licenses/ffmpeg/LICENSE.md"
+      ]
+    },
+    {
+      "name": "Fontconfig",
+      "license": "HPND-sell-variant AND MIT",
+      "source": "https://gitlab.freedesktop.org/fontconfig/fontconfig.git",
+      "revision": "bb21be622280981392c0335fc22202fbba46d247",
+      "license_files": [
+        "licenses/fontconfig/COPYING.txt"
+      ]
+    },
+    {
+      "name": "FreeType",
+      "license": "FTL OR GPL-2.0-or-later",
+      "source": "https://gitlab.freedesktop.org/freetype/freetype.git",
+      "revision": "dbb00e529e69a2be629a9ef98498e4f9b188aab1",
+      "license_files": [
+        "licenses/freetype/LICENSE.TXT",
+        "licenses/freetype/docs-FTL.TXT"
+      ]
+    },
+    {
+      "name": "FriBidi",
+      "license": "LGPL-2.1-or-later",
+      "source": "https://github.com/fribidi/fribidi.git",
+      "revision": "15393e4937aa95bcf865d92143735746aeb654fa",
+      "license_files": [
+        "licenses/fribidi/COPYING.txt"
+      ]
+    },
+    {
+      "name": "Game Music Emu",
+      "license": "LGPL-2.1-or-later",
+      "source": "https://github.com/libgme/game-music-emu.git",
+      "revision": "8238afd9503a59ffcec0e2685584d5ce819ad7c6",
+      "license_files": [
+        "licenses/game-music-emu/license.gpl2.txt",
+        "licenses/game-music-emu/license.txt"
+      ]
+    },
+    {
+      "name": "GCC runtime libraries",
+      "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "source": "https://github.com/gcc-mirror/gcc.git",
+      "revision": "refs/tags/releases/gcc-16.2.0",
+      "license_files": [
+        "licenses/gcc-runtime-libraries/COPYING.RUNTIME",
+        "licenses/gcc-runtime-libraries/COPYING3.txt"
+      ]
+    },
+    {
+      "name": "glad",
+      "license": "MIT (generated code: public domain or CC0-1.0)",
+      "source": "https://github.com/Dav1dde/glad.git",
+      "revision": "73db193f853e2ee079bf3ca8a64aa2eaf6459043",
+      "license_files": [
+        "licenses/glad/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "glslang",
+      "license": "BSD-3-Clause AND BSD-2-Clause AND MIT AND Apache-2.0 AND GPL-3.0-or-later WITH Bison-exception-2.2",
+      "source": "https://github.com/KhronosGroup/glslang.git",
+      "revision": "385445a87d21d7a5c7bee2f7bef8a87850f6bf28",
+      "license_files": [
+        "licenses/glslang/LICENSE.txt",
+        "licenses/glslang/license-checker.cfg"
+      ]
+    },
+    {
+      "name": "GMP",
+      "license": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+      "source": "https://github.com/BtbN/gmplib.git",
+      "revision": "f9095918ead819c0a2340232891b5acac24b8085",
+      "license_files": [
+        "licenses/gmp/COPYING.LESSERv3",
+        "licenses/gmp/COPYINGv2.txt",
+        "licenses/gmp/COPYINGv3.txt"
+      ]
+    },
+    {
+      "name": "HarfBuzz",
+      "license": "MIT-Modern-Variant",
+      "source": "https://github.com/harfbuzz/harfbuzz.git",
+      "revision": "8f1a4e0634a35182e5dd04401edcf57acf5eb12e",
+      "license_files": [
+        "licenses/harfbuzz/COPYING.txt"
+      ]
+    },
+    {
+      "name": "Highway",
+      "license": "Apache-2.0 OR BSD-3-Clause",
+      "source": "https://github.com/google/highway.git",
+      "revision": "457c891775a7397bdb0376bb1031e6e027af1c48",
+      "license_files": [
+        "licenses/highway/LICENSE.txt",
+        "licenses/highway/LICENSE-BSD3.txt"
+      ]
+    },
+    {
+      "name": "Intel VPL",
+      "license": "MIT",
+      "source": "https://github.com/intel/libvpl.git",
+      "revision": "412c5cffe3022d5ebb8a955c3b30afe7bd2e3929",
+      "license_files": [
+        "licenses/intel-vpl/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "Kvazaar",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/ultravideo/kvazaar.git",
+      "revision": "96aa3ed05a9a86b422d307b8618c91d12919bc73",
+      "license_files": [
+        "licenses/kvazaar/LICENSE.txt",
+        "licenses/kvazaar/LICENSE.EXT.greatest"
+      ]
+    },
+    {
+      "name": "LAME",
+      "license": "LGPL-2.0-or-later",
+      "source": "https://svn.code.sf.net/p/lame/svn/trunk/lame",
+      "revision": "r7153",
+      "license_files": [
+        "licenses/lame/COPYING.txt",
+        "licenses/lame/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "LCEVCdec",
+      "license": "BSD-3-Clause-Clear",
+      "source": "https://github.com/v-novaltd/LCEVCdec.git",
+      "revision": "e295d8438ba554bc541fb269baa9cbd567b626a8",
+      "license_files": [
+        "licenses/lcevcdec/COPYING.txt",
+        "licenses/lcevcdec/LICENSE.md"
+      ]
+    },
+    {
+      "name": "libaom",
+      "license": "BSD-2-Clause",
+      "source": "https://aomedia.googlesource.com/aom",
+      "revision": "aac27b8f291ed449fac576bcce0ad0ca189be851",
+      "license_files": [
+        "licenses/libaom/LICENSE.txt",
+        "licenses/libaom/PATENTS.txt"
+      ]
+    },
+    {
+      "name": "libarchive",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/libarchive/libarchive.git",
+      "revision": "2d3a853910193791ca11e71784542603e17f4924",
+      "license_files": [
+        "licenses/libarchive/COPYING.txt"
+      ]
+    },
+    {
+      "name": "libaribcaption",
+      "license": "MIT",
+      "source": "https://github.com/xqq/libaribcaption.git",
+      "revision": "d59c9d6403645dd7e8098b02b887a6723b15259b",
+      "license_files": [
+        "licenses/libaribcaption/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "libass",
+      "license": "ISC",
+      "source": "https://github.com/libass/libass.git",
+      "revision": "21b5a54fceff49c126c201d4b51c6445287a5072",
+      "license_files": [
+        "licenses/libass/COPYING.txt"
+      ]
+    },
+    {
+      "name": "libbluray",
+      "license": "LGPL-2.1-or-later",
+      "source": "https://code.videolan.org/videolan/libbluray.git",
+      "revision": "4613535451af402c6d72665e8cd88be1b29c9158",
+      "license_files": [
+        "licenses/libbluray/COPYING.txt"
+      ]
+    },
+    {
+      "name": "libcurl",
+      "license": "curl",
+      "source": "https://github.com/curl/curl.git",
+      "revision": "d999cc6c6bb1f73ca60593355e522f97240317ad",
+      "license_files": [
+        "licenses/libcurl/COPYING.txt"
+      ]
+    },
+    {
+      "name": "libiconv",
+      "license": "LGPL-2.1-or-later",
+      "source": "https://git.savannah.gnu.org/git/libiconv.git",
+      "revision": "baaba39736e3b498e1597bf0e5e899b1f753fb01",
+      "license_files": [
+        "licenses/libiconv/COPYING.txt",
+        "licenses/libiconv/COPYING.LIB"
+      ]
+    },
+    {
+      "name": "libjxl",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/libjxl/libjxl.git",
+      "revision": "a14f4e0ff32c07cbd19eae144c850e8bbfee2261",
+      "license_files": [
+        "licenses/libjxl/LICENSE.txt",
+        "licenses/libjxl/PATENTS.txt"
+      ]
+    },
+    {
+      "name": "liblzma (XZ Utils)",
+      "license": "0BSD",
+      "source": "https://github.com/tukaani-project/xz.git",
+      "revision": "f54febc540607b3bdee0a0e6793355df2a7e9f61",
+      "license_files": [
+        "licenses/liblzma-xz-utils/COPYING.txt",
+        "licenses/liblzma-xz-utils/COPYING.0BSD",
+        "licenses/liblzma-xz-utils/COPYING.GPLv2",
+        "licenses/liblzma-xz-utils/COPYING.GPLv3",
+        "licenses/liblzma-xz-utils/COPYING.LGPLv2.1"
+      ]
+    },
+    {
+      "name": "libogg",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/xiph/ogg.git",
+      "revision": "06a5e0262cdc28aa4ae6797627a783b5010440f0",
+      "license_files": [
+        "licenses/libogg/COPYING.txt"
+      ]
+    },
+    {
+      "name": "libopenmpt",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/OpenMPT/openmpt.git",
+      "revision": "ad7ba02b3fd1212e65cca02c41476af4368491ce",
+      "license_files": [
+        "licenses/libopenmpt/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "libplacebo",
+      "license": "LGPL-2.1-or-later",
+      "source": "https://code.videolan.org/videolan/libplacebo.git",
+      "revision": "e608e5b799b6515af2689fddbbed66ffae7b724c",
+      "license_files": [
+        "licenses/libplacebo/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "libpng",
+      "license": "libpng-2.0",
+      "source": "https://github.com/glennrp/libpng.git",
+      "revision": "5408ee7a2e56555cc4b0acc4051ae241fee38cf3",
+      "license_files": [
+        "licenses/libpng/LICENSE.md"
+      ]
+    },
+    {
+      "name": "libpsl",
+      "license": "MIT",
+      "source": "https://github.com/rockdaboot/libpsl.git",
+      "revision": "88331dae18f1824ab033f7e77880cf65814fc21a",
+      "license_files": [
+        "licenses/libpsl/COPYING.txt",
+        "licenses/libpsl/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "librist",
+      "license": "BSD-2-Clause",
+      "source": "https://code.videolan.org/rist/librist.git",
+      "revision": "a911bee8904d88beb1ccd3349ff9a3de1cadc1a6",
+      "license_files": [
+        "licenses/librist/COPYING.txt"
+      ]
+    },
+    {
+      "name": "libsamplerate",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/libsndfile/libsamplerate.git",
+      "revision": "0844c208f683527c08ea8a80acc13b398aa9c8bf",
+      "license_files": [
+        "licenses/libsamplerate/COPYING.txt",
+        "licenses/libsamplerate/docs-license.md"
+      ]
+    },
+    {
+      "name": "libsixel",
+      "license": "MIT",
+      "source": "https://github.com/saitoha/libsixel.git",
+      "revision": "a786a6ffd8cd133d1eab149e5b18c1193720067f",
+      "license_files": [
+        "licenses/libsixel/LICENSE.txt",
+        "licenses/libsixel/LICENSE.images",
+        "licenses/libsixel/LICENSE.mesa",
+        "licenses/libsixel/LICENSE.pngsuite",
+        "licenses/libsixel/LICENSE.pnmcolormap",
+        "licenses/libsixel/LICENSE.sdump",
+        "licenses/libsixel/LICENSE.sixel",
+        "licenses/libsixel/LICENSE.stb"
+      ]
+    },
+    {
+      "name": "libsoxr",
+      "license": "LGPL-2.1-or-later",
+      "source": "https://git.code.sf.net/p/soxr/code",
+      "revision": "945b592b70470e29f917f4de89b4281fbbd540c0",
+      "license_files": [
+        "licenses/libsoxr/COPYING.LGPL",
+        "licenses/libsoxr/LICENCE.txt"
+      ]
+    },
+    {
+      "name": "libssh",
+      "license": "LGPL-2.1-or-later",
+      "source": "https://gitlab.com/libssh/libssh-mirror.git",
+      "revision": "5138d46fd3b844d525b05938bf55a6d0d924c8d2",
+      "license_files": [
+        "licenses/libssh/COPYING.txt"
+      ]
+    },
+    {
+      "name": "libtheora",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/xiph/theora.git",
+      "revision": "28fd5ec77f0ad0e07a371cef1047828116f6bd8a",
+      "license_files": [
+        "licenses/libtheora/COPYING.txt",
+        "licenses/libtheora/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "libudfread",
+      "license": "LGPL-2.1-or-later",
+      "source": "https://code.videolan.org/videolan/libudfread.git",
+      "revision": "b0bc6957e7e07d5f35391f210596d9eb71cffdd9",
+      "license_files": [
+        "licenses/libudfread/COPYING.txt"
+      ]
+    },
+    {
+      "name": "libunibreak",
+      "license": "Zlib",
+      "source": "https://github.com/adah1972/libunibreak.git",
+      "revision": "ff24f284a567a006c183b3507b6c650d6ec68b94",
+      "license_files": [
+        "licenses/libunibreak/LICENCE.txt"
+      ]
+    },
+    {
+      "name": "libva",
+      "license": "MIT",
+      "source": "https://github.com/intel/libva.git",
+      "revision": "f052e984e0c8bf10784198cc311b23c567b1367f",
+      "license_files": [
+        "licenses/libva/COPYING.txt"
+      ]
+    },
+    {
+      "name": "libvorbis",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/xiph/vorbis.git",
+      "revision": "1b75110b5a2754ba1931d82dd83cb822b266a21d",
+      "license_files": [
+        "licenses/libvorbis/COPYING.txt"
+      ]
+    },
+    {
+      "name": "libvpx",
+      "license": "BSD-3-Clause",
+      "source": "https://chromium.googlesource.com/webm/libvpx",
+      "revision": "7e000a41a7727d5b9477dbbe5727431560d6a16c",
+      "license_files": [
+        "licenses/libvpx/LICENSE.txt",
+        "licenses/libvpx/PATENTS.txt"
+      ]
+    },
+    {
+      "name": "libwebp",
+      "license": "BSD-3-Clause",
+      "source": "https://chromium.googlesource.com/webm/libwebp",
+      "revision": "67b8354c37d21f36d6d5cdd027ca0bcf94d3243d",
+      "license_files": [
+        "licenses/libwebp/COPYING.txt",
+        "licenses/libwebp/PATENTS.txt"
+      ]
+    },
+    {
+      "name": "libxml2",
+      "license": "MIT",
+      "source": "https://github.com/GNOME/libxml2.git",
+      "revision": "21c8223ac091b81d5914c52eb20b1b063e29cb92",
+      "license_files": [
+        "licenses/libxml2/Copyright.txt"
+      ]
+    },
+    {
+      "name": "lilv",
+      "license": "ISC",
+      "source": "https://github.com/lv2/lilv.git",
+      "revision": "4b8f30055fa5cb4134a2eb45fc1555bc04289314",
+      "license_files": [
+        "licenses/lilv/COPYING.txt"
+      ]
+    },
+    {
+      "name": "Little CMS",
+      "license": "MIT",
+      "source": "https://github.com/mm2/Little-CMS.git",
+      "revision": "ed288c301bd85eaabcb9e1ae0f73540c5f129e1e",
+      "license_files": [
+        "licenses/little-cms/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "LuaJIT",
+      "license": "MIT",
+      "source": "https://github.com/LuaJIT/LuaJIT.git",
+      "revision": "b82d612fe6d4d9901e63cb9fb9d7ddd201b03180",
+      "license_files": [
+        "licenses/luajit/COPYRIGHT.txt"
+      ]
+    },
+    {
+      "name": "LV2",
+      "license": "ISC",
+      "source": "https://github.com/lv2/lv2.git",
+      "revision": "3c57dae600a5ad8d05acd53ee3490f7d91cb7be6",
+      "license_files": [
+        "licenses/lv2/COPYING.txt"
+      ]
+    },
+    {
+      "name": "Mbed TLS",
+      "license": "Apache-2.0 OR GPL-2.0-or-later",
+      "source": "https://github.com/ARMmbed/mbedtls.git",
+      "revision": "v4.3.0",
+      "license_files": [
+        "licenses/mbed-tls/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "mingw-std-threads",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/meganz/mingw-std-threads.git",
+      "revision": "c931bac289dd431f1dd30fc4a5d1a7be36668073",
+      "license_files": [
+        "licenses/mingw-std-threads/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "mingw-w64 runtime",
+      "license": "ZPL-2.1 AND MIT AND LicenseRef-Public-Domain",
+      "source": "https://git.code.sf.net/p/mingw-w64/mingw-w64.git",
+      "revision": "41eb042358a52011b35350392130dcdc94a8ead8",
+      "license_files": [
+        "licenses/mingw-w64-runtime/COPYING.txt"
+      ]
+    },
+    {
+      "name": "mpv",
+      "license": "LGPL-2.1-or-later (built with -Dgpl=false)",
+      "source": "https://github.com/mpv-player/mpv",
+      "revision": "af4a2cd74959d5f734f3d772dae7362c661cf740",
+      "license_files": [
+        "licenses/mpv/Copyright.txt",
+        "licenses/mpv/LICENSE.GPL",
+        "licenses/mpv/LICENSE.LGPL"
+      ]
+    },
+    {
+      "name": "MuJS",
+      "license": "ISC",
+      "source": "https://github.com/ArtifexSoftware/mujs/archive/refs/tags/1.3.8.tar.gz",
+      "revision": "1.3.8",
+      "license_files": [
+        "licenses/mujs/COPYING.txt"
+      ]
+    },
+    {
+      "name": "nghttp2",
+      "license": "MIT",
+      "source": "https://github.com/nghttp2/nghttp2.git",
+      "revision": "c785bf23f9d77966085ae1b32717f3e8c8d12090",
+      "license_files": [
+        "licenses/nghttp2/COPYING.txt"
+      ]
+    },
+    {
+      "name": "nghttp3",
+      "license": "MIT",
+      "source": "https://github.com/ngtcp2/nghttp3.git",
+      "revision": "e06a63ac6a0267149b480cd7fe04c8ea9a366d9e",
+      "license_files": [
+        "licenses/nghttp3/COPYING.txt"
+      ]
+    },
+    {
+      "name": "ngtcp2",
+      "license": "MIT",
+      "source": "https://github.com/ngtcp2/ngtcp2.git",
+      "revision": "9595a0dda7990b95cc2ff728d2524d7db0a8b7f3",
+      "license_files": [
+        "licenses/ngtcp2/COPYING.txt"
+      ]
+    },
+    {
+      "name": "NVIDIA codec headers",
+      "license": "MIT",
+      "source": "https://github.com/FFmpeg/nv-codec-headers.git",
+      "revision": "f2053071ea93137255b6dcf42e9b4c9e0965a44e",
+      "license_files": [
+        "licenses/nvidia-codec-headers/NOTICE.txt"
+      ]
+    },
+    {
+      "name": "OpenAPV",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/AcademySoftwareFoundation/openapv.git",
+      "revision": "3f0291391dbb1fbc27229b2543aad4ce778b0d72",
+      "license_files": [
+        "licenses/openapv/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "OpenCL headers and loader",
+      "license": "Apache-2.0",
+      "source": "https://github.com/KhronosGroup/OpenCL-Headers.git",
+      "revision": "82f60316cc142e7b21dc1d8983b26de18858fbd9",
+      "license_files": [
+        "licenses/opencl-headers-and-loader/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "opencore-amr",
+      "license": "Apache-2.0",
+      "source": "https://git.code.sf.net/p/opencore-amr/code",
+      "revision": "7dba8c32238418ce0b316a852b2224df586ca896",
+      "license_files": [
+        "licenses/opencore-amr/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "OpenH264",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/cisco/openh264.git",
+      "revision": "1bca62311e447fd9c39fc93de2c4b96cd5ce971c",
+      "license_files": [
+        "licenses/openh264/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "OpenJPEG",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/uclouvain/openjpeg.git",
+      "revision": "8314119b067c0fc77834731168daaebd379fdb12",
+      "license_files": [
+        "licenses/openjpeg/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "OpenSSL",
+      "license": "Apache-2.0",
+      "source": "https://github.com/openssl/openssl.git",
+      "revision": "openssl-3.6.5",
+      "license_files": [
+        "licenses/openssl/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "Opus",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/xiph/opus.git",
+      "revision": "f1afc4222aff7c5456d27581ec618ae64158fbe1",
+      "license_files": [
+        "licenses/opus/COPYING.txt",
+        "licenses/opus/LICENSE_PLEASE_READ.txt"
+      ]
+    },
+    {
+      "name": "SDL 2",
+      "license": "Zlib",
+      "source": "https://github.com/libsdl-org/SDL.git",
+      "revision": "fe30456e94e89ef2cab50172121bffb7f7f50830",
+      "license_files": [
+        "licenses/sdl-2/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "serd",
+      "license": "ISC",
+      "source": "https://github.com/drobilla/serd.git",
+      "revision": "b621b0bc790d1e8102d3138ead16b974ddda8432",
+      "license_files": [
+        "licenses/serd/COPYING.txt"
+      ]
+    },
+    {
+      "name": "shaderc",
+      "license": "Apache-2.0",
+      "source": "https://github.com/google/shaderc.git",
+      "revision": "05814952134d09f8b54ae925afe578fc341cf6c1",
+      "license_files": [
+        "licenses/shaderc/LICENSE.txt",
+        "licenses/shaderc/license-checker.cfg"
+      ]
+    },
+    {
+      "name": "Snappy",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/google/snappy.git",
+      "revision": "946606459314e55d029c85f9a8c46f8809467f0f",
+      "license_files": [
+        "licenses/snappy/COPYING.txt",
+        "licenses/snappy/COPYING.notestdata"
+      ]
+    },
+    {
+      "name": "sord",
+      "license": "ISC",
+      "source": "https://github.com/drobilla/sord.git",
+      "revision": "4b5232bb91e7f2f1b84df384494d073fabbcd312",
+      "license_files": [
+        "licenses/sord/COPYING.txt"
+      ]
+    },
+    {
+      "name": "SPIRV-Cross",
+      "license": "Apache-2.0 OR MIT",
+      "source": "https://github.com/KhronosGroup/SPIRV-Cross.git",
+      "revision": "57e4efcc84112abcd426dc5ec248b5339bee04f2",
+      "license_files": [
+        "licenses/spirv-cross/LICENSE.txt",
+        "licenses/spirv-cross/LICENSES-LicenseRef-KhronosFreeUse.txt"
+      ]
+    },
+    {
+      "name": "SPIRV-Headers",
+      "license": "MIT",
+      "source": "https://github.com/KhronosGroup/SPIRV-Headers.git",
+      "revision": "5c6004e758e0c80185ef2cee93ae5c10fa342a5b",
+      "license_files": [
+        "licenses/spirv-headers/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "SPIRV-Tools",
+      "license": "Apache-2.0",
+      "source": "https://github.com/KhronosGroup/SPIRV-Tools.git",
+      "revision": "45d4e0402a9900af83e97fe8ed6786f4c33bf65c",
+      "license_files": [
+        "licenses/spirv-tools/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "sratom",
+      "license": "ISC",
+      "source": "https://github.com/lv2/sratom.git",
+      "revision": "9e8ee84eed502e6030ce8bb49694fd28542b08fc",
+      "license_files": [
+        "licenses/sratom/COPYING.txt"
+      ]
+    },
+    {
+      "name": "SRT",
+      "license": "MPL-2.0",
+      "source": "https://github.com/Haivision/srt.git",
+      "revision": "23af65f7dafb0f65b80312b859f80aeece557924",
+      "license_files": [
+        "licenses/srt/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "subrandr",
+      "license": "MPL-2.0",
+      "source": "https://github.com/afishhh/subrandr.git",
+      "revision": "caf1dc6b85ed47da45a0e33185c4fbfb1adb5616",
+      "license_files": [
+        "licenses/subrandr/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "SVT-AV1",
+      "license": "BSD-3-Clause-Clear",
+      "source": "https://github.com/AOMediaCodec/SVT-AV1.git",
+      "revision": "5fdf6b2f373bd96256bb6b45f892077b1b4431d9",
+      "license_files": [
+        "licenses/svt-av1/LICENSE-BSD2.md",
+        "licenses/svt-av1/LICENSE.md",
+        "licenses/svt-av1/PATENTS.md"
+      ]
+    },
+    {
+      "name": "TF-PSA-Crypto",
+      "license": "Apache-2.0 OR GPL-2.0-or-later",
+      "source": "https://github.com/Mbed-TLS/TF-PSA-Crypto.git",
+      "revision": "1161f3fc92b07e4d9f88a80ea735891de20308a7",
+      "license_files": [
+        "licenses/tf-psa-crypto/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "TwoLAME",
+      "license": "LGPL-2.1-or-later",
+      "source": "https://github.com/njh/twolame.git",
+      "revision": "6fced852d4d5cfad58cf9dbe3ea619b08e87d398",
+      "license_files": [
+        "licenses/twolame/COPYING.txt"
+      ]
+    },
+    {
+      "name": "uavs3d",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/uavs3/uavs3d.git",
+      "revision": "0e20d2c291853f196c68922a264bcd8471d75b68",
+      "license_files": [
+        "licenses/uavs3d/COPYING.txt"
+      ]
+    },
+    {
+      "name": "uchardet",
+      "license": "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
+      "source": "https://gitlab.freedesktop.org/uchardet/uchardet.git",
+      "revision": "ae6302a016088ad07177f86d417b20010053632b",
+      "license_files": [
+        "licenses/uchardet/COPYING.txt"
+      ]
+    },
+    {
+      "name": "VapourSynth headers",
+      "license": "LGPL-2.1-or-later",
+      "source": "https://github.com/vapoursynth/vapoursynth.git",
+      "revision": "R82",
+      "license_files": [
+        "licenses/vapoursynth-headers/COPYING.LESSER"
+      ]
+    },
+    {
+      "name": "VMAF",
+      "license": "BSD-2-Clause-Patent",
+      "source": "https://github.com/Netflix/vmaf.git",
+      "revision": "159f2da61118d3b9f20f0ae39cf6bfa7a6057a82",
+      "license_files": [
+        "licenses/vmaf/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "Vulkan headers",
+      "license": "Apache-2.0 OR MIT",
+      "source": "https://github.com/KhronosGroup/Vulkan-Headers.git",
+      "revision": "v1.4.368",
+      "license_files": [
+        "licenses/vulkan-headers/LICENSE.md"
+      ]
+    },
+    {
+      "name": "Vulkan shim loader",
+      "license": "MIT",
+      "source": "https://github.com/BtbN/Vulkan-Shim-Loader.git",
+      "revision": "65b3936528cd92eb4ea3de485d03f858a3850484",
+      "license_files": [
+        "licenses/vulkan-shim-loader/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "VVenC",
+      "license": "BSD-3-Clause-Clear",
+      "source": "https://github.com/fraunhoferhhi/vvenc.git",
+      "revision": "7804c92e133983e5d81c88d0ae642201d73ee457",
+      "license_files": [
+        "licenses/vvenc/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "xxHash",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/Cyan4973/xxHash.git",
+      "revision": "2ec67caeb18ec15ae60c0853174331089acddfc0",
+      "license_files": [
+        "licenses/xxhash/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "ZeroMQ",
+      "license": "MPL-2.0",
+      "source": "https://github.com/zeromq/libzmq.git",
+      "revision": "46493370217ac135246617fa2f6ac819d8b61bfc",
+      "license_files": [
+        "licenses/zeromq/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "zimg",
+      "license": "WTFPL",
+      "source": "https://github.com/sekrit-twc/zimg.git",
+      "revision": "67e0603271c080e22c8429856dd4a8a56587e61e",
+      "license_files": [
+        "licenses/zimg/COPYING.txt"
+      ]
+    },
+    {
+      "name": "zix",
+      "license": "ISC",
+      "source": "https://github.com/drobilla/zix.git",
+      "revision": "17d632393f5addb6fa24dda2927b96515407cca7",
+      "license_files": [
+        "licenses/zix/COPYING.txt"
+      ]
+    },
+    {
+      "name": "zlib",
+      "license": "Zlib",
+      "source": "https://github.com/madler/zlib.git",
+      "revision": "99623ef7097352da7993ba614161fd6a311e046e",
+      "license_files": [
+        "licenses/zlib/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "Zstandard",
+      "license": "BSD-3-Clause OR GPL-2.0-only",
+      "source": "https://github.com/facebook/zstd.git",
+      "revision": "de6359d7ea2949afa1407ed2fc2423777ebf1e23",
+      "license_files": [
+        "licenses/zstandard/COPYING.txt",
+        "licenses/zstandard/LICENSE.txt"
+      ]
+    }
+  ],
+  "subrandr_crates": [
+    {
+      "name": "core_maths",
+      "version": "0.1.1",
+      "license": "MIT",
+      "source": "https://github.com/robertbastian/core_maths",
+      "license_files": [
+        "licenses/subrandr-crates/core_maths-0.1.1/LICENSE"
+      ]
+    },
+    {
+      "name": "displaydoc",
+      "version": "0.2.5",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/yaahc/displaydoc",
+      "license_files": [
+        "licenses/subrandr-crates/displaydoc-0.2.5/LICENSE-APACHE",
+        "licenses/subrandr-crates/displaydoc-0.2.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "foldhash",
+      "version": "0.1.5",
+      "license": "Zlib",
+      "source": "https://github.com/orlp/foldhash",
+      "license_files": [
+        "licenses/subrandr-crates/foldhash-0.1.5/LICENSE"
+      ]
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/rust-lang/hashbrown",
+      "license_files": [
+        "licenses/subrandr-crates/hashbrown-0.15.2/LICENSE-APACHE",
+        "licenses/subrandr-crates/hashbrown-0.15.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "icu_collections",
+      "version": "2.0.0",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/icu_collections-2.0.0/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_locale",
+      "version": "2.0.0",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/icu_locale-2.0.0/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_locale_core",
+      "version": "2.0.0",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/icu_locale_core-2.0.0/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_locale_data",
+      "version": "2.0.0",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/icu_locale_data-2.0.0/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_properties",
+      "version": "2.0.2",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/icu_properties-2.0.2/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_properties_data",
+      "version": "2.0.1",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/icu_properties_data-2.0.1/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_provider",
+      "version": "2.0.0",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/icu_provider-2.0.0/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_segmenter",
+      "version": "2.0.0",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/icu_segmenter-2.0.0/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_segmenter_data",
+      "version": "2.0.0",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/icu_segmenter_data-2.0.0/LICENSE"
+      ]
+    },
+    {
+      "name": "libm",
+      "version": "0.2.13",
+      "license": "MIT",
+      "source": "https://github.com/rust-lang/compiler-builtins",
+      "license_files": [
+        "licenses/subrandr-crates/libm-0.2.13/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "litemap",
+      "version": "0.8.0",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/litemap-0.8.0/LICENSE"
+      ]
+    },
+    {
+      "name": "memchr",
+      "version": "2.7.4",
+      "license": "Unlicense OR MIT",
+      "source": "https://github.com/BurntSushi/memchr",
+      "license_files": [
+        "licenses/subrandr-crates/memchr-2.7.4/COPYING",
+        "licenses/subrandr-crates/memchr-2.7.4/LICENSE-MIT",
+        "licenses/subrandr-crates/memchr-2.7.4/UNLICENSE"
+      ]
+    },
+    {
+      "name": "once_cell",
+      "version": "1.21.3",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/matklad/once_cell",
+      "license_files": [
+        "licenses/subrandr-crates/once_cell-1.21.3/LICENSE-APACHE",
+        "licenses/subrandr-crates/once_cell-1.21.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "potential_utf",
+      "version": "0.1.2",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/potential_utf-0.1.2/LICENSE"
+      ]
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.92",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/dtolnay/proc-macro2",
+      "license_files": [
+        "licenses/subrandr-crates/proc-macro2-1.0.92/LICENSE-APACHE",
+        "licenses/subrandr-crates/proc-macro2-1.0.92/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "quick-xml",
+      "version": "0.36.2",
+      "license": "MIT",
+      "source": "https://github.com/tafia/quick-xml",
+      "license_files": [
+        "licenses/subrandr-crates/quick-xml-0.36.2/LICENSE-MIT.md"
+      ]
+    },
+    {
+      "name": "quote",
+      "version": "1.0.37",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/dtolnay/quote",
+      "license_files": [
+        "licenses/subrandr-crates/quote-1.0.37/LICENSE-APACHE",
+        "licenses/subrandr-crates/quote-1.0.37/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "serde",
+      "version": "1.0.228",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/serde-rs/serde",
+      "license_files": [
+        "licenses/subrandr-crates/serde-1.0.228/LICENSE-APACHE",
+        "licenses/subrandr-crates/serde-1.0.228/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "serde_core",
+      "version": "1.0.228",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/serde-rs/serde",
+      "license_files": [
+        "licenses/subrandr-crates/serde_core-1.0.228/LICENSE-APACHE",
+        "licenses/subrandr-crates/serde_core-1.0.228/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "serde_derive",
+      "version": "1.0.228",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/serde-rs/serde",
+      "license_files": [
+        "licenses/subrandr-crates/serde_derive-1.0.228/LICENSE-APACHE",
+        "licenses/subrandr-crates/serde_derive-1.0.228/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "stable_deref_trait",
+      "version": "1.2.0",
+      "license": "MIT/Apache-2.0",
+      "source": "https://github.com/storyyeller/stable_deref_trait",
+      "license_files": [
+        "licenses/subrandr-crates/stable_deref_trait-1.2.0/LICENSE-APACHE",
+        "licenses/subrandr-crates/stable_deref_trait-1.2.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "syn",
+      "version": "2.0.91",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/dtolnay/syn",
+      "license_files": [
+        "licenses/subrandr-crates/syn-2.0.91/LICENSE-APACHE",
+        "licenses/subrandr-crates/syn-2.0.91/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "synstructure",
+      "version": "0.13.1",
+      "license": "MIT",
+      "source": "https://github.com/mystor/synstructure",
+      "license_files": [
+        "licenses/subrandr-crates/synstructure-0.13.1/LICENSE"
+      ]
+    },
+    {
+      "name": "thiserror",
+      "version": "1.0.63",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/dtolnay/thiserror",
+      "license_files": [
+        "licenses/subrandr-crates/thiserror-1.0.63/LICENSE-APACHE",
+        "licenses/subrandr-crates/thiserror-1.0.63/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "1.0.63",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/dtolnay/thiserror",
+      "license_files": [
+        "licenses/subrandr-crates/thiserror-impl-1.0.63/LICENSE-APACHE",
+        "licenses/subrandr-crates/thiserror-impl-1.0.63/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "tinystr",
+      "version": "0.8.1",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/tinystr-0.8.1/LICENSE"
+      ]
+    },
+    {
+      "name": "unicode-bidi",
+      "version": "0.3.18",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/servo/unicode-bidi",
+      "license_files": [
+        "licenses/subrandr-crates/unicode-bidi-0.3.18/AUTHORS",
+        "licenses/subrandr-crates/unicode-bidi-0.3.18/COPYRIGHT",
+        "licenses/subrandr-crates/unicode-bidi-0.3.18/LICENSE-APACHE",
+        "licenses/subrandr-crates/unicode-bidi-0.3.18/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.13",
+      "license": "(MIT OR Apache-2.0) AND Unicode-DFS-2016",
+      "source": "https://github.com/dtolnay/unicode-ident",
+      "license_files": [
+        "licenses/subrandr-crates/unicode-ident-1.0.13/LICENSE-APACHE",
+        "licenses/subrandr-crates/unicode-ident-1.0.13/LICENSE-MIT",
+        "licenses/subrandr-crates/unicode-ident-1.0.13/LICENSE-UNICODE"
+      ]
+    },
+    {
+      "name": "utf8_iter",
+      "version": "1.0.4",
+      "license": "Apache-2.0 OR MIT",
+      "source": "https://github.com/hsivonen/utf8_iter",
+      "license_files": [
+        "licenses/subrandr-crates/utf8_iter-1.0.4/COPYRIGHT",
+        "licenses/subrandr-crates/utf8_iter-1.0.4/LICENSE-APACHE",
+        "licenses/subrandr-crates/utf8_iter-1.0.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "windows",
+      "version": "0.61.1",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "license_files": [
+        "licenses/subrandr-crates/windows-0.61.1/license-apache-2.0",
+        "licenses/subrandr-crates/windows-0.61.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows-collections",
+      "version": "0.2.0",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "license_files": [
+        "licenses/subrandr-crates/windows-collections-0.2.0/license-apache-2.0",
+        "licenses/subrandr-crates/windows-collections-0.2.0/license-mit"
+      ]
+    },
+    {
+      "name": "windows-core",
+      "version": "0.61.0",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "license_files": [
+        "licenses/subrandr-crates/windows-core-0.61.0/license-apache-2.0",
+        "licenses/subrandr-crates/windows-core-0.61.0/license-mit"
+      ]
+    },
+    {
+      "name": "windows-future",
+      "version": "0.2.0",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "license_files": [
+        "licenses/subrandr-crates/windows-future-0.2.0/license-apache-2.0",
+        "licenses/subrandr-crates/windows-future-0.2.0/license-mit"
+      ]
+    },
+    {
+      "name": "windows-implement",
+      "version": "0.60.0",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "license_files": [
+        "licenses/subrandr-crates/windows-implement-0.60.0/license-apache-2.0",
+        "licenses/subrandr-crates/windows-implement-0.60.0/license-mit"
+      ]
+    },
+    {
+      "name": "windows-interface",
+      "version": "0.59.1",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "license_files": [
+        "licenses/subrandr-crates/windows-interface-0.59.1/license-apache-2.0",
+        "licenses/subrandr-crates/windows-interface-0.59.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows-link",
+      "version": "0.1.1",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "license_files": [
+        "licenses/subrandr-crates/windows-link-0.1.1/license-apache-2.0",
+        "licenses/subrandr-crates/windows-link-0.1.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows-numerics",
+      "version": "0.2.0",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "license_files": [
+        "licenses/subrandr-crates/windows-numerics-0.2.0/license-apache-2.0",
+        "licenses/subrandr-crates/windows-numerics-0.2.0/license-mit"
+      ]
+    },
+    {
+      "name": "windows-result",
+      "version": "0.3.2",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "license_files": [
+        "licenses/subrandr-crates/windows-result-0.3.2/license-apache-2.0",
+        "licenses/subrandr-crates/windows-result-0.3.2/license-mit"
+      ]
+    },
+    {
+      "name": "windows-strings",
+      "version": "0.4.0",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/microsoft/windows-rs",
+      "license_files": [
+        "licenses/subrandr-crates/windows-strings-0.4.0/license-apache-2.0",
+        "licenses/subrandr-crates/windows-strings-0.4.0/license-mit"
+      ]
+    },
+    {
+      "name": "writeable",
+      "version": "0.6.1",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/writeable-0.6.1/LICENSE"
+      ]
+    },
+    {
+      "name": "yoke",
+      "version": "0.8.0",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/yoke-0.8.0/LICENSE"
+      ]
+    },
+    {
+      "name": "yoke-derive",
+      "version": "0.8.0",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/yoke-derive-0.8.0/LICENSE"
+      ]
+    },
+    {
+      "name": "zerofrom",
+      "version": "0.1.6",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/zerofrom-0.1.6/LICENSE"
+      ]
+    },
+    {
+      "name": "zerofrom-derive",
+      "version": "0.1.6",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/zerofrom-derive-0.1.6/LICENSE"
+      ]
+    },
+    {
+      "name": "zerotrie",
+      "version": "0.2.2",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/zerotrie-0.2.2/LICENSE"
+      ]
+    },
+    {
+      "name": "zerovec",
+      "version": "0.11.2",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/zerovec-0.11.2/LICENSE"
+      ]
+    },
+    {
+      "name": "zerovec-derive",
+      "version": "0.11.1",
+      "license": "Unicode-3.0",
+      "source": "https://github.com/unicode-org/icu4x",
+      "license_files": [
+        "licenses/subrandr-crates/zerovec-derive-0.11.1/LICENSE"
+      ]
+    }
+  ]
+}

@@ -47,7 +47,7 @@ pub enum EngineError {
     #[error("The playback component does not provide a required function: {0}.")]
     MissingSymbol(&'static str),
     #[error(
-        "The playback component API is incompatible (found {major}.{minor}; need 2.6 or newer within major 2)."
+        "The playback component API is incompatible (found {major}.{minor}; need 2.7 or newer within major 2)."
     )]
     IncompatibleApi { major: u64, minor: u64 },
     #[error("The playback engine could not allocate a new instance.")]

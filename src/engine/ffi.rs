@@ -1,4 +1,4 @@
-//! Audited subset of mpv v0.42.0 client.h/render.h. The corresponding header URLs are
+//! Audited subset of mpv client.h/render.h at the pinned revision (client API 2.7). The corresponding header URLs are
 //! pinned in packaging/mpv-runtime.json. No render context or native callback exists in M0.
 use std::{
     ffi::{CStr, c_char, c_int, c_ulong, c_void},
@@ -157,7 +157,7 @@ impl Core {
 fn compatible_api(version: c_ulong) -> Result<(u64, u64), EngineError> {
     let major = (version >> 16) as u64;
     let minor = (version & 0xffff) as u64;
-    if major != 2 || minor < 6 {
+    if major != 2 || minor < 7 {
         return Err(EngineError::IncompatibleApi { major, minor });
     }
     Ok((major, minor))
@@ -189,6 +189,9 @@ fn initialize_handle(functions: Functions) -> Result<OwnedHandle, EngineError> {
         ("keep-open", c"keep-open", c"yes"),
         ("keep-open-pause", c"keep-open-pause", c"no"),
         ("vo", c"vo", c"libmpv"),
+        // Only Windows' own output. When a device refuses a format, the engine would try SDL next,
+        // and its SDL output can wait for itself forever while closing.
+        ("ao", c"ao", c"wasapi"),
         // interaction::MAX_VOLUME
         ("volume-max", c"volume-max", c"150"),
         ("volume", c"volume", c"70"),
@@ -314,9 +317,9 @@ mod tests {
 
     #[test]
     fn refuses_old_minor_and_different_major_apis() {
-        assert!(compatible_api((2 << 16) | 5).is_err());
+        assert!(compatible_api((2 << 16) | 6).is_err());
         assert!(compatible_api(3 << 16).is_err());
-        assert_eq!(compatible_api((2 << 16) | 6).unwrap(), (2, 6));
         assert_eq!(compatible_api((2 << 16) | 7).unwrap(), (2, 7));
+        assert_eq!(compatible_api((2 << 16) | 8).unwrap(), (2, 8));
     }
 }

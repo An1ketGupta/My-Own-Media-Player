@@ -4,7 +4,8 @@ Reviewed for the initial specification on 2026-12-01. These links explain upstre
 
 Documentation under `latest`, `stable` or `master` can change. During M0, record the pinned engine/toolchain/crate versions and link implementation notes to their matching documentation, source tags or bundled headers. Do not copy a new API from upstream master into an older binary adapter without checking availability.
 
-M0's selected implementation references are the versioned mpv v0.42.0 headers, eframe 0.38.0 and
+The current engine's headers are linked from the runtime manifest ([ADR 0015](decisions/0015-engine-without-zvbi.md)).
+M0's selected implementation references were the versioned mpv v0.42.0 headers, eframe 0.38.0 and
 libloading 0.9.0 links in [ADR 0004](decisions/0004-m0-runtime-adapter.md). Its native artifact pin
 lives in [the runtime manifest](../packaging/mpv-runtime.json). Selection is not runtime verification.
 

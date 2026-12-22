@@ -1,6 +1,6 @@
 # Third-party dependencies and distribution
 
-Status: Cargo.lock is resolved and the pinned native archive is acquired/initialized locally. M6 packaging generates the shipped Rust crate inventory, license texts and notices from the resolved graph ([package_windows.py](../scripts/package_windows.py), [M6 evidence](../verification/m6/README.md)). An evidence-based inventory of the statically linked native engine ([native-inventory.json](../verification/m6/native-inventory.json), from [native_inventory.py](../scripts/native_inventory.py)) lists versions where the libraries embed them; the rest are recorded as enabled with unknown versions.
+Status: Cargo.lock is resolved and the pinned native archive is acquired/initialized locally. M6 packaging generates the shipped Rust crate inventory, license texts and notices from the resolved graph ([package_windows.py](../scripts/package_windows.py), [M6 evidence](../verification/m6/README.md)). Every library inside the native engine is listed with its source revision and license in [components.json](../packaging/native/components.json), written with the license texts by [native_licenses.py](../scripts/native_licenses.py) ([ADR 0015](decisions/0015-engine-without-zvbi.md)). The earlier [native-inventory.json](../verification/m6/native-inventory.json) describes the engine in 0.1.0-alpha.1.
 
 ## Planned inventory
 
@@ -8,10 +8,10 @@ Status: Cargo.lock is resolved and the pinned native archive is acquired/initial
 | --- | --- | --- |
 | Rust toolchain and standard library | Build and application runtime foundations | Named 1.99.1 MSVC toolchain installed; local baseline and release build passed |
 | egui / eframe / egui_glow | Native UI, window lifecycle and OpenGL composition | eframe =0.38.0 with glow; matching 0.38.0 family resolved in Cargo.lock |
-| libmpv | Playback core and render API | Upstream 0.42.0 x64 LGPL archive/checksum selected in runtime manifest; acquisition and native initialization passed; complete transitive redistribution inventory pending |
+| libmpv | Playback core and render API | Upstream 0.42.0-dev-gaf4a2cd74 x64 LGPL build, pinned by checksum in the runtime manifest ([ADR 0015](decisions/0015-engine-without-zvbi.md)) |
 | Rust libmpv adapter/bindings | Client/render FFI | Small application-owned dynamic adapter; libloading =0.9.0; see ADR 0004 |
-| FFmpeg libraries | Container and codec implementation used by the engine | Record exact engine-linked versions and build options |
-| libass and font/render dependencies | Subtitle composition | Inspect the actual native dependency graph |
+| FFmpeg libraries | Container and codec implementation used by the engine | Revisions in [components.json](../packaging/native/components.json); options in the package's notices |
+| libass and font/render dependencies | Subtitle composition | Revisions in [components.json](../packaging/native/components.json) |
 | rusqlite / SQLite | Persistent local state | rusqlite =0.43.0 with `bundled` SQLite (libsqlite3-sys 0.40.0 resolved in Cargo.lock), M4 storage repository |
 | Serde / TOML implementation | Preferences | Serde =1.0.228 used for runtime records; toml =1.2.3 for M4 preferences |
 | serde_json / sha2 / thiserror | Runtime records, integrity and typed failures | =1.0.151 / =0.10.9 / =2.0.21 in Cargo.toml (raised from 2.0.18 for rusqlite 0.43); resolved inventory pending |
@@ -23,7 +23,7 @@ Status: Cargo.lock is resolved and the pinned native archive is acquired/initial
 
 This inventory is intentionally not a license declaration for unselected versions. Generate the resolved inventory from actual manifests, lockfiles and native build artifacts.
 
-The exact native download URL, published SHA-256, header and source/build references are in
+The exact native download URL, SHA-256, header and source/build references are in
 [packaging/mpv-runtime.json](../packaging/mpv-runtime.json). [ADR 0004](decisions/0004-m0-runtime-adapter.md)
 records selection limits. Setup preserves archive contents and records measured DLL hashes only
 after successful acquisition. Do not replace unknown native dependency versions/license texts with

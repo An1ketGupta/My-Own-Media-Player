@@ -250,12 +250,12 @@ def main():
         assert fresh['media'] == 'Ep 1.mp4' and fresh['audio_delay'] == 0 and fresh['loop'] == [None, None] and not fresh['chapters'], fresh
 
     def check_picture():
-        # Picture and subtitles
+        # Picture and subtitles. While paused, the engine needs 0.6 to 0.8 s to show a new aspect ratio.
         data = output / 'data-picture'
         r, images = run('picture', data, [
             s(2.5, 'open', path=str(video)), s(2.6, 'slack'), s(3.6, 'key', key='Space'), s(4, 'capture', name='plain'),
-            c(4.2, 'aspect_ratio'), c(4.4, 'aspect_ratio'), s(5, 'capture', name='aspect-4-3'), rec(5.1, 'aspect'),
-            c(5.2, 'crop'), c(5.4, 'crop'), s(6, 'capture', name='aspect-and-crop'),
+            c(4.2, 'aspect_ratio'), c(4.3, 'aspect_ratio'), s(5.2, 'capture', name='aspect-4-3'), rec(5.25, 'aspect'),
+            c(5.3, 'crop'), c(5.4, 'crop'), s(6, 'capture', name='aspect-and-crop'),
             *[c(6.1 + i / 10, 'aspect_ratio') for i in range(8)], s(7.6, 'capture', name='crop-4-3'), rec(7.7, 'crop'),
             *[c(7.8 + i / 10, 'crop') for i in range(8)], c(8.8, 'zoom'), c(8.9, 'zoom'), c(9, 'zoom'), c(9.1, 'zoom'),
             s(9.7, 'capture', name='zoom-50'), rec(9.8, 'zoomed'), s(9.9, 'key', key='S', shift=True), rec(10.7, 'snapshot'),

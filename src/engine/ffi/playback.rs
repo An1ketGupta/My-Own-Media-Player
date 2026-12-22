@@ -271,6 +271,12 @@ impl VideoSurface {
                             kind: 2,
                             data: (&mut init as *mut GlInit).cast(),
                         },
+                        // MPV_RENDER_PARAM_RENDERER, new in client API 2.7. The engine now
+                        // prefers "gpu-next"; the effects were built and checked with "gpu".
+                        RenderParam {
+                            kind: 23,
+                            data: c"gpu".as_ptr().cast_mut().cast(),
+                        },
                         RenderParam {
                             kind: 0,
                             data: std::ptr::null_mut(),

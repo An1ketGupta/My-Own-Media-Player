@@ -40,7 +40,7 @@ Compatibility means a documented, tested set of containers, codecs, and subtitle
 | Diagnostics | tracing, with local rotating logs |
 | Development | Cargo, rustfmt, Clippy, Rust tests |
 
-The [architecture](docs/architecture.md) defines boundaries and ownership. [Decision records](docs/decisions/README.md) explain the choices. Direct dependency requirements and Rust 1.99.1 are pinned in source; [the runtime manifest](packaging/mpv-runtime.json) selects an exact upstream libmpv archive/checksum. Cargo.lock is resolved and the checksum-verified runtime is acquired; release redistribution review remains pending.
+The [architecture](docs/architecture.md) defines boundaries and ownership. [Decision records](docs/decisions/README.md) explain the choices. Direct dependency requirements and Rust 1.99.1 are pinned in source; [the runtime manifest](packaging/mpv-runtime.json) selects an exact upstream libmpv archive/checksum. Every library inside it is listed with its source and license in [components.json](packaging/native/components.json).
 
 ## Documentation
 

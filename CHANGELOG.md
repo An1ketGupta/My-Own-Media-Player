@@ -4,7 +4,18 @@ User-visible changes and significant repository milestones are recorded here. Pu
 
 ## Unreleased
 
-No changes yet.
+### Changed
+
+- **Online subtitles** no longer ask for your own API key. A few downloads a day need no account; signing in
+  with a free OpenSubtitles.com account allows more. Sign-in details saved by 0.1.0-alpha.1 are not reused.
+- The playback engine is a newer libmpv build (0.42.0-dev-gaf4a2cd74). The one in 0.1.0-alpha.1 contains the
+  zvbi teletext library, parts of which are GPL-2-only and cannot be combined with this app's license.
+  Teletext subtitles in TV recordings are no longer available.
+- Packages include the license text and exact source revision of every library inside the playback engine.
+
+### Fixed
+
+- The app could freeze when a sound device refused surround passthrough.
 
 ## 0.1.0-alpha.1 (2026-12-22)
 

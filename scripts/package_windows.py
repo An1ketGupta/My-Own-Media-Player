@@ -42,12 +42,16 @@ def run(*args, **kwargs):
     return subprocess.run(list(args), check=True, capture_output=True, text=True, cwd=ROOT, **kwargs).stdout
 
 
-def cargo_packages():
+def cargo_packages(folder=ROOT, target=TARGET, root_name=None, environment=None):
     """Packages in the normal (shipped) dependency graph for the Windows target, root first."""
-    metadata = json.loads(run('cargo', 'metadata', '--format-version', '1', '--locked', '--filter-platform', TARGET))
+    metadata = json.loads(subprocess.run(
+        ['cargo', 'metadata', '--format-version', '1', '--locked', '--filter-platform', target], check=True,
+        capture_output=True, encoding='utf-8', cwd=folder, env=environment).stdout)
     packages = {p['id']: p for p in metadata['packages']}
     nodes = {n['id']: n for n in metadata['resolve']['nodes']}
     root = metadata['resolve']['root']
+    if root_name:
+        root = next(p['id'] for p in metadata['packages'] if p['name'] == root_name and not p['source'])
     seen, stack = [], [root]
     while stack:
         current = stack.pop()
@@ -212,6 +216,15 @@ def main():
     (licenses / 'ffmpeg-build-configuration.txt').write_text(
         (configuration or 'Not found in the engine library.') + '\n', encoding='utf-8')
 
+    # Everything inside the engine DLL; scripts/native_licenses.py wrote these for this engine version.
+    mpv = json.loads((ROOT / 'packaging' / 'mpv-runtime.json').read_text(encoding='utf-8'))
+    engine_parts = json.loads((ROOT / 'packaging' / 'native' / 'components.json').read_text(encoding='utf-8'))
+    if engine_parts['engine'] != mpv['version'] or receipt['archive_sha256'] != mpv['archive_sha256']:
+        sys.exit('packaging/native describes another engine version; run scripts/native_licenses.py.')
+    shutil.copytree(ROOT / 'packaging' / 'native' / 'licenses', licenses / 'engine')
+    shutil.copy2(ROOT / 'packaging' / 'native' / 'components.json', licenses / 'engine' / 'components.json')
+    shutil.copy2(runtime / 'build-details.md', licenses / 'engine' / 'build-details.md')
+
     crates = []
     shipped = [p for p in cargo_packages() if p['name'] != 'media-player']
     donors = donor_texts(shipped)
@@ -228,7 +241,6 @@ def main():
                        'license_files': names + generated, 'generated_from_spdx': generated})
     missing = [c for c in crates if not c['license_files']]
 
-    mpv = json.loads((ROOT / 'packaging' / 'mpv-runtime.json').read_text(encoding='utf-8'))
     commit = run('git', 'rev-parse', 'HEAD').strip()
     native = {'mpv': mpv['version'], 'archive_url': mpv['archive_url'], 'archive_sha256': mpv['archive_sha256'],
               'source_url': mpv['source_url'], 'files': engine_files,
@@ -241,6 +253,8 @@ def main():
         'executable_sha256': sha256(bundle / 'hushframe.exe'), 'native_runtime': native,
         'rust_crates': len(crates), 'rust_crates_without_license_files': [c['name'] for c in missing],
         'license': 'GPL-3.0-or-later',
+        # Builds without packaging/opensubtitles-key.txt leave online subtitles out.
+        'online_subtitles': (ROOT / 'packaging' / 'opensubtitles-key.txt').is_file(),
     }
     (bundle / 'BUILD_INFO.json').write_text(json.dumps(build_info, indent=2) + '\n', encoding='utf-8')
     (licenses / 'rust-crates.json').write_text(json.dumps(crates, indent=2) + '\n', encoding='utf-8')
@@ -255,10 +269,14 @@ def main():
              f'  source: {mpv["source_url"]}',
              'Upstream builds this variant with -Dgpl=false against an LGPL FFmpeg build (configure line in',
              'licenses/ffmpeg-build-configuration.txt; --enable-version3 makes it LGPL-3.0-or-later). The DLL',
-             'statically contains FFmpeg and the libraries named on that line (for example libass, FreeType,',
-             'HarfBuzz, FriBidi, dav1d, libplacebo, libvpx, Opus, Vorbis, LAME and zlib). License:',
+             'statically contains FFmpeg and the libraries listed below. License:',
              'licenses/mpv-libmpv-LGPL-3.0.txt. You may replace runtime/mpv/libmpv-2.dll with a compatible build',
-             'of your own; source for mpv is at the URL above and for FFmpeg at https://ffmpeg.org/download.html.',
+             'of your own. Each entry names the license, the exact revision and where its source is; the license',
+             'texts are in the folder of the same name in licenses/engine/. Build scripts:',
+             f'  {engine_parts["recipes"]}', f'  {mpv["build_workflow_url"]}', '',
+             *(f'  {c["name"]}: {c["license"]}\n    {c["source"]} at {c["revision"]}' for c in engine_parts['components']),
+             '', 'The subtitle renderer subrandr contains these Rust crates (licenses/engine/subrandr-crates/):',
+             *(f'  {c["name"]} {c["version"]}: {c["license"]}' for c in engine_parts['subrandr_crates']),
              '', 'Fonts', '-----', 'Ubuntu Light, Hack and egui\'s icon subset are embedded via egui; their',
              'licenses are in licenses/font-*.txt.', '', 'Rust crates', '-----------',
              'The executable statically links these crates; their license texts are in licenses/rust/.', '']
