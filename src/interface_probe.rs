@@ -70,6 +70,12 @@ enum Operation {
     GlobalShortcuts {
         enabled: bool,
     },
+    CheckUpdates,
+    OpenDownloadPage,
+    /// Set the saved choices for automatic lookups.
+    Automatic {
+        updates: bool,
+    },
     Information,
     ShortcutsPanel,
     Sort {
@@ -436,6 +442,9 @@ impl InterfaceProbe {
                         )))
                 }
                 Operation::Search { text } => app.library.search = text.clone(),
+                Operation::CheckUpdates => app.check_for_updates(false, ctx),
+                Operation::OpenDownloadPage => app.open_download_page(ctx),
+                Operation::Automatic { updates } => app.online.check_updates = *updates,
                 Operation::Information => app.toggle_panel(crate::ui::Panel::Information),
                 Operation::ShortcutsPanel => app.toggle_panel(crate::ui::Panel::Help),
                 Operation::Open { path } => app.actions.push(Action::Open(path.clone())),
@@ -469,6 +478,7 @@ impl InterfaceProbe {
                     if let Some(last) = self.records.last_mut() {
                         last["window_restores"] = self.restores.into();
                         last["features"] = app.feature_record();
+                        last["features"]["online"] = app.online_record();
                         last["window"] = ctx.input(|i| {
                             let v = i.viewport();
                             serde_json::json!({

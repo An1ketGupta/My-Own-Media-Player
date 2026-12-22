@@ -1,18 +1,22 @@
-"""Native checks of queue search and sorting, the mini view and the close-at-the-end option.
+"""Native checks of the queue, window, visuals and online lookup features beyond milestone M6.
 
 Drives the release app through --verify-interface with generated fixtures and isolated data
-directories, at most three windows at a time. Standard library plus ffmpeg.
+directories, at most three windows at a time. Online lookups only reach a server this script runs on
+this computer. Standard library plus ffmpeg.
 """
 import argparse
 import ctypes
 from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
 from ctypes import wintypes
 import subprocess
+import re
 import threading
 import time
+from urllib.parse import parse_qs, urlsplit
 import uuid
 
 from verify_features import windows
@@ -61,6 +65,44 @@ def names(result):
     return [entry['name'] for entry in result['queue']]
 
 
+class Services:
+    """Stands in for every online service: `/<service host>/<path>` maps to a function that gets the
+    query, headers and body and returns (status, JSON value or bytes) or (status, body, headers)."""
+
+    def __init__(self, routes):
+        services, self.requests = self, []
+
+        class Handler(BaseHTTPRequestHandler):
+            def answer(self):
+                body = self.rfile.read(int(self.headers.get('Content-Length', 0)))
+                parts = urlsplit(self.path)
+                services.requests.append((self.command, self.path, dict(self.headers), body))
+                route = routes.get(parts.path)
+                status, content, *more = route(parse_qs(parts.query), self.headers, body) if route else (404, {})
+                content = content if isinstance(content, bytes) else json.dumps(content).encode()
+                self.send_response(status)
+                for name, value in (more[0] if more else {}).items():
+                    self.send_header(name, value)
+                self.send_header('Content-Length', str(len(content)))
+                self.end_headers()
+                self.wfile.write(content)
+            do_GET = do_POST = answer
+
+            def log_message(self, *args):
+                pass
+        self.server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        self.port = self.server.server_address[1]
+        self.arguments = ('--online-test-server', str(self.port))
+
+    def __enter__(self):
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        return self
+
+    def __exit__(self, *error):
+        self.server.shutdown()
+        self.server.server_close()
+
+
 class Checks:
     def __init__(self, output, binary, ffmpeg):
         self.output, self.binary, self.ffmpeg = output, binary, ffmpeg
@@ -74,7 +116,9 @@ class Checks:
     def run(self, name, steps, watch=None, extra=(), closes_itself=False):
         """One app session. `watch` runs beside it with the process id."""
         # A second session with the same name keeps the first one's saved data.
-        run = name if not (self.output / name).exists() else f'{name}-again'
+        run, repeat = name, 2
+        while (self.output / run).exists():
+            run, repeat = f'{name}-{repeat}', repeat + 1
         session, script = self.output / run, self.output / f'{run}-script.json'
         script.write_text(json.dumps({'output': str(session), 'steps': steps}, ensure_ascii=False), encoding='utf-8')
         failures = []
@@ -251,6 +295,31 @@ class Checks:
             step(2.3, 'play_files', paths=files[1:2]), record(4, 'plain'), step(4.1, 'command', id='visuals'), step(4.8, 'close')])
         again, _, _ = self.run('visuals-kept', [step(2.3, 'play_files', paths=files[1:2]), record(4, 'kept'), step(4.1, 'close')])
         assert kept['plain']['backdrop'] == 'None' and again['kept']['backdrop'] == 'Visual', 'The choice is saved'
+
+    def check_updates(self):
+        releases = [{'tag_name': 'v0.0.9'}, {'tag_name': 'v7.1.0', 'html_url': 'https://example.org/not-used'}]
+        with Services({'/api.github.com/repos/An1ketGupta/My-Own-Media-Player/releases': lambda query, headers, body: (200, releases)}) as web:
+            r, _, _ = self.run('updates', [
+                record(2.3, 'start'), step(2.4, 'settings'), step(2.5, 'check_updates'), record(3.5, 'checked'), capture(3.6, 'checked'),
+                step(3.8, 'open_download_page'), step(3.9, 'automatic', updates=True), record(4.8, 'after'), step(5, 'close')],
+                extra=web.arguments)
+            assert not r['start']['online']['started'], 'Nothing runs before a lookup is asked for'
+            assert r['checked']['online']['update'] == 'Hushframe 7.1.0 is available.' and r['checked']['online']['update_available']
+            assert len(web.requests) == 1 and r['after']['warning'] is None, web.requests
+            agent = web.requests[0][2]['User-Agent']
+            assert agent.startswith('media-player v') and 'Cookie' not in web.requests[0][2]
+            # Checked moments ago, so the next start does not ask again.
+            again, _, _ = self.run('updates', [record(3.5, 'start'), step(3.6, 'close')], extra=web.arguments)
+            assert again['start']['online']['check_updates'] and len(web.requests) == 1, web.requests
+            settings = self.output / 'data-updates/settings.toml'
+            text = re.sub(r'last_update_check = \d+', 'last_update_check = 1000', settings.read_text(encoding='utf-8'))
+            settings.write_text(text, encoding='utf-8')
+            due, _, _ = self.run('updates', [record(2, 'start'), step(3, 'close')], extra=web.arguments)
+            assert len(web.requests) == 2, web.requests
+            assert due['start']['notice'] == 'Hushframe 7.1.0 is available. Open Settings to download it.', due['start']
+        # Nothing listens any more.
+        off, _, _ = self.run('updates', [step(2.3, 'check_updates'), record(6, 'offline'), step(6.1, 'close')], extra=web.arguments)
+        assert 'could not be reached' in off['offline']['online']['update'], off['offline']['online']
 
 
 def main():

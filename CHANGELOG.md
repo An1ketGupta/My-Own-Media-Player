@@ -19,6 +19,8 @@ User-visible changes and significant repository milestones are recorded here. Th
 - **Icon next to the clock:** optional; click it to hide or show the window, right-click for playback
   controls.
 - **Taskbar preview buttons:** previous, play/pause and next.
+- **Update checks:** Settings can check GitHub for a newer version, on request or once a day at startup
+  (off by default), and open the download page. Nothing is downloaded or installed.
 - **Visuals:** Audio > Visuals draws bars, waves or a stereo scope for files without video.
 - **Close at the end:** Playback > Close when the queue ends closes the window after the last item.
 - **Shortcuts:** every shortcut can be changed under View > Keyboard shortcuts. Media keys and global

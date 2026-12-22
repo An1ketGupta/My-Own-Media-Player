@@ -21,6 +21,7 @@ pub(super) mod instance;
 pub(super) mod playback;
 pub(super) mod taskbar;
 pub(super) mod tray;
+pub(super) mod web;
 
 #[repr(C)]
 struct MpvHandle {

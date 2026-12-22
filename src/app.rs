@@ -119,6 +119,7 @@ pub struct FoundationApp {
     library: Library,
     features: Features,
     window: WindowState,
+    online: OnlineState,
     close_flushed: bool,
 }
 impl FoundationApp {
@@ -186,6 +187,7 @@ impl FoundationApp {
         locations: Locations,
         server: Option<media_player::engine::InstanceServer>,
         snapshots: Option<PathBuf>,
+        access: Option<media_player::online::Access>,
     ) -> Result<Self, std::io::Error> {
         ui::configure(&context.egui_ctx);
         let resolver = context
@@ -275,6 +277,7 @@ impl FoundationApp {
             },
             features: Features::new(server, snapshots),
             window: WindowState::new(context),
+            online: OnlineState::new(access),
             close_flushed: false,
         })
     }
@@ -496,6 +499,7 @@ impl eframe::App for FoundationApp {
             }
         }
         self.storage_tick(ctx);
+        self.online_tick(ctx);
         self.queue_tick(ctx);
         if self.snapshot.state.phase != Phase::Ready
             || self.keyboard_seek.is_some_and(|target| {
@@ -736,6 +740,10 @@ use library::Library;
 #[path = "app_features.rs"]
 mod features;
 use features::Features;
+
+#[path = "app_online.rs"]
+mod online;
+use online::OnlineState;
 
 #[path = "app_window.rs"]
 mod window;

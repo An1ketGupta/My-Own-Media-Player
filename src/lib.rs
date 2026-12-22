@@ -9,6 +9,7 @@ pub mod interaction;
 #[allow(unsafe_code)]
 pub mod engine;
 pub mod media_files;
+pub mod online;
 pub mod persistence;
 pub mod platform;
 pub mod playlist;

@@ -70,6 +70,14 @@ pub struct Preferences {
     /// Icon in the notification area that shows, hides and controls the window.
     pub tray_icon: bool,
     pub visual: Visual,
+    pub online: OnlinePreferences,
+}
+/// Lookups that may run on their own, all off by default.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct OnlinePreferences {
+    pub check_updates: bool,
+    /// Seconds since 1970 of the last successful check; zero for never.
+    pub last_update_check: i64,
 }
 impl Default for Preferences {
     fn default() -> Self {
@@ -91,6 +99,7 @@ impl Default for Preferences {
             global_shortcuts: false,
             tray_icon: false,
             visual: Visual::Off,
+            online: OnlinePreferences::default(),
         }
     }
 }
@@ -234,6 +243,14 @@ pub fn parse(text: &str) -> Result<Loaded, PreferencesError> {
     ) {
         p.visual = v;
     }
+    if let Some(v) = reader.boolean("online", "check_updates") {
+        p.online.check_updates = v;
+    }
+    if let Some(v) = reader.value("online", "last_update_check", |v| {
+        v.as_integer().filter(|seconds| *seconds >= 0)
+    }) {
+        p.online.last_update_check = v;
+    }
     let entries = reader.texts("shortcuts");
     for id in p.shortcuts.restore(pairs(&entries)) {
         reader.rejected.push(format!("shortcuts.{id}"));
@@ -375,6 +392,7 @@ pub fn serialize(p: &Preferences) -> String {
          [history]\nenabled = {}\nresume_video = {}\n\n\
          [ui]\ntheme = \"dark\"\nreduced_motion = {}\nalways_show_controls = {}\nqueue_visible = {}\n\
          single_window = {}\nglobal_shortcuts = {}\ntray_icon = {}\n\n\
+         [online]\ncheck_updates = {}\nlast_update_check = {}\n\n\
          [shortcuts]\n{}\n[global_shortcuts]\n{}\n\
          [diagnostics]\nlevel = \"{}\"\n",
         p.transport.volume,
@@ -397,6 +415,8 @@ pub fn serialize(p: &Preferences) -> String {
         p.single_window,
         p.global_shortcuts,
         p.tray_icon,
+        p.online.check_updates,
+        p.online.last_update_check,
         shortcuts(p.shortcuts.changes()),
         shortcuts(p.shortcuts.global_entries()),
         p.log_level.as_str(),
@@ -524,6 +544,18 @@ pub fn merge(base: &Preferences, current: &Preferences, disk: &Preferences) -> P
         ),
         tray_icon: pick(&base.tray_icon, &current.tray_icon, &disk.tray_icon),
         visual: pick(&base.visual, &current.visual, &disk.visual),
+        online: OnlinePreferences {
+            check_updates: pick(
+                &base.online.check_updates,
+                &current.online.check_updates,
+                &disk.online.check_updates,
+            ),
+            last_update_check: pick(
+                &base.online.last_update_check,
+                &current.online.last_update_check,
+                &disk.online.last_update_check,
+            ),
+        },
     }
 }
 
@@ -618,6 +650,8 @@ mod tests {
         p.global_shortcuts = true;
         p.tray_icon = true;
         p.visual = Visual::Waves;
+        p.online.check_updates = true;
+        p.online.last_update_check = 1_790_000_000;
         use crate::shortcuts::{Chord, Command};
         p.shortcuts.set(Command::Mute, Chord::parse("Ctrl+M"));
         p.shortcuts.set(Command::Crop, None);

@@ -272,6 +272,7 @@ impl FoundationApp {
             global_shortcuts: self.features.global_shortcuts,
             tray_icon: self.window.tray_icon,
             visual: self.features.visual,
+            online: self.online.preferences(),
         }
     }
 
@@ -298,6 +299,7 @@ impl FoundationApp {
         self.features.global_shortcuts = preferences.global_shortcuts;
         self.window.tray_icon = preferences.tray_icon;
         self.features.visual = preferences.visual;
+        self.online.adopt(&preferences.online);
         self.library.sent_preferences = Some(self.current_preferences());
     }
 

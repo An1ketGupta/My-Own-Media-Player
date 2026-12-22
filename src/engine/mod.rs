@@ -10,6 +10,7 @@ pub use ffi::instance::{InstanceServer, instance_name, send_to_instance};
 pub use ffi::playback::{GlResolver, VideoSurface};
 pub use ffi::taskbar::{Taskbar, TaskbarState};
 pub use ffi::tray::{Tray, TrayEvent, TrayItem, TrayState};
+pub(crate) use ffi::web::{WebError, WebRequest, open_page, send};
 pub use runtime::{RuntimeManifest, VerifiedRuntime, verify_runtime};
 pub use worker::{
     AudioDevice, Backdrop, EngineStatus, EngineWorker, FrameCounters, InfoSection, OpenRequest,

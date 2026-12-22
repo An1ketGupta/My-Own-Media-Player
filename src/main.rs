@@ -11,6 +11,7 @@ use std::{
 
 use media_player::{
     diagnostics, engine,
+    online::Access,
     persistence::Locations,
     platform::{self, AppPaths},
     preferences,
@@ -27,6 +28,7 @@ struct Options {
     close_after_ms: Option<u64>,
     interface: Option<app::InterfaceProbe>,
     data_dir: Option<PathBuf>,
+    online_port: Option<u16>,
 }
 
 fn options() -> Result<Options, String> {
@@ -55,6 +57,14 @@ fn options() -> Result<Options, String> {
                 return Err("--data-dir requires an absolute directory".into());
             }
             result.data_dir = Some(path);
+        } else if argument == "--online-test-server" {
+            result.online_port = Some(
+                arguments
+                    .next()
+                    .and_then(|value| value.to_str()?.parse().ok())
+                    .filter(|port| *port != 0)
+                    .ok_or("--online-test-server requires a port number")?,
+            );
         } else if argument == "--check-engine" {
             result.check_engine = true;
         } else if argument == "--software" {
@@ -89,6 +99,9 @@ fn options() -> Result<Options, String> {
     }
     if result.close_after_ms.is_some() && result.verify.is_none() {
         return Err("--verify-close-after-ms requires --verify-session".into());
+    }
+    if result.online_port.is_some() && result.interface.is_none() {
+        return Err("--online-test-server requires --verify-interface".into());
     }
     Ok(result)
 }
@@ -130,7 +143,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let options = options().map_err(std::io::Error::other)?;
     if options.help {
         println!(
-            "Hushframe {}\n\nUsage: hushframe [--runtime-dir ABSOLUTE_DIRECTORY] [--software] [--data-dir ABSOLUTE_DIRECTORY] [FILE...]\n\nSeveral files form the queue and the first one plays. One .m3u/.m3u8 file is imported as the queue. A folder adds the media files inside it. If a Hushframe window is already open, files open there unless that is turned off in Settings.\n--check-engine Verify native initialization without a window.\n--software Use software decoding for this run; default Auto.\n--data-dir Keep settings, history and playlists in this directory instead of the per-user locations.\n--verify-session OUTPUT.json Run the developer pause/seek/resize/replace/stop exercise with the supplied files.\n--verify-interface SCRIPT.json Run explicit developer interface captures/input checks.",
+            "Hushframe {}\n\nUsage: hushframe [--runtime-dir ABSOLUTE_DIRECTORY] [--software] [--data-dir ABSOLUTE_DIRECTORY] [FILE...]\n\nSeveral files form the queue and the first one plays. One .m3u/.m3u8 file is imported as the queue. A folder adds the media files inside it. If a Hushframe window is already open, files open there unless that is turned off in Settings.\n--check-engine Verify native initialization without a window.\n--software Use software decoding for this run; default Auto.\n--data-dir Keep settings, history and playlists in this directory instead of the per-user locations.\n--verify-session OUTPUT.json Run the developer pause/seek/resize/replace/stop exercise with the supplied files.\n--verify-interface SCRIPT.json Run explicit developer interface captures/input checks.\n--online-test-server PORT With --verify-interface, send online lookups to this port on this computer instead of the internet.",
             env!("CARGO_PKG_VERSION")
         );
         return Ok(());
@@ -157,6 +170,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         None if isolated => None,
         None => platform::snapshot_directory(),
     };
+    // Developer verification reaches no online service, only a server it runs itself.
+    let access = (!isolated || options.online_port.is_some()).then_some(Access {
+        local_port: options.online_port,
+    });
     let window = Arc::new(OnceLock::new());
     let server = match &locations.database {
         Some(database) if !options.check_engine => {
@@ -242,6 +259,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     locations,
                     server,
                     snapshots,
+                    access,
                 )?))
             }),
         )

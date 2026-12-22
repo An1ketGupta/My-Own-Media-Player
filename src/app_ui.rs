@@ -1418,6 +1418,8 @@ impl FoundationApp {
                 ui.checkbox(&mut self.window.tray_icon, "Show an icon next to the clock").on_hover_text("Click the icon to hide or show the window. Right-click it for playback controls.");
                 ui.label("Reduced motion disables control fades. Enable Always show controls to keep them visible.");
                 ui.separator();
+                self.update_settings(ui);
+                ui.separator();
                 if ui.button("Diagnostics").clicked() { self.toggle_panel(ui::Panel::Diagnostics); }
                 if ui.button("Done").clicked() { self.settings_open = false; }
             });

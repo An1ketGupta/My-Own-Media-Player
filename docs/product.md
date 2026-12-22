@@ -43,7 +43,7 @@ Primary user: an individual who regularly watches local videos or listens to loc
 | P08 | Reliability | Bad, missing, or unsupported files produce recoverable states; the next valid item can play |
 | P09 | Usability | Core actions are keyboard accessible, focus is visible, and controls remain usable at supported display scaling |
 | P10 | Efficiency | Run and publish the agreed benchmark suite; meet or explicitly revise provisional budgets with evidence before release |
-| P11 | Privacy | No telemetry, account, online subtitle search, or automatic network access during ordinary local playback |
+| P11 | Privacy | No telemetry, and no network access during ordinary local playback. Online lookups run only when asked for or when their setting, off by default, is on |
 | P12 | Distribution | A clean Windows machine can launch the packaged player with its documented prerequisites and native dependencies |
 | P13 | Everyday controls | Picture shape and zoom, snapshots, jump to time, frame steps, A–B loop, chapters, audio delay and output device, shuffle, folder opening, subtitle appearance, media information and editable shortcuts work as described in [playback](playback.md) and [design](design.md); see the [evidence](../verification/everyday-features.md) |
 

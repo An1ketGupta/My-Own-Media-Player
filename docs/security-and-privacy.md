@@ -17,6 +17,16 @@ The program does not modify media or subtitle source files. Remove from queue, d
 
 History and resume default to enabled. Provide clear history, disable history, clear queue, delete playlist and clear logs as distinct actions. Saved/current playlists still contain paths when history is disabled; explain this in settings. The [data model](data-model.md) owns exact retention and deletion semantics.
 
+## Online lookups
+
+Ordinary playback makes no network request. These lookups run only when the person asks for them, or when their setting is on; all such settings are off by default ([ADR 0012](decisions/0012-online-lookups.md)).
+
+| Lookup | Service | What is sent |
+|---|---|---|
+| Update check | GitHub | A request for the project's list of releases |
+
+Every service also sees the computer's address and the client name `media-player v<version>`. Answers are untrusted: they are size-limited, parsed as data and shown as text. The app opens only its own fixed download page, never an address from an answer.
+
 ## Trust boundaries
 
 Treat media, subtitles, metadata, embedded fonts and playlist text as untrusted inputs to parsers and native libraries. Rust memory safety does not eliminate defects in libmpv, FFmpeg, libass or graphics drivers. The initial in-process architecture provides no OS sandbox or crash isolation.

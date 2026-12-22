@@ -155,6 +155,10 @@ single_window = true
 global_shortcuts = false
 tray_icon = false
 
+[online]
+check_updates = false
+last_update_check = 0        # seconds since 1970; 0 = never
+
 # Only shortcuts that differ from the defaults; "" means none.
 [shortcuts]
 mute = "Ctrl+M"
