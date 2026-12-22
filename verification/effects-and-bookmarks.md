@@ -23,6 +23,7 @@ and 1000 Hz on the right, ten times quieter in its first part.
 | Smooth color bands | The engine reports it on; the visible effect was not measured | Partial |
 | Deinterlacing | Interlaced file shows 50 pictures per second on Automatic and On, 25 on Off; a progressive file stays at 25 | Pass |
 | Passthrough refused | This machine's device refuses encoded sound: an audio file and a video both continue decoded, with effects and a message | Pass |
+| Passthrough with visuals | A surround file with passthrough set and a visual on plays decoded with effects, and keeps playing when the visual is switched off. Before the fix it was silent and then failed | Pass |
 | Passthrough accepted | Needs a receiver | Not tested |
 | Bookmarks | Add, same position twice, rename, refused empty name, delete, order, kept after clearing history and restarting | Pass |
 

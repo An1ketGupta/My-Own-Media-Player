@@ -472,6 +472,7 @@ impl EngineWorker {
                                         && !has_video
                                         && let Some(id) = playing_audio(engine)
                                     {
+                                        follow.push(decoded_sound(generation));
                                         follow.push(set_graph(generation, value.visual, id));
                                     }
                                     if let Some(path) = &art {
@@ -646,7 +647,7 @@ impl EngineWorker {
                                                 v.preferences.clone(),
                                                 v.subtitle_style.clone(),
                                                 v.audio_device.clone(),
-                                                wanted_sound(&v),
+                                                wanted_sound(&v, false),
                                             )
                                         })
                                         .unwrap_or_default();
@@ -1015,6 +1016,7 @@ impl EngineWorker {
                                     && (graph || visual != Visual::Off)
                                     && let Some(id) = playing_audio(engine)
                                 {
+                                    actions.push_back(decoded_sound(generation));
                                     actions.push_back(set_graph(generation, visual, id));
                                     if visual == Visual::Off
                                         && let Some(id) = artwork
@@ -1801,6 +1803,10 @@ fn set_graph(generation: Generation, visual: Visual, id: i64) -> Action {
     action.message = Some(VISUAL_FAILED);
     action
 }
+/// A graph cannot carry encoded sound, so passthrough ends before one is attached.
+fn decoded_sound(generation: Generation) -> Action {
+    Action::new(generation, &["set", "audio-spdif", ""])
+}
 fn playing_audio(engine: &Backend) -> Option<i64> {
     engine
         .number(c"current-tracks/audio/id")
@@ -1832,8 +1838,9 @@ fn read_picture(engine: &Backend, visual: bool) -> (bool, Backdrop) {
 const REDRAW_DELAY: Duration = Duration::from_millis(80);
 const PASSTHROUGH_WAIT: Duration = Duration::from_secs(2);
 const SOUND_PROPERTIES: [&str; 3] = ["audio-spdif", "af", "pitch"];
-/// Engine values for the sound the snapshot asks for.
-fn wanted_sound(value: &PlaybackSnapshot) -> [(&'static str, String); 3] {
+/// Engine values for the sound the snapshot asks for. `graph` tells that sound runs through a
+/// graph, which stays attached after visuals are switched off, until the next file.
+fn wanted_sound(value: &PlaybackSnapshot, graph: bool) -> [(&'static str, String); 3] {
     let codec = value
         .tracks
         .iter()
@@ -1844,13 +1851,14 @@ fn wanted_sound(value: &PlaybackSnapshot) -> [(&'static str, String); 3] {
         value.file_sound,
         value.transport.speed,
         codec,
-        // A visual is drawn from decoded sound.
-        value.passthrough_refused || value.backdrop == Backdrop::Visual,
+        value.passthrough_refused || graph,
     )
 }
 /// Commands for the sound values the engine does not have yet.
 fn sound_actions(value: &PlaybackSnapshot, applied: &HashMap<String, String>) -> Vec<Action> {
-    wanted_sound(value)
+    let graph = applied.get(GRAPH).is_some_and(|graph| !graph.is_empty())
+        || (value.visual != Visual::Off && !value.has_video);
+    wanted_sound(value, graph)
         .into_iter()
         .filter(|(name, wanted)| applied.get(*name) != Some(wanted))
         .map(|(name, wanted)| Action::new(value.state.generation, &["set", name, &wanted]))

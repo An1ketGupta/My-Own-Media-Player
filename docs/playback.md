@@ -82,7 +82,7 @@ Deinterlacing is Automatic for each file: only frames marked as interlaced are c
 
 Equalizer, Even out volume, compressor, space effects and surround passthrough are saved and apply to every file. Choosing an equalizer preset lowers the preamp by the preset's largest boost, and a limiter ends every effect chain, so boosts do not distort. Stereo mode and pitch (12 semitones either way, speed unchanged) belong to the open file.
 
-Surround passthrough sends Dolby Digital and DTS, or all supported formats, to the output device without decoding. Sound sent this way cannot be changed here: effects are skipped and the receiver sets the volume. A stereo mode, pitch or speed change, or a visual, decodes the sound instead. When the device does not start encoded sound within two seconds, playback continues with decoded sound and a message; choosing another device or passthrough setting tries again.
+Surround passthrough sends Dolby Digital and DTS, or all supported formats, to the output device without decoding. Sound sent this way cannot be changed here: effects are skipped and the receiver sets the volume. A stereo mode, pitch or speed change, or a visual, decodes the sound instead. After visuals are switched off, passthrough returns with the next file. When the device does not start encoded sound within two seconds, playback continues with decoded sound and a message; choosing another device or passthrough setting tries again.
 
 ## Bookmarks
 

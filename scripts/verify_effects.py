@@ -289,6 +289,18 @@ def main():
                 assert later['engine']['audio-params/format'].startswith('spdif'), later['engine']
             assert not first['error'] and later['position'] > first['position'] + .5, (first['position'], later['position'])
 
+    def check_visual_sound():
+        """Visuals are drawn from decoded sound: passthrough must give way, also after they are switched off."""
+        steps = [s(2.4, 'sound', settings='passthrough = "basic"\neven_volume = true'), s(2.6, 'command', id='visuals'),
+                 s(3, 'open', path=str(media / 'surround.ac3')), *values(5.5, 'visual')]
+        steps += [s(6.5 + .2 * i, 'command', id='visuals') for i in range(3)] + [*values(9.5, 'visual-off'), s(10.6, 'close')]
+        r, _ = run('visual-sound', output / 'data-visual-sound', steps)
+        assert r['visual-off']['position'] > r['visual']['position'] + 2, {k: v['position'] for k, v in r.items()}
+        for v in r.values():
+            engine = v['engine']
+            assert not v['error'] and engine['audio-spdif'] == '' and 'dynaudnorm' in engine['af'], (v['error'], engine)
+            assert engine.get('audio-params/format', 'spdif')[:5] != 'spdif', engine
+
     def check_bookmarks():
         data = output / 'data-bookmarks'
         r, _ = run('bookmarks', data, [
@@ -310,7 +322,7 @@ def main():
     try:
         # More than three windows at once delays loading enough to miss the scripted times.
         with ThreadPoolExecutor(3) as pool:
-            results = {check.__name__: pool.submit(check) for check in [check_sound, check_picture, check_passthrough, check_video_filters, check_bookmarks]}
+            results = {check.__name__: pool.submit(check) for check in [check_sound, check_picture, check_passthrough, check_visual_sound, check_video_filters, check_bookmarks]}
         failures = {name: f'{type(e).__name__}: {e}'[:1500] for name, result in results.items() if (e := result.exception())}
         for name, text in failures.items():
             print(name, 'failed:', text)
