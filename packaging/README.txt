@@ -3,7 +3,8 @@ Hushframe {version}
 
 Hushframe is a focused media player for local video and audio files on Windows. It plays files
 from your computer, keeps a queue and saved playlists, and remembers where you stopped. It works
-offline: there is no account, no telemetry and no online lookup.
+offline: there is no account, no telemetry and no online lookup unless you ask for one or turn it
+on.
 
 This is a preview release. It is not code-signed, so Windows may show an "unknown publisher"
 warning the first time you run it.
