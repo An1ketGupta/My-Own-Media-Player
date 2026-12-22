@@ -36,10 +36,14 @@ before the fix described in the ADR. After it, all 90 paused and all 42 playing 
 
 ## Regression runs
 
-The M1 to M4, everyday-control and window scripts pass on the merged build. The M5 media matrix (34 runs,
-including 4K) finished without errors or dropped frames with automatic deinterlacing on; it ran before the online
-lookup changes were merged. The tray and idle-repaint checks each failed once while other test windows were
-open and passed when run alone.
+The M1 to M4, everyday-control and extras scripts pass on the merged build. The M5 media matrix (34 runs,
+including 4K) finished without errors or dropped frames with automatic deinterlacing on; it ran before the
+online lookup and language changes were merged. The tray and idle-repaint checks each failed once while other
+test windows were open and passed when run alone.
+
+The effects script failed once because it read engine values one second old: the media information panel did
+not retry when the player was busy. The panel now retries at once, and the script passed three times in a row.
+The sound panel was also viewed in German and Hindi; no text is cut off.
 
 ## Not covered
 

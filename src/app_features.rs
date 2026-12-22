@@ -1158,8 +1158,12 @@ impl FoundationApp {
             .is_none_or(|time| time.elapsed() >= INFORMATION_INTERVAL)
             && let Some(worker) = &self.worker
         {
-            worker.request_information();
-            self.features.information_requested = Some(Instant::now());
+            // A busy worker refuses; ask again on the next frame instead of an interval later.
+            if worker.request_information() {
+                self.features.information_requested = Some(Instant::now());
+            } else {
+                ui.ctx().request_repaint();
+            }
         }
         ui.ctx().request_repaint_after(INFORMATION_INTERVAL);
         egui::ScrollArea::vertical()
