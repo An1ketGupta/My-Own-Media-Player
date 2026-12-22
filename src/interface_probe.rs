@@ -137,6 +137,9 @@ enum Operation {
         #[serde(default)]
         click: bool,
     },
+    TrayIcon {
+        enabled: bool,
+    },
     Maximize {
         on: bool,
     },
@@ -531,6 +534,7 @@ impl InterfaceProbe {
                     app.audio_languages = audio_languages.clone();
                     app.apply_preferences();
                 }
+                Operation::TrayIcon { enabled } => app.window.tray_icon = *enabled,
                 Operation::Maximize { on } => {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(*on));
                 }

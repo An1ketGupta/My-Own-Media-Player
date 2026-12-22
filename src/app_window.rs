@@ -1,5 +1,6 @@
-//! The mini view: a small window with one row of controls that stays above other windows.
+//! The mini view, the icon next to the clock and the taskbar preview buttons.
 use super::*;
+use media_player::engine::{Taskbar, TaskbarState, Tray, TrayEvent, TrayItem, TrayState};
 use media_player::shortcuts::Command;
 
 /// Content size of the mini view the first time it opens, and the smallest it can be.
@@ -11,7 +12,6 @@ const MARGIN: f32 = 16.0;
 /// Outer position and content size of a window, in points.
 type Placement = (egui::Pos2, egui::Vec2);
 
-#[derive(Default)]
 pub(super) struct WindowState {
     pub mini: bool,
     /// The full window when it was last neither maximized, minimized nor fullscreen.
@@ -22,6 +22,49 @@ pub(super) struct WindowState {
     maximized: bool,
     /// Frames to ignore while Windows applies a new placement.
     settling: u8,
+    /// Setting: show an icon next to the clock.
+    pub tray_icon: bool,
+    /// The window was hidden from that icon.
+    pub hidden: bool,
+    tray: Option<Tray>,
+    tray_state: TrayState,
+    /// The icon could not start; do not try again until the setting changes.
+    tray_failed: bool,
+    taskbar: Option<Taskbar>,
+}
+impl WindowState {
+    pub fn new(context: &eframe::CreationContext<'_>) -> Self {
+        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+        let repaint = context.egui_ctx.clone();
+        let taskbar = context
+            .window_handle()
+            .ok()
+            .and_then(|handle| match handle.as_raw() {
+                RawWindowHandle::Win32(handle) => {
+                    Taskbar::attach(handle.hwnd.get(), move || repaint.request_repaint())
+                }
+                _ => None,
+            });
+        Self {
+            mini: false,
+            full: None,
+            small: None,
+            maximized: false,
+            settling: 0,
+            tray_icon: false,
+            hidden: false,
+            tray: None,
+            tray_state: TrayState::default(),
+            tray_failed: false,
+            taskbar,
+        }
+    }
+    pub fn tray_shown(&self) -> bool {
+        self.tray.as_ref().is_some_and(Tray::shown)
+    }
+    pub fn taskbar_shown(&self) -> bool {
+        self.taskbar.as_ref().is_some_and(Taskbar::shown)
+    }
 }
 
 /// Bottom right corner of `work`, for a window of `outer` size.
@@ -52,6 +95,7 @@ impl FoundationApp {
     }
     /// Remember where the full window is, so leaving the mini view restores it.
     pub(super) fn window_tick(&mut self, ctx: &egui::Context) {
+        self.outside_controls(ctx);
         if self.window.settling > 0 {
             self.window.settling -= 1;
             return;
@@ -121,6 +165,98 @@ impl FoundationApp {
         self.fit_checks = 3;
         self.fit_budget = 20;
         ctx.request_repaint();
+    }
+
+    /// Bring the window back from the notification area or the taskbar.
+    pub(super) fn show_window(&mut self, ctx: &egui::Context) {
+        if std::mem::take(&mut self.window.hidden) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+        }
+        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+    }
+    /// Keep the tray icon and taskbar buttons current and carry out what was clicked there.
+    fn outside_controls(&mut self, ctx: &egui::Context) {
+        let phase = &self.snapshot.state.phase;
+        let playing = *phase == Phase::Ready && !self.snapshot.state.paused;
+        let can_play = matches!(phase, Phase::Ready | Phase::Ended)
+            || (*phase == Phase::Empty && !self.library.queue.is_empty());
+        let can_step = self.library.queue.len() > 1;
+        let play = if playing { "Pause" } else { "Play" };
+        if let Some(taskbar) = &self.window.taskbar {
+            taskbar.update(&TaskbarState {
+                playing,
+                can_play,
+                can_step,
+                labels: ["Previous".into(), play.into(), "Next".into()],
+            });
+            while let Some(command) = taskbar.try_click() {
+                self.actions.push(self.command_action(command));
+            }
+        }
+        if !self.window.tray_icon {
+            self.window.tray_failed = false;
+            if self.window.tray.take().is_some() && self.window.hidden {
+                self.show_window(ctx);
+            }
+            return;
+        }
+        let away = self.window.hidden || ctx.input(|i| i.viewport().minimized == Some(true));
+        let item = |event, label: &str, enabled| TrayItem {
+            event,
+            label: label.to_owned(),
+            enabled,
+        };
+        let state = TrayState {
+            tip: if self.title.is_empty() {
+                "Hushframe".into()
+            } else {
+                self.title.clone()
+            },
+            items: vec![
+                item(
+                    TrayEvent::ToggleWindow,
+                    if away { "Show window" } else { "Hide window" },
+                    true,
+                ),
+                item(TrayEvent::Command(Command::PlayPause), play, can_play),
+                item(TrayEvent::Command(Command::Previous), "Previous", can_step),
+                item(TrayEvent::Command(Command::Next), "Next", can_step),
+                item(TrayEvent::Command(Command::Quit), "Close Hushframe", true),
+            ],
+        };
+        match &self.window.tray {
+            None if self.window.tray_failed => {}
+            None => {
+                let repaint = ctx.clone();
+                match Tray::start(state.clone(), move || repaint.request_repaint()) {
+                    Ok(tray) => self.window.tray = Some(tray),
+                    Err(_) => {
+                        self.window.tray_failed = true;
+                        self.warning =
+                            Some("The icon next to the clock could not be shown.".into());
+                    }
+                }
+                self.window.tray_state = state;
+            }
+            Some(tray) if self.window.tray_state != state => {
+                tray.update(state.clone());
+                self.window.tray_state = state;
+            }
+            Some(_) => {}
+        }
+        while let Some(event) = self.window.tray.as_ref().and_then(Tray::try_event) {
+            match event {
+                TrayEvent::ToggleWindow if away => self.show_window(ctx),
+                // Only hide while there is an icon to bring the window back with.
+                TrayEvent::ToggleWindow if self.window.tray_shown() => {
+                    self.window.hidden = true;
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+                }
+                TrayEvent::ToggleWindow => {}
+                TrayEvent::Command(command) => self.actions.push(self.command_action(command)),
+            }
+        }
     }
 
     /// The single row of controls in the mini view.

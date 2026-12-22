@@ -4,10 +4,12 @@ Drives the release app through --verify-interface with generated fixtures and is
 directories, at most three windows at a time. Standard library plus ffmpeg.
 """
 import argparse
+import ctypes
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+from ctypes import wintypes
 import subprocess
 import threading
 import time
@@ -31,6 +33,28 @@ def record(at, name):
 
 def capture(at, name):
     return step(at, 'capture', name=name)
+
+
+def post(window, message, wparam, lparam):
+    user = ctypes.WinDLL('user32')
+    user.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+    assert user.PostMessageW(window, message, wparam, lparam)
+
+
+def own_window(pid, wanted):
+    """First window of a process with this class name, hidden ones included."""
+    user, found = ctypes.WinDLL('user32'), []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def visit(window, _):
+        owner, name = wintypes.DWORD(), ctypes.create_unicode_buffer(128)
+        user.GetWindowThreadProcessId(wintypes.HWND(window), ctypes.byref(owner))
+        user.GetClassNameW(wintypes.HWND(window), name, 128)
+        if owner.value == pid and name.value == wanted:
+            found.append(window)
+        return True
+    user.EnumWindows(visit, 0)
+    return found[0] if found else None
 
 
 def names(result):
@@ -146,6 +170,47 @@ class Checks:
         assert near(r['restored'], r['before']), (r['restored']['window'], r['before']['window'])
         assert r['from-fullscreen']['mini'] and not r['from-fullscreen']['fullscreen'] and size('from-fullscreen') == [400, 225]
         assert r['settings']['settings_open'] and not r['settings']['mini'], 'Panels need the full window'
+
+    def check_tray(self):
+        """Clicks are the messages Windows sends for them, posted to the app's own windows."""
+        files = [str(self.media / n) for n in ('short a.mkv', 'tone.flac', 'zebra.mkv')]
+        seen = {}
+
+        def watch(pid):
+            started = time.monotonic()
+            until = lambda at: time.sleep(max(0, started + at - time.monotonic()))
+            click = lambda event: post(own_window(pid, 'HushframeTray'), 0x8001, 0, event | 1 << 16)
+            # The windowing library also keeps an invisible helper window.
+            shown = lambda: any(name == 'Window Class' for name, _ in windows(pid).values())
+            until(4)
+            seen['before'] = shown()
+            click(0x400)
+            until(4.8)
+            seen['hidden'] = not shown()
+            until(8)
+            click(0x7B)  # Menu: the second entry is Pause.
+            until(8.5)
+            seen['menu'] = own_window(pid, '#32768') is not None
+            for key in (0x28, 0x28, 0x0D):
+                post(own_window(pid, 'HushframeTray'), 0x100, key, 0)
+            until(10)
+            click(0x400)
+            until(10.8)
+            seen['back'] = shown()
+            player = own_window(pid, 'Window Class')
+            post(player, 0x111, 0x1800 << 16 | 3, 0)
+            until(12.2)
+            post(player, 0x111, 0x1800 << 16 | 2, 0)
+        r, _, _ = self.run('tray', [
+            step(2.2, 'tray_icon', enabled=True), step(2.4, 'play_files', paths=files), record(3.6, 'start'), record(7.6, 'hidden'),
+            record(9.8, 'paused'), record(12, 'next'), record(13.2, 'taskbar-pause'), step(13.3, 'tray_icon', enabled=False),
+            record(13.8, 'off'), step(13.9, 'close')], watch)
+        assert seen == {'before': True, 'hidden': True, 'menu': True, 'back': True}, seen
+        assert r['start']['tray_shown'] and r['start']['taskbar_shown'], 'Windows accepted the icon and the buttons'
+        assert r['hidden']['hidden'] and r['hidden']['media'] == 'tone.flac' and r['hidden']['position'] > .5, 'The queue goes on while hidden'
+        assert r['paused']['paused'] and r['paused']['hidden'], 'Pause from the menu'
+        assert r['next']['media'] == 'zebra.mkv' and not r['next']['hidden'] and not r['next']['paused'], 'Next from the taskbar'
+        assert r['taskbar-pause']['paused'] and not r['off']['tray_shown']
 
 
 def main():

@@ -484,8 +484,7 @@ impl FoundationApp {
         self.features.last_external = Some(Instant::now());
     }
     fn receive_files(&mut self, files: Vec<PathBuf>, ctx: &egui::Context) {
-        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
-        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+        self.show_window(ctx);
         let files = self.without_addresses(files);
         if files.is_empty() {
             return;
@@ -1132,6 +1131,9 @@ impl FoundationApp {
             "on_top": f.on_top,
             "quit_at_end": f.quit_at_end,
             "mini": self.window.mini,
+            "hidden": self.window.hidden,
+            "tray_shown": self.window.tray_shown(),
+            "taskbar_shown": self.window.taskbar_shown(),
             "path_text": self.path,
             "path_error": self.path_error,
             "jump_open": f.jump_open,

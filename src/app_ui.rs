@@ -1377,6 +1377,7 @@ impl FoundationApp {
                 ui.checkbox(&mut self.always_controls, "Always show controls");
                 ui.checkbox(&mut self.reduced_motion, "Reduce motion");
                 ui.checkbox(&mut self.features.single_window, "Open files in the window that is already open").on_hover_text("Turn off to get a new window for each file you open from another app");
+                ui.checkbox(&mut self.window.tray_icon, "Show an icon next to the clock").on_hover_text("Click the icon to hide or show the window. Right-click it for playback controls.");
                 ui.label("Reduced motion disables control fades. Enable Always show controls to keep them visible.");
                 ui.separator();
                 if ui.button("Diagnostics").clicked() { self.toggle_panel(ui::Panel::Diagnostics); }

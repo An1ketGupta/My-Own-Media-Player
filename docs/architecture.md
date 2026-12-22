@@ -43,6 +43,7 @@ flowchart LR
 | `storage.rs`, `preferences.rs`, `persistence.rs` | Implemented M4 SQLite repository, TOML preferences and the bounded storage worker; may move under `storage/` |
 | `adjust.rs`, `shortcuts.rs`, `media_files.rs` | Implemented picture/sound/subtitle values, shortcut commands and chords, and bounded folder scanning; no UI or engine access |
 | `app_features.rs` | Implemented everyday controls, their menus and panels |
+| `engine/ffi/tray.rs`, `engine/ffi/taskbar.rs`, `engine/ffi/com.rs` | Implemented icon next to the clock (own thread and hidden window), taskbar preview buttons on the window's thread, and shared COM method-table calls |
 | `engine/ffi/hotkeys.rs`, `engine/ffi/instance.rs` | Implemented global shortcut thread and the pipe that hands files to an open window |
 | `platform/` | Platform paths, file dialogs, fullscreen and loader differences |
 | `diagnostics/` | Local logging, engine metadata and benchmark markers |

@@ -152,6 +152,7 @@ always_show_controls = false
 queue_visible = false
 single_window = true
 global_shortcuts = false
+tray_icon = false
 
 # Only shortcuts that differ from the defaults; "" means none.
 [shortcuts]

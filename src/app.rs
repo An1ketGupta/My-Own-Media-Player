@@ -274,7 +274,7 @@ impl FoundationApp {
                 ..Library::default()
             },
             features: Features::new(server, snapshots),
-            window: WindowState::default(),
+            window: WindowState::new(context),
             close_flushed: false,
         })
     }

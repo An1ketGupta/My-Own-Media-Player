@@ -12,11 +12,15 @@ use libloading::Library;
 
 use super::{EngineError, EngineInfo, VerifiedRuntime};
 
+#[cfg(windows)]
+mod com;
 pub(super) mod dialog;
 pub(super) mod display;
 pub(super) mod hotkeys;
 pub(super) mod instance;
 pub(super) mod playback;
+pub(super) mod taskbar;
+pub(super) mod tray;
 
 #[repr(C)]
 struct MpvHandle {

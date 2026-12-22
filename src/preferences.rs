@@ -67,6 +67,8 @@ pub struct Preferences {
     pub shortcuts: Shortcuts,
     /// Media keys and global shortcuts work while another app is in front.
     pub global_shortcuts: bool,
+    /// Icon in the notification area that shows, hides and controls the window.
+    pub tray_icon: bool,
 }
 impl Default for Preferences {
     fn default() -> Self {
@@ -86,6 +88,7 @@ impl Default for Preferences {
             single_window: true,
             shortcuts: Shortcuts::default(),
             global_shortcuts: false,
+            tray_icon: false,
         }
     }
 }
@@ -218,6 +221,9 @@ pub fn parse(text: &str) -> Result<Loaded, PreferencesError> {
     }
     if let Some(v) = reader.boolean("ui", "global_shortcuts") {
         p.global_shortcuts = v;
+    }
+    if let Some(v) = reader.boolean("ui", "tray_icon") {
+        p.tray_icon = v;
     }
     let entries = reader.texts("shortcuts");
     for id in p.shortcuts.restore(pairs(&entries)) {
@@ -359,7 +365,7 @@ pub fn serialize(p: &Preferences) -> String {
          [subtitles]\nscale = {:?}\nfont = \"{}\"\ncolor = \"{}\"\nencoding = \"{}\"\n\n\
          [history]\nenabled = {}\nresume_video = {}\n\n\
          [ui]\ntheme = \"dark\"\nreduced_motion = {}\nalways_show_controls = {}\nqueue_visible = {}\n\
-         single_window = {}\nglobal_shortcuts = {}\n\n\
+         single_window = {}\nglobal_shortcuts = {}\ntray_icon = {}\n\n\
          [shortcuts]\n{}\n[global_shortcuts]\n{}\n\
          [diagnostics]\nlevel = \"{}\"\n",
         p.transport.volume,
@@ -380,6 +386,7 @@ pub fn serialize(p: &Preferences) -> String {
         p.queue_visible,
         p.single_window,
         p.global_shortcuts,
+        p.tray_icon,
         shortcuts(p.shortcuts.changes()),
         shortcuts(p.shortcuts.global_entries()),
         p.log_level.as_str(),
@@ -505,6 +512,7 @@ pub fn merge(base: &Preferences, current: &Preferences, disk: &Preferences) -> P
             &current.global_shortcuts,
             &disk.global_shortcuts,
         ),
+        tray_icon: pick(&base.tray_icon, &current.tray_icon, &disk.tray_icon),
     }
 }
 
@@ -597,6 +605,7 @@ mod tests {
         };
         p.single_window = false;
         p.global_shortcuts = true;
+        p.tray_icon = true;
         use crate::shortcuts::{Chord, Command};
         p.shortcuts.set(Command::Mute, Chord::parse("Ctrl+M"));
         p.shortcuts.set(Command::Crop, None);
