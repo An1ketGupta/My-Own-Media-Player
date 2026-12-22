@@ -478,6 +478,12 @@ impl eframe::App for FoundationApp {
                         self.status = error.to_string();
                         self.engine_available = false;
                         self.initializing = false;
+                        if self.library.waiting.take().is_some() {
+                            self.warning = Some(
+                                tr("Playback components are unavailable. Retry setup first.")
+                                    .into(),
+                            );
+                        }
                     }
                     EngineStatus::Failure(error) => self.warning = Some(error),
                     EngineStatus::Notice(text) => self.notice = Some((text, Instant::now())),
@@ -511,6 +517,13 @@ impl eframe::App for FoundationApp {
                     self.route_paths(paths, ctx);
                 }
             }
+        }
+        // A file chosen while the engine was still starting.
+        if self.library.started
+            && self.surface.as_ref().is_some_and(|surface| surface.ready())
+            && let Some((subtitles, paused, resume)) = self.library.waiting.take()
+        {
+            self.open_active(subtitles, paused, resume);
         }
         self.storage_tick(ctx);
         self.online_tick(ctx);

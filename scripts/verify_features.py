@@ -196,6 +196,14 @@ def main():
         return {i for i in range(height // 2 * width * 4, height * 4 // 5 * width * 4, 4)
                 if rgba[i] > 200 and rgba[i + 1] > 200 and rgba[i + 2] < 100}
 
+    def check_early_open():
+        # A file opened while the playback engine is still starting plays once it is ready.
+        r, _ = run('early-open', output / 'data-early', [
+            s(0, 'open', path=str(video)), rec(0.01, 'asked'), s(0.1, 'slack'), rec(4, 'opened'), s(4.1, 'close')])
+        assert r['asked']['phase'] == 'Empty' and not r['asked']['warning'], r['asked']
+        assert r['opened']['phase'] == 'Ready' and r['opened']['media'] == 'chapters.mkv', r['opened']
+        assert not r['opened']['warning'], r['opened']
+
     def check_playback():
         # Position, loop, sound
         r, _ = run('playback', output / 'data-playback', [
@@ -359,7 +367,7 @@ def main():
         # Input is injected into each window, so these sessions do not depend on keyboard focus.
         # More than three windows at once delays loading enough to miss the scripted times.
         with ThreadPoolExecutor(3) as pool:
-            results = [pool.submit(check) for check in [check_playback, check_windows, check_shell, check_picture]]
+            results = [pool.submit(check) for check in [check_early_open, check_playback, check_windows, check_shell, check_picture]]
         for result in results:
             result.result()
         summary['status'] = 'passed'

@@ -39,6 +39,8 @@ pub(super) struct Library {
     pub loaded: Option<Generation>,
     pub finished: Option<Generation>,
     pub preparing: Option<Preparing>,
+    /// Arguments of `open_active` asked for while the engine was still starting.
+    pub waiting: Option<(Vec<PathBuf>, bool, bool)>,
     pub token: u64,
     pub queue_dirty: bool,
     pub queue_open: bool,
@@ -416,6 +418,14 @@ impl FoundationApp {
         self.requested_pause = None;
         self.library.resumed = None;
         self.last_interaction = Instant::now();
+        self.library.waiting = None;
+        if self.surface.is_none() && (self.initializing || self.engine_available) {
+            // The engine can need seconds on a busy computer. Open the file once it is ready;
+            // this newer request also replaces files named at launch.
+            self.library.waiting = Some((subtitles, paused, resume));
+            self.startup = None;
+            return;
+        }
         if self.surface.is_none() {
             self.warning =
                 Some(tr("Playback components are unavailable. Retry setup first.").into());
@@ -679,6 +689,7 @@ impl FoundationApp {
 
     pub(super) fn stop_playback(&mut self) {
         self.library.preparing = None;
+        self.library.waiting = None;
         if let Some(worker) = &self.worker {
             worker.stop();
         }

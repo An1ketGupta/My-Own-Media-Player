@@ -231,6 +231,8 @@ def main():
         for name, _ in AUDIO:
             if wanted(name):
                 run(name, steps_for(fixtures_dir / name), False)
+        unopened = [f"{row['mode']} {row['fixture']}" for row in rows if row['phase'] not in ('Ready', 'Ended')]
+        assert not unopened, f'These sessions did not play their file: {unopened}'
         summary['status'] = 'completed'
     finally:
         summary['fixtures'] = {p.name: sha256(p) for p in sorted(fixtures_dir.iterdir())}

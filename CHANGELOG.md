@@ -18,6 +18,8 @@ User-visible changes and significant repository milestones are recorded here. Pu
 
 - An imported playlist could make Windows contact a server chosen by whoever wrote it. Files on other computers
   are now skipped with a message, unless the playlist is on the same network share.
+- A file opened in the first moments after launch was not played, and a message said the playback components were
+  unavailable. It now plays as soon as they are ready.
 - Stepping past the last frame could end the video instead of staying paused on it.
 - The buttons on the "could not be opened" screen are centered under the message, the Sort button no longer
   breaks its label in narrow Spanish windows, and subtitle files you add keep their full name in the menu.
