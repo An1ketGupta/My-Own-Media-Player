@@ -28,6 +28,10 @@ impl Locations {
     pub fn artwork(&self) -> Option<PathBuf> {
         Some(self.database.as_deref()?.with_file_name("Artwork"))
     }
+    /// Folder for subtitles found online.
+    pub fn subtitles(&self) -> Option<PathBuf> {
+        Some(self.database.as_deref()?.with_file_name("Subtitles"))
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -177,6 +181,7 @@ pub fn identity(path: &Path) -> Option<(u64, i64)> {
 struct Worker<N: Fn()> {
     store: Option<Store>,
     artwork: Option<PathBuf>,
+    subtitles: Option<PathBuf>,
     preferences_path: Option<PathBuf>,
     preferences_base: Preferences,
     preferences_locked: bool,
@@ -222,6 +227,7 @@ impl<N: Fn()> Worker<N> {
         Self {
             store,
             artwork: locations.artwork(),
+            subtitles: locations.subtitles(),
             preferences_path: locations.preferences,
             preferences_base: Preferences::default(),
             preferences_locked: false,
@@ -375,6 +381,11 @@ impl<N: Fn()> Worker<N> {
                     && crate::artwork::clear(folder).is_err()
                 {
                     tracing::warn!("artwork_clear_failed");
+                }
+                if let Some(folder) = &self.subtitles
+                    && crate::found_subtitles::clear(folder).is_err()
+                {
+                    tracing::warn!("subtitles_clear_failed");
                 }
                 let Some(store) = self.store.as_mut() else {
                     return;

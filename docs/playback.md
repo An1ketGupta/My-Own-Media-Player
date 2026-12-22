@@ -112,6 +112,8 @@ On a load failure, mark the entry and try the next candidate once. Maintain an a
 
 Saved playlists are explicit snapshots, separate from the current queue draft. Editing a queue loaded from a saved playlist does not modify the saved playlist until Save. Restore the last queue on launch in a stopped state; do not autoplay on application startup without a file argument or user action.
 
+Subtitles found online are treated like subtitle files beside the video: every download is attached when a video with the same content opens again, and the saved track preferences decide which one is shown.
+
 Cover art is not video: audio rules for resume, controls and snapshots apply to files that only have a cover. Visuals are drawn by an engine filter graph that reads the selected audio track. The graph is rebuilt when another audio track is chosen, replaced by a pass-through graph when visuals are turned off during playback, and cleared before each file opens. A file with real video never uses it.
 
 Support UTF-8 M3U8 and UTF-8 M3U input initially. Skip blank lines and recognized comments/metadata, resolve relative paths against the playlist directory, and reject nested playlists, URL schemes and executable directives. Limits: 2 MiB per playlist, 10,000 entries, 32 KiB per line. Report skipped/invalid lines. Export M3U8 with a header, readable display labels that fit the line limit, and relative paths for files under the export directory. Use absolute local paths for other files. Report unrepresentable paths or an export that exceeds the import limits before writing the destination. Internal playlists still preserve native paths.

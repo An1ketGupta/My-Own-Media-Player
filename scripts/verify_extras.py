@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 from ctypes import wintypes
 import shutil
+import struct
 import subprocess
 import re
 import threading
@@ -166,6 +167,8 @@ class Checks:
                   '-disposition:v', 'attached_pic', '-metadata', 'title=Covered', '-metadata', 'artist=Someone', 'covered.flac')
         self.make('-f', 'lavfi', '-i', 'sine=frequency=440:duration=5', '-f', 'lavfi', '-i', 'sine=frequency=880:duration=5',
                   '-map', '0', '-map', '1', '-c:a', 'flac', 'two tracks.mka')
+        self.make('-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=25:d=20', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p',
+                  'Some.Film.2001.1080p.x264-GRP.mkv')
         self.make('-i', 'tone.flac', '-c', 'copy', '-metadata', 'album=Quiet "Days" é', 'album.flac')
         self.make('-i', 'red.png', 'red.jpg')
         (self.media / 'folder').mkdir()
@@ -367,6 +370,73 @@ class Checks:
             alone, _, _ = self.run('covers', [
                 step(2, 'automatic', covers=True), step(2.3, 'play_files', paths=files[:1]), record(5, 'automatic'), step(5.1, 'close')], extra=web.arguments)
             assert alone['automatic']['backdrop'] == 'Artwork' and alone['automatic']['notice'] is None, alone['automatic']
+
+    def check_subtitles(self):
+        video = self.media / 'Some.Film.2001.1080p.x264-GRP.mkv'
+        data = video.read_bytes()
+        words = struct.unpack('<16384Q', data[:65536] + data[-65536:])
+        fingerprint = f'{(len(data) + sum(words)) & (2 ** 64 - 1):016x}'
+        text = '1\n00:00:00,500 --> 00:00:19,000\nHELLO FROM ONLINE\n'
+        logins, downloads = [], []
+
+        def entry(number, name, **more):
+            return {'attributes': {'language': 'en', 'release': name, 'download_count': 5, 'files': [{'file_id': number}]} | more}
+
+        def search(query, headers, body):
+            if headers['Api-Key'] != 'test-key':
+                return 403, {'message': 'You cannot consume this service'}
+            return 200, {'data': [entry(1, 'Popular', download_count=9000), entry(2, 'Exact cut', moviehash_match=True), entry(3, 'Spent')]}
+
+        def login(query, headers, body):
+            logins.append(json.loads(body))
+            return (200, {'token': f'token-{len(logins)}'}) if logins[-1]['password'] == 'right' else (401, {'message': 'no'})
+
+        def download(query, headers, body):
+            number = json.loads(body)['file_id']
+            downloads.append((number, headers['Authorization']))
+            if headers['Authorization'] == 'Bearer token-2':
+                return 401, {'message': 'invalid token'}
+            if number == 3:
+                return 406, {'message': 'quota'}
+            return 200, {'link': f'http://127.0.0.1:{web.port}/file', 'file_name': 'x.srt', 'remaining': 4}
+        api = '/api.opensubtitles.com/api/v1'
+        with Services({f'{api}/subtitles': search, f'{api}/login': login, f'{api}/download': download,
+                       '/file': lambda *_: (200, text.encode())}) as web:
+            use = lambda at, name, *values: step(at, 'find_subtitles', step=name, values=list(values))
+            r, images, _ = self.run('subtitles', [
+                step(2.3, 'play_files', paths=[str(video)]), step(4, 'command', id='find_subtitles'), record(4.8, 'account'), capture(4.9, 'account'),
+                use(5.2, 'account', 'wrong-key', 'someone', 'wrong'), use(5.6, 'search', 'some film', 'en'), record(6.2, 'wrong-key'),
+                use(6.3, 'account', 'test-key', 'someone', 'wrong'), use(6.7, 'search', 'Some Film 2001', 'fr, en'), record(7.3, 'found'), capture(7.4, 'found'),
+                use(7.7, 'download', 'Exact cut'), record(8.3, 'wrong-password'), use(8.4, 'account', 'test-key', 'someone', 'right'),
+                use(8.7, 'search', 'Some Film 2001', 'en'), use(9.2, 'download', 'Exact cut'), record(10.2, 'added'), use(10.3, 'download', 'Spent'),
+                record(10.9, 'spent'), step(11, 'command', id='find_subtitles'), capture(11.6, 'shown'), step(12, 'close')], extra=web.arguments)
+            panel = lambda name: r[name]['subtitle_search']
+            assert panel('account')['open'] and panel('account')['account'] is None and panel('account')['text'] == 'Some Film 2001', panel('account')
+            assert 'API key' in panel('wrong-key')['message'], panel('wrong-key')
+            assert panel('found')['results'] == ['Exact cut', 'Popular', 'Spent'] and panel('found')['account'] == 'someone', panel('found')
+            assert 'password' in panel('wrong-password')['message'], panel('wrong-password')
+            assert panel('added')['message'] == 'Subtitles added. Downloads left today: 4.', (panel('added'), downloads)
+            chosen = [t for t in r['added']['tracks'] if t['kind'] == 'Subtitle' and t['selected']]
+            assert len(chosen) == 1 and chosen[0]['external'], r['added']['tracks']
+            assert 'limit' in panel('spent')['message'], panel('spent')
+            assert len(logins) == 3 and downloads == [(2, 'Bearer token-2'), (2, 'Bearer token-3'), (3, 'Bearer token-3')], (len(logins), downloads)
+            paths = [path for method, path, headers, body in web.requests if '/subtitles?' in path]
+            assert paths[1].endswith(f'subtitles?languages=en,fr&moviehash={fingerprint}&query=some+film+2001'), paths
+            link = next(headers for method, path, headers, body in web.requests if path == '/file')
+            assert 'Authorization' not in link and 'Api-Key' not in link, 'The download link gets no sign-in'
+            saved = list((self.output / 'data-subtitles/Subtitles').iterdir())
+            assert [p.name for p in saved] == [f'{fingerprint}-2.en.srt'] and saved[0].read_text() == text, saved
+            leaks = [p.name for p in self.output.rglob('data-subtitles/**/*') if p.is_file() and b'test-key' in p.read_bytes()]
+            assert not leaks, leaks
+            before = len(web.requests)
+            # A renamed copy of the video still finds its subtitles, without asking again.
+            renamed = self.media / 'renamed.mkv'
+            shutil.copy(video, renamed)
+            again, _, _ = self.run('subtitles', [
+                step(2.3, 'play_files', paths=[str(renamed)]), record(4.5, 'kept'), step(4.6, 'clear_history'), step(5.5, 'close')], extra=web.arguments)
+            kept = [t for t in again['kept']['tracks'] if t['kind'] == 'Subtitle']
+            assert len(kept) == 1 and kept[0]['selected'] and len(web.requests) == before, (kept, web.requests[before:])
+            assert not list((self.output / 'data-subtitles/Subtitles').iterdir()), 'Clearing history removes downloads'
 
 
 def main():

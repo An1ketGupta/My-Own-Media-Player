@@ -173,6 +173,8 @@ level = "info"
 
 Covers found online are kept in `Artwork` beside the database, at most 500 of them, under names derived from artist and album. Clearing or turning off history deletes them; with history off a cover is only kept until the next one is saved.
 
+Subtitles found online are kept in `Subtitles` beside the database, named after a fingerprint of the video's content, the service's number and the language. Clearing or turning off history deletes them too, and the same rule applies with history off. The account for the service is not application data; see [security and privacy](security-and-privacy.md#online-lookups).
+
 Validate enum values, ranges and finite floats. Shortcut entries accept only known commands and allowed key combinations; a rejected entry keeps its default. Unknown optional keys can be ignored for forward compatibility; an unsupported schema version must be reported and preserved rather than overwritten. Do not deserialize arbitrary mpv options or executable commands from the preferences file. Window geometry can be added as a versioned optional structure when implemented and must be clamped to the current work area.
 
 Write settings to a sibling temporary file, flush, and atomically replace using platform-appropriate APIs. Serialize updates on the storage worker, preserve a last-known-good backup, and merge dirty preference keys against the latest compatible file when another process modified it. Detect unrecoverable conflict or invalid data; do not silently reset the user's entire configuration.

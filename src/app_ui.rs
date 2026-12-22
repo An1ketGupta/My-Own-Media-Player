@@ -14,6 +14,7 @@ impl FoundationApp {
             ui::Panel::Path => self.path_open,
             ui::Panel::Jump => self.features.jump_open,
             ui::Panel::Information => self.features.information_open,
+            ui::Panel::FindSubtitles => self.subtitle_search.open,
         };
         self.close_panels();
         match panel {
@@ -30,6 +31,7 @@ impl FoundationApp {
                 self.open_jump();
             }
             ui::Panel::Information => self.features.information_open = !was_open,
+            ui::Panel::FindSubtitles => self.subtitle_search.open = !was_open,
         }
     }
     pub(super) fn close_panels(&mut self) {
@@ -39,6 +41,7 @@ impl FoundationApp {
         self.path_open = false;
         self.features.jump_open = false;
         self.features.information_open = false;
+        self.subtitle_search.open = false;
         self.features.recording = None;
     }
     pub(super) fn enqueue(&mut self, action: Action, ctx: &egui::Context) {
@@ -369,6 +372,23 @@ impl FoundationApp {
             self.enqueue(Action::SubtitleDialog, &ctx);
             ui.close();
         }
+        if ui
+            .add_enabled(
+                self.can_find_subtitles(),
+                egui::Button::new(
+                    self.features
+                        .menu("Find subtitles online…", Command::FindSubtitles),
+                ),
+            )
+            .on_disabled_hover_text("Open a video first")
+            .clicked()
+        {
+            self.enqueue(
+                Action::Feature(ui::Feature::Panel(ui::Panel::FindSubtitles)),
+                &ctx,
+            );
+            ui.close();
+        }
         ui.separator();
         ui.label(format!(
             "Delay: {}",
@@ -435,6 +455,8 @@ impl FoundationApp {
                 self.features.jump_open = false;
             } else if self.features.information_open {
                 self.features.information_open = false;
+            } else if self.subtitle_search.open {
+                self.subtitle_search.open = false;
             } else if self.path_open {
                 self.path_open = false;
             } else if self.help_open {
@@ -457,6 +479,7 @@ impl FoundationApp {
         let blocked = popup_open
             || self.path_open
             || self.features.jump_open
+            || self.subtitle_search.open
             || self.settings_open
             || self.help_open
             || self.diagnostics_open
@@ -976,6 +999,7 @@ impl FoundationApp {
                     || self.path_open
                     || self.features.jump_open
                     || self.features.information_open
+                    || self.subtitle_search.open
                     || self.diagnostics_open
                     || self.picker.is_some()
                     || self.warning.is_some()

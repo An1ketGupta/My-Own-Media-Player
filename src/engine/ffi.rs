@@ -14,6 +14,7 @@ use super::{EngineError, EngineInfo, VerifiedRuntime};
 
 #[cfg(windows)]
 mod com;
+pub(super) mod credentials;
 pub(super) mod dialog;
 pub(super) mod display;
 pub(super) mod hotkeys;

@@ -28,6 +28,7 @@ pub enum Panel {
     Path,
     Jump,
     Information,
+    FindSubtitles,
 }
 
 /// Playback, picture and window controls handled in `app_features.rs`.

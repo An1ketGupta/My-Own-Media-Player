@@ -120,6 +120,7 @@ pub struct FoundationApp {
     features: Features,
     window: WindowState,
     online: OnlineState,
+    subtitle_search: SubtitleSearch,
     close_flushed: bool,
 }
 impl FoundationApp {
@@ -199,7 +200,8 @@ impl FoundationApp {
             .map_err(std::io::Error::other)?;
         let repaint = context.egui_ctx.clone();
         let art_folder = locations.artwork();
-        worker.set_art_folder(art_folder.clone());
+        let subtitle_folder = locations.subtitles();
+        worker.set_folders(art_folder.clone(), subtitle_folder.clone());
         // Storage problems never block playback: without a worker the app runs in memory.
         let persistence = Persistence::start(locations, move || repaint.request_repaint())
             .map_err(|_| tracing::warn!("storage_worker_start_failed"))
@@ -280,6 +282,7 @@ impl FoundationApp {
             features: Features::new(server, snapshots),
             window: WindowState::new(context),
             online: OnlineState::new(access, art_folder),
+            subtitle_search: SubtitleSearch::new(subtitle_folder),
             close_flushed: false,
         })
     }
@@ -746,6 +749,10 @@ use features::Features;
 #[path = "app_online.rs"]
 mod online;
 use online::OnlineState;
+
+#[path = "app_subtitles.rs"]
+mod subtitle_search;
+use subtitle_search::SubtitleSearch;
 
 #[path = "app_window.rs"]
 mod window;

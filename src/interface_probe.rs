@@ -72,6 +72,12 @@ enum Operation {
     },
     CheckUpdates,
     OpenDownloadPage,
+    /// One step of the subtitle search panel with its typed values.
+    FindSubtitles {
+        step: String,
+        #[serde(default)]
+        values: Vec<String>,
+    },
     FindCover,
     /// Set the saved choices for automatic lookups.
     Automatic {
@@ -448,6 +454,7 @@ impl InterfaceProbe {
                 Operation::Search { text } => app.library.search = text.clone(),
                 Operation::CheckUpdates => app.check_for_updates(false, ctx),
                 Operation::OpenDownloadPage => app.open_download_page(ctx),
+                Operation::FindSubtitles { step, values } => app.probe_subtitles(step, values, ctx),
                 Operation::FindCover => app.find_cover(true, ctx),
                 Operation::Automatic { updates, covers } => {
                     app.online.check_updates = *updates;
@@ -487,6 +494,7 @@ impl InterfaceProbe {
                         last["window_restores"] = self.restores.into();
                         last["features"] = app.feature_record();
                         last["features"]["online"] = app.online_record();
+                        last["features"]["subtitle_search"] = app.subtitle_search_record();
                         last["window"] = ctx.input(|i| {
                             let v = i.viewport();
                             serde_json::json!({

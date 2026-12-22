@@ -87,6 +87,10 @@ The seek bar shows elapsed and total time; unknown duration uses a neutral track
 
 Volume has a mute toggle and 0-150 slider. A compact popup offers track selection and speed. Track labels combine name, language, codec when useful, and forced/default indicators; supply Audio 1 or Subtitle 1 when metadata is absent.
 
+## Find subtitles online
+
+Subtitles > Find subtitles online opens a panel. The first time it explains that an OpenSubtitles.com account and API key are needed, links to the website and offers three fields. After that it shows the title guessed from the file name, the languages from the subtitle preferences and a Search button. Results list the release name with language, "Matches this file", "For hard of hearing", "Machine translated" and the download count; exact matches come first. A download is attached and shown at once, and the panel reports how many downloads are left today. The panel states what a search sends.
+
 ## Cover art and visuals
 
 Files without video show their embedded cover, an image named cover, front, folder, album or albumart (JPEG or PNG) from the same folder, or a cover found online earlier, scaled to fit between the menu and the title. Audio > Visuals replaces it with Bars, Waves or Stereo scope, drawn in the accent color on black; Off is the default. The choice is saved and applies to every file without video, and changing it does not interrupt the sound. Audio > Find cover art online is available when the file names its artist and has no cover; a short message reports the result. Reduce motion turns visuals off and disables the menu. The controls stay visible for audio, except over a cover or visual in fullscreen, where they fade as for video.

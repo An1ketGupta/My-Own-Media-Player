@@ -3,6 +3,7 @@ use crate::{
     adjust::{self, Chapter, LoopPoints, Picture, SubtitleStyle, Visual},
     artwork::{self, ArtQuery},
     controller::{Generation, Phase, PlaybackEvent, PlaybackState},
+    found_subtitles,
     interaction::TransportSettings,
     resume::{self, Stored},
     tracks::{self, SubtitleMode, Track, TrackInfo, TrackKind, TrackPreferences},
@@ -42,6 +43,8 @@ pub struct PlaybackSnapshot {
     pub missing_art: Option<ArtQuery>,
     /// Where pictures found online are kept.
     pub art_folder: Option<PathBuf>,
+    /// Where subtitles found online are kept.
+    pub subtitle_folder: Option<PathBuf>,
     pub decoder: String,
     pub audio_output: String,
     pub error: Option<String>,
@@ -627,11 +630,19 @@ impl EngineWorker {
                                     if explicit_paths.len() < subtitles.len() {
                                         publish(EngineStatus::Failure(SUBTITLE_FAILED.into()));
                                     }
-                                    let (sidecars, truncated) =
+                                    let (mut sidecars, truncated) =
                                         sidecars(std::path::Path::new(&native), &explicit_paths);
                                     if truncated {
                                         publish(EngineStatus::Notice(
                                             "This folder has many files, so matching subtitles were not searched. Use Subtitles > Load subtitle file.".into(),
+                                        ));
+                                    }
+                                    let folder =
+                                        view.lock().ok().and_then(|v| v.subtitle_folder.clone());
+                                    if let Some(folder) = folder {
+                                        sidecars.extend(downloaded(
+                                            std::path::Path::new(&native),
+                                            &folder,
                                         ));
                                     }
                                     pending = Some((generation, explicit_paths, sidecars));
@@ -1480,9 +1491,11 @@ impl EngineWorker {
         drop(value);
         self.push(Command::AudioDevice)
     }
-    pub fn set_art_folder(&self, folder: Option<PathBuf>) {
+    /// Folders for covers and subtitles found online.
+    pub fn set_folders(&self, art: Option<PathBuf>, subtitles: Option<PathBuf>) {
         if let Ok(mut value) = self.snapshot.lock() {
-            value.art_folder = folder;
+            value.art_folder = art;
+            value.subtitle_folder = subtitles;
         }
     }
     pub fn show_artwork(&self, generation: Generation, path: PathBuf) -> bool {
@@ -1806,6 +1819,27 @@ fn sidecars(media: &std::path::Path, explicit: &[String]) -> (Vec<Sidecar>, bool
         })
         .collect();
     (sidecars, found.truncated)
+}
+
+/// Subtitles found online for this video earlier.
+fn downloaded(media: &std::path::Path, folder: &std::path::Path) -> Vec<Sidecar> {
+    if !found_subtitles::any(folder) {
+        return Vec::new();
+    }
+    let Ok(Some(print)) = found_subtitles::fingerprint(media) else {
+        return Vec::new();
+    };
+    found_subtitles::find(folder, &print)
+        .into_iter()
+        .take(tracks::MAX_SIDECARS)
+        .filter_map(|(path, language)| {
+            Some(Sidecar {
+                path: native_path_text(&path).ok()?,
+                title: "OpenSubtitles".into(),
+                language,
+            })
+        })
+        .collect()
 }
 
 const MAX_CHAPTERS: usize = 1000;

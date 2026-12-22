@@ -5,12 +5,14 @@ pub mod adjust;
 pub mod artwork;
 pub mod controller;
 pub mod diagnostics;
+pub mod found_subtitles;
 pub mod interaction;
 // All native loading, pointers and unsafe operations are confined to this adapter.
 #[allow(unsafe_code)]
 pub mod engine;
 pub mod media_files;
 pub mod online;
+pub mod opensubtitles;
 pub mod persistence;
 pub mod platform;
 pub mod playlist;

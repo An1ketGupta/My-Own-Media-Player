@@ -3,6 +3,9 @@ mod ffi;
 mod runtime;
 mod worker;
 
+pub(crate) use ffi::credentials::{
+    Credential, read as read_credential, remove as remove_credential, write as write_credential,
+};
 pub use ffi::dialog::{MediaPicker, PickerKind};
 pub use ffi::display::work_area_near;
 pub use ffi::hotkeys::{GlobalHotkeys, HotkeyEvent};

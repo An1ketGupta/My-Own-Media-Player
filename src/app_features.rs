@@ -219,6 +219,7 @@ impl FoundationApp {
             Command::SubtitleEarlier => Action::SubtitleDelay(-tracks::DELAY_STEP),
             Command::SubtitleLater => Action::SubtitleDelay(tracks::DELAY_STEP),
             Command::LoadSubtitles => Action::SubtitleDialog,
+            Command::FindSubtitles => Action::Feature(Feature::Panel(Panel::FindSubtitles)),
             Command::AspectRatio => {
                 Action::Feature(Feature::Aspect(adjust::next_ratio(picture.aspect)))
             }
@@ -264,6 +265,9 @@ impl FoundationApp {
             Feature::Panel(panel) => {
                 self.set_mini(false, ctx);
                 self.toggle_panel(panel);
+                if self.subtitle_search.open {
+                    self.open_subtitle_search(ctx);
+                }
             }
             Feature::Step(forward) => {
                 let sent =
@@ -1058,6 +1062,7 @@ impl FoundationApp {
             .collapsible(false)
             .show(ctx, |ui| self.information(ui));
         self.features.information_open &= open;
+        self.subtitle_search_panel(ctx);
     }
     pub(super) fn jump(&mut self, ctx: &egui::Context) {
         let state = &self.snapshot.state;

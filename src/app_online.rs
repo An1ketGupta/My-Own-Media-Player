@@ -26,7 +26,7 @@ pub(super) struct OnlineState {
     startup_done: bool,
     checking: bool,
     update: Option<Outcome>,
-    available: bool,
+    newer: bool,
 }
 impl OnlineState {
     pub fn new(access: Option<Access>, art_folder: Option<PathBuf>) -> Self {
@@ -42,8 +42,12 @@ impl OnlineState {
             startup_done: false,
             checking: false,
             update: None,
-            available: false,
+            newer: false,
         }
+    }
+    /// Lookups are possible in this session.
+    pub fn available(&self) -> bool {
+        self.access.is_some()
     }
     pub fn preferences(&self) -> OnlinePreferences {
         OnlinePreferences {
@@ -66,7 +70,7 @@ fn unix_seconds() -> i64 {
 
 impl FoundationApp {
     /// Queue a lookup, starting the lookup thread the first time.
-    fn look_up(&mut self, job: Job, ctx: &egui::Context) -> bool {
+    pub(super) fn look_up(&mut self, job: Job, ctx: &egui::Context) -> bool {
         let Some(access) = self.online.access else {
             return false;
         };
@@ -114,8 +118,9 @@ impl FoundationApp {
                 Reply::Updates { automatic, result } => self.update_checked(automatic, result),
                 Reply::Art { generation, result } => self.cover_found(generation, result),
                 Reply::PageFailed => {
-                    self.warning = Some("The download page could not be opened.".into());
+                    self.warning = Some("The web page could not be opened.".into());
                 }
+                reply => self.subtitle_reply(reply),
             }
         }
     }
@@ -196,13 +201,13 @@ impl FoundationApp {
     }
     fn update_checked(&mut self, automatic: bool, result: Result<Update, String>) {
         self.online.checking = false;
-        self.online.available = false;
+        self.online.newer = false;
         if result.is_ok() {
             self.online.last_check = unix_seconds();
         }
         self.online.update = match result {
             Ok(Update::Available(version)) => {
-                self.online.available = true;
+                self.online.newer = true;
                 let text = format!("Hushframe {version} is available.");
                 if automatic {
                     self.notice = Some((
@@ -231,7 +236,7 @@ impl FoundationApp {
             if ui.add_enabled(!self.online.checking, button).clicked() {
                 self.check_for_updates(false, &ui.ctx().clone());
             }
-            if self.online.available && ui.button("Open download page").clicked() {
+            if self.online.newer && ui.button("Open download page").clicked() {
                 self.open_download_page(&ui.ctx().clone());
             }
             if self.online.checking {
@@ -249,7 +254,7 @@ impl FoundationApp {
             "started": o.service.is_some(),
             "checking": o.checking,
             "update": o.update.as_ref().map(|(text, _)| text),
-            "update_available": o.available,
+            "update_available": o.newer,
             "check_updates": o.check_updates,
             "last_check": o.last_check,
             "find_art": o.find_art,

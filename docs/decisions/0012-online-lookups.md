@@ -22,6 +22,11 @@ requests, while ordinary playback must stay offline.
 - **What services learn:** the request itself, the computer's address and the client name
   `media-player v<version>`. The [security document](../security-and-privacy.md#online-lookups) lists what
   each lookup sends.
+- **Subtitles use the person's own account.** OpenSubtitles.com needs an API key for each app and a sign-in
+  for downloads. A key inside an open-source app would be public, so people enter their own. Windows
+  Credential Manager stores it; developer checks never read or write that entry.
+- **Downloads never touch media folders.** Covers and subtitles go to the app's data folder and are
+  removed with the history, because they show what was played.
 - **Checks use no internet.** `--online-test-server` sends every lookup to a port on this computer. It only
   works together with `--verify-interface`, which otherwise allows no lookup at all.
 
@@ -35,5 +40,7 @@ requests, while ordinary playback must stay offline.
 ## Consequences
 
 - P11 now reads "no automatic network access unless a setting turns it on" and is still tested.
+- The subtitle requests follow the service's public interface but were only exercised against a local
+  stand-in; no real account was used.
 - The services can change or refuse requests; every failure is a message, never a playback error.
 - Linux and macOS need their own request adapter; the stub reports that the service cannot be reached.

@@ -44,6 +44,7 @@ commands! {
     SubtitleEarlier, "subtitle_earlier", "Subtitles 0.1 seconds earlier", "OpenBracket", true;
     SubtitleLater, "subtitle_later", "Subtitles 0.1 seconds later", "CloseBracket", true;
     LoadSubtitles, "load_subtitles", "Load subtitle file", "Ctrl+Shift+O", false;
+    FindSubtitles, "find_subtitles", "Find subtitles online", "", false;
     AspectRatio, "aspect_ratio", "Next aspect ratio", "A", false;
     Crop, "crop", "Next crop", "C", false;
     Zoom, "zoom", "Next zoom", "Z", false;

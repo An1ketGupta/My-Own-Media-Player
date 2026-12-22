@@ -3,6 +3,7 @@
 use crate::artwork::{self, ArtQuery};
 use crate::controller::Generation;
 use crate::engine::{WebError, WebRequest, open_page, send};
+use crate::opensubtitles::{ACCOUNT_PAGE, Account, Client, Downloaded, Found};
 use serde_json::Value;
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
@@ -15,7 +16,7 @@ const RELEASES: &str =
 /// Automatic update checks are at least this far apart.
 pub const UPDATE_INTERVAL: i64 = 24 * 60 * 60;
 const JSON_LIMIT: usize = 4 * 1024 * 1024;
-const UNEXPECTED: &str = "The service sent an answer Hushframe does not understand.";
+pub(crate) const UNEXPECTED: &str = "The service sent an answer Hushframe does not understand.";
 const BUSY: &str = "The service is busy or limits requests. Try again later.";
 const REFUSED: &str = "The service could not complete the request.";
 
@@ -32,6 +33,24 @@ pub enum Job {
         /// Remember the picture for the next time.
         keep: bool,
     },
+    OpenAccountPage,
+    /// Report the saved subtitle account.
+    SubtitleAccount,
+    SaveSubtitleAccount(Account),
+    ForgetSubtitleAccount,
+    FindSubtitles {
+        text: String,
+        languages: Vec<String>,
+        video: Option<PathBuf>,
+    },
+    DownloadSubtitles {
+        generation: Generation,
+        found: Found,
+        video: PathBuf,
+        folder: PathBuf,
+        /// Attach the subtitles again when this video opens later.
+        keep: bool,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -45,6 +64,16 @@ pub enum Reply {
     Art {
         generation: Generation,
         result: Result<Option<PathBuf>, String>,
+    },
+    SubtitleAccount {
+        user: Option<String>,
+        /// Whether Windows stored or removed the account as asked.
+        saved: bool,
+    },
+    Subtitles(Result<Vec<Found>, String>),
+    Downloaded {
+        generation: Generation,
+        result: Result<Downloaded, String>,
     },
 }
 
@@ -72,7 +101,7 @@ impl Access {
             ),
         }
     }
-    fn json(self, request: WebRequest) -> Result<(u16, Value), String> {
+    pub(crate) fn json(self, request: WebRequest) -> Result<(u16, Value), String> {
         let answer = send(&WebRequest {
             url: self.url(&request.url),
             limit: JSON_LIMIT,
@@ -84,12 +113,12 @@ impl Access {
         Ok((answer.status, value))
     }
 }
-fn failure(error: &WebError) -> String {
+pub(crate) fn failure(error: &WebError) -> String {
     tracing::warn!(category = ?error, "online_request_failed");
     error.to_string()
 }
 /// Message for an unsuccessful answer.
-fn refusal(status: u16) -> String {
+pub(crate) fn refusal(status: u16) -> String {
     tracing::warn!(status, "online_request_refused");
     if status == 429 || status >= 500 {
         BUSY
@@ -112,8 +141,9 @@ impl Online {
             .name("online".into())
             .spawn(move || {
                 let mut last_search = None;
+                let mut subtitles = Client::new(access);
                 while let Ok(job) = inbox.recv() {
-                    if let Some(reply) = perform(access, job, &mut last_search) {
+                    if let Some(reply) = perform(access, job, &mut last_search, &mut subtitles) {
                         if outbox.send(reply).is_err() {
                             return;
                         }
@@ -132,17 +162,56 @@ impl Online {
     }
 }
 
-fn perform(access: Access, job: Job, last_search: &mut Option<Instant>) -> Option<Reply> {
+fn perform(
+    access: Access,
+    job: Job,
+    last_search: &mut Option<Instant>,
+    subtitles: &mut Client,
+) -> Option<Reply> {
+    // Developer checks never open a browser.
+    let open = |page| {
+        let opened = access.local_port.is_some() || open_page(page);
+        (!opened).then_some(Reply::PageFailed)
+    };
     match job {
         Job::CheckUpdates { automatic } => Some(Reply::Updates {
             automatic,
             result: check_updates(access),
         }),
-        Job::OpenDownloadPage => {
-            // Developer checks never open a browser.
-            let opened = access.local_port.is_some() || open_page(DOWNLOAD_PAGE);
-            (!opened).then_some(Reply::PageFailed)
+        Job::OpenDownloadPage => open(DOWNLOAD_PAGE),
+        Job::OpenAccountPage => open(ACCOUNT_PAGE),
+        Job::SubtitleAccount => Some(Reply::SubtitleAccount {
+            user: subtitles.user(),
+            saved: true,
+        }),
+        Job::SaveSubtitleAccount(account) => {
+            let saved = subtitles.save(account);
+            let user = subtitles.user();
+            Some(Reply::SubtitleAccount { user, saved })
         }
+        Job::ForgetSubtitleAccount => {
+            let saved = subtitles.forget();
+            Some(Reply::SubtitleAccount { user: None, saved })
+        }
+        Job::FindSubtitles {
+            text,
+            languages,
+            video,
+        } => Some(Reply::Subtitles(subtitles.search(
+            &text,
+            &languages,
+            video.as_deref(),
+        ))),
+        Job::DownloadSubtitles {
+            generation,
+            found,
+            video,
+            folder,
+            keep,
+        } => Some(Reply::Downloaded {
+            generation,
+            result: subtitles.download(&found, &video, &folder, keep),
+        }),
         Job::FindArt {
             generation,
             query,
@@ -161,7 +230,7 @@ fn perform(access: Access, job: Job, last_search: &mut Option<Instant>) -> Optio
 }
 
 /// Percent-encode a query value.
-fn encode(text: &str) -> String {
+pub(crate) fn encode(text: &str) -> String {
     text.bytes()
         .map(|b| match b {
             b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
