@@ -395,4 +395,28 @@ mod tests {
         assert!(looks_like_subtitles("\u{feff}1\n00:00:01,000".as_bytes()));
         assert!(!looks_like_subtitles(b"  <!DOCTYPE html>") && !looks_like_subtitles(b"PK\0\0"));
     }
+
+    /// Uses the internet, the built-in key and one of the day's downloads. Never signs in.
+    #[test]
+    #[ignore]
+    fn live_subtitle_search_and_download() {
+        assert!(APP_KEY.is_some(), "This build has no key");
+        let folder = std::env::temp_dir().join(format!("hushframe-subs-{}", std::process::id()));
+        let mut client = Client::new(Access::default());
+        client.loaded = true; // The person's saved account is not read.
+        let found = client
+            .search("Big Buck Bunny", &["en".into(), "es".into()], None)
+            .unwrap();
+        println!("{} results", found.len());
+        let first = found.first().expect("a result");
+        let saved = client
+            .download(first, Path::new("no such video.mp4"), &folder, false)
+            .unwrap();
+        println!(
+            "{} bytes, {:?} left today",
+            std::fs::metadata(&saved.path).unwrap().len(),
+            saved.remaining
+        );
+        std::fs::remove_dir_all(folder).unwrap();
+    }
 }
