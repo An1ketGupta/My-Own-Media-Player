@@ -95,6 +95,9 @@ targeted repeats and in the second run. Reading the code later showed that openi
 cleared the warning if saved data had loaded first. That is fixed for 0.1.0-alpha.2, and the package
 check now fails without the warning. The published files were downloaded again without an account and match these hashes.
 
+The installer and ZIP were deleted from the release on 2026-12-22, at the owner's request, because the engine contains
+zvbi ([ADR 0015](../../docs/decisions/0015-engine-without-zvbi.md)). The release page and checksums remain.
+
 ## Next version, not published (0.1.0-alpha.2, 2026-12-22)
 
 Built from the clean commit after `568e75c`, with the [new playback engine](../engine-0.42.0-dev.md).

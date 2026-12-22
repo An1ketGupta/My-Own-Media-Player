@@ -12,7 +12,7 @@ The installer accepts a new or empty directory for the first install. Reinstall 
 
 ## Version and identity
 
-The first preview version is `0.1.0-alpha.1`; semantic versioning follows. It was [published](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1) on 2026-12-22 as a pre-release. [ADR 0009](decisions/0009-m6-release-identity.md) settles identity: product **Hushframe**, executable `hushframe.exe`, publisher text "Hushframe contributors", an application-owned icon and the GPL-3.0-or-later license. These are recorded in Cargo metadata, the executable's version resource, the installer and the notices. Release artifact URLs are assigned only when publishing is authorized.
+The first preview version is `0.1.0-alpha.1`; semantic versioning follows. It was [published](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1) on 2026-12-22 as a pre-release; its installer and ZIP were withdrawn the same day ([ADR 0015](decisions/0015-engine-without-zvbi.md)). [ADR 0009](decisions/0009-m6-release-identity.md) settles identity: product **Hushframe**, executable `hushframe.exe`, publisher text "Hushframe contributors", an application-owned icon and the GPL-3.0-or-later license. These are recorded in Cargo metadata, the executable's version resource, the installer and the notices. Release artifact URLs are assigned only when publishing is authorized.
 
 ## Source and dependency provenance
 

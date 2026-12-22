@@ -38,7 +38,7 @@ body:
     id: media
     attributes:
       label: Kind of file
-      description: Format, codecs and size, if you know them. Playback > Media information shows them.
+      description: Format, codecs and size, if you know them. View > Media information shows them.
       placeholder: MKV, HEVC, 3840×2160
   - type: dropdown
     id: decoding
