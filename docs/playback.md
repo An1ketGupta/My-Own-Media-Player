@@ -82,7 +82,7 @@ The application owns queue order and next-item policy. Keep only the current ite
 
 Entries can repeat the same media. Each has its own entry ID. Selecting an entry opens it and plays; paused double-click behavior is the same as play. Next and Previous select adjacent entries. Previous always selects the previous entry, not a restart shortcut. At either boundary with no neighbor, keep the current selection and give a quiet boundary indication.
 
-Natural EOF advances to the next entry. At the final entry, enter Ended. Repeat Off/One/All is available; default Off. Repeat One replays natural EOF at zero; it does not loop a failed item. Explicit Next still moves to the neighbor. Repeat All wraps at natural EOF and explicit Next/Previous.
+Natural EOF advances to the next entry. At the final entry, enter Ended and keep the last video frame on screen. Reaching the end while paused is not natural EOF: the item stays paused there until playback continues. A file that opens but decodes no audio or video is a failure, not EOF. Repeat Off/One/All is available; default Off. Repeat One replays natural EOF at zero; it does not loop a failed item. Explicit Next still moves to the neighbor. Repeat All wraps at natural EOF and explicit Next/Previous.
 
 Remove a noncurrent entry without interrupting playback. Removing the active entry captures progress and selects its former next neighbor, otherwise its previous neighbor. Continue playing only if the removed item was playing; otherwise load the replacement paused. If the queue becomes empty, stop. Reordering preserves the active entry ID.
 

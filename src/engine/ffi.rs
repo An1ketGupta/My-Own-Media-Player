@@ -176,6 +176,10 @@ fn initialize_handle(functions: Functions) -> Result<OwnedHandle, EngineError> {
         ("input-vo-keyboard", c"input-vo-keyboard", c"no"),
         ("osd-level", c"osd-level", c"0"),
         ("idle", c"idle", c"yes"),
+        // Hold the final frame at end of file. The worker reads `eof-reached` to end playback;
+        // leaving `pause` alone keeps it a record of what the user asked for.
+        ("keep-open", c"keep-open", c"yes"),
+        ("keep-open-pause", c"keep-open-pause", c"no"),
         ("vo", c"vo", c"libmpv"),
         ("volume", c"volume", c"70"),
         ("pause", c"pause", c"yes"),

@@ -14,7 +14,7 @@ path = "src/main.rs"
 
 [dependencies]
 directories = "=6.0.0"
-eframe = { version = "=0.38.0", default-features = false, features = ["accesskit", "default_fonts", "glow", "system_fonts", "wayland", "x11"] }
+eframe = { version = "=0.38.0", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "system_fonts", "wayland", "x11"] }
 libloading = "=0.9.0"
 rusqlite = { version = "=0.43.0", features = ["bundled"] }
 serde = { version = "=1.0.228", features = ["derive"] }

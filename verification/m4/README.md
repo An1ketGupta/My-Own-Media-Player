@@ -13,6 +13,8 @@ export dialogs (including overwrite and cancel), pointer drag reordering, and tw
 sharing one data folder (queue and playlist conflicts with Reload). It also covered restore,
 resume and Clear history. Input was OS-level rather than a physical device; dropping files from
 Explorer was not exercised.
+The [2026-12-22 run](../manual-run-2026-12-22.md) repeated the queue checks before launch and added
+end-of-video checks to the automated suite.
 
 ## Implemented scope
 

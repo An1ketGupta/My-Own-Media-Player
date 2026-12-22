@@ -50,6 +50,13 @@ def fixtures(directory, ffmpeg):
     audio('c third.flac', 3, 660)
     audio('# ünïcode 曲.mp3', 3, 770)
     (directory / 'broken.mp4').write_bytes(bytes(range(256)) * 16)
+    # Valid headers around an unreadable stream: it opens, then decodes nothing.
+    run('-f', 'lavfi', '-i', 'color=c=red:s=320x240:r=10:d=3', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', 'undecodable.mp4')
+    data = bytearray((directory / 'undecodable.mp4').read_bytes())
+    start = data.index(b'mdat') + 4
+    size = struct.unpack('!I', data[start - 8:start - 4])[0]
+    data[start:start - 8 + size] = bytes(size - 8)
+    (directory / 'undecodable.mp4').write_bytes(data)
     sub = directory / 'lists'
     sub.mkdir()
     (sub / 'list.m3u8').write_text(
@@ -57,7 +64,7 @@ def fixtures(directory, ffmpeg):
         'https://example.invalid/stream.mp3\r\nnested.m3u8\r\n\r\n#EXTINF:3,Third\r\n../c third.flac\r\n',
         encoding='utf-8')
     names = ['a first.mp4', 'long video.mkv', 'b second.mp3', 'c third.flac', '# ünïcode 曲.mp3', 'broken.mp4',
-             'lists/list.m3u8']
+             'undecodable.mp4', 'lists/list.m3u8']
     return {name: sha256(directory / name) for name in names}
 
 
@@ -178,6 +185,29 @@ def main():
         assert lp['media'] in ('b second.mp3', 'c third.flac') and lp['phase'] in ('Ready', 'Ended'), lp
 
         assert names(r['reimported']) == names(lp) * 2, r['reimported']
+
+        r = run('ended-frame', output / 'data-ended', [
+            s(3, 'play_files', paths=[str(a), str(c)]), s(5, 'key', key='Space'), s(5.5, 'seek', seconds=8),
+            s(7.5, 'record', name='paused-at-end'), s(7.7, 'key', key='Space'), s(9.5, 'record', name='advanced'),
+            s(10, 'play_files', paths=[str(a)]), s(12, 'seek', seconds=7), s(15, 'record', name='finished'),
+            s(15.2, 'capture', name='finished'), s(16, 'key', key='Space'), s(18, 'record', name='replayed'),
+            s(18.2, 'play_files', paths=[str(media / 'undecodable.mp4')]), s(21, 'record', name='undecodable'),
+            s(21.5, 'close')])
+        held = r['paused-at-end']
+        assert held['phase'] == 'Ready' and held['paused'] and held['media'] == 'a first.mp4', ('Paused at the end stays', held)
+        assert r['advanced']['media'] == 'c third.flac', ('Playing on from the end advances', r['advanced'])
+        finished = r['finished']
+        assert finished['phase'] == 'Ended' and finished['video'], ('Video is kept at the end', finished)
+        shot = next((output / 'ended-frame').glob('finished.png'))
+        report = json.loads((output / 'ended-frame/report.json').read_text(encoding='utf-8'))
+        size = next(x for x in report['captures'] if x['name'] == 'finished')
+        pixel = 4 * (size['height'] // 3 * size['width'] + size['width'] // 2)
+        color = shot.with_suffix('.rgba').read_bytes()[pixel:pixel + 3]
+        assert all(abs(x - y) < 12 for x, y in zip(color, (0x20, 0x40, 0x60))), ('Last frame is visible', tuple(color))
+        again = r['replayed']
+        assert again['phase'] == 'Ready' and not again['paused'] and again['position'] < 4, ('Replay', again)
+        assert r['undecodable']['phase'] == 'Failed', ('Nothing decoded is a failure', r['undecodable'])
+        assert r['undecodable']['queue'][0]['failed'], r['undecodable']
 
         watched = output / 'data-resume'
         r = run('resume-save', watched, [

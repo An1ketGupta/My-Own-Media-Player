@@ -6,6 +6,10 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Fixed
 
+- Text copied in other apps can be pasted into Hushframe's text fields, including the file path box.
+- A finished video keeps its last frame on screen instead of showing the audio screen, and seeking to
+  the end while paused no longer skips to the next item.
+- Queue items that couldn't be played show a leading warning mark that narrow panels cannot cut off.
 - Windows Setup rejects occupied first-install destinations before it can replace unrelated files.
 - The local upgrade verifier preserves existing state when a backup fails partway through.
 - The performance verifier retains samples from interrupted tests and reports sessions where it restored a minimized window.

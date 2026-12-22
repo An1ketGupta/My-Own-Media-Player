@@ -846,13 +846,17 @@ impl FoundationApp {
                     let current = active == Some(id);
                     let row = ui.horizontal(|ui| {
                         ui.set_height(row_height);
-                        let text = format!(
-                            "{}{}. {}{}",
+                        // The failure mark leads the row so a narrow panel cannot truncate it.
+                        let mut text = egui::RichText::new(format!(
+                            "{}{}{}. {}",
+                            if failed { "⚠ " } else { "" },
                             if current { "▶ " } else { "" },
                             index + 1,
                             name,
-                            if failed { " — couldn't play" } else { "" }
-                        );
+                        ));
+                        if failed {
+                            text = text.color(ui::ERROR);
+                        }
                         // Reserve the row controls' width before laying out the name, so a long
                         // name truncates instead of running under the buttons.
                         let spacing = ui.spacing().item_spacing.x;
@@ -867,7 +871,21 @@ impl FoundationApp {
                                 )
                             })
                             .inner
-                            .on_hover_text("Double-click or press Enter to play. Drag to reorder.");
+                            .on_hover_text(if failed {
+                                "Couldn't play this file. Double-click or press Enter to try again."
+                            } else {
+                                "Double-click or press Enter to play. Drag to reorder."
+                            });
+                        if failed {
+                            label.widget_info(|| {
+                                egui::WidgetInfo::selected(
+                                    egui::accesskit::Role::Button,
+                                    true,
+                                    current,
+                                    format!("{}. {name}, couldn't play", index + 1),
+                                )
+                            });
+                        }
                         label.dnd_set_drag_payload(id);
                         if label.double_clicked()
                             || (label.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))

@@ -123,6 +123,7 @@ impl Action {
     }
 }
 const SUBTITLE_FAILED: &str = "This subtitle file could not be loaded. Check that it is a readable SRT, ASS/SSA or WebVTT file.";
+const PLAYBACK_FAILED: &str = "This file could not be played. Open another file or retry.";
 const TRACK_FAILED: &str = "That track could not be selected. Choose another track.";
 struct Queue {
     items: VecDeque<Command>,
@@ -392,10 +393,15 @@ impl EngineWorker {
                                 if loading == Some(generation) {
                                     loading = None;
                                 }
-                                match event.reason{
-                                    Some(0)=>{if let Ok(mut value)=view.lock(){value.state.apply(generation,PlaybackEvent::Ended);}notify();}
-                                    Some(4)=>fail(generation,"This file could not be played. Open another file or retry.".into()),
-                                    _=>{}
+                                match event.reason {
+                                    Some(0) => {
+                                        if let Ok(mut value) = view.lock() {
+                                            value.state.apply(generation, PlaybackEvent::Ended);
+                                        }
+                                        notify();
+                                    }
+                                    Some(4) => fail(generation, PLAYBACK_FAILED.into()),
+                                    _ => {}
                                 }
                             }
                         }
@@ -671,6 +677,32 @@ impl EngineWorker {
                                 }
                             }
                         }
+                    }
+                }
+                let ready = view.lock().is_ok_and(|value| {
+                    value.state.phase == Phase::Ready
+                        && Some(value.state.generation) == native_generation
+                });
+                // The engine holds the file open at its end, so no END_FILE arrives. A user who
+                // is paused on the last frame has not finished the item.
+                if ready
+                    && engine.flag(c"eof-reached")
+                    && !engine.flag(c"pause")
+                    && let Some(generation) = native_generation
+                {
+                    // Only a decoded frame of this file sets the decoder parameters: `video-params`
+                    // can come from the container, and the output keeps the previous file\'s.
+                    let decoded = engine.number(c"video-dec-params/w").is_some()
+                        || engine.number(c"audio-params/samplerate").is_some();
+                    if decoded {
+                        if let Ok(mut value) = view.lock() {
+                            value.state.apply(generation, PlaybackEvent::Ended);
+                        }
+                        // Release the audio device's active stream while the frame stays up.
+                        actions.push_back(Action::new(generation, &["set", "pause", "yes"]));
+                        notify();
+                    } else {
+                        fail(generation, PLAYBACK_FAILED.into());
                     }
                 }
                 let playing = view
