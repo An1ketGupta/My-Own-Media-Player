@@ -7,7 +7,8 @@ Date: 2026-12-02. M6 is **complete locally**:
   texts and build provenance.
 - The package checks pass on the development machine.
 
-Nothing has been published, uploaded or signed. A run on a separate clean Windows machine, the
+Nothing is signed. The 0.1.0-alpha.1 preview was published on 2026-12-22 ([below](#published-preview-2026-12-22)); it is
+a later build than the one recorded under Artifacts. A run on a separate clean Windows machine, the
 installer's interactive pages, and a real version-to-version upgrade are still open; they are listed
 below.
 
@@ -78,6 +79,21 @@ reinstall from the previous installer to the repaired installer of the same prev
 preserved a populated test database byte-for-byte. The test playlist survived application startup
 and the database survived silent uninstall. [Results](destination-check.json)
 
+## Published preview (2026-12-22)
+
+[0.1.0-alpha.1](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1) was built from clean commit `154bbc9` and published as an unsigned GitHub
+pre-release. Format, Clippy, tests and CI passed on that commit.
+
+| File | SHA-256 |
+| --- | --- |
+| Hushframe-0.1.0-alpha.1-x64.zip | `f9347dde4f4890661e66424842ef236f7cd4fda88bebec6c55c37fa7964f6da7` |
+| Hushframe-0.1.0-alpha.1-x64-setup.exe | `4cd0028affc0989918d0c2bc72807dd367e3bcee1953eb870a107dbb89d7a77c` |
+
+The package checks ran twice on these files. The second run passed every check. In the first, the
+newer-database warning was not recorded, although the database was unchanged; it appeared in three
+targeted repeats and in the second run. Stray input dismissing it is the likely cause, not a
+confirmed one. The published files were downloaded again without an account and match these hashes.
+
 ## Open
 
 - **Clean machine:** run the [clean-machine acceptance](../../docs/releasing.md#clean-machine-acceptance)
@@ -102,5 +118,4 @@ and the database survived silent uninstall. [Results](destination-check.json)
   libbluray 1.5.1, zlib 1.3.2.1) and 58 enabled components whose version is not embedded (for
   example libass, dav1d, HarfBuzz, FreeType, libplacebo). An authoritative list needs the
   upstream build's pinned dependency manifest.
-- **Signing and publication:** no signing identity exists. Publishing requires the owner's
-  authorization.
+- **Signing:** no signing identity exists. Each publication requires the owner's authorization.

@@ -1,6 +1,6 @@
 # Windows release process
 
-Status: M6 implements local packaging. [package_windows.py](../scripts/package_windows.py) builds the bundle, portable ZIP and NSIS per-user installer, and [verify_m6_package.py](../scripts/verify_m6_package.py) checks them ([M6 evidence](../verification/m6/README.md)). No signing setup, CI publisher or published artifact exists.
+Status: M6 implements local packaging. [package_windows.py](../scripts/package_windows.py) builds the bundle, portable ZIP and NSIS per-user installer, and [verify_m6_package.py](../scripts/verify_m6_package.py) checks them ([M6 evidence](../verification/m6/README.md)). The first preview is published on GitHub. No signing setup or CI publisher exists.
 
 ## Outputs
 
@@ -12,7 +12,7 @@ The installer accepts a new or empty directory for the first install. Reinstall 
 
 ## Version and identity
 
-The first preview version is `0.1.0-alpha.1`; semantic versioning follows. No release has been published. [ADR 0009](decisions/0009-m6-release-identity.md) settles identity: product **Hushframe**, executable `hushframe.exe`, publisher text "Hushframe contributors", an application-owned icon and the GPL-3.0-or-later license. These are recorded in Cargo metadata, the executable's version resource, the installer and the notices. Release artifact URLs are assigned only when publishing is authorized.
+The first preview version is `0.1.0-alpha.1`; semantic versioning follows. It was [published](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1) on 2026-12-22 as a pre-release. [ADR 0009](decisions/0009-m6-release-identity.md) settles identity: product **Hushframe**, executable `hushframe.exe`, publisher text "Hushframe contributors", an application-owned icon and the GPL-3.0-or-later license. These are recorded in Cargo metadata, the executable's version resource, the installer and the notices. Release artifact URLs are assigned only when publishing is authorized.
 
 ## Source and dependency provenance
 

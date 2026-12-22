@@ -1,8 +1,14 @@
 # Changelog
 
-User-visible changes and significant repository milestones are recorded here. There are no application releases yet.
+User-visible changes and significant repository milestones are recorded here. Published builds are on the [releases page](https://github.com/An1ketGupta/My-Own-Media-Player/releases).
 
 ## Unreleased
+
+No changes yet.
+
+## 0.1.0-alpha.1 (2026-12-22)
+
+The first public preview: an unsigned Windows x64 installer and portable ZIP. [Release](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1)
 
 ### Added
 
@@ -112,7 +118,7 @@ User-visible changes and significant repository milestones are recorded here. Th
   administrator rights, never changes file associations and keeps your data on uninstall unless
   you choose otherwise. Packages include third-party notices, license texts and build provenance.
   Settings and history now live in `Hushframe` folders; development data from the `MediaPlayer`
-  folders is not migrated. See [M6 evidence](verification/m6/README.md). Nothing is published.
+  folders is not migrated. See [M6 evidence](verification/m6/README.md).
 
 - M5 complete locally: a codec/container matrix (H.264, HEVC 8/10-bit, VP9, AV1, MPEG-2,
   MPEG-4 Part 2; MP4, MKV, WebM, MOV, MPEG-TS/PS, AVI), 4K, subtitle-loaded and audio-format

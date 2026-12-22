@@ -1,6 +1,6 @@
 # Release notes draft: Hushframe first preview
 
-Status: **draft, not released.** Nothing has been published, uploaded or signed. The version number,
+Status: **template.** Version 0.1.0-alpha.1 was [published](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1) from it on 2026-12-22, unsigned. For the next release, the version number,
 release date, checksums and the final "verified" column are filled in only when the owner
 authorizes a release and the [release procedure](releasing.md#release-procedure) is complete.
 Everything below links to the evidence it rests on; do not add claims without evidence.

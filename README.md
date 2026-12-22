@@ -4,7 +4,13 @@ An open-source desktop media player built with Rust, egui/eframe, and libmpv. Th
 
 Project repository: [An1ketGupta/My-Own-Media-Player](https://github.com/An1ketGupta/My-Own-Media-Player). Follow the [incremental delivery workflow](docs/development.md#repository-and-incremental-delivery) to commit and push each coherent, checked change as work progresses.
 
-**Current status: M0, M1, M5 and M6 complete locally; M2–M4 implemented with manual checks outstanding.** Hushframe plays local video and audio with tracks, subtitles, a queue, saved playlists and resume. The [everyday controls](verification/everyday-features.md), [extras](verification/extras.md) and [effects and bookmarks](verification/effects-and-bookmarks.md) added since are implemented with local evidence. Every performance budget passes on the reference machine ([M5 evidence](verification/m5/README.md)), and a portable ZIP and per-user installer pass local package checks ([M6 evidence](verification/m6/README.md)). [M2](verification/m2/README.md), [M3](verification/m3/README.md) and [M4](verification/m4/README.md) evidence list the remaining manual items: physical-device input, Narrator, 200% and cross-monitor DPI, real disc-ripped PGS subtitles and Explorer drop. No release has been published.
+**Current status: M0, M1, M5 and M6 complete locally; M2–M4 implemented with manual checks outstanding.** Hushframe plays local video and audio with tracks, subtitles, a queue, saved playlists and resume. The [everyday controls](verification/everyday-features.md), [extras](verification/extras.md) and [effects and bookmarks](verification/effects-and-bookmarks.md) added since are implemented with local evidence. Every performance budget passes on the reference machine ([M5 evidence](verification/m5/README.md)), and a portable ZIP and per-user installer pass local package checks ([M6 evidence](verification/m6/README.md)). [M2](verification/m2/README.md), [M3](verification/m3/README.md) and [M4](verification/m4/README.md) evidence list the remaining manual items: physical-device input, Narrator, 200% and cross-monitor DPI, real disc-ripped PGS subtitles and Explorer drop. The first preview, [0.1.0-alpha.1](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1), was published on 2026-12-22.
+
+## Download
+
+**[Download Hushframe for Windows (x64)](https://github.com/An1ketGupta/My-Own-Media-Player/releases)**
+
+Under Assets, choose the `setup.exe` file to install, or the `.zip` for a portable copy. This is a preview: it is not code-signed, so Windows may warn about an unknown publisher. Checksums and known limits are in the release notes.
 
 ## First release
 
@@ -66,7 +72,7 @@ Windows build prerequisites are the Rust MSVC toolchain, Visual Studio C++ Build
 
 ## Releases and license
 
-No release has been published. `scripts/package_windows.py` builds an unsigned x64 portable ZIP and a per-user installer from one tested bundle; [M6 evidence](verification/m6/README.md) records what was checked. See [releasing](docs/releasing.md).
+Published builds are on the [releases page](https://github.com/An1ketGupta/My-Own-Media-Player/releases). `scripts/package_windows.py` builds an unsigned x64 portable ZIP and a per-user installer from one tested bundle; [M6 evidence](verification/m6/README.md) records what was checked. See [releasing](docs/releasing.md).
 
 Hushframe is licensed under the [GNU General Public License v3.0 or later](LICENSE). The bundled playback engine (libmpv with an LGPL FFmpeg build) keeps its own LGPL license; packages include all notices. See [third-party dependencies](docs/third-party.md) and [ADR 0009](docs/decisions/0009-m6-release-identity.md).
 
