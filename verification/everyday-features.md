@@ -26,6 +26,29 @@ app, reads confirmed engine values, inspects app-owned captures, and starts real
 | Editable shortcuts | Reserved keys refused, a used key moves, Esc cancels, change works after restart | Pass |
 | Global shortcuts | Unit test: delivery, conflict report and release of a real Windows registration | Pass |
 
+## Desktop run
+
+The release build driven with real mouse and keyboard input. No defects were found.
+
+| Area | Result |
+| --- | --- |
+| Paste | A path put on the clipboard by another process pastes into Open path with Ctrl+V and opens |
+| Picture and position | Aspect ratio, crop, zoom, jump, frame step and snapshot by key; settings return to normal for the next file |
+| Folder dialog | Opens at the last folder; Select Folder queues the episodes in natural order |
+| Always on top | Stays above Notepad while Notepad has focus |
+| Global shortcut | Ctrl+Alt+P recorded in the panel plays and pauses with Notepad in front; Windows accepted the media keys without a conflict |
+| Second launch | Exits in 0.19 s and its file plays in the open window. Launched from a background shell, so it did not take focus; not tried from Explorer |
+| Output device | The speakers can be chosen by name, sound continues and the choice is saved |
+
+Sound was recorded with WASAPI loopback, using a file that beeps once a second. This shows what was
+sent to the speakers; nobody listened.
+
+| Change | Measured |
+| --- | --- |
+| Volume 100% to 150% | Beep level (RMS) 0.139 to 0.431, 3.1 times stronger, peak 0.70 |
+| Audio delay +0.5 s | The sound is not interrupted; the picture moves 0.50 s ahead of it |
+| Mute | No further beeps |
+
 ## Other suites on this build
 
 M1 playback, M2 interface, M3 tracks, M4 queue and M5 privacy pass. Two click positions in the M3 script
@@ -35,6 +58,6 @@ checks, including silent install, reinstall and uninstall.
 
 ## Not covered
 
-Hearing the difference in sound, unplugging a sound device during playback, pressing physical media
-keys, switching between real output devices, and dropping a folder from Explorer. The controls were
-driven by the test harness, not by hand.
+Listening by ear, unplugging a sound device during playback, pressing physical media keys, switching
+between two output devices (this machine has one), dropping a folder from Explorer, and opening a file
+from Explorer into the open window.
