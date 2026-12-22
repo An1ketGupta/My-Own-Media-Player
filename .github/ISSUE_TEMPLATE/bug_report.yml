@@ -1,0 +1,47 @@
+name: Something doesn't work
+description: Report a playback, interface or installation problem
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove private file names and folders from text and screenshots. Report security problems privately instead, using the link on the previous page.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Open a video
+        2. Press …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Hushframe version
+      description: Shown in Settings.
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and graphics card
+      placeholder: Windows 11, Intel UHD
+    validations:
+      required: true
+  - type: input
+    id: media
+    attributes:
+      label: Kind of file
+      description: Format, codecs and size, if you know them. Playback > Media information shows them.
+      placeholder: MKV, HEVC, 3840×2160
+  - type: dropdown
+    id: decoding
+    attributes:
+      label: Does it also happen with Software decoding?
+      options: [Not tried, 'Yes', 'No']

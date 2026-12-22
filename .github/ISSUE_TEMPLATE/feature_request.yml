@@ -1,0 +1,15 @@
+name: Suggest an improvement
+description: Describe something you would like Hushframe to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: The roadmap lists what is planned or deliberately left out for now.

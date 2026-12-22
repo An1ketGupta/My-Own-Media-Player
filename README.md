@@ -6,6 +6,12 @@ Project repository: [An1ketGupta/My-Own-Media-Player](https://github.com/An1ketG
 
 **Current status: M0, M1, M5 and M6 complete locally; M2–M4 implemented with manual checks outstanding.** Hushframe plays local video and audio with tracks, subtitles, a queue, saved playlists and resume. The [everyday controls](verification/everyday-features.md), [extras](verification/extras.md) and [effects and bookmarks](verification/effects-and-bookmarks.md) added since are implemented with local evidence. Every performance budget passes on the reference machine ([M5 evidence](verification/m5/README.md)), and a portable ZIP and per-user installer pass local package checks ([M6 evidence](verification/m6/README.md)). [M2](verification/m2/README.md), [M3](verification/m3/README.md) and [M4](verification/m4/README.md) evidence list the remaining manual items: physical-device input, Narrator, 200% and cross-monitor DPI, real disc-ripped PGS subtitles and Explorer drop. The first preview, [0.1.0-alpha.1](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1), was published on 2026-12-22.
 
+![Hushframe playing a video with subtitles](docs/images/playing.png)
+
+| Queue and saved playlists | Audio with cover art |
+| --- | --- |
+| ![The queue beside a video](docs/images/queue.png) | ![An audio file with its cover](docs/images/audio.png) |
+
 ## Download
 
 **[Download Hushframe for Windows (x64)](https://github.com/An1ketGupta/My-Own-Media-Player/releases)**
