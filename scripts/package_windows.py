@@ -290,7 +290,7 @@ def main():
         artifacts.append(installer)
 
     sums = ''.join(f'{sha256(a)}  {a.name}\n' for a in artifacts)
-    (output / 'SHA256SUMS.txt').write_text(sums, encoding='utf-8')
+    (output / 'SHA256SUMS.txt').write_bytes(sums.encode('utf-8'))  # LF endings, for sha256sum -c
     print(sums, end='')
     print(f'Bundle: {bundle}')
     if missing:
