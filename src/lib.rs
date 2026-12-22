@@ -5,6 +5,7 @@ pub mod adjust;
 pub mod artwork;
 pub mod controller;
 pub mod diagnostics;
+pub mod effects;
 pub mod found_subtitles;
 pub mod i18n;
 pub mod interaction;

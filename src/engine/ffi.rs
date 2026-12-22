@@ -193,6 +193,8 @@ fn initialize_handle(functions: Functions) -> Result<OwnedHandle, EngineError> {
         ("volume-max", c"volume-max", c"150"),
         ("volume", c"volume", c"70"),
         ("pause", c"pause", c"yes"),
+        // adjust::Deinterlace::Auto: only frames the file marks as interlaced.
+        ("deinterlace", c"deinterlace", c"auto"),
     ];
     for (label, name, value) in options {
         // SAFETY: The live uninitialized handle has one owner. The strings are static C strings;

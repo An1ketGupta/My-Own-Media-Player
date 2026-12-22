@@ -25,6 +25,17 @@ pub struct Picture {
     pub aspect: Option<Ratio>,
     pub crop: Option<Ratio>,
     pub zoom: f64,
+    /// Clockwise quarter turns, 0 to 3, on top of the file's own rotation.
+    pub turns: u8,
+    /// Mirror left to right, and top to bottom, as seen on screen.
+    pub flip_horizontal: bool,
+    pub flip_vertical: bool,
+    pub colors: Colors,
+    /// Index into `STRENGTHS`; 0 is off.
+    pub sharpen: u8,
+    pub denoise: u8,
+    pub smooth_bands: bool,
+    pub deinterlace: Deinterlace,
 }
 impl Default for Picture {
     fn default() -> Self {
@@ -32,7 +43,143 @@ impl Default for Picture {
             aspect: None,
             crop: None,
             zoom: 1.0,
+            turns: 0,
+            flip_horizontal: false,
+            flip_vertical: false,
+            colors: Colors::default(),
+            sharpen: 0,
+            denoise: 0,
+            smooth_bands: false,
+            deinterlace: Deinterlace::Auto,
         }
+    }
+}
+
+/// Labels of the sharpening and noise reduction levels.
+pub const STRENGTHS: &[&str] = &["Off", "Low", "Medium", "High"];
+const SHARPEN: [&str; 4] = ["0", "0.5", "1", "2"];
+/// Averages each pixel with nearby frames where the picture stands still.
+const DENOISE: [&str; 4] = [
+    "",
+    "atadenoise=0a=0.05:0b=0.1:1a=0.05:1b=0.1:2a=0.05:2b=0.1:s=5",
+    "atadenoise=0a=0.1:0b=0.2:1a=0.1:1b=0.2:2a=0.1:2b=0.2:s=9",
+    "atadenoise=0a=0.2:0b=0.4:1a=0.2:1b=0.4:2a=0.2:2b=0.4:s=9",
+];
+
+/// Each value runs from -100 to 100; 0 is the file's own look.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct Colors {
+    pub brightness: i32,
+    pub contrast: i32,
+    pub saturation: i32,
+    pub hue: i32,
+    pub gamma: i32,
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Deinterlace {
+    /// Only frames the file marks as interlaced.
+    #[default]
+    Auto,
+    On,
+    Off,
+}
+impl Deinterlace {
+    pub const ALL: [Self; 3] = [Self::Auto, Self::On, Self::Off];
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Auto => "Automatic",
+            Self::On => "On",
+            Self::Off => "Off",
+        }
+    }
+    pub fn next(self) -> Self {
+        match self {
+            Self::Auto => Self::On,
+            Self::On => Self::Off,
+            Self::Off => Self::Auto,
+        }
+    }
+}
+
+/// What the engine decoded, needed to turn picture choices into engine values.
+#[derive(Clone, Copy, Debug)]
+pub struct Decoded {
+    pub width: u32,
+    pub height: u32,
+    pub pixel_aspect: f64,
+    /// The file's own clockwise rotation in degrees.
+    pub rotation: u32,
+}
+
+impl Picture {
+    /// Engine properties for this picture, in the order they should be set.
+    pub fn engine(&self, video: Decoded) -> Vec<(&'static str, String)> {
+        // Shapes are chosen as seen on screen, but the engine applies them before rotating.
+        let sideways = (video.rotation / 90 + u32::from(self.turns)) % 2 == 1;
+        let seen = |ratio: Ratio| {
+            if sideways { (ratio.1, ratio.0) } else { ratio }
+        };
+        let aspect = self.aspect.map(seen);
+        // A forced aspect ratio changes the shape of each pixel.
+        let pixel_aspect = aspect.map_or(video.pixel_aspect, |(w, h)| {
+            f64::from(w) * f64::from(video.height) / (f64::from(h) * f64::from(video.width))
+        });
+        let crop = self
+            .crop
+            .and_then(|ratio| crop_rectangle(video.width, video.height, pixel_aspect, seen(ratio)))
+            .map_or(String::new(), |(w, h, x, y)| format!("{w}x{h}+{x}+{y}"));
+        let (mirror, upside_down) = if sideways {
+            (self.flip_vertical, self.flip_horizontal)
+        } else {
+            (self.flip_horizontal, self.flip_vertical)
+        };
+        let filters: Vec<&str> = [
+            DENOISE[usize::from(self.denoise.min(3))],
+            if mirror { "hflip" } else { "" },
+            if upside_down { "vflip" } else { "" },
+        ]
+        .into_iter()
+        .filter(|filter| !filter.is_empty())
+        .collect();
+        let filters = if filters.is_empty() {
+            String::new()
+        } else {
+            format!("lavfi=[{}]", filters.join(","))
+        };
+        let color = |value: i32| value.clamp(-100, 100).to_string();
+        vec![
+            (
+                "video-aspect-override",
+                aspect.map_or("no".to_owned(), |(w, h)| format!("{w}:{h}")),
+            ),
+            ("video-crop", crop),
+            ("video-zoom", format!("{:.4}", self.zoom.log2())),
+            ("vf", filters),
+            ("video-rotate", (u32::from(self.turns % 4) * 90).to_string()),
+            ("brightness", color(self.colors.brightness)),
+            ("contrast", color(self.colors.contrast)),
+            ("saturation", color(self.colors.saturation)),
+            ("hue", color(self.colors.hue)),
+            ("gamma", color(self.colors.gamma)),
+            (
+                "sharpen",
+                SHARPEN[usize::from(self.sharpen.min(3))].to_owned(),
+            ),
+            (
+                "deband",
+                if self.smooth_bands { "yes" } else { "no" }.to_owned(),
+            ),
+            (
+                "deinterlace",
+                match self.deinterlace {
+                    Deinterlace::Auto => "auto",
+                    Deinterlace::On => "yes",
+                    Deinterlace::Off => "no",
+                }
+                .to_owned(),
+            ),
+        ]
     }
 }
 
@@ -312,6 +459,44 @@ mod tests {
                 assert!(cw + x <= w && ch + y <= h && cw > 0 && ch > 0);
             }
         }
+    }
+
+    #[test]
+    fn picture_values_follow_what_is_seen_on_screen() {
+        let video = Decoded {
+            width: 1920,
+            height: 1080,
+            pixel_aspect: 1.0,
+            rotation: 0,
+        };
+        let value = |picture: &Picture, video, name| {
+            picture
+                .engine(video)
+                .into_iter()
+                .find(|(key, _)| *key == name)
+                .unwrap()
+                .1
+        };
+        let mut picture = Picture {
+            aspect: Some((4, 3)),
+            turns: 1,
+            flip_horizontal: true,
+            ..Picture::default()
+        };
+        assert_eq!(value(&picture, video, "video-aspect-override"), "3:4");
+        assert_eq!(value(&picture, video, "video-rotate"), "90");
+        assert_eq!(value(&picture, video, "vf"), "lavfi=[vflip]");
+        // A phone video that already stands upright: the engine adds its own rotation.
+        let phone = Decoded {
+            rotation: 270,
+            ..video
+        };
+        assert_eq!(value(&picture, phone, "video-rotate"), "90");
+        assert_eq!(value(&picture, phone, "vf"), "lavfi=[hflip]");
+        picture.turns = 0;
+        assert_eq!(value(&picture, phone, "video-rotate"), "0");
+        assert_eq!(value(&picture, phone, "vf"), "lavfi=[vflip]");
+        assert_eq!(value(&picture, phone, "video-aspect-override"), "3:4");
     }
 
     #[test]

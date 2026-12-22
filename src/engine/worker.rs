@@ -1,8 +1,9 @@
 use super::{EngineError, EngineInfo, VideoSurface, ffi::playback::Backend, verify_runtime};
 use crate::{
-    adjust::{self, Chapter, LoopPoints, Picture, SubtitleStyle, Visual},
+    adjust::{self, Chapter, Decoded, LoopPoints, Picture, SubtitleStyle, Visual},
     artwork::{self, ArtQuery},
     controller::{Generation, Phase, PlaybackEvent, PlaybackState},
+    effects::{self, FileSound, SoundSettings},
     found_subtitles,
     i18n::tr,
     interaction::TransportSettings,
@@ -87,6 +88,14 @@ pub struct PlaybackSnapshot {
     /// Saved visual for files without video.
     pub visual: Visual,
     pub information: Option<(Generation, Vec<InfoSection>)>,
+    /// Saved sound effects, applied to every file.
+    pub sound: SoundSettings,
+    /// Requested stereo mode and pitch of the current item.
+    pub file_sound: FileSound,
+    /// The device turned passthrough down, so sound is decoded here.
+    pub passthrough_refused: bool,
+    /// Values read back from the engine with `information`, for verification records.
+    pub engine_values: Vec<(&'static str, String)>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -151,6 +160,8 @@ enum Command {
     Step(Generation, bool),
     /// Save the picture as a PNG in this directory, named after the media and position.
     Snapshot(Generation, PathBuf),
+    /// Apply the sound effects stored in the snapshot.
+    Sound,
     /// Apply the style or device stored in the snapshot.
     SubtitleStyle,
     AudioDevice,
@@ -195,12 +206,27 @@ const SUBTITLE_FAILED: &str = "This subtitle file could not be loaded. Check tha
 const PLAYBACK_FAILED: &str = "This file could not be played. Open another file or retry.";
 const SNAPSHOT_FAILED: &str =
     "The snapshot could not be saved. Check that your Pictures folder is writable.";
+const PASSTHROUGH_REFUSED: &str =
+    "The sound device does not accept surround passthrough. Playing decoded sound instead.";
 const DEVICE_LOST: &str = "The chosen sound device is unavailable. Using the default device.";
 /// Properties that return to these values for each file, or follow saved settings.
 const PROPERTY_DEFAULTS: &[(&str, &str)] = &[
     ("video-aspect-override", "no"),
     ("video-crop", ""),
     ("video-zoom", "0"),
+    ("vf", ""),
+    ("video-rotate", "0"),
+    ("brightness", "0"),
+    ("contrast", "0"),
+    ("saturation", "0"),
+    ("hue", "0"),
+    ("gamma", "0"),
+    ("sharpen", "0"),
+    ("deband", "no"),
+    ("deinterlace", "auto"),
+    ("audio-spdif", ""),
+    ("af", ""),
+    ("pitch", "1.000000"),
     ("ab-loop-a", "no"),
     ("ab-loop-b", "no"),
     ("audio-delay", "0"),
@@ -277,6 +303,13 @@ impl EngineWorker {
             let mut stepping: Option<Instant> = None;
             // Play pressed during a step: the engine would pause itself again when the step ends.
             let mut resume: Option<Generation> = None;
+            // When several picture values change together, the engine's renderer can miss the last
+            // one and keep showing the older value.
+            let (mut redraw, mut nudge): (Option<Instant>, bool) = (None, false);
+            // Sound settings changed and were not yet compared with the engine's values.
+            let mut sound_due = false;
+            // When passthrough started without the device producing sound.
+            let mut silent: Option<Instant> = None;
             let fail = |generation: Generation, message: String| {
                 if let Ok(mut value) = view.lock()
                     && value.state.generation == generation
@@ -354,6 +387,14 @@ impl EngineWorker {
                                 }
                                 if action.load {
                                     loading = None
+                                }
+                                // Sound values are compared on every sample; do not send a
+                                // rejected one again and again.
+                                if let [command, name, value] = action.args.as_slice()
+                                    && command == "set"
+                                    && SOUND_PROPERTIES.contains(&name.as_str())
+                                {
+                                    applied.insert(name.clone(), value.clone());
                                 }
                                 let message = action.message.map_or_else(
                                     || tr!("Playback command failed (code {}).", event.error),
@@ -493,6 +534,7 @@ impl EngineWorker {
                                         );
                                     }
                                     value.tracks = observed;
+                                    follow.extend(sound_actions(&value, &applied));
                                     let (start, paused) = plan
                                         .take()
                                         .filter(|(owner, ..)| *owner == generation)
@@ -596,7 +638,7 @@ impl EngineWorker {
                                 paused,
                             } => match local_path(&path) {
                                 Ok(native) => {
-                                    let (settings, preferences, style, device) = view
+                                    let (settings, preferences, style, device, sound) = view
                                         .lock()
                                         .map(|v| {
                                             (
@@ -604,15 +646,21 @@ impl EngineWorker {
                                                 v.preferences.clone(),
                                                 v.subtitle_style.clone(),
                                                 v.audio_device.clone(),
+                                                wanted_sound(&v),
                                             )
                                         })
                                         .unwrap_or_default();
+                                    silent = None;
                                     // A saved device can be unplugged; opening it would be silent.
                                     let device = available_device(engine, &device);
                                     for (name, default) in PROPERTY_DEFAULTS {
                                         let wanted = match *name {
                                             "audio-device" => device.clone(),
-                                            name => style_property(&style, name)
+                                            name => sound
+                                                .iter()
+                                                .find(|(key, _)| *key == name)
+                                                .map(|(_, value)| value.clone())
+                                                .or_else(|| style_property(&style, name))
                                                 .unwrap_or_else(|| (*default).to_owned()),
                                         };
                                         if applied.get(*name) != Some(&wanted) {
@@ -827,36 +875,38 @@ impl EngineWorker {
                                 }
                             }
                             Command::Picture(generation, picture) => {
-                                let aspect = picture
-                                    .aspect
-                                    .map_or("no".to_owned(), |(w, h)| format!("{w}:{h}"));
+                                redraw = Some(Instant::now());
                                 let size = |name| engine.number(name).unwrap_or(0.0) as u32;
-                                let (width, height) =
-                                    (size(c"video-dec-params/w"), size(c"video-dec-params/h"));
-                                // A forced aspect ratio changes the shape of each pixel.
-                                let pixel_aspect = match picture.aspect {
-                                    Some((w, h)) => {
-                                        f64::from(w) * f64::from(height)
-                                            / (f64::from(h) * f64::from(width))
+                                let values = picture.engine(Decoded {
+                                    width: size(c"video-dec-params/w"),
+                                    height: size(c"video-dec-params/h"),
+                                    pixel_aspect: engine
+                                        .number(c"video-dec-params/par")
+                                        .unwrap_or(1.0),
+                                    rotation: size(c"video-dec-params/rotate"),
+                                });
+                                // Filters run in main memory. A decoder that keeps frames on the
+                                // graphics card has to copy them back first.
+                                let filtered = values
+                                    .iter()
+                                    .any(|(name, v)| *name == "vf" && !v.is_empty());
+                                if filtered
+                                    && engine
+                                        .text(c"hwdec-current")
+                                        .is_some_and(|d| d != "no" && !d.ends_with("-copy"))
+                                {
+                                    actions.push_back(Action::new(
+                                        generation,
+                                        &["set", "hwdec", "auto-copy"],
+                                    ));
+                                }
+                                for (name, value) in values {
+                                    if applied.get(name) != Some(&value) {
+                                        actions.push_back(Action::new(
+                                            generation,
+                                            &["set", name, &value],
+                                        ));
                                     }
-                                    None => engine.number(c"video-dec-params/par").unwrap_or(1.0),
-                                };
-                                let crop = picture
-                                    .crop
-                                    .and_then(|ratio| {
-                                        adjust::crop_rectangle(width, height, pixel_aspect, ratio)
-                                    })
-                                    .map_or(String::new(), |(w, h, x, y)| {
-                                        format!("{w}x{h}+{x}+{y}")
-                                    });
-                                let zoom = format!("{:.4}", picture.zoom.log2());
-                                for (name, value) in [
-                                    ("video-aspect-override", aspect),
-                                    ("video-crop", crop),
-                                    ("video-zoom", zoom),
-                                ] {
-                                    actions
-                                        .push_back(Action::new(generation, &["set", name, &value]));
                                 }
                             }
                             Command::AudioDelay(generation, seconds) => {
@@ -904,6 +954,10 @@ impl EngineWorker {
                                         publish(EngineStatus::Failure(SNAPSHOT_FAILED.into()));
                                     }
                                 }
+                            }
+                            Command::Sound => {
+                                // A sample below sends what differs, once the engine is free.
+                                sound_due = true;
                             }
                             Command::SubtitleStyle => {
                                 let current = view.lock().ok().map(|v| {
@@ -985,6 +1039,7 @@ impl EngineWorker {
                                     && value.state.generation == generation
                                 {
                                     value.information = Some((generation, information));
+                                    value.engine_values = read_values(engine);
                                 }
                                 notify();
                             }
@@ -1063,6 +1118,8 @@ impl EngineWorker {
                     .map(|(_, action)| action)
                     .chain(&actions)
                     .any(|action| action.args.get(1).is_some_and(|name| name == GRAPH));
+                // Opening a file applies the sound settings itself.
+                sound_due &= ready;
                 // The engine holds the file open at its end, so no END_FILE arrives. A user who
                 // is paused on the last frame has not finished the item.
                 // Rebuilding the audio output also reads as the end for a moment.
@@ -1103,6 +1160,25 @@ impl EngineWorker {
                     resume = None;
                     stepping = None;
                 }
+                if in_flight.is_none()
+                    && actions.is_empty()
+                    && redraw.is_some_and(|since| since.elapsed() >= REDRAW_DELAY)
+                {
+                    redraw = None;
+                    if let Ok(value) = view.lock() {
+                        // Only a further write that changes something refreshes the renderer.
+                        // These differences are far too small to see.
+                        nudge = !nudge;
+                        let hue = f64::from(value.picture.colors.hue);
+                        let step = if nudge { 0.001 } else { 0.002 };
+                        for (name, base) in [("hue", hue), ("deband-grain", 32.0)] {
+                            actions.push_back(Action::new(
+                                value.state.generation,
+                                &["set", name, &format!("{:.3}", base + step)],
+                            ));
+                        }
+                    }
+                }
                 let settling = stepping.is_some_and(|since| {
                     since.elapsed() < Duration::from_millis(500)
                         || (since.elapsed() < Duration::from_secs(2) && !engine.flag(c"pause"))
@@ -1116,6 +1192,7 @@ impl EngineWorker {
                 if progress.elapsed() >= Duration::from_millis(250)
                     || (!playing && in_flight.is_none())
                     || std::mem::take(&mut confirm)
+                    || (sound_due && in_flight.is_none() && actions.is_empty())
                 {
                     if let Some(generation) = native_generation {
                         let ready = view.lock().is_ok_and(|value| {
@@ -1160,6 +1237,10 @@ impl EngineWorker {
                             let count = engine.number(c"track-list/count").map_or(0, |count| {
                                 (count.max(0.0) as usize).min(tracks::MAX_TRACKS)
                             });
+                            let encoded = engine
+                                .text(c"audio-params/format")
+                                .is_some_and(|format| format.starts_with("spdif"));
+                            let mut notice = None;
                             // Reads above can overlap a newer UI open. Gate every sampled field
                             // under the current generation/phase, including pause without time-pos.
                             if let Ok(mut value) = view.lock()
@@ -1217,6 +1298,22 @@ impl EngineWorker {
                                     }
                                 }
                                 refresh |= value.tracks.len() != count;
+                                // A device that cannot take encoded sound stays silent, and the
+                                // file would wait for it forever.
+                                let waiting = !paused && encoded && value.audio_output.is_empty();
+                                silent = waiting.then(|| silent.unwrap_or_else(Instant::now));
+                                if silent.is_some_and(|since| since.elapsed() >= PASSTHROUGH_WAIT) {
+                                    silent = None;
+                                    value.passthrough_refused = true;
+                                    notice = Some(PASSTHROUGH_REFUSED);
+                                }
+                                if actions.is_empty() && in_flight.is_none() {
+                                    actions.extend(sound_actions(&value, &applied));
+                                    sound_due = false;
+                                }
+                            }
+                            if let Some(text) = notice {
+                                publish(EngineStatus::Notice(text.into()));
                             }
                             notify();
                         }
@@ -1265,6 +1362,8 @@ impl EngineWorker {
                     || refresh
                     || settling
                     || resume.is_some()
+                    || sound_due
+                    || redraw.is_some()
                     || !actions.is_empty()
                 {
                     thread::park_timeout(Duration::from_millis(if playing { 25 } else { 10 }));
@@ -1456,6 +1555,30 @@ impl EngineWorker {
         drop(value);
         self.push(Command::Picture(generation, picture))
     }
+    /// Saved sound effects. They apply at once and to every later file.
+    pub fn set_sound(&self, sound: SoundSettings) -> bool {
+        let Ok(mut value) = self.snapshot.try_lock() else {
+            return false;
+        };
+        if value.sound.passthrough != sound.passthrough {
+            value.passthrough_refused = false;
+        }
+        value.sound = sound;
+        drop(value);
+        self.push(Command::Sound)
+    }
+    /// Stereo mode and pitch of the current item.
+    pub fn set_file_sound(&self, sound: FileSound) -> bool {
+        let Ok(mut value) = self.snapshot.try_lock() else {
+            return false;
+        };
+        if value.state.phase != Phase::Ready {
+            return false;
+        }
+        value.file_sound = sound;
+        drop(value);
+        self.push(Command::Sound)
+    }
     pub fn set_audio_delay(&self, seconds: f64) -> bool {
         self.open_generation(false).is_some_and(|generation| {
             self.push(Command::AudioDelay(
@@ -1490,6 +1613,7 @@ impl EngineWorker {
             return false;
         };
         value.audio_device = name;
+        value.passthrough_refused = false;
         drop(value);
         self.push(Command::AudioDevice)
     }
@@ -1580,6 +1704,7 @@ impl EngineWorker {
             Command::Picture(..)
             | Command::AudioDelay(..)
             | Command::Loop(..)
+            | Command::Sound
             | Command::SubtitleStyle
             | Command::AudioDevice
             | Command::Visual
@@ -1667,6 +1792,8 @@ fn clear_item(value: &mut PlaybackSnapshot) {
     value.information = None;
     value.backdrop = Backdrop::None;
     value.missing_art = None;
+    value.file_sound = FileSound::default();
+    value.engine_values.clear();
 }
 
 fn set_graph(generation: Generation, visual: Visual, id: i64) -> Action {
@@ -1700,6 +1827,34 @@ fn read_picture(engine: &Backend, visual: bool) -> (bool, Backdrop) {
     } else {
         (true, Backdrop::None)
     }
+}
+
+const REDRAW_DELAY: Duration = Duration::from_millis(80);
+const PASSTHROUGH_WAIT: Duration = Duration::from_secs(2);
+const SOUND_PROPERTIES: [&str; 3] = ["audio-spdif", "af", "pitch"];
+/// Engine values for the sound the snapshot asks for.
+fn wanted_sound(value: &PlaybackSnapshot) -> [(&'static str, String); 3] {
+    let codec = value
+        .tracks
+        .iter()
+        .find(|track| track.kind == TrackKind::Audio && track.selected)
+        .and_then(|track| track.info.codec.as_deref());
+    effects::engine_sound(
+        &value.sound,
+        value.file_sound,
+        value.transport.speed,
+        codec,
+        // A visual is drawn from decoded sound.
+        value.passthrough_refused || value.backdrop == Backdrop::Visual,
+    )
+}
+/// Commands for the sound values the engine does not have yet.
+fn sound_actions(value: &PlaybackSnapshot, applied: &HashMap<String, String>) -> Vec<Action> {
+    wanted_sound(value)
+        .into_iter()
+        .filter(|(name, wanted)| applied.get(*name) != Some(wanted))
+        .map(|(name, wanted)| Action::new(value.state.generation, &["set", name, &wanted]))
+        .collect()
 }
 
 /// The engine value of a saved subtitle style property; `None` for other properties.
@@ -2006,6 +2161,16 @@ fn read_information(engine: &Backend) -> Vec<InfoSection> {
             .collect(),
     );
     sections
+}
+
+/// The engine's own values of everything in `PROPERTY_DEFAULTS`, for verification records.
+fn read_values(engine: &Backend) -> Vec<(&'static str, String)> {
+    PROPERTY_DEFAULTS
+        .iter()
+        .map(|(name, _)| *name)
+        .chain(["estimated-vf-fps", "audio-params/format", "hwdec-current"])
+        .filter_map(|name| Some((name, engine.text(&CString::new(name).ok()?)?)))
+        .collect()
 }
 
 /// Read the engine's track list on the worker. Property names are built from bounded indices.
