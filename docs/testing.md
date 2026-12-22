@@ -40,6 +40,7 @@ Prefer deterministic tests of consequential contracts. Do not mirror widget impl
 | T19 | Offline local playback, URL rejection, no script/config auto-loading and log redaction | Engine + desktop + inspection | P11 |
 | T20 | Clean package, native dependency resolution, update/uninstall and licenses | Package | P12 |
 | T21 | Picture shape and zoom, snapshot, jump, frame step, A–B loop, chapters, audio delay, shuffle, folder opening, subtitle appearance, shared window and shortcut editing (`scripts/verify_features.py`) | Unit + engine + desktop | P13 |
+| T22 | Sound and picture effects, deinterlacing, passthrough fallback and bookmarks (`scripts/verify_effects.py`) | Unit + engine + desktop | P15 |
 
 ## Fixture strategy
 

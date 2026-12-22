@@ -76,6 +76,20 @@ Aspect ratio, crop, zoom, audio delay and the A–B loop belong to the open file
 
 A snapshot saves the current picture with subtitles, at the video's own resolution, as a new PNG in the Pictures folder's `Hushframe` subfolder. It never overwrites a file.
 
+Rotation, flips, colors, sharpening, noise reduction, smooth color bands and the deinterlacing choice also belong to the open file. Rotation adds quarter turns to the file's own rotation. Flips, aspect ratio and crop follow the picture as seen after rotation. A snapshot includes flips and noise reduction, but not rotation, color changes, sharpening or band smoothing.
+
+Deinterlacing is Automatic for each file: only frames marked as interlaced are changed, and they are shown at the field rate. On treats every frame as interlaced, for recordings with missing marks; Off shows frames as stored.
+
+Equalizer, Even out volume, compressor, space effects and surround passthrough are saved and apply to every file. Choosing an equalizer preset lowers the preamp by the preset's largest boost, and a limiter ends every effect chain, so boosts do not distort. Stereo mode and pitch (12 semitones either way, speed unchanged) belong to the open file.
+
+Surround passthrough sends Dolby Digital and DTS, or all supported formats, to the output device without decoding. Sound sent this way cannot be changed here: effects are skipped and the receiver sets the volume. A stereo mode, pitch or speed change, or a visual, decodes the sound instead. When the device does not start encoded sound within two seconds, playback continues with decoded sound and a message; choosing another device or passthrough setting tries again.
+
+## Bookmarks
+
+A bookmark is a named position in one file, up to 200 per file. Adding one uses the current position and the name `Bookmark N`; a second one at the same position changes nothing. Choosing a bookmark seeks there without changing pause. Bookmarks are found by the file's path, do not depend on the history setting, and stay when history is cleared.
+
+## Output device
+
 The chosen output device is saved. When it is not connected, playback uses the Windows default without forgetting the choice; if it disappears during playback, sound moves to the default device with a message.
 
 ## Track and subtitle policy

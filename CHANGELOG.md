@@ -28,6 +28,14 @@ User-visible changes and significant repository milestones are recorded here. Th
 - **Visuals:** Audio > Visuals draws bars, waves or a stereo scope for files without video.
 - **Languages:** the interface is available in German, Spanish, French and Hindi as well as English. It
   follows Windows unless a language is chosen under Settings > Appearance.
+- **Equalizer and sound effects:** Ctrl+E opens a ten-band equalizer with presets, volume evening, a
+  compressor and effects for headphones, wide stereo and room echo.
+- **Stereo mode and pitch:** swap or isolate channels, play in mono, and change pitch without speed.
+- **Surround passthrough:** send Dolby Digital, DTS and other surround formats to a receiver. If the
+  sound device refuses, playback continues with decoded sound.
+- **Picture effects:** colors, rotation, flips, sharpening, noise reduction and smoother color bands.
+- **Deinterlacing:** automatic for recordings marked as interlaced; D switches it on or off.
+- **Bookmarks:** press B to mark a position, and Ctrl+B to name, open or delete bookmarks.
 - **Close at the end:** Playback > Close when the queue ends closes the window after the last item.
 - **Shortcuts:** every shortcut can be changed under View > Keyboard shortcuts. Media keys and global
   shortcuts can work while another app is in front; this is off by default.

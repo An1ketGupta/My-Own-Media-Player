@@ -48,9 +48,11 @@ The owner asked for the everyday controls that VLC has and Hushframe lacked. All
 
 They then asked for queue search and sorting, a mini view with an icon next to the clock and taskbar buttons, closing when the queue ends, visuals, online subtitles, cover art, update checks and translations. All are implemented: see [P14](product.md#first-release-requirements), ADRs [0011](decisions/0011-window-controls.md), [0012](decisions/0012-online-lookups.md) and [0013](decisions/0013-interface-languages.md), and the [evidence](../verification/extras.md).
 
+Eight more areas followed: equalizer, volume evening, stereo and space effects with pitch, surround passthrough, picture colors, picture filters, deinterlacing and bookmarks. They are implemented as [P15](product.md#first-release-requirements) with [ADR 0014](decisions/0014-effects-and-bookmarks.md) and local [evidence](../verification/effects-and-bookmarks.md). Passthrough to a real receiver is untested.
+
 ## Deferred backlog
 
-Network streams, media-library indexing/search, custom window chrome, thumbnail scrubbing, HDR-native output, casting, disc menus, equalizer/effects, plugin systems, automatic installation of updates, and mobile support are candidates after the local player is dependable. Their ordering is not committed.
+Network streams, media-library indexing/search, custom window chrome, thumbnail scrubbing, HDR-native output, casting, disc menus, plugin systems, automatic installation of updates, and mobile support are candidates after the local player is dependable. Their ordering is not committed.
 
 ## Known technical risks and planned resolution
 

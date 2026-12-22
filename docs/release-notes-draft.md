@@ -16,7 +16,9 @@ telemetry and no online lookup unless you ask for one or turn it on. Licensed GP
   volume up to 150% and mute, speed 0.25×–4×, fullscreen, and Auto (hardware-assisted) or Software
   decoding. Jump to a time, step frame by frame, loop between two points and move by chapter.
 - **Picture and sound:** aspect ratio, crop and zoom; PNG snapshots; audio delay; a choice of output
-  device; media information.
+  device; media information. Equalizer, sound effects, pitch, colors, rotation, picture filters and
+  deinterlacing. Surround passthrough is included but untested with a receiver.
+- **Bookmarks:** named positions in each file.
 - **Tracks and subtitles:** audio and subtitle track menus; SRT, ASS/SSA and WebVTT files, loaded
   explicitly or found next to the video; embedded text, DVD and Blu-ray (PGS) image subtitles;
   subtitle delay in 0.1 s steps; subtitle size, font, color and text encoding; subtitles move above the controls while they are showing.

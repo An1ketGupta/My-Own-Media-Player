@@ -47,6 +47,7 @@ Primary user: an individual who regularly watches local videos or listens to loc
 | P12 | Distribution | A clean Windows machine can launch the packaged player with its documented prerequisites and native dependencies |
 | P13 | Everyday controls | Picture shape and zoom, snapshots, jump to time, frame steps, A–B loop, chapters, audio delay and output device, shuffle, folder opening, subtitle appearance, media information and editable shortcuts work as described in [playback](playback.md) and [design](design.md); see the [evidence](../verification/everyday-features.md) |
 | P14 | Extras | Queue search and sorting, mini view, icon next to the clock, taskbar buttons, closing when the queue ends, visuals, online subtitles, cover art, update checks and interface languages work as described in [design](design.md); see the [evidence](../verification/extras.md) |
+| P15 | Effects and bookmarks | Equalizer and presets, volume evening, compressor, space effects, stereo mode, pitch, surround passthrough, colors, rotation, flips, picture filters, deinterlacing and named bookmarks work as described in [playback](playback.md); see the [evidence](../verification/effects-and-bookmarks.md) |
 
 For P10, all mandatory budgets must pass on the designated reference machine or be revised before release with a recorded rationale. An unmeasured result does not satisfy the requirement.
 
@@ -66,7 +67,7 @@ Detailed behavior belongs to [playback](playback.md); appearance belongs to [des
 
 ## Deferred features
 
-Network URLs and streaming UI, internet media extraction, DRM streaming, casting, disc menus, DVD/Blu-ray navigation, native HDR output certification, Dolby Vision certification, audio passthrough configuration, recording/transcoding, frame interpolation, AI enhancement, plugins, cloud sync, mobile apps, and a searchable indexed media library are outside the first release.
+Network URLs and streaming UI, internet media extraction, DRM streaming, casting, disc menus, DVD/Blu-ray navigation, native HDR output certification, Dolby Vision certification, recording/transcoding, frame interpolation, AI enhancement, plugins, cloud sync, mobile apps, and a searchable indexed media library are outside the first release.
 
 Local HDR-encoded files may be evaluated for SDR tone-mapped playback. That does not certify an HDR output pipeline. Network paths supplied by the user are best effort and excluded from local performance guarantees.
 

@@ -15,7 +15,7 @@ Global shortcuts are off by default. When on, Windows reports only the registere
 
 The program does not modify media or subtitle source files. Remove from queue, delete playlist and clear history operate on app state only. User-requested playlist export writes a new local file through an explicit save flow.
 
-History and resume default to enabled. Provide clear history, disable history, clear queue, delete playlist and clear logs as distinct actions. Saved/current playlists still contain paths when history is disabled; explain this in settings. The [data model](data-model.md) owns exact retention and deletion semantics.
+History and resume default to enabled. Provide clear history, disable history, clear queue, delete playlist and clear logs as distinct actions. Saved/current playlists and bookmarks still contain paths when history is disabled; explain this in settings. The [data model](data-model.md) owns exact retention and deletion semantics.
 
 ## Online lookups
 

@@ -95,6 +95,12 @@ Subtitles > Find subtitles online opens a panel. The first time it explains that
 
 Files without video show their embedded cover, an image named cover, front, folder, album or albumart (JPEG or PNG) from the same folder, or a cover found online earlier, scaled to fit between the menu and the title. Audio > Visuals replaces it with Bars, Waves or Stereo scope, drawn in the accent color on black; Off is the default. The choice is saved and applies to every file without video, and changing it does not interrupt the sound. Audio > Find cover art online is available when the file names its artist and has no cover; a short message reports the result. Reduce motion turns visuals off and disables the menu. The controls stay visible for audio, except over a cover or visual in fullscreen, where they fade as for video.
 
+## Sound, color and bookmark panels
+
+Equalizer and sound effects (Ctrl+E) has an on/off box, a preset list, a preamp and ten vertical band sliders of ±12 dB with their value above and frequency below, then Even out volume, Compressor and Surround effect. Changes are heard at once and there is no Apply button. The panel scrolls in small windows. Picture colors has five sliders from -100 to 100 and a reset. Every slider has a spoken name.
+
+Bookmarks (Ctrl+B) lists the open file's bookmarks in time order: the time button seeks, the name is edited in place and saved when the field loses focus, and Delete removes it. Small accent triangles above the seek bar show bookmarks; chapter marks stay below it.
+
 ## Mini view
 
 A 400 x 225 window in the bottom right corner of the usable desktop, above other windows, with the title bar kept. It shows the video or the audio screen and one row of controls: play/pause, previous, next, seek and back to the full window. The menu and queue are hidden. The controls fade like the normal transport.

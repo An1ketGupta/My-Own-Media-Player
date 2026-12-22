@@ -33,6 +33,8 @@ Up/Down volume             M mute
 F fullscreen               Esc close a panel, or leave fullscreen
 Ctrl+L show/hide queue     PageUp/PageDown previous/next item
 Ctrl+Shift+O load subtitle [ / ] subtitle delay -0.1/+0.1 s
+B add a bookmark           Ctrl+B show bookmarks
+Ctrl+E equalizer           R rotate, D deinterlacing
 Ctrl+, settings            Ctrl+Q close
 Tab moves between controls; Enter or Space activates the focused control.
 F10 moves to the menu bar; Alt+F, P, A, S or V opens a menu; arrow keys move inside it.
@@ -40,7 +42,7 @@ F10 moves to the menu bar; Alt+F, P, A, S or V opens a menu; arrow keys move ins
 Where your data is kept
 -----------------------
 - Settings: %APPDATA%\Hushframe\settings.toml
-- History, resume points, queue and playlists: %LOCALAPPDATA%\Hushframe\player.sqlite3
+- History, resume points, bookmarks, queue and playlists: %LOCALAPPDATA%\Hushframe\player.sqlite3
 - Local diagnostic logs (no file names or paths): %LOCALAPPDATA%\Hushframe\logs
 Hushframe never changes your media files. Deleting the program folder does not delete this data.
 

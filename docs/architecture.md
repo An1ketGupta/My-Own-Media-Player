@@ -42,6 +42,8 @@ flowchart LR
 | `queue.rs`, `resume.rs`, `playlist.rs` | Implemented M4 queue policy, resume rules and M3U/M3U8 parsing/export; pure, no I/O |
 | `storage.rs`, `preferences.rs`, `persistence.rs` | Implemented M4 SQLite repository, TOML preferences and the bounded storage worker; may move under `storage/` |
 | `adjust.rs`, `shortcuts.rs`, `media_files.rs` | Implemented picture/sound/subtitle values, shortcut commands and chords, and bounded folder scanning; no UI or engine access |
+| `effects.rs` | Implemented sound settings, presets and the bounded engine filter text built from them |
+| `app_effects.rs` | Implemented sound, color and bookmark menus and panels |
 | `app_features.rs` | Implemented everyday controls, their menus and panels |
 | `engine/ffi/tray.rs`, `engine/ffi/taskbar.rs`, `engine/ffi/com.rs` | Implemented icon next to the clock (own thread and hidden window), taskbar preview buttons on the window's thread, and shared COM method-table calls |
 | `online.rs`, `engine/ffi/web.rs` | Implemented online lookups: one lazily started thread, typed jobs and replies, and the WinHTTP adapter ([ADR 0012](decisions/0012-online-lookups.md)) |

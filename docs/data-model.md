@@ -1,10 +1,10 @@
 # Local data model
 
-Status: schema version 1 is implemented by `src/storage.rs` (embedded as migration 1) and preferences by `src/preferences.rs`. Unit tests and [M4 evidence](../verification/m4/README.md) cover creation, constraints, future-schema refusal, corrupt/read-only files, conflicts, native paths, retention and history deletion. No older schema exists yet, so upgrade tests start with version 2.
+Status: schema version 2 is implemented by `src/storage.rs` (embedded migrations 1 and 2) and preferences by `src/preferences.rs`. Unit tests and [M4 evidence](../verification/m4/README.md) cover creation, constraints, future-schema refusal, corrupt/read-only files, conflicts, native paths, retention and history deletion. A version 1 upgrade is tested; version 2 only adds the `bookmark` table.
 
 ## Storage boundaries
 
-SQLite stores media identities, recent-history entries, resume positions, named playlists and the queue draft. TOML stores user preferences. Media bytes remain in their original files. No online database or account is required.
+SQLite stores media identities, recent-history entries, resume positions, bookmarks, named playlists and the queue draft. TOML stores user preferences. Media bytes remain in their original files. No online database or account is required.
 
 One storage worker owns a connection per process. Enable foreign keys on every connection before transactions; SQLite documents that enforcement needs explicit configuration in [foreign-key support](https://www.sqlite.org/foreignkeys.html). Use a finite busy timeout, initially 2 seconds, off the UI thread. Start with the default journal mode; introduce WAL only after measured concurrency needs and updated backup rules justify it.
 
@@ -98,6 +98,21 @@ PRAGMA user_version = 1;
 COMMIT;
 ```
 
+Migration 2:
+
+```sql
+CREATE TABLE bookmark (
+    id INTEGER PRIMARY KEY,
+    media_id INTEGER NOT NULL REFERENCES media(id) ON DELETE CASCADE,
+    position_ms INTEGER NOT NULL CHECK (position_ms >= 0),
+    name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 120),
+    created_ms INTEGER NOT NULL,
+    UNIQUE (media_id, position_ms)
+);
+```
+
+An app version that only knows schema 1 refuses to open an upgraded database and keeps the file.
+
 `queue_state.active_entry_id` is an application-validated reference to a current `queue_entry` in the same transaction. Clear or replace it whenever entries are deleted. It intentionally has no foreign key to avoid circular insertion/deletion ordering; validate it on every load and save.
 
 The database enforces structural invariants; [resume eligibility](playback.md#resume-playback) and filesystem validity are enforced by the controller/repository. Invalid/infinite engine timestamps are rejected before integer conversion. Missing file metadata means no persistent resume point for that session.
@@ -113,9 +128,9 @@ The database enforces structural invariants; [resume eligibility](playback.md#re
 
 ## Retention and privacy
 
-Keep up to 100 recent records and 1,000 resume records, trimming oldest timestamps after writes. Separate these limits so a less-recent long video may still have resume state. Prune unreferenced media rows after trimming when they belong to no recent/progress record or saved/current queue.
+Keep up to 100 recent records and 1,000 resume records, trimming oldest timestamps after writes. Separate these limits so a less-recent long video may still have resume state. Prune unreferenced media rows after trimming when they belong to no recent/progress record, bookmark or saved/current queue. Bookmarks are limited to 200 per file and are never trimmed.
 
-History enabled defaults true. Turning it off deletes recent and resume records and stops new history/progress writes. Named playlists and the persisted queue still contain their required paths; the UI explains this distinction. Clear history removes recent/progress records and prunes unused media rows. Clear queue and Delete saved playlist are separate actions and never delete source files. Delete saved playlist and Clear history ask for confirmation first because they cannot be undone. Saving a new playlist under a name already used (ignoring case) asks whether to replace that playlist or save under a new name such as `Name (2)`; names are not unique in storage, but the interface does not create duplicates silently. Logs are independently clearable.
+History enabled defaults true. Turning it off deletes recent and resume records and stops new history/progress writes. Named playlists, bookmarks and the persisted queue still contain their required paths; the UI explains this distinction. Clear history removes recent/progress records and prunes unused media rows. Clear queue and Delete saved playlist are separate actions and never delete source files. Delete saved playlist and Clear history ask for confirmation first because they cannot be undone. Saving a new playlist under a name already used (ignoring case) asks whether to replace that playlist or save under a new name such as `Name (2)`; names are not unique in storage, but the interface does not create duplicates silently. Logs are independently clearable.
 
 ## Preferences
 
@@ -141,6 +156,15 @@ scale = 1.0
 font = ""
 color = "white"
 encoding = "auto"
+
+[sound]
+equalizer = false
+preamp = 0.0
+bands = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+even_volume = false
+compressor = "off"
+spatial = "off"
+passthrough = "off"
 
 [history]
 enabled = true
