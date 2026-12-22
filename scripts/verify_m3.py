@@ -278,9 +278,9 @@ def main():
         # Pointer path through the real menus at 1100x700 logical: open, inspect, choose a track.
         r, _ = run('menus', [
             s(3, 'open', path=str(mkv)), s(7, 'key', key='Space'),
-            s(8, 'pointer', x=185, y=26, click=True), s(9, 'capture', name='subtitles-menu'), s(9.5, 'key', key='Escape'),
+            s(8, 'pointer', x=234, y=26, click=True), s(9, 'capture', name='subtitles-menu'), s(9.5, 'key', key='Escape'),
             s(10, 'pointer', x=394, y=655), s(10.5, 'pointer', x=394, y=655, click=True), s(11.5, 'capture', name='tracks-menu'),
-            s(12, 'pointer', x=469, y=259, click=True), s(13.5, 'record', name='clicked'), s(14, 'close')])
+            s(12, 'pointer', x=469, y=201, click=True), s(13.5, 'record', name='clicked'), s(14, 'close')])
         clicked = selected(r['clicked'], 'Audio')
         assert clicked and clicked[0]['label'] == 'Commentary — Japanese, AAC', r['clicked']
 
