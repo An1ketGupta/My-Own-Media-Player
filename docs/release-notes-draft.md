@@ -40,6 +40,7 @@ telemetry and no online lookup. Licensed GPL-3.0-or-later ([ADR 0009](decisions/
 | Subtitles | SRT, ASS, WebVTT, DVD bitmap, generated Blu-ray PGS, attached fonts | [M3 evidence](../verification/m3/README.md) |
 | Performance | All budgets pass on the reference machine | [M5 evidence](../verification/m5/README.md) |
 | Everyday controls | Picture, sound, loop, chapters, shuffle, folders, shared window and shortcuts | [Feature evidence](../verification/everyday-features.md) |
+| Extras | Queue search and sorting, mini view, visuals, online lookups and four more interface languages | [Extras evidence](../verification/extras.md) |
 | Packaging | ZIP and installer checks, silent upgrade from an earlier build | [M6 evidence](../verification/m6/README.md) |
 | Platform | Windows 11 x64, one development machine (Intel UHD/NVIDIA RTX 4060 Laptop) | [M5 evidence](../verification/m5/README.md) |
 

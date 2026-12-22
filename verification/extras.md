@@ -33,6 +33,9 @@ A unit test checks that every interface text exists in all four languages with t
   14 seconds, four drew nothing between records and one drew six extra frames once. The cause of such a
   burst was not found.
 
+The portable ZIP built from commit 0054e48 passed `verify_m6_package.py --skip-installer`. The installer was
+not rebuilt or rerun with these features.
+
 ## Real services
 
 Two tests that use the internet are run by hand with `cargo test --lib --locked -- --ignored live_`:
