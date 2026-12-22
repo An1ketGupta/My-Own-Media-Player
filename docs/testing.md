@@ -1,6 +1,8 @@
 # Test and verification strategy
 
-Status: 71 Rust tests pass locally after M4 (70 library tests and one UI contrast test). [M4 evidence](../verification/m4/README.md) adds native queue advance/failure/repeat/removal, saved playlists, M3U8 import/export, restore across restarts, resume with Start over, history off and broken-storage checks with isolated data directories; pointer drag, two-window conflicts and native dialogs were exercised in the [desktop-controlled run](../verification/manual-run-2026-12-02.md). [M3 evidence](../verification/m3/README.md) adds native track switching, text/DVD-bitmap subtitle rendering, external/sidecar subtitles, delay direction and failure checks; attached fonts and audio-track output are checked in that run; PGS remains pending. M0 native/setup checks and M1 real playback/render exercises passed, including software/Auto, pause/seek, replacement, invalid-file recovery and five timed close cases. The user confirmed picture and sound. See [M1 evidence](../verification/m1/README.md); M2 adds native interface captures, egui input-path checks, native picker selection/cancel/close and empty-window idle sampling; see [M2 evidence](../verification/m2/README.md). Full codec, device-loss, physical input/screen-reader/cross-monitor DPI, storage and release coverage remains pending. Documentation checks are separate from application validation.
+Status (2026-12-22): 133 Rust tests pass locally; two more use the internet and run only by hand. Native checks run the real app with the pinned engine and are recorded per area: [M1 playback](../verification/m1/README.md), [M2 interface](../verification/m2/README.md), [M3 tracks](../verification/m3/README.md), [M4 queue and storage](../verification/m4/README.md), [M5 performance, formats and privacy](../verification/m5/README.md), [M6 packages](../verification/m6/README.md), [everyday controls](../verification/everyday-features.md), [extras](../verification/extras.md) and [effects and bookmarks](../verification/effects-and-bookmarks.md).
+
+Still open: a physical keyboard and mouse, Narrator speech, 200% and mixed display scaling, sound by ear, a surround receiver, real Blu-ray PGS subtitles, a clean or second PC, and a 60-minute run on the current engine. The [manual checklist](../verification/manual-checks-m2-m4.md) covers those that need a person. Documentation checks are separate from application validation.
 
 ## Layers
 
@@ -93,13 +95,13 @@ stay under ignored `.build`; the evidence record retains JSON and application-ow
 
 Cargo.lock and the local dependency/bootstrap build are verified. M0's headless native check is documented in [development](development.md); stub-based unit tests do not exercise an actual DLL. A native dependency missing from CI must be reported as unavailable/failed or deliberately excluded with an explicit job status; never count it as an engine pass.
 
-## Planned CI
+## Hosted CI
 
-Begin with Windows x64 formatting, linting, pure/storage tests and a release build against pinned native dependencies. Add a separately visible native integration job using redistributable fixtures. Hardware rendering and audio checks remain explicit manual evidence until a suitable runner exists. Add Linux/macOS jobs when their prototypes are supported; do not create green placeholder platform jobs.
+[ci.yml](../.github/workflows/ci.yml) runs on every push on Windows x64. Hardware rendering and audio checks remain explicit manual evidence until a suitable runner exists. Add Linux/macOS jobs when their prototypes are supported; do not create green placeholder platform jobs.
 
 ## Evidence and defect handling
 
-Store planned release evidence under `verification/<version>/`: commit/build identity, environment, fixture manifest reference, test commands with exit codes, compatibility matrix, screenshots, performance raw data and unresolved issues. This directory will be created when evidence exists. Redact user paths and document manual observations accurately.
+Store release evidence under `verification/`: commit/build identity, environment, fixture manifest reference, test commands with exit codes, compatibility matrix, screenshots, performance raw data and unresolved issues. Redact user paths and document manual observations accurately.
 
 Severity: Blocker means crash/data loss/security-critical or unusable release; Major means a core requirement fails; Minor means a recoverable secondary defect; Cosmetic means appearance without loss of use. Blockers and Major defects in the declared baseline matrix prevent release until fixed or the scope is explicitly revised.
 

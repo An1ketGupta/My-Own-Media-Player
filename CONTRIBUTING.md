@@ -1,6 +1,6 @@
 # Contributing
 
-M0/M1 build and playback checks pass on the development machine. The player is a working playback prototype, with no release yet. See [M1 evidence](verification/m1/README.md). Start with the [README](README.md), [product scope](docs/product.md) and [roadmap](docs/roadmap.md).
+Hushframe is a working Windows media player in public preview. Published builds are on the [releases page](https://github.com/An1ketGupta/My-Own-Media-Player/releases), and the [roadmap](docs/roadmap.md) shows what is verified and what is still open. Start with the [README](README.md) and [product scope](docs/product.md).
 
 ## Project direction
 
@@ -8,7 +8,7 @@ Use Rust, egui/eframe with the OpenGL glow backend, and libmpv. The first releas
 
 ## License and external contributions
 
-Open-source publication is planned, but the exact project license has not been selected. Resolve the project license and contribution terms before accepting external source contributions or publishing a licensed release. Do not assume a permissive license because a dependency or API header uses one. The current state is documented in [third-party](docs/third-party.md).
+Hushframe is licensed under the [GNU General Public License v3.0 or later](LICENSE), as decided in [ADR 0009](docs/decisions/0009-m6-release-identity.md). Contribute only work that you have the right to share under that license, and name the source and license of anything you did not write. New dependencies must be compatible with it; see [third-party](docs/third-party.md).
 
 ## Implementation workflow
 
@@ -19,7 +19,7 @@ Open-source publication is planned, but the exact project license has not been s
 5. Update behavior docs, implementation status and changelog where necessary. Add a decision record for significant architecture changes.
 6. Commit the coherent, checked change and push it immediately, before the next independent increment. Follow [incremental delivery](docs/development.md#repository-and-incremental-delivery) for remote setup, staging, push verification and blocked delivery. Describe the user-visible result and actual verification for review.
 
-The [development guide](docs/development.md) owns prerequisites, dependency bootstrap and actual command definitions. M0/M1 evidence is local; report additional fixtures/platforms as unverified until their own checks pass.
+The [development guide](docs/development.md) owns prerequisites, dependency bootstrap and actual command definitions. Existing evidence is local to one development machine; report additional fixtures/platforms as unverified until their own checks pass.
 
 ## Code conventions
 
@@ -35,7 +35,7 @@ The [development guide](docs/development.md) owns prerequisites, dependency boot
 
 A review description should explain the concrete behavior changed, relevant requirement IDs, checks actually run, and material limitations. Do not list a proposed test as passed. Include screenshots for visible changes and the environment for graphics or playback issues.
 
-A useful defect report contains the app/engine versions, OS and GPU/driver, reproduction steps, requested versus active decoder, expected/observed result, and a redistributable fixture or its technical metadata. Review diagnostic logs before sharing; do not post private media or personal paths. The project repository is identified in the [development guide](docs/development.md#repository-and-incremental-delivery); dedicated public/private reporting channels remain unconfigured.
+A useful defect report contains the app/engine versions, OS and GPU/driver, reproduction steps, requested versus active decoder, expected/observed result, and a redistributable fixture or its technical metadata. Review diagnostic logs before sharing; do not post private media or personal paths. The project repository is identified in the [development guide](docs/development.md#repository-and-incremental-delivery); report defects with the [issue forms](https://github.com/An1ketGupta/My-Own-Media-Player/issues/new/choose) and security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## Documentation changes
 
