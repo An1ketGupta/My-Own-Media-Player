@@ -189,7 +189,13 @@ pub fn send_to_instance(name: &str, paths: &[PathBuf]) -> bool {
     // Paths are relative to this process, not to the window that receives them.
     let absolute: Vec<PathBuf> = paths
         .iter()
-        .map(|path| std::path::absolute(path).unwrap_or_else(|_| path.clone()))
+        .map(|path| {
+            // A web address stays as it is, so the window can say it is not supported.
+            if crate::playlist::is_url(&path.to_string_lossy()) {
+                return path.clone();
+            }
+            std::path::absolute(path).unwrap_or_else(|_| path.clone())
+        })
         .collect();
     let message = encode(&absolute);
     if message.len() >= MAX_MESSAGE {

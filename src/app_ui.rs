@@ -26,7 +26,11 @@ impl FoundationApp {
             ui::Panel::Settings => self.settings_open = !was_open,
             ui::Panel::Diagnostics => self.diagnostics_open = !was_open,
             ui::Panel::Help => self.help_open = !was_open,
-            ui::Panel::Path => self.path_open = !was_open,
+            ui::Panel::Path => {
+                self.path_open = !was_open;
+                self.path_error = None;
+                self.focus_path = true;
+            }
             ui::Panel::Jump => {
                 self.features.jump_open = !was_open;
                 self.open_jump();
@@ -704,7 +708,7 @@ impl FoundationApp {
                 .default_size(280.0)
                 .size_range(220.0..=(ctx.content_rect().width() * 0.5).max(240.0))
                 .frame(egui::Frame::new().fill(ui::PANEL).inner_margin(12.0))
-                .show(root, |ui| self.queue_panel(ui));
+                .show(root, |ui| self.queue_panel(ui, true));
         }
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(egui::Color32::BLACK))
@@ -1227,7 +1231,7 @@ impl FoundationApp {
                 .default_width(280.0)
                 .max_height((ctx.content_rect().height() - 120.0).max(200.0))
                 .collapsible(false)
-                .show(ctx, |ui| self.queue_panel(ui));
+                .show(ctx, |ui| self.queue_panel(ui, false));
             self.library.queue_open &= open;
         }
         let mut settings = self.settings_open;
@@ -1356,17 +1360,35 @@ impl FoundationApp {
             .collapsible(false)
             .show(ctx, |ui| {
                 ui.label("Local audio or video file");
-                let response = ui.add(
-                    egui::TextEdit::singleline(&mut self.path)
-                        .desired_width(f32::INFINITY)
-                        .hint_text("Paste a file path"),
-                );
-                if (ui.button("Open").clicked()
-                    || response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))
-                    && !self.path.is_empty()
-                {
-                    self.enqueue(Action::Open(PathBuf::from(&self.path)), ctx);
-                    self.path_open = false;
+                let mut field = egui::TextEdit::singleline(&mut self.path)
+                    .desired_width(f32::INFINITY)
+                    .hint_text("Paste a file path")
+                    .show(ui);
+                if std::mem::take(&mut self.focus_path) {
+                    field.response.request_focus();
+                    // Typing or pasting replaces the path from last time.
+                    let all = egui::text::CCursorRange::select_all(&field.galley);
+                    field.state.cursor.set_char_range(Some(all));
+                    field.state.store(ui.ctx(), field.response.id);
+                }
+                if field.response.changed() {
+                    self.path_error = None;
+                }
+                let entered =
+                    field.response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                // Copy as path in Explorer puts quotes around the path.
+                let path = self.path.trim().trim_matches('"').to_owned();
+                if (ui.button("Open").clicked() || entered) && !path.is_empty() {
+                    if media_player::playlist::is_url(&path) {
+                        self.path_error = Some(ui::ADDRESS_UNSUPPORTED);
+                        self.focus_path = true;
+                    } else {
+                        self.enqueue(Action::Open(PathBuf::from(path)), ctx);
+                        self.path_open = false;
+                    }
+                }
+                if let Some(error) = self.path_error {
+                    ui.colored_label(ui::ERROR, error);
                 }
             });
         self.path_open &= path_open;

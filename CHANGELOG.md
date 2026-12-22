@@ -19,6 +19,10 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Fixed
 
+- Open path is ready for typing or pasting as soon as it opens, replaces the path from last time, and
+  accepts the quotes that Copy as path adds in Explorer.
+- Web addresses get a clear "not supported" message instead of being queued as files that couldn't play.
+- The floating queue shows its title once, and counts say "1 item" instead of "1 items".
 - Text copied in other apps can be pasted into Hushframe's text fields, including the file path box.
 - A finished video keeps its last frame on screen instead of showing the audio screen, and seeking to
   the end while paused no longer skips to the next item.

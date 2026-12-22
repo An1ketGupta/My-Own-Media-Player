@@ -3,7 +3,7 @@
 Checks of the 17 everyday controls added in [ADR 0010](../docs/decisions/0010-everyday-controls.md), on
 the development machine (Windows 11 x64) with generated fixtures and isolated data directories.
 
-Reproduce with `python scripts/verify_features.py`, about 40 seconds. It injects input into the release
+Reproduce with `python scripts/verify_features.py`, about 50 seconds. It injects input into the release
 app, reads confirmed engine values, inspects app-owned captures, and starts real second launches.
 
 | Feature | What was checked | Result |
@@ -25,6 +25,17 @@ app, reads confirmed engine values, inspects app-owned captures, and starts real
 | Always on top | App state changes; Windows reports the window as topmost only while it is on | Pass |
 | Editable shortcuts | Reserved keys refused, a used key moves, Esc cancels, change works after restart | Pass |
 | Global shortcuts | Unit test: delivery, conflict report and release of a real Windows registration | Pass |
+
+## Small fixes checked by the same script
+
+| Fix | What was checked | Result |
+| --- | --- | --- |
+| Open path | Typing works without a click, replaces the old path, and a quoted path opens | Pass |
+| Web addresses | Open path and a real second launch explain that they are not supported; the queue is unchanged | Pass |
+| Queue panel | One title and "1 item" in an app capture at 800 × 600 | Pass |
+
+While adding these, two runs with more windows open at once missed their scripted times while the
+computer was busy. The script now opens at most three at a time, and passed twice in a row.
 
 ## Desktop run
 

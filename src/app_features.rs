@@ -460,6 +460,7 @@ impl FoundationApp {
     fn receive_files(&mut self, files: Vec<PathBuf>, ctx: &egui::Context) {
         ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
         ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+        let files = self.without_addresses(files);
         if files.is_empty() {
             return;
         }
@@ -1103,6 +1104,8 @@ impl FoundationApp {
         let f = &self.features;
         serde_json::json!({
             "on_top": f.on_top,
+            "path_text": self.path,
+            "path_error": self.path_error,
             "jump_open": f.jump_open,
             "jump_error": f.jump_error,
             "information_open": f.information_open,

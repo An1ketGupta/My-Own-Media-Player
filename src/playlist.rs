@@ -57,18 +57,22 @@ pub fn parse(bytes: &[u8], base: &Path) -> Result<Import, ImportError> {
     Ok(import)
 }
 
+/// Whether text is a web or other address instead of a path. A drive letter ("C:") is a path; any
+/// longer scheme ("http:", "file:") is an address.
+pub fn is_url(text: &str) -> bool {
+    text.find(':').is_some_and(|colon| {
+        colon > 1
+            && text[..colon]
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c))
+    })
+}
+
 fn entry(line: &str, base: &Path) -> Result<PathBuf, Skip> {
     if line.contains('\0') || line.chars().any(|c| c.is_control() && c != '\t') {
         return Err(Skip::Invalid);
     }
-    let lower = line.to_ascii_lowercase();
-    // A drive letter ("C:") is a path; any longer scheme ("http:", "file:") is rejected.
-    if let Some(colon) = lower.find(':')
-        && colon > 1
-        && lower[..colon]
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c))
-    {
+    if is_url(line) {
         return Err(Skip::Url);
     }
     let path = PathBuf::from(line);
@@ -157,6 +161,19 @@ pub fn export(entries: &[(PathBuf, String)], base: &Path) -> Result<String, Expo
 mod tests {
     use super::*;
 
+    #[test]
+    fn addresses_are_told_apart_from_paths() {
+        for url in [
+            "https://example.com/a.mp4",
+            "RTSP://host",
+            "file:///C:/a.mp4",
+        ] {
+            assert!(is_url(url), "{url}");
+        }
+        for path in [r"C:\a.mp4", "c:a.mp4", r"\\server\a b.mp4", "a.mp4", ""] {
+            assert!(!is_url(path), "{path}");
+        }
+    }
     #[test]
     fn parses_relative_absolute_comments_and_rejections() {
         let base = Path::new("C:/Lists");

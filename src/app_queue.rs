@@ -202,9 +202,14 @@ impl FoundationApp {
                     }
                     self.notice = Some((
                         if skipped == 0 {
-                            format!("Imported {count} items")
+                            format!("Imported {}", ui::counted(count, "item"))
                         } else {
-                            format!("Imported {count} items; {skipped} lines were skipped")
+                            format!(
+                                "Imported {}; {} {} skipped",
+                                ui::counted(count, "item"),
+                                ui::counted(skipped, "line"),
+                                if skipped == 1 { "was" } else { "were" }
+                            )
                         },
                         Instant::now(),
                     ));
@@ -748,6 +753,10 @@ impl FoundationApp {
 
     /// Route opened/dropped paths. Anything that might be a folder is looked into first.
     pub(super) fn route_paths(&mut self, paths: Vec<PathBuf>, ctx: &egui::Context) {
+        let paths = self.without_addresses(paths);
+        if paths.is_empty() {
+            return;
+        }
         if paths
             .iter()
             .any(|path| media_player::media_files::needs_expansion(path))
@@ -756,6 +765,15 @@ impl FoundationApp {
         } else {
             self.route_files(paths, ctx);
         }
+    }
+    /// Leave out web addresses, with a message when there were any.
+    pub(super) fn without_addresses(&mut self, mut paths: Vec<PathBuf>) -> Vec<PathBuf> {
+        let count = paths.len();
+        paths.retain(|path| !media_player::playlist::is_url(&path.to_string_lossy()));
+        if paths.len() < count {
+            self.warning = Some(ui::ADDRESS_UNSUPPORTED.into());
+        }
+        paths
     }
     /// Media files replace the queue, a single playlist imports.
     pub(super) fn route_files(&mut self, paths: Vec<PathBuf>, ctx: &egui::Context) {
@@ -783,12 +801,15 @@ impl FoundationApp {
 
     // ---------------------------------------------------------------- queue panel
 
-    pub(super) fn queue_panel(&mut self, ui: &mut egui::Ui) {
+    /// The floating window already has a "Queue" title; the docked panel needs its own.
+    pub(super) fn queue_panel(&mut self, ui: &mut egui::Ui, heading: bool) {
         let ctx = ui.ctx().clone();
         let count = self.library.queue.len();
         ui.horizontal(|ui| {
-            ui.heading("Queue");
-            ui.colored_label(ui::SECONDARY, format!("{count} items"));
+            if heading {
+                ui.heading("Queue");
+            }
+            ui.colored_label(ui::SECONDARY, ui::counted(count, "item"));
         });
         ui.horizontal_wrapped(|ui| {
             ui.label("Repeat");
@@ -1147,7 +1168,10 @@ impl FoundationApp {
         if !self.library.queue.is_empty() {
             ui.add_space(8.0);
             if ui
-                .button(format!("Resume queue ({} items)", self.library.queue.len()))
+                .button(format!(
+                    "Resume queue ({})",
+                    ui::counted(self.library.queue.len(), "item")
+                ))
                 .clicked()
             {
                 self.enqueue(Action::PlayQueue, &ctx);

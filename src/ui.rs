@@ -12,6 +12,13 @@ pub const TEXT: Color32 = Color32::from_rgb(242, 244, 248);
 pub const SECONDARY: Color32 = Color32::from_rgb(183, 190, 204);
 pub const ACCENT: Color32 = Color32::from_rgb(128, 183, 255);
 pub const ERROR: Color32 = Color32::from_rgb(255, 180, 171);
+pub const ADDRESS_UNSUPPORTED: &str =
+    "Hushframe plays files on this computer. Web addresses are not supported.";
+
+/// "1 item", "2 items".
+pub fn counted(count: usize, noun: &str) -> String {
+    format!("{count} {noun}{}", if count == 1 { "" } else { "s" })
+}
 
 #[derive(Clone, Copy)]
 pub enum Panel {

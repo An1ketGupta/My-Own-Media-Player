@@ -249,8 +249,8 @@ def main():
             c(11.6, 'zoom'), c(11.7, 'zoom'), s(11.8, 'subtitle', path=str(media / 'cyrillic.srt')), s(12.6, 'capture', name='subtitle'),
             s(12.7, 'subtitle_style', scale=2, font='Georgia', color='yellow', encoding='auto'), s(13.4, 'capture', name='subtitle-large'),
             s(13.5, 'subtitle_style', scale=2, font='Georgia', color='yellow', encoding='cp1251'), rec(14.6, 'encoding'),
-            s(14.7, 'capture', name='subtitle-cp1251'), s(15, 'key', key='D', alt=True), s(15.6, 'capture', name='video-menu'),
-            s(15.8, 'open', path=str(video)), rec(17.2, 'reopened'), s(17.3, 'close')])
+            s(15.7, 'capture', name='subtitle-cp1251'), s(16, 'key', key='D', alt=True), s(16.6, 'capture', name='video-menu'),
+            s(16.8, 'open', path=str(video)), rec(18.5, 'reopened'), s(18.6, 'close')])
         plain, aspect, both, crop, zoom = (widths(images[k]) for k in ['plain', 'aspect-4-3', 'aspect-and-crop', 'crop-4-3', 'zoom-50'])
         summary['picture_widths'] = {'plain': plain, 'aspect': aspect, 'both': both, 'crop': crop, 'zoom': zoom}
         assert plain[1] > 100, plain
@@ -320,6 +320,17 @@ def main():
                 seen[name] = any(top for _, top in windows(pid).values())
         r, _ = run('folder-dialog', output / 'data-dialog', [
             c(2.5, 'open_folder'), rec(9, 'selected'), c(9.1, 'open_folder'), rec(15, 'cancelled'), s(15.1, 'close')], watch=watch)
+        address = 'https://example.com/film.mp4'
+        p, images = run('open-path', output / 'data-path', [
+            s(2.3, 'size', width=800, height=600), s(2.5, 'path'), s(3, 'type', text=address), s(3.3, 'key', key='Enter'), rec(3.8, 'address'),
+            s(3.9, 'type', text=f'"{video}"'), s(4.2, 'key', key='Enter'), rec(5.6, 'quoted'), rec(7.4, 'address-launched'),
+            c(7.5, 'toggle_queue'), s(8.2, 'capture', name='one-item'), s(8.5, 'path'), s(9, 'type', text='x'), rec(9.4, 'reopened'), s(9.5, 'close')],
+            launches=[(6, [[address]])])
+        assert p['address']['path_open'] and p['address']['path_text'] == address, 'Open path accepts typing at once'
+        assert 'Web addresses are not supported' in p['address']['path_error'] and not p['address']['queue']
+        assert not p['quoted']['path_open'] and p['quoted']['media'] == 'chapters.mkv' and p['quoted']['phase'] == 'Ready', p['quoted']
+        assert 'Web addresses are not supported' in p['address-launched']['warning'] and names(p['address-launched']) == ['chapters.mkv']
+        assert p['reopened']['path_text'] == 'x', 'Typing replaces the path from last time'
         run('on-top', output / 'data-on-top', [c(3.2, 'always_on_top'), c(4.8, 'always_on_top'), s(6.5, 'close')], watch=flags)
         summary['windows'] = seen
         assert seen == {'selected': True, 'cancelled': True, 'before': False, 'on': True, 'off': False}, seen
@@ -328,8 +339,9 @@ def main():
 
     try:
         # Input is injected into each window, so these sessions do not depend on keyboard focus.
-        with ThreadPoolExecutor() as pool:
-            results = [pool.submit(check) for check in [check_playback, check_picture, check_shell, check_windows]]
+        # More than three windows at once delays loading enough to miss the scripted times.
+        with ThreadPoolExecutor(3) as pool:
+            results = [pool.submit(check) for check in [check_playback, check_windows, check_shell, check_picture]]
         for result in results:
             result.result()
         summary['status'] = 'passed'

@@ -21,7 +21,7 @@ keyboard input, using generated fixtures and isolated data directories. It follo
 | Text copied in other apps could not be pasted: the interface library's clipboard feature was off | Fixed; pasting from another process passes in the [later desktop run](everyday-features.md#desktop-run) |
 | A finished video showed the audio screen instead of its last frame | Fixed; checked by the M4 suite and an app capture |
 | The queue's "couldn't play" text was cut off | Fixed with a leading warning mark; checked in app captures of the docked and floating panel |
-| "1 items" wording; Open path does not focus its field; the floating Queue title appears twice; a URL gives a queue message that does not say URLs are unsupported | Open |
+| "1 items" wording; Open path does not focus its field; the floating Queue title appears twice; a URL gives a queue message that does not say URLs are unsupported | Fixed; the second and fourth are checked by `scripts/verify_features.py`, the first and third in an app capture |
 
 While fixing the finished screen, the new M4 check caught a file that opens but decodes nothing being
 reported as finished. That is also fixed and checked.

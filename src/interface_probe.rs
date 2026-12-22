@@ -72,6 +72,10 @@ enum Operation {
     },
     Information,
     ShortcutsPanel,
+    /// Text typed into whatever has keyboard focus.
+    Type {
+        text: String,
+    },
     Open {
         path: PathBuf,
     },
@@ -326,7 +330,7 @@ impl InterfaceProbe {
         {
             if matches!(
                 step.action,
-                Operation::Key { .. } | Operation::Pointer { .. }
+                Operation::Key { .. } | Operation::Pointer { .. } | Operation::Type { .. }
             ) {
                 self.settle = 1;
             }
@@ -370,6 +374,7 @@ impl InterfaceProbe {
                         });
                     }
                 }
+                Operation::Type { text } => self.input.push(egui::Event::Text(text.clone())),
                 Operation::Command { id } => {
                     let command = Command::parse(id).expect("validated command");
                     let action = app.command_action(command);
