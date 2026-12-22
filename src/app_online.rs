@@ -49,6 +49,10 @@ impl OnlineState {
     pub fn available(&self) -> bool {
         self.access.is_some()
     }
+    /// This is a developer check: lookups are off or go to its own server.
+    pub fn checking_app(&self) -> bool {
+        self.access.is_none_or(|access| access.local_port.is_some())
+    }
     pub fn preferences(&self) -> OnlinePreferences {
         OnlinePreferences {
             check_updates: self.check_updates,

@@ -34,7 +34,9 @@ impl FoundationApp {
                 self.open_jump();
             }
             ui::Panel::Information => self.features.information_open = !was_open,
-            ui::Panel::FindSubtitles => self.subtitle_search.open = !was_open,
+            ui::Panel::FindSubtitles => {
+                self.subtitle_search.open = !was_open && self.offers_subtitle_search()
+            }
             ui::Panel::Sound | ui::Panel::Colors | ui::Panel::Bookmarks => {
                 if !was_open {
                     self.effects.open(panel);
@@ -384,16 +386,17 @@ impl FoundationApp {
             self.enqueue(Action::SubtitleDialog, &ctx);
             ui.close();
         }
-        if ui
-            .add_enabled(
-                self.can_find_subtitles(),
-                egui::Button::new(
-                    self.features
-                        .menu(tr("Find subtitles online…"), Command::FindSubtitles),
-                ),
-            )
-            .on_disabled_hover_text(tr("Open a video first"))
-            .clicked()
+        if self.offers_subtitle_search()
+            && ui
+                .add_enabled(
+                    self.can_find_subtitles(),
+                    egui::Button::new(
+                        self.features
+                            .menu(tr("Find subtitles online…"), Command::FindSubtitles),
+                    ),
+                )
+                .on_disabled_hover_text(tr("Open a video first"))
+                .clicked()
         {
             self.enqueue(
                 Action::Feature(ui::Feature::Panel(ui::Panel::FindSubtitles)),

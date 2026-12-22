@@ -18,6 +18,8 @@ telemetry and no online lookup unless you ask for one or turn it on. Licensed GP
 - **Picture and sound:** aspect ratio, crop and zoom; PNG snapshots; audio delay; a choice of output
   device; media information. Equalizer, sound effects, pitch, colors, rotation, picture filters and
   deinterlacing. Surround passthrough is included but untested with a receiver.
+- **Online subtitles:** search OpenSubtitles.com from the Subtitles menu. A few downloads a day need no
+  account; a free account allows more.
 - **Bookmarks:** named positions in each file.
 - **Tracks and subtitles:** audio and subtitle track menus; SRT, ASS/SSA and WebVTT files, loaded
   explicitly or found next to the video; embedded text, DVD and Blu-ray (PGS) image subtitles;
@@ -73,4 +75,4 @@ Filled in at release from `SHA256SUMS.txt` produced by `scripts/package_windows.
 | `Hushframe-<version>-x64-setup.exe` | *at release* |
 
 Third-party notices and license texts ship in the `licenses` folder. The playback engine's
-component inventory is in [native-inventory.json](../verification/m6/native-inventory.json).
+components and their sources are in [components.json](../packaging/native/components.json).

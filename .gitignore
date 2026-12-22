@@ -3,3 +3,4 @@
 /runtime/
 *.log
 __pycache__/
+/packaging/opensubtitles-key.txt

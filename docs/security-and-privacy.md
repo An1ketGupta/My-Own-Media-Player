@@ -24,12 +24,12 @@ Ordinary playback makes no network request. These lookups run only when the pers
 | Lookup | Service | What is sent |
 |---|---|---|
 | Update check | GitHub | A request for the project's list of releases |
-| Subtitles | OpenSubtitles.com | The person's API key; the title and languages typed in the panel and a fingerprint of the video (its size and a checksum of its first and last 64 KB); for a download also the account's sign-in and the chosen subtitle |
+| Subtitles | OpenSubtitles.com | Hushframe's API key; the title and languages typed in the panel and a fingerprint of the video (its size and a checksum of its first and last 64 KB); for a download also the chosen subtitle and, after signing in, the account's sign-in |
 | Cover art | MusicBrainz, then the Cover Art Archive and the Internet Archive, which stores its pictures | Artist and album name, or the title without an album, then the matching album's identifier |
 
-Every service also sees the computer's address and the client name `media-player v<version>`. Answers are untrusted: they are size-limited, parsed as data and shown as text. The app opens only its own fixed download page, never an address from an answer. Cover pictures must be JPEG or PNG of at most 8 MB; the playback engine decodes them like any other cover.
+Every service also sees the computer's address and the client name `Hushframe v<version>`. Answers are untrusted: they are size-limited, parsed as data and shown as text. The app opens only its own fixed download page, never an address from an answer. Cover pictures must be JPEG or PNG of at most 8 MB; the playback engine decodes them like any other cover.
 
-The OpenSubtitles API key, user name and password are stored in Windows Credential Manager under "Hushframe: OpenSubtitles.com", never in settings, the database or logs. "Forget account" removes them. The sign-in the service returns stays in memory. Download links come from the service: they must use HTTPS, are requested without the key or sign-in, and are limited to 5 MB.
+Subtitles need no account for a few downloads a day. After signing in, the OpenSubtitles user name and password are stored in Windows Credential Manager under "Hushframe: OpenSubtitles.com", never in settings, the database or logs. "Forget account" removes them. The sign-in the service returns stays in memory. Download links come from the service: they must use HTTPS, are requested without the key or sign-in, and are limited to 5 MB.
 
 ## Trust boundaries
 
@@ -59,4 +59,4 @@ Protect release signing credentials outside the source tree and native bundles. 
 
 ## Reporting and response
 
-A public security contact and private reporting channel have not been configured. The source repository is selected in the [development guide](development.md#repository-and-incremental-delivery); this does not establish a private reporting channel. Before public release, establish and document the security contact and private channel without inventing an address. Until then, keep vulnerability details and private media out of public examples. Track affected app/native versions, reproduce on controlled fixtures, update dependencies or code, and verify the fix with the relevant tests.
+Report problems privately through GitHub, as described in [SECURITY.md](../SECURITY.md). Private vulnerability reporting was turned on for the repository on 2026-12-22. Keep vulnerability details and private media out of public examples. Track affected app/native versions, reproduce on controlled fixtures, update dependencies or code, and verify the fix with the relevant tests.

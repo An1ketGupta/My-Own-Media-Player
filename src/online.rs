@@ -3,7 +3,7 @@
 use crate::artwork::{self, ArtQuery};
 use crate::controller::Generation;
 use crate::engine::{WebError, WebRequest, open_page, send};
-use crate::opensubtitles::{ACCOUNT_PAGE, Account, Client, Downloaded, Found};
+use crate::opensubtitles::{Account, Client, Downloaded, Found, WEBSITE};
 use serde_json::Value;
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
@@ -33,7 +33,7 @@ pub enum Job {
         /// Remember the picture for the next time.
         keep: bool,
     },
-    OpenAccountPage,
+    OpenSubtitleSite,
     /// Report the saved subtitle account.
     SubtitleAccount,
     SaveSubtitleAccount(Account),
@@ -179,7 +179,7 @@ fn perform(
             result: check_updates(access),
         }),
         Job::OpenDownloadPage => open(DOWNLOAD_PAGE),
-        Job::OpenAccountPage => open(ACCOUNT_PAGE),
+        Job::OpenSubtitleSite => open(WEBSITE),
         Job::SubtitleAccount => Some(Reply::SubtitleAccount {
             user: subtitles.user(),
             saved: true,

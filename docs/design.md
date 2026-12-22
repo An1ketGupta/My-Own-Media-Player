@@ -89,7 +89,7 @@ Volume has a mute toggle and 0-150 slider. A compact popup offers track selectio
 
 ## Find subtitles online
 
-Subtitles > Find subtitles online opens a panel. The first time it explains that an OpenSubtitles.com account and API key are needed, links to the website and offers three fields. After that it shows the title guessed from the file name, the languages from the subtitle preferences and a Search button. Results list the release name with language, "Matches this file", "For hard of hearing", "Machine translated" and the download count; exact matches come first. A download is attached and shown at once, and the panel reports how many downloads are left today. The panel states what a search sends.
+Subtitles > Find subtitles online opens a panel. It shows the title guessed from the file name, the languages from the subtitle preferences and a Search button. Results list the release name with language, "Matches this file", "For hard of hearing", "Machine translated" and the download count; exact matches come first. A download is attached and shown at once, and the panel reports how many downloads are left today. No account is needed for a few downloads a day; Sign in… opens fields for an OpenSubtitles.com user name and password, and they also appear when the daily downloads are used up. The panel credits OpenSubtitles.com with a link and states what a search sends.
 
 ## Cover art and visuals
 

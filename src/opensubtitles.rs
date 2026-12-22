@@ -1,5 +1,5 @@
-//! Subtitle search on OpenSubtitles.com with the person's own API key and account. Everything
-//! here runs on the lookup thread.
+//! Subtitle search on OpenSubtitles.com. The service allows a few downloads a day without an
+//! account; a person can sign in for more. Everything here runs on the lookup thread.
 use crate::engine::{
     Credential, WebRequest, read_credential, remove_credential, send, write_credential,
 };
@@ -13,16 +13,24 @@ const HOST: &str = "api.opensubtitles.com";
 /// Accounts with a subscription are sent to this server after signing in.
 const VIP_HOST: &str = "vip-api.opensubtitles.com";
 const CREDENTIAL: &str = "Hushframe: OpenSubtitles.com";
-pub const ACCOUNT_PAGE: &str = "https://www.opensubtitles.com/en/consumers";
+/// Where the credit the service asks for leads, and where people create an account.
+pub const WEBSITE: &str = "https://www.opensubtitles.com";
+/// The project's key, built in by build.rs. It names the app and is not a secret.
+const APP_KEY: Option<&str> = option_env!("HUSHFRAME_OPENSUBTITLES_KEY");
 const KEY_REFUSED: &str =
-    "OpenSubtitles did not accept your API key. Check it on their website, then enter it again.";
+    "OpenSubtitles did not accept Hushframe. A newer version of Hushframe may fix this.";
 const SIGN_IN_REFUSED: &str =
     "OpenSubtitles did not accept your user name or password. Enter them again.";
 const LIMIT_REACHED: &str = "You reached today's download limit of your OpenSubtitles account.";
+pub const LIMIT_WITHOUT_ACCOUNT: &str = "You used today's downloads without an account. Sign in with a free OpenSubtitles.com account to download more.";
+
+/// Whether this build can use the service.
+pub fn available() -> bool {
+    APP_KEY.is_some()
+}
 
 #[derive(Clone, Default, PartialEq)]
 pub struct Account {
-    pub key: String,
     pub user: String,
     pub password: String,
 }
@@ -32,11 +40,11 @@ impl std::fmt::Debug for Account {
     }
 }
 impl Account {
-    /// All three parts, in a form that can be sent.
+    /// Both parts, in a form that can be sent.
     pub fn complete(&self) -> bool {
-        [&self.key, &self.user, &self.password].iter().all(|part| {
+        [&self.user, &self.password].iter().all(|part| {
             !part.is_empty() && part.len() <= 512 && !part.chars().any(char::is_control)
-        }) && self.key.bytes().all(|b| b.is_ascii_graphic())
+        })
     }
 }
 
@@ -84,11 +92,9 @@ impl Client {
         // Developer checks never touch the person's saved account.
         if !self.loaded && self.access.local_port.is_none() {
             self.account = read_credential(CREDENTIAL).and_then(|saved| {
-                let (key, password) = saved.secret.split_once('\n')?;
                 let account = Account {
-                    key: key.to_owned(),
                     user: saved.user,
-                    password: password.to_owned(),
+                    password: saved.secret,
                 };
                 account.complete().then_some(account)
             });
@@ -100,7 +106,7 @@ impl Client {
     pub fn save(&mut self, account: Account) -> bool {
         let credential = Credential {
             user: account.user.clone(),
-            secret: format!("{}\n{}", account.key, account.password),
+            secret: account.password.clone(),
         };
         self.session = None;
         self.loaded = true;
@@ -116,7 +122,11 @@ impl Client {
             || read_credential(CREDENTIAL).is_none()
     }
 
-    fn request(&self, host: &str, path: &str, key: &str, token: Option<&str>) -> WebRequest {
+    fn request(&self, host: &str, path: &str, token: Option<&str>) -> WebRequest {
+        let key = match self.access.local_port {
+            Some(_) => "test-key",
+            None => APP_KEY.unwrap_or_default(),
+        };
         let mut headers = vec![
             ("Accept", "application/json".into()),
             ("Api-Key", key.into()),
@@ -137,12 +147,9 @@ impl Client {
         languages: &[String],
         video: Option<&Path>,
     ) -> Result<Vec<Found>, String> {
-        let account = self.account().cloned().ok_or(KEY_REFUSED)?;
         let print = video.and_then(|video| store::fingerprint(video).ok().flatten());
         let path = search_path(text, languages, print.as_deref());
-        let (status, value) = self
-            .access
-            .json(self.request(HOST, &path, &account.key, None))?;
+        let (status, value) = self.access.json(self.request(HOST, &path, None))?;
         match status {
             200 => results(&value).ok_or_else(|| UNEXPECTED.into()),
             401 | 403 => Err(KEY_REFUSED.into()),
@@ -155,7 +162,7 @@ impl Client {
             return Ok(session.clone());
         }
         let body = json!({"username": account.user, "password": account.password});
-        let mut request = self.request(HOST, "login", &account.key, None);
+        let mut request = self.request(HOST, "login", None);
         request
             .headers
             .push(("Content-Type", "application/json".into()));
@@ -189,18 +196,25 @@ impl Client {
         folder: &Path,
         keep: bool,
     ) -> Result<Downloaded, String> {
-        let account = self.account().cloned().ok_or(KEY_REFUSED)?;
+        let account = self.account().cloned();
         let mut renewed = false;
         let (status, value) = loop {
-            let (token, host) = self.sign_in(&account)?;
-            let mut request = self.request(host, "download", &account.key, Some(&token));
+            let session = match &account {
+                Some(account) => Some(self.sign_in(account)?),
+                None => None,
+            };
+            let (token, host) = match &session {
+                Some((token, host)) => (Some(token.as_str()), *host),
+                None => (None, HOST),
+            };
+            let mut request = self.request(host, "download", token);
             request
                 .headers
                 .push(("Content-Type", "application/json".into()));
             request.body = Some(json!({"file_id": found.id}).to_string().into_bytes());
             let answer = self.access.json(request)?;
             // A sign-in expires after a day.
-            if answer.0 == 401 && !renewed {
+            if answer.0 == 401 && account.is_some() && !renewed {
                 self.session = None;
                 renewed = true;
                 continue;
@@ -209,6 +223,7 @@ impl Client {
         };
         match status {
             200 => {}
+            401 | 406 if account.is_none() => return Err(LIMIT_WITHOUT_ACCOUNT.into()),
             401 => return Err(SIGN_IN_REFUSED.into()),
             403 => return Err(KEY_REFUSED.into()),
             406 => return Err(LIMIT_REACHED.into()),
@@ -370,12 +385,11 @@ mod tests {
 
     #[test]
     fn accounts_are_checked_and_never_printed() {
-        let account = |key: &str| Account {
-            key: key.into(),
+        let account = |password: &str| Account {
             user: "someone".into(),
-            password: "pass word".into(),
+            password: password.into(),
         };
-        assert!(account("abc").complete());
+        assert!(account("pass word").complete());
         assert!(!account("").complete() && !account("a\r\nb").complete());
         assert!(!format!("{:?}", account("abc")).contains("abc"));
         assert!(looks_like_subtitles("\u{feff}1\n00:00:01,000".as_bytes()));

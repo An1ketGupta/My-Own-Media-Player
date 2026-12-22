@@ -20,15 +20,29 @@ requests, while ordinary playback must stay offline.
 - **One thread, one bounded queue.** `src/online.rs` turns answers into typed replies; the interface polls
   them. The thread is not joined at exit, so a slow service cannot hold the window open.
 - **What services learn:** the request itself, the computer's address and the client name
-  `media-player v<version>`. The [security document](../security-and-privacy.md#online-lookups) lists what
+  `Hushframe v<version>`. The [security document](../security-and-privacy.md#online-lookups) lists what
   each lookup sends.
-- **Subtitles use the person's own account.** OpenSubtitles.com needs an API key for each app and a sign-in
-  for downloads. A key inside an open-source app would be public, so people enter their own. Windows
-  Credential Manager stores it; developer checks never read or write that entry.
+- **Subtitles use one key for the app and work without an account.** *(Changed 2026-12-22, see below.)* The
+  service allows a few downloads a day without signing in; an account raises the limit. Windows Credential
+  Manager stores the account; developer checks never read or write that entry.
 - **Downloads never touch media folders.** Covers and subtitles go to the app's data folder and are
   removed with the history, because they show what was played.
 - **Checks use no internet.** `--online-test-server` sends every lookup to a port on this computer. It only
   works together with `--verify-interface`, which otherwise allows no lookup at all.
+
+## Change on 2026-12-22: the app's own subtitle key
+
+The first version asked each person for their own API key. The service's documentation says it bans apps that
+do so and requires one key per app ([getting started](https://opensubtitles.stoplight.io/docs/opensubtitles-api/e3750fd63a100-getting-started),
+[terms for integrators](https://opensubtitles.stoplight.io/docs/opensubtitles-api/f43c0749230b3-terms-of-use-for-integrators)).
+
+- `build.rs` builds the key in from `packaging/opensubtitles-key.txt`, which is not committed. The key names
+  the app and can be read from the program, so it is not treated as a secret. Never build in a user name or
+  password.
+- A free key allows 5 downloads per address in 24 hours without an account. After that the panel asks the
+  person to sign in with their own free account, whose limit then applies.
+- The panel shows the credit the service requires, with a link.
+- Builds without a key, such as those made by other people, leave the menu entry out.
 
 ## Alternatives
 

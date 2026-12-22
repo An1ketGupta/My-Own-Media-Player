@@ -199,7 +199,7 @@ Start the player twice with the same command so both use the same data folder.
 - [ ] Pointing at the taskbar button shows working Previous, Play/Pause and Next buttons.
 - [ ] With `audio test.wav` playing, Audio > Visuals shows Bars, Waves and Stereo scope.
 - [ ] Each interface language can be chosen under Settings > Appearance, and no text is cut off.
-- [ ] With a real OpenSubtitles.com account and API key, Subtitles > Find subtitles online signs in,
+- [ ] In a build with the app's OpenSubtitles key, Subtitles > Find subtitles online works without signing in,
       finds subtitles for a real video and attaches the chosen ones.
 
 ---

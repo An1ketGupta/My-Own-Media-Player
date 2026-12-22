@@ -121,7 +121,7 @@ pub fn send(request: &WebRequest) -> Result<WebResponse, WebError> {
         }
         headers.push_str(&format!("{name}: {value}\r\n"));
     }
-    let agent = wide(concat!("media-player v", env!("CARGO_PKG_VERSION")));
+    let agent = wide(concat!("Hushframe v", env!("CARGO_PKG_VERSION")));
     let (host, path) = (wide(to.host), wide(to.path));
     let headers = wide(&headers);
     let verb = wide(if request.body.is_some() {
@@ -351,7 +351,7 @@ mod tests {
             seen.starts_with("GET /x ") && seen.contains("Api-Key: k\r\n"),
             "{seen}"
         );
-        assert!(seen.contains("User-Agent: media-player v"), "{seen}");
+        assert!(seen.contains("User-Agent: Hushframe v"), "{seen}");
         let (port, server) = serve(ok());
         assert_eq!(ask(port, 4), Err(WebError::TooLarge));
         server.join().unwrap();

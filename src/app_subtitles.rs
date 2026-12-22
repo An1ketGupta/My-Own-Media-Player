@@ -2,7 +2,7 @@
 use super::*;
 use media_player::found_subtitles::search_text;
 use media_player::online::{Job, Reply};
-use media_player::opensubtitles::{Account, Downloaded, Found};
+use media_player::opensubtitles::{self, Account, Downloaded, Found};
 use media_player::tracks;
 
 #[derive(Default)]
@@ -12,6 +12,7 @@ pub(super) struct SubtitleSearch {
     /// `None` until the saved account was looked up; then its user name, if there is one.
     account: Option<Option<String>>,
     form: Account,
+    signing_in: bool,
     text: String,
     languages: String,
     /// The video the text and results belong to.
@@ -37,6 +38,10 @@ impl FoundationApp {
             && self.snapshot.has_video
             && self.subtitle_search.folder.is_some()
             && self.online.available()
+    }
+    /// Builds without a key leave the lookup out. Developer checks see the same menu either way.
+    pub(super) fn offers_subtitle_search(&self) -> bool {
+        opensubtitles::available() || self.online.checking_app()
     }
     /// Prepare the panel for the current file when it opens.
     pub(super) fn open_subtitle_search(&mut self, ctx: &egui::Context) {
@@ -116,6 +121,7 @@ impl FoundationApp {
         s.busy = false;
         s.message = match reply {
             Reply::SubtitleAccount { user, saved } => {
+                s.signing_in &= user.is_none();
                 s.account = Some(user);
                 s.focus = true;
                 (!saved).then(|| {
@@ -149,7 +155,10 @@ impl FoundationApp {
             Reply::Subtitles(Err(error))
             | Reply::Downloaded {
                 result: Err(error), ..
-            } => Some((error, true)),
+            } => {
+                s.signing_in |= error == opensubtitles::LIMIT_WITHOUT_ACCOUNT;
+                Some((error, true))
+            }
             _ => None,
         };
     }
@@ -167,20 +176,14 @@ impl FoundationApp {
                         ui.colored_label(ui::ERROR, tr(text.as_ref()));
                     }
                 }
-                Some(None) => self.account_form(ui),
-                Some(Some(user)) => self.search_form(ui, &user),
+                Some(user) => self.search_form(ui, user.as_deref()),
             });
         self.subtitle_search.open &= open;
     }
     fn account_form(&mut self, ui: &mut egui::Ui) {
-        ui.label(tr("Subtitles come from OpenSubtitles.com. You need a free account there and your own API key, which you create on their website."));
-        if ui.button(tr("Open the OpenSubtitles website")).clicked() {
-            self.look_up(Job::OpenAccountPage, &ui.ctx().clone());
-        }
         let s = &mut self.subtitle_search;
         let mut entered = false;
         for (label, value, hidden) in [
-            (tr("API key"), &mut s.form.key, true),
             (tr("User name"), &mut s.form.user, false),
             (tr("Password"), &mut s.form.password, true),
         ] {
@@ -192,9 +195,6 @@ impl FoundationApp {
                         .desired_width(f32::INFINITY),
                 )
                 .labelled_by(label.id);
-            if std::mem::take(&mut s.focus) {
-                field.request_focus();
-            }
             entered |= field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
         }
         ui.label(tr("Windows Credential Manager keeps them for you. They are only sent to OpenSubtitles.com."));
@@ -204,7 +204,6 @@ impl FoundationApp {
             let account = std::mem::take(&mut s.form);
             self.subtitle_job(Job::SaveSubtitleAccount(account), &ui.ctx().clone());
         }
-        self.subtitle_message(ui);
     }
     fn subtitle_message(&self, ui: &mut egui::Ui) {
         if self.subtitle_search.busy {
@@ -213,7 +212,7 @@ impl FoundationApp {
             ui.colored_label(if *problem { ui::ERROR } else { ui::TEXT }, tr(text));
         }
     }
-    fn search_form(&mut self, ui: &mut egui::Ui, user: &str) {
+    fn search_form(&mut self, ui: &mut egui::Ui, user: Option<&str>) {
         let ctx = ui.ctx().clone();
         let usable = self.can_find_subtitles();
         let s = &mut self.subtitle_search;
@@ -288,16 +287,34 @@ impl FoundationApp {
             self.download_subtitles(found, &ctx);
         }
         ui.separator();
-        ui.horizontal_wrapped(|ui| {
-            ui.label(tr!("Account: {}", user));
-            if ui
-                .add_enabled(!busy, egui::Button::new(tr("Forget account")))
-                .clicked()
-            {
-                self.subtitle_search.results = None;
-                self.subtitle_job(Job::ForgetSubtitleAccount, &ctx);
+        match user {
+            Some(user) => {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(tr!("Account: {}", user));
+                    if ui
+                        .add_enabled(!busy, egui::Button::new(tr("Forget account")))
+                        .clicked()
+                    {
+                        self.subtitle_job(Job::ForgetSubtitleAccount, &ctx);
+                    }
+                });
             }
-        });
+            None => {
+                ui.label(tr("A few downloads a day work without an account. Sign in with a free OpenSubtitles.com account for more."));
+                if self.subtitle_search.signing_in {
+                    self.account_form(ui);
+                } else if ui.button(tr("Sign in…")).clicked() {
+                    self.subtitle_search.signing_in = true;
+                }
+            }
+        }
+        // The service asks apps to show this credit with a link.
+        if ui
+            .link(tr("Subtitles provided by OpenSubtitles.com"))
+            .clicked()
+        {
+            self.look_up(Job::OpenSubtitleSite, &ctx);
+        }
         ui.label(tr("Searching sends the title, the languages and a fingerprint of the video file to OpenSubtitles.com."));
     }
     /// Values for developer verification records.
@@ -306,6 +323,7 @@ impl FoundationApp {
         serde_json::json!({
             "open": s.open,
             "account": s.account,
+            "signing_in": s.signing_in,
             "text": s.text,
             "languages": s.languages,
             "busy": s.busy,
@@ -316,9 +334,8 @@ impl FoundationApp {
     /// Developer verification: enter an account or use a result as a click would.
     pub(super) fn probe_subtitles(&mut self, step: &str, values: &[String], ctx: &egui::Context) {
         match (step, values) {
-            ("account", [key, user, password]) => {
+            ("account", [user, password]) => {
                 let account = Account {
-                    key: key.clone(),
                     user: user.clone(),
                     password: password.clone(),
                 };
