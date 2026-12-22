@@ -1,14 +1,32 @@
-# Release notes draft: Hushframe first preview
+# Release notes draft: Hushframe 0.1.0-alpha.2 (second preview)
 
-Status: **template.** Version 0.1.0-alpha.1 was [published](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1) from it on 2026-12-22, unsigned. For the next release, the version number,
-release date, checksums and the final "verified" column are filled in only when the owner
-authorizes a release and the [release procedure](releasing.md#release-procedure) is complete.
+Status: **draft, not published.** Remove this section when publishing. Still to fill in or decide at release, following the
+[release procedure](releasing.md#release-procedure):
+
+- [ ] Release date and the checksums at the end.
+- [ ] Online subtitles: a build without the project's OpenSubtitles key leaves them out. If the released build has
+      `online_subtitles: false` in `BUILD_INFO.json`, remove both mentions below.
+- [ ] Repeat the checks under "Verified on" with the released build, and update the clean-PC limit once that run is done.
+
 Everything below links to the evidence it rests on; do not add claims without evidence.
 
 ## What Hushframe is
 
 A focused, offline media player for local video and audio files on Windows. No account, no
 telemetry and no online lookup unless you ask for one or turn it on. Licensed GPL-3.0-or-later ([ADR 0009](decisions/0009-m6-release-identity.md)).
+
+## Changes since 0.1.0-alpha.1
+
+- **Please replace 0.1.0-alpha.1.** Its playback engine contains a component whose license cannot be
+  combined with Hushframe's. This version uses a different engine build. Teletext subtitles in TV recordings are no
+  longer available. Settings, history and playlists are kept when you upgrade.
+- **Safer playlists:** an imported playlist can no longer make Windows contact another computer. Files on
+  other computers are skipped with a message, unless the playlist is on the same network share.
+- **Online subtitles** no longer need your own API key. Sign-in details saved by 0.1.0-alpha.1 are not reused.
+- **Fixed:** a freeze when a sound device refused surround passthrough; stepping past the last frame ending the
+  video; a warning about saved data from a newer version disappearing at startup; several small layout flaws.
+
+The [changelog](../CHANGELOG.md) has the full list.
 
 ## Features in this preview
 
@@ -42,7 +60,7 @@ telemetry and no online lookup unless you ask for one or turn it on. Licensed GP
 | --- | --- | --- |
 | Codecs and containers | H.264, HEVC 8/10-bit, VP9, AV1, MPEG-2, MPEG-4 Part 2 in MP4, MKV, WebM, MOV, MPEG-TS/PS and AVI; 4K; MP3, FLAC, WAV, M4A/AAC, Ogg/Vorbis and Opus audio, Software and Auto decoding | [M5 matrix](../verification/m5/README.md) |
 | Subtitles | SRT, ASS, WebVTT, DVD bitmap, generated Blu-ray PGS, attached fonts | [M3 evidence](../verification/m3/README.md) |
-| Performance | All budgets pass on the reference machine | [M5 evidence](../verification/m5/README.md) |
+| Performance | Launch, seek, memory and 1080p budgets pass on the reference machine; 4K can drop frames (see Known limits) | [M5 evidence](../verification/m5/README.md) |
 | Everyday controls | Picture, sound, loop, chapters, shuffle, folders, shared window and shortcuts | [Feature evidence](../verification/everyday-features.md) |
 | Extras | Queue search and sorting, mini view, visuals, online lookups and four more interface languages | [Extras evidence](../verification/extras.md) |
 | Packaging | ZIP and installer checks, silent upgrade from an earlier build | [M6 evidence](../verification/m6/README.md) |
@@ -59,6 +77,10 @@ telemetry and no online lookup unless you ask for one or turn it on. Licensed GP
   monitors with different scaling, Explorer drag-and-drop, the installer's interactive pages, and
   real Blu-ray PGS tracks (only a generated one is tested). See the
   [manual checklist](../verification/manual-checks-m2-m4.md).
+- **4K on Intel graphics:** hardware-decoded 4K dropped 24–47% of frames in some runs, most likely when another app
+  was using the graphics chip too. Choosing Software decoding dropped none in the same tests.
+- **Translations:** German, Spanish, French and Hindi were written by AI and not reviewed by native speakers.
+- **Network playlists:** files on other computers that a playlist lists must be opened by hand.
 - **Audio/video sync** is checked by the engine's own estimate, not with capture equipment.
 - **Not included yet:** network streams, a media library, thumbnails on the seek bar, disc
   playback, automatic updates, and Linux/macOS builds ([roadmap](roadmap.md#deferred-backlog)).
