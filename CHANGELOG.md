@@ -14,6 +14,8 @@ User-visible changes and significant repository milestones are recorded here. Th
 - **Queue:** shuffle, and Open folder. Folders can also be dropped or passed as arguments.
 - **Window:** always on top, media information, and opening files in the window that is already open
   (can be turned off in Settings).
+- **Queue search and sorting:** find entries by name with Ctrl+F, and sort by name, folder or file type.
+- **Close at the end:** Playback > Close when the queue ends closes the window after the last item.
 - **Shortcuts:** every shortcut can be changed under View > Keyboard shortcuts. Media keys and global
   shortcuts can work while another app is in front; this is off by default.
 

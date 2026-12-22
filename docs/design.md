@@ -91,6 +91,8 @@ Volume has a mute toggle and 0-150 slider. A compact popup offers track selectio
 
 Show current item, title, duration when known, and missing/error status. Support keyboard selection, drag reordering, add/remove, clear queue, save as a named playlist, and M3U8 import/export. Removing an entry never deletes its media file. Clearly distinguish Remove from queue from Clear history.
 
+A search box sits above the list with a clear button; numbers beside results are positions in the whole queue. When nothing matches, say so instead of showing the empty-queue text.
+
 For a save conflict between processes, preserve the draft and offer Reload or Save as new playlist. Do not silently overwrite another process's changes.
 
 ## Resume and feedback
@@ -130,6 +132,7 @@ These are the defaults. View > Keyboard shortcuts lists every command: choose on
 | F | Toggle fullscreen |
 | Esc | Close the topmost popup/panel; otherwise leave fullscreen |
 | Ctrl+L | Show/hide queue |
+| Ctrl+F | Search the queue |
 | Ctrl+Shift+O | Load external subtitle |
 | PageUp / PageDown | Previous / next queue item |
 | [ / ] | Subtitle delay -0.1 / +0.1 seconds |

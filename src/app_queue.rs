@@ -5,7 +5,7 @@ use media_player::controller::Generation;
 use media_player::engine::OpenRequest;
 use media_player::persistence::{self, Progress, Reply, Request};
 use media_player::preferences::{Decoding, Preferences};
-use media_player::queue::{Advance, EntryId, Removal, Repeat};
+use media_player::queue::{Advance, EntryId, Removal, Repeat, SortBy};
 use media_player::resume::{self, Decision, Sample, Stored};
 use media_player::storage::{PlaylistSummary, QueueSnapshot, Recent};
 use media_player::tracks;
@@ -42,6 +42,11 @@ pub(super) struct Library {
     pub token: u64,
     pub queue_dirty: bool,
     pub queue_open: bool,
+    /// Text in the queue's search box; empty shows everything.
+    pub search: String,
+    pub focus_search: bool,
+    /// Search results: the text and queue revision they belong to, and matching positions.
+    pub matches: Option<(String, u64, Vec<usize>)>,
     pub history_enabled: bool,
     pub resume_video: bool,
     pub log_level: media_player::preferences::LogLevel,
@@ -517,6 +522,9 @@ impl FoundationApp {
                     self.capture(true);
                     let advance = self.library.queue.natural_end();
                     self.library.queue_dirty = true;
+                    if advance == Advance::Ended && self.features.quit_at_end {
+                        self.actions.push(Action::Close);
+                    }
                     self.follow(advance, false);
                 }
                 Phase::Failed if self.library.finished != Some(generation) => {
@@ -801,6 +809,25 @@ impl FoundationApp {
 
     // ---------------------------------------------------------------- queue panel
 
+    /// Positions to list while searching; `None` lists the whole queue.
+    fn search_results(&mut self) -> Option<Vec<usize>> {
+        let library = &mut self.library;
+        if library.search.trim().is_empty() {
+            library.matches = None;
+            return None;
+        }
+        let revision = library.queue.revision();
+        if !library
+            .matches
+            .as_ref()
+            .is_some_and(|(text, known, _)| *text == library.search && *known == revision)
+        {
+            let found = library.queue.matching(&library.search);
+            library.matches = Some((library.search.clone(), revision, found));
+        }
+        library.matches.as_ref().map(|(_, _, found)| found.clone())
+    }
+
     /// The floating window already has a "Queue" title; the docked panel needs its own.
     pub(super) fn queue_panel(&mut self, ui: &mut egui::Ui, heading: bool) {
         let ctx = ui.ctx().clone();
@@ -848,6 +875,58 @@ impl FoundationApp {
             {
                 self.enqueue(Action::ClearQueue, &ctx);
             }
+            ui.add_enabled_ui(count > 1, |ui| {
+                ui.menu_button("Sort", |ui| {
+                    for (by, label) in [
+                        (SortBy::Name, "Name, A to Z"),
+                        (SortBy::NameReversed, "Name, Z to A"),
+                        (SortBy::Folder, "Folder"),
+                        (SortBy::Type, "File type"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            self.enqueue(Action::Feature(ui::Feature::SortQueue(by)), &ctx);
+                            ui.close();
+                        }
+                    }
+                })
+                .response
+                .on_hover_text("Reorder the list once");
+            });
+        });
+        ui.horizontal(|ui| {
+            let field = ui.add(
+                egui::TextEdit::singleline(&mut self.library.search)
+                    .hint_text("Find in queue")
+                    .char_limit(200)
+                    .desired_width((ui.available_width() - 48.0).max(80.0)),
+            );
+            let value = self.library.search.clone();
+            field.widget_info(|| egui::WidgetInfo {
+                label: Some("Find in queue".to_owned()),
+                ..egui::WidgetInfo::text_edit(true, &value, &value, "Find in queue")
+            });
+            if std::mem::take(&mut self.library.focus_search) {
+                field.request_focus();
+            }
+            // Enter plays the first match.
+            if field.lost_focus()
+                && ui.input(|i| i.key_pressed(egui::Key::Enter))
+                && let Some(id) = self
+                    .search_results()
+                    .and_then(|found| self.library.queue.entries().get(*found.first()?))
+                    .map(|entry| entry.id)
+            {
+                self.enqueue(Action::SelectEntry(id), &ctx);
+            }
+            if !self.library.search.is_empty() {
+                let clear = ui.small_button("✕").on_hover_text("Show the whole queue");
+                clear.widget_info(|| {
+                    egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, "Clear search")
+                });
+                if clear.clicked() {
+                    self.library.search.clear();
+                }
+            }
         });
         if let Some(latest) = self.library.queue_conflict.clone() {
             egui::Frame::new()
@@ -875,6 +954,12 @@ impl FoundationApp {
         if count == 0 {
             ui.colored_label(ui::SECONDARY, "Open or drop files to build a queue.");
         }
+        let results = self.search_results();
+        let searching = results.is_some();
+        let shown = results.as_ref().map_or(count, Vec::len);
+        if searching && shown == 0 && count > 0 {
+            ui.colored_label(ui::SECONDARY, "Nothing in the queue matches.");
+        }
         // Rows are virtualized: only visible entries are named and laid out each frame, so a
         // 10,000-item queue costs the same per frame as a short one.
         let row_height = ui
@@ -887,13 +972,15 @@ impl FoundationApp {
             .id_salt("queue-entries")
             .max_height(list_height)
             .auto_shrink([false, true])
-            .show_rows(ui, row_height, count, |ui, rows| {
-                let visible: Vec<(usize, EntryId, String, bool)> = self.library.queue.entries()
-                    [rows.clone()]
-                .iter()
-                .zip(rows)
-                .map(|(entry, index)| (index, entry.id, display_name(&entry.path), entry.failed))
-                .collect();
+            .show_rows(ui, row_height, shown, |ui, rows| {
+                let entries = self.library.queue.entries();
+                let visible: Vec<(usize, EntryId, String, bool)> = rows
+                    .map(|row| results.as_ref().map_or(row, |found| found[row]))
+                    .map(|index| {
+                        let entry = &entries[index];
+                        (index, entry.id, display_name(&entry.path), entry.failed)
+                    })
+                    .collect();
                 for (index, id, name, failed) in visible {
                     let current = active == Some(id);
                     let row = ui.horizontal(|ui| {
@@ -925,6 +1012,8 @@ impl FoundationApp {
                             .inner
                             .on_hover_text(if failed {
                                 "Couldn't play this file. Double-click or press Enter to try again."
+                            } else if searching {
+                                "Double-click or press Enter to play."
                             } else {
                                 "Double-click or press Enter to play. Drag to reorder."
                             });
@@ -938,7 +1027,10 @@ impl FoundationApp {
                                 )
                             });
                         }
-                        label.dnd_set_drag_payload(id);
+                        // Neighbors are hidden while searching, so moving would be a guess.
+                        if !searching {
+                            label.dnd_set_drag_payload(id);
+                        }
                         if label.double_clicked()
                             || (label.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))
                         {
@@ -956,7 +1048,7 @@ impl FoundationApp {
                             });
                             response
                         };
-                        let up = index > 0;
+                        let up = index > 0 && !searching;
                         if named(
                             ui.add_enabled(up, egui::Button::new("↑").small()),
                             up,
@@ -967,7 +1059,7 @@ impl FoundationApp {
                         {
                             self.enqueue(Action::MoveEntry(id, index - 1), &ctx);
                         }
-                        let down = index + 1 < count;
+                        let down = index + 1 < count && !searching;
                         if named(
                             ui.add_enabled(down, egui::Button::new("↓").small()),
                             down,

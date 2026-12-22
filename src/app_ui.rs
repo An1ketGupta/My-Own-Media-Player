@@ -604,6 +604,19 @@ impl FoundationApp {
                                     self.enqueue(action, &ctx);
                                     ui.close();
                                 }
+                                if ui
+                                    .checkbox(
+                                        &mut self.features.quit_at_end.clone(),
+                                        self.features
+                                            .menu("Close when the queue ends", Command::QuitAtEnd),
+                                    )
+                                    .on_hover_text("For this window only, until you close it")
+                                    .clicked()
+                                {
+                                    let action = self.command_action(Command::QuitAtEnd);
+                                    self.enqueue(action, &ctx);
+                                    ui.close();
+                                }
                                 ui.menu_button("Speed", |ui| self.speed_menu(ui));
                                 ui.separator();
                                 self.position_menu(ui);

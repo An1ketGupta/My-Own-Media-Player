@@ -1,0 +1,150 @@
+"""Native checks of queue search and sorting, the mini view and the close-at-the-end option.
+
+Drives the release app through --verify-interface with generated fixtures and isolated data
+directories, at most three windows at a time. Standard library plus ffmpeg.
+"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+from pathlib import Path
+import subprocess
+import threading
+import time
+import uuid
+
+from verify_m4 import ROOT, png, sha256
+
+
+def step(at, action, **values):
+    return dict(at=at, action=action, **values)
+
+
+def command(at, name):
+    return step(at, 'command', id=name)
+
+
+def record(at, name):
+    return step(at, 'record', name=name)
+
+
+def capture(at, name):
+    return step(at, 'capture', name=name)
+
+
+def names(result):
+    return [entry['name'] for entry in result['queue']]
+
+
+class Checks:
+    def __init__(self, output, binary, ffmpeg):
+        self.output, self.binary, self.ffmpeg = output, binary, ffmpeg
+        self.media = output / 'fixtures'
+        self.media.mkdir()
+        self.summary = {'binary_sha256': sha256(binary), 'sessions': {}, 'status': 'incomplete'}
+
+    def make(self, *args):
+        subprocess.run([self.ffmpeg, '-hide_banner', '-loglevel', 'error', '-y', *args], check=True, cwd=self.media)
+
+    def run(self, name, steps, watch=None, extra=(), closes_itself=False):
+        """One app session. `watch` runs beside it with the process id."""
+        session, script = self.output / name, self.output / f'{name}-script.json'
+        script.write_text(json.dumps({'output': str(session), 'steps': steps}, ensure_ascii=False), encoding='utf-8')
+        failures = []
+
+        def watching(pid):
+            try:
+                watch(pid)
+            except Exception as error:  # Reported by the main thread below.
+                failures.append(repr(error))
+        with (self.output / f'{name}.stderr').open('w', encoding='utf-8') as stderr:
+            process = subprocess.Popen([str(self.binary), '--runtime-dir', str(ROOT / 'runtime/mpv'), '--data-dir',
+                                        str(self.output / f'data-{name}'), '--verify-interface', str(script), *extra],
+                                       stdout=subprocess.DEVNULL, stderr=stderr)
+            thread = threading.Thread(target=watching, args=(process.pid,)) if watch else None
+            if thread:
+                thread.start()
+            try:
+                assert process.wait(timeout=steps[-1]['at'] + 20) == 0, f'App process failed in {name}'
+            finally:
+                if process.poll() is None:
+                    process.terminate()
+                if thread:
+                    thread.join()
+        assert not failures, (name, failures)
+        report = json.loads((session / 'report.json').read_text(encoding='utf-8'))
+        if not closes_itself:
+            assert report['completed_steps'] == report['expected_steps'], f'Probe did not finish {name}'
+        images = {}
+        for item in report['captures']:
+            rgba = (session / f"{item['name']}.rgba").read_bytes()
+            png(session / f"{item['name']}.png", item['width'], item['height'], rgba)
+            images[item['name']] = (item['width'], item['height'], rgba)
+        self.summary['sessions'][name] = report
+        return {r['name']: r | r['features'] for r in report['records'] if 'features' in r}, images, report
+
+    def fixtures(self):
+        for name, seconds in [('Ep 10.mkv', 20), ('Ep 2.mp4', 20), ('zebra.mkv', 20), ('short a.mkv', 2), ('short b.mkv', 2)]:
+            self.make('-f', 'lavfi', '-i', f'color=c=teal:s=320x240:r=10:d={seconds}', '-c:v', 'libx264', '-preset',
+                      'ultrafast', '-pix_fmt', 'yuv420p', name)
+
+    def check_queue(self):
+        files = [str(self.media / n) for n in ('zebra.mkv', 'Ep 10.mkv', 'Ep 2.mp4')]
+        r, _, _ = self.run('queue', [
+            step(2.3, 'play_files', paths=files), command(3.5, 'find_in_queue'), step(4, 'type', text='EP mkv'),
+            record(4.4, 'searched'), capture(4.5, 'search'), step(4.8, 'key', key='Enter'), record(6, 'played'),
+            step(6.1, 'search', text='nothing here'), capture(6.5, 'no-match'), record(6.6, 'no-match'),
+            step(6.7, 'search', text=''), step(6.8, 'sort', by='name'), record(7.1, 'by-name'), step(7.2, 'sort', by='reversed'),
+            record(7.5, 'reversed'), step(7.6, 'sort', by='type'), record(7.9, 'by-type'), step(8, 'close')])
+        assert r['searched']['queue_open'] and r['searched']['search'] == 'EP mkv' and r['searched']['matches'] == [1], r['searched']
+        assert r['played']['media'] == 'Ep 10.mkv', 'Enter plays the first match'
+        assert r['no-match']['matches'] == [] and len(names(r['no-match'])) == 3, 'Searching never changes the queue'
+        assert names(r['by-name']) == ['Ep 2.mp4', 'Ep 10.mkv', 'zebra.mkv'], names(r['by-name'])
+        assert names(r['reversed']) == ['zebra.mkv', 'Ep 10.mkv', 'Ep 2.mp4']
+        assert names(r['by-type']) == ['Ep 10.mkv', 'zebra.mkv', 'Ep 2.mp4']
+        assert all(x['media'] == 'Ep 10.mkv' and x['phase'] == 'Ready' for x in (r['by-name'], r['reversed'], r['by-type']))
+        assert next(e for e in r['by-type']['queue'] if e['active'])['name'] == 'Ep 10.mkv'
+
+    def check_quit(self):
+        files = [str(self.media / n) for n in ('short a.mkv', 'short b.mkv')]
+        started = time.monotonic()
+        r, _, report = self.run('quit', [
+            command(2.2, 'quit_at_end'), step(2.4, 'play_files', paths=files), record(5.9, 'second'), record(30, 'never')],
+            closes_itself=True)
+        assert 'never' not in r and time.monotonic() - started < 20, 'The app closes by itself'
+        assert r['second']['media'] == 'short b.mkv' and r['second']['quit_at_end'], 'It waits for the whole queue'
+        kept, _, _ = self.run('stay', [step(2.4, 'play_files', paths=files[:1]), record(6.5, 'ended'), step(6.6, 'close')])
+        assert kept['ended']['phase'] == 'Ended' and not kept['ended']['quit_at_end']
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/hushframe.exe')
+    parser.add_argument('--ffmpeg', default='ffmpeg')
+    parser.add_argument('--only', help='comma-separated check names, for development')
+    args = parser.parse_args()
+    assert os.name == 'nt', 'Windows native verification required'
+    output = ROOT / '.build' / f'extras-{uuid.uuid4().hex}'
+    output.mkdir(parents=True)
+    checks = Checks(output, args.binary.resolve(), args.ffmpeg)
+    wanted = args.only.split(',') if args.only else [n[6:] for n in dir(checks) if n.startswith('check_')]
+    failed = []
+    try:
+        checks.fixtures()
+        with ThreadPoolExecutor(3) as pool:
+            results = {name: pool.submit(getattr(checks, f'check_{name}')) for name in wanted}
+        for name, result in results.items():
+            if error := result.exception():
+                failed.append(name)
+                print(f'{name}: FAILED {type(error).__name__}: {str(error)[:1500]}')
+            else:
+                print(f'{name}: passed')
+        checks.summary['status'] = 'failed' if failed else ('partial' if args.only else 'passed')
+    finally:
+        (output / 'summary.json').write_text(json.dumps(checks.summary, indent=2, ensure_ascii=False), encoding='utf-8')
+        print(f"{checks.summary['status']}. Evidence: {output / 'summary.json'}")
+    raise SystemExit(bool(failed))
+
+
+if __name__ == '__main__':
+    main()

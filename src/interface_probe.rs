@@ -3,7 +3,7 @@ use super::FoundationApp;
 use crate::ui::Action;
 use eframe::egui;
 use media_player::adjust;
-use media_player::queue::{EntryId, Repeat};
+use media_player::queue::{EntryId, Repeat, SortBy};
 use media_player::shortcuts::Command;
 use media_player::tracks::{SubtitleMode, TrackKind};
 use serde::Deserialize;
@@ -72,6 +72,12 @@ enum Operation {
     },
     Information,
     ShortcutsPanel,
+    Sort {
+        by: String,
+    },
+    Search {
+        text: String,
+    },
     /// Text typed into whatever has keyboard focus.
     Type {
         text: String,
@@ -412,6 +418,18 @@ impl InterfaceProbe {
                         Some((Command::parse(id).expect("validated command"), *global));
                 }
                 Operation::GlobalShortcuts { enabled } => app.features.global_shortcuts = *enabled,
+                Operation::Sort { by } => {
+                    app.actions
+                        .push(Action::Feature(crate::ui::Feature::SortQueue(
+                            match by.as_str() {
+                                "name" => SortBy::Name,
+                                "reversed" => SortBy::NameReversed,
+                                "folder" => SortBy::Folder,
+                                _ => SortBy::Type,
+                            },
+                        )))
+                }
+                Operation::Search { text } => app.library.search = text.clone(),
                 Operation::Information => app.toggle_panel(crate::ui::Panel::Information),
                 Operation::ShortcutsPanel => app.toggle_panel(crate::ui::Panel::Help),
                 Operation::Open { path } => app.actions.push(Action::Open(path.clone())),

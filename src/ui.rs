@@ -1,6 +1,6 @@
 use eframe::egui::{self, Color32, Pos2, Stroke, Vec2};
 use media_player::adjust::Ratio;
-use media_player::queue::{EntryId, Repeat};
+use media_player::queue::{EntryId, Repeat, SortBy};
 use media_player::tracks::TrackKind;
 use std::path::PathBuf;
 
@@ -48,6 +48,11 @@ pub enum Feature {
     Snapshot,
     OnTop(bool),
     FolderDialog,
+    /// Open the queue with its search box ready for typing.
+    FindInQueue,
+    SortQueue(SortBy),
+    /// Close the window after the last queue item finishes. Never saved.
+    QuitAtEnd(bool),
 }
 
 pub enum Action {

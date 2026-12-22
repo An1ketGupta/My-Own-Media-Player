@@ -1,6 +1,7 @@
 //! Application-owned play queue policy for M4. Pure state: no engine, storage or filesystem.
 //!
 //! The engine only ever holds the current item, so queue advancement happens here alone.
+use crate::media_files::natural_order;
 use std::collections::HashSet;
 use std::path::PathBuf;
 
@@ -34,6 +35,17 @@ impl Repeat {
             _ => return None,
         })
     }
+}
+
+/// One-time orders for the queue list.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SortBy {
+    Name,
+    NameReversed,
+    /// Folder first, then name.
+    Folder,
+    /// File type first, then name.
+    Type,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -83,11 +95,69 @@ pub struct Queue {
     order: Vec<EntryId>,
     shuffle: bool,
     random: u64,
+    /// Changes whenever entries are added, removed or moved.
+    revision: u64,
+}
+
+fn file_name(path: &std::path::Path) -> String {
+    path.file_name()
+        .unwrap_or(path.as_os_str())
+        .to_string_lossy()
+        .to_lowercase()
 }
 
 impl Queue {
     pub fn entries(&self) -> &[Entry] {
         &self.entries
+    }
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+    /// Positions of the entries whose file name contains every word of `text`, ignoring case.
+    pub fn matching(&self, text: &str) -> Vec<usize> {
+        let text = text.to_lowercase();
+        let words: Vec<&str> = text.split_whitespace().collect();
+        self.entries
+            .iter()
+            .enumerate()
+            .filter(|(_, entry)| {
+                let name = file_name(&entry.path);
+                words.iter().all(|word| name.contains(word))
+            })
+            .map(|(index, _)| index)
+            .collect()
+    }
+    /// Reorder the list once. The active entry keeps playing and a shuffled play order stays.
+    pub fn sort(&mut self, by: SortBy) {
+        self.revision += 1;
+        let mut keyed: Vec<_> = std::mem::take(&mut self.entries)
+            .into_iter()
+            .map(|entry| {
+                let group = match by {
+                    SortBy::Name | SortBy::NameReversed => String::new(),
+                    SortBy::Folder => entry
+                        .path
+                        .parent()
+                        .map(|folder| folder.to_string_lossy().to_lowercase())
+                        .unwrap_or_default(),
+                    SortBy::Type => entry
+                        .path
+                        .extension()
+                        .map(|kind| kind.to_string_lossy().to_lowercase())
+                        .unwrap_or_default(),
+                };
+                (group, file_name(&entry.path), entry)
+            })
+            .collect();
+        keyed.sort_by(|a, b| {
+            let order = natural_order(&a.0, &b.0).then_with(|| natural_order(&a.1, &b.1));
+            if by == SortBy::NameReversed {
+                order.reverse()
+            } else {
+                order
+            }
+        });
+        self.entries = keyed.into_iter().map(|(_, _, entry)| entry).collect();
     }
     pub fn active(&self) -> Option<EntryId> {
         self.active
@@ -199,6 +269,7 @@ impl Queue {
 
     /// Append without changing the active entry. Returns the number accepted.
     pub fn append(&mut self, paths: impl IntoIterator<Item = PathBuf>) -> usize {
+        self.revision += 1;
         let mut accepted = 0;
         let played = self
             .active
@@ -228,6 +299,7 @@ impl Queue {
         active: Option<EntryId>,
         repeat: Repeat,
     ) {
+        self.revision += 1;
         self.entries = entries
             .into_iter()
             .take(MAX_ENTRIES)
@@ -274,6 +346,7 @@ impl Queue {
     }
 
     pub fn clear(&mut self) {
+        self.revision += 1;
         self.entries.clear();
         self.order.clear();
         self.active = None;
@@ -390,6 +463,7 @@ impl Queue {
         let (Some(listed), Some(index)) = (self.position(id), self.turn(id)) else {
             return Removal::NotFound;
         };
+        self.revision += 1;
         self.entries.remove(listed);
         if self.shuffle {
             self.order.remove(index);
@@ -412,6 +486,7 @@ impl Queue {
         let Some(from) = self.position(id) else {
             return false;
         };
+        self.revision += 1;
         let entry = self.entries.remove(from);
         let to = to.min(self.entries.len());
         self.entries.insert(to, entry);
@@ -597,6 +672,46 @@ mod tests {
             failures += 1;
         }
         assert_eq!(failures, 3);
+    }
+
+    #[test]
+    fn sorting_is_natural_keeps_the_active_entry_and_searching_matches_every_word() {
+        let mut q = queue(&["b/Ep 10.mkv", "b/ep 2.MP4", "a/Zoo.mkv", "a/Ep 1.mp4"]);
+        let active = q.active();
+        let names = |q: &Queue| -> Vec<String> {
+            q.entries()
+                .iter()
+                .map(|e| e.path.to_string_lossy().into_owned())
+                .collect()
+        };
+        q.sort(SortBy::Name);
+        assert_eq!(
+            names(&q),
+            ["a/Ep 1.mp4", "b/ep 2.MP4", "b/Ep 10.mkv", "a/Zoo.mkv"]
+        );
+        assert_eq!(q.active(), active);
+        q.sort(SortBy::NameReversed);
+        assert_eq!(names(&q)[0], "a/Zoo.mkv");
+        q.sort(SortBy::Folder);
+        assert_eq!(
+            names(&q),
+            ["a/Ep 1.mp4", "a/Zoo.mkv", "b/ep 2.MP4", "b/Ep 10.mkv"]
+        );
+        q.sort(SortBy::Type);
+        assert_eq!(
+            names(&q),
+            ["b/Ep 10.mkv", "a/Zoo.mkv", "a/Ep 1.mp4", "b/ep 2.MP4"]
+        );
+        assert_eq!(q.matching("EP mkv"), [0]);
+        assert_eq!(q.matching("ep"), [0, 2, 3]);
+        assert!(q.matching("a/").is_empty(), "folders are not searched");
+        let before = q.revision();
+        q.append([PathBuf::from("c")]);
+        assert_ne!(q.revision(), before);
+        q.set_shuffle(true);
+        let order = q.order.clone();
+        q.sort(SortBy::Name);
+        assert_eq!(q.order, order, "sorting leaves the shuffled order alone");
     }
 
     #[test]

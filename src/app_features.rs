@@ -15,6 +15,7 @@ const INFORMATION_INTERVAL: Duration = Duration::from_secs(1);
 
 pub(super) struct Features {
     pub on_top: bool,
+    pub quit_at_end: bool,
     pub jump_open: bool,
     pub information_open: bool,
     jump_text: String,
@@ -46,6 +47,7 @@ impl Features {
     pub fn new(server: Option<InstanceServer>, snapshots: Option<PathBuf>) -> Self {
         Self {
             on_top: false,
+            quit_at_end: false,
             jump_open: false,
             information_open: false,
             jump_text: String::new(),
@@ -204,6 +206,7 @@ impl FoundationApp {
             Command::PreviousChapter => Action::Feature(Feature::Chapter(false)),
             Command::NextChapter => Action::Feature(Feature::Chapter(true)),
             Command::Shuffle => Action::Feature(Feature::Shuffle(!self.library.queue.shuffle())),
+            Command::QuitAtEnd => Action::Feature(Feature::QuitAtEnd(!self.features.quit_at_end)),
             Command::VolumeUp => Action::Volume(5.0),
             Command::VolumeDown => Action::Volume(-5.0),
             Command::Mute => Action::Mute,
@@ -225,6 +228,7 @@ impl FoundationApp {
             Command::OpenFiles => Action::OpenDialog,
             Command::OpenFolder => Action::Feature(Feature::FolderDialog),
             Command::ToggleQueue => Action::ToggleQueue,
+            Command::FindInQueue => Action::Feature(Feature::FindInQueue),
             Command::MediaInformation => Action::Feature(Feature::Panel(Panel::Information)),
             Command::Settings => Action::Feature(Feature::Panel(Panel::Settings)),
             Command::Quit => Action::Close,
@@ -340,6 +344,22 @@ impl FoundationApp {
                 } else {
                     "Always on top off"
                 });
+            }
+            Feature::FindInQueue => {
+                self.library.queue_open = true;
+                self.library.focus_search = true;
+            }
+            Feature::QuitAtEnd(quit) => {
+                self.features.quit_at_end = quit;
+                self.say(if quit {
+                    "Hushframe will close when the queue ends"
+                } else {
+                    "Hushframe will stay open when the queue ends"
+                });
+            }
+            Feature::SortQueue(by) => {
+                self.library.queue.sort(by);
+                self.library.queue_dirty = true;
             }
             Feature::FolderDialog => {
                 self.start_picker(media_player::engine::PickerKind::Folder, ctx);
@@ -1104,6 +1124,7 @@ impl FoundationApp {
         let f = &self.features;
         serde_json::json!({
             "on_top": f.on_top,
+            "quit_at_end": f.quit_at_end,
             "path_text": self.path,
             "path_error": self.path_error,
             "jump_open": f.jump_open,
@@ -1120,6 +1141,8 @@ impl FoundationApp {
             "chapters": self.snapshot.chapters.iter().map(|c| (c.title.clone(), c.start)).collect::<Vec<_>>(),
             "transport_muted": self.transport.muted,
             "shuffle": self.library.queue.shuffle(),
+            "search": self.library.search,
+            "matches": self.library.matches.as_ref().map(|(_, _, found)| found.clone()),
             "audio_device": f.audio_device,
             "audio_output": self.snapshot.audio_output,
             "audio_devices": self.snapshot.audio_devices.len(),

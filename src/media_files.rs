@@ -132,7 +132,7 @@ fn name(path: &Path) -> String {
 }
 
 /// Compare names so that "Episode 2" comes before "Episode 10".
-fn natural_order(a: &str, b: &str) -> Ordering {
+pub fn natural_order(a: &str, b: &str) -> Ordering {
     let (mut left, mut right) = (a, b);
     loop {
         let (Some(x), Some(y)) = (left.chars().next(), right.chars().next()) else {

@@ -100,6 +100,12 @@ Natural EOF advances to the next entry. At the final entry, enter Ended and keep
 
 Shuffle plays every entry once in random order before Next stops or Repeat All draws a new order. The list itself never moves. Previous retraces the order; choosing an entry plays it now and continues from there; new entries join those still to come. The setting is saved, the order is not.
 
+Search shows only the entries whose file names contain every typed word, in any order and ignoring case. It never changes the queue, what plays next or what is saved. Enter plays the first match. Reordering is unavailable while a search is active because neighbors may be hidden.
+
+Sort rearranges the list once by name (2 before 10), by name in reverse, by folder or by file type; later additions still go to the end. Playback continues and the active entry stays active. Shuffle keeps its own order.
+
+Close when the queue ends closes the window normally when the last item finishes, so progress is saved. It applies to this window only and is never saved. Repeat One and Repeat All never reach the end. If the queue ends because files couldn't be played, the window stays open with the message.
+
 Remove a noncurrent entry without interrupting playback. Removing the active entry captures progress and selects its former next neighbor, otherwise its previous neighbor. Continue playing only if the removed item was playing; otherwise load the replacement paused. If the queue becomes empty, stop. Reordering preserves the active entry ID.
 
 On a load failure, mark the entry and try the next candidate once. Maintain an attempt set for this advancement cycle; never loop failed entries indefinitely even with Repeat All/One. Successful playback clears that cycle. If no playable candidate remains, stop advancement and show a recoverable failure summary. Queue transport actions during replacement apply to the newest intended selection.

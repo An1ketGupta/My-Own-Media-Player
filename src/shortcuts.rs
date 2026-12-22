@@ -35,6 +35,7 @@ commands! {
     PreviousChapter, "previous_chapter", "Previous chapter", "Shift+PageUp", false;
     NextChapter, "next_chapter", "Next chapter", "Shift+PageDown", false;
     Shuffle, "shuffle", "Shuffle on / off", "", false;
+    QuitAtEnd, "quit_at_end", "Close when the queue ends on / off", "", false;
     VolumeUp, "volume_up", "Volume up 5%", "Up", true;
     VolumeDown, "volume_down", "Volume down 5%", "Down", true;
     Mute, "mute", "Mute / unmute", "M", false;
@@ -52,6 +53,7 @@ commands! {
     OpenFiles, "open_files", "Open files", "Ctrl+O", false;
     OpenFolder, "open_folder", "Open folder", "", false;
     ToggleQueue, "toggle_queue", "Show / hide queue", "Ctrl+L", false;
+    FindInQueue, "find_in_queue", "Find in queue", "Ctrl+F", false;
     MediaInformation, "media_information", "Media information", "Ctrl+I", false;
     Settings, "settings", "Settings", "Ctrl+Comma", false;
     Quit, "quit", "Close window", "Ctrl+Q", false;
