@@ -39,6 +39,7 @@ Prefer deterministic tests of consequential contracts. Do not mirror widget impl
 | T18 | Benchmarks, idle repaint behavior and long-run resource plateau | Performance | P10 |
 | T19 | Offline local playback, URL rejection, no script/config auto-loading and log redaction | Engine + desktop + inspection | P11 |
 | T20 | Clean package, native dependency resolution, update/uninstall and licenses | Package | P12 |
+| T21 | Picture shape and zoom, snapshot, jump, frame step, A–B loop, chapters, audio delay, shuffle, folder opening, subtitle appearance, shared window and shortcut editing (`scripts/verify_features.py`) | Unit + engine + desktop | P13 |
 
 ## Fixture strategy
 

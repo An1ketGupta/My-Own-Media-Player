@@ -13,16 +13,20 @@ telemetry and no online lookup. Licensed GPL-3.0-or-later ([ADR 0009](decisions/
 ## Features in this preview
 
 - **Playback:** local video and audio, play/pause, stop, seek (keyboard ±5 s and ±30 s, or drag),
-  volume and mute, speed 0.25×–4×, fullscreen, and Auto (hardware-assisted) or Software decoding.
+  volume up to 150% and mute, speed 0.25×–4×, fullscreen, and Auto (hardware-assisted) or Software
+  decoding. Jump to a time, step frame by frame, loop between two points and move by chapter.
+- **Picture and sound:** aspect ratio, crop and zoom; PNG snapshots; audio delay; a choice of output
+  device; media information.
 - **Tracks and subtitles:** audio and subtitle track menus; SRT, ASS/SSA and WebVTT files, loaded
   explicitly or found next to the video; embedded text, DVD and Blu-ray (PGS) image subtitles;
-  subtitle delay in 0.1 s steps; subtitles move above the controls while they are showing.
-- **Queue and playlists:** open or drop several files to build a queue; reorder, remove, repeat
-  One/All; saved playlists with protection against edits from two windows; M3U/M3U8 import and
+  subtitle delay in 0.1 s steps; subtitle size, font, color and text encoding; subtitles move above the controls while they are showing.
+- **Queue and playlists:** open or drop files or a whole folder to build a queue; reorder, remove,
+  shuffle, repeat One/All; saved playlists with protection against edits from two windows; M3U/M3U8 import and
   M3U8 export.
 - **Resume and history:** videos continue where you stopped (with Start over); recent files;
   history can be turned off or cleared, after a confirmation.
-- **Keyboard and accessibility:** every action has a shortcut; F10 and Alt+letter reach the menus;
+- **Keyboard and accessibility:** shortcuts can be changed, and media keys can work while
+  another app is in front (off by default); F10 and Alt+letter reach the menus;
   a visible focus outline; controls are named for screen readers; layouts tested at 100–175%
   display scaling.
 - **Packages:** a portable ZIP and a per-user installer that needs no administrator rights, never
@@ -35,6 +39,7 @@ telemetry and no online lookup. Licensed GPL-3.0-or-later ([ADR 0009](decisions/
 | Codecs and containers | H.264, HEVC 8/10-bit, VP9, AV1, MPEG-2, MPEG-4 Part 2 in MP4, MKV, WebM, MOV, MPEG-TS/PS and AVI; 4K; MP3, FLAC, WAV, M4A/AAC, Ogg/Vorbis and Opus audio, Software and Auto decoding | [M5 matrix](../verification/m5/README.md) |
 | Subtitles | SRT, ASS, WebVTT, DVD bitmap, generated Blu-ray PGS, attached fonts | [M3 evidence](../verification/m3/README.md) |
 | Performance | All budgets pass on the reference machine | [M5 evidence](../verification/m5/README.md) |
+| Everyday controls | Picture, sound, loop, chapters, shuffle, folders, shared window and shortcuts | [Feature evidence](../verification/everyday-features.md) |
 | Packaging | ZIP and installer checks, silent upgrade from an earlier build | [M6 evidence](../verification/m6/README.md) |
 | Platform | Windows 11 x64, one development machine (Intel UHD/NVIDIA RTX 4060 Laptop) | [M5 evidence](../verification/m5/README.md) |
 
@@ -50,9 +55,10 @@ telemetry and no online lookup. Licensed GPL-3.0-or-later ([ADR 0009](decisions/
   real Blu-ray PGS tracks (only a generated one is tested). See the
   [manual checklist](../verification/manual-checks-m2-m4.md).
 - **Audio/video sync** is checked by the engine's own estimate, not with capture equipment.
-- **Not included yet:** network streams, a media library, thumbnails on the seek bar, global media
-  keys, automatic updates, volume above 100%, and Linux/macOS builds ([roadmap](roadmap.md#deferred-backlog)).
-- A second launch opens a second window; the two windows share saved playlists safely.
+- **Not included yet:** network streams, a media library, thumbnails on the seek bar, disc
+  playback, automatic updates, and Linux/macOS builds ([roadmap](roadmap.md#deferred-backlog)).
+- Files opened from Explorer use the window that is already open. Starting Hushframe without a file
+  opens another window; the two windows share saved playlists safely.
 
 ## Download and verify
 

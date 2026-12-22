@@ -11,7 +11,7 @@ The window contains a compact menu row, the media viewport, an optional queue pa
 ```text
 +------------------------------------------------------------------+
 | Native title bar: Hushframe                           _   []   X  |
-| File     Playback     Audio     Subtitles     View       Settings |
+| File   Playback   Audio   Video   Subtitles   View     Settings   |
 |                                                   | Queue        |
 |                                                   | 1. Current   |
 |                    Media viewport                 | 2. Next      |
@@ -57,7 +57,8 @@ Use an opaque panel surface behind transport text and controls so their readabil
 - Queue panel: 280 logical pixels by default, resizable within available width.
 - Below 900 pixels wide, use the queue as a dismissible overlay panel so video remains usable.
 - At small sizes, group secondary actions into a More menu. Keep play/pause, seek, mute, and fullscreen reachable.
-- Preserve aspect ratio and letterbox by default. Fit is the first-release display mode; crop/stretch modes are deferred.
+- Preserve aspect ratio and letterbox by default. The Video menu offers other aspect ratios, crop and zoom for the current file.
+- Menus taller than the window scroll and show a scroll bar.
 - Recompute layout and physical-pixel render dimensions on resize and monitor/DPI changes.
 - Fullscreen removes window chrome and menu rows while retaining accessible overlay controls.
 
@@ -82,9 +83,9 @@ Controls do not disappear while paused, a menu is open, keyboard focus is inside
 
 While video is playing, hide transport after 2.5 seconds without relevant interaction and fade over 150 milliseconds. Pointer movement, focus navigation, or a transport shortcut reveals it. An accessibility preference disables hiding and animations. Audio-only playback keeps transport visible.
 
-The seek bar shows elapsed and total time; unknown duration uses a neutral track with no draggable thumb. During dragging show the target timestamp, but issue the final seek on release. Hover thumbnails are deferred. The final seek behavior and keyboard increments are specified in [playback](playback.md).
+The seek bar shows elapsed and total time; unknown duration uses a neutral track with no draggable thumb. During dragging show the target timestamp, but issue the final seek on release. Small marks below the bar show chapter starts, and an accent bracket shows the A–B loop. Hover thumbnails are deferred. The final seek behavior and keyboard increments are specified in [playback](playback.md).
 
-Volume has a mute toggle and 0-100 slider. A compact popup offers track selection and speed. Track labels combine name, language, codec when useful, and forced/default indicators; supply Audio 1 or Subtitle 1 when metadata is absent.
+Volume has a mute toggle and 0-150 slider. A compact popup offers track selection and speed. Track labels combine name, language, codec when useful, and forced/default indicators; supply Audio 1 or Subtitle 1 when metadata is absent.
 
 ## Queue and playlists
 
@@ -109,12 +110,14 @@ Use a compact settings panel with clear section labels and immediate application
 | Playback | Auto/Software decoding, preferred speed, ordered audio languages |
 | Subtitles | Auto/Off/Always mode and ordered subtitle languages |
 | History | Record history, Resume videos, Clear history; explain that saved playlists and queue paths remain |
-| Appearance | Reduced motion and Always show controls; dark theme is the first-release theme |
+| Appearance | Reduced motion, Always show controls and Open files in the window that is already open; dark theme is the first-release theme |
 | Diagnostics | App/engine versions, active decoder, log level, open local log folder, clear logs |
 
 Disable Resume videos when history is off and explain why. Resume rules and retention belong to [playback](playback.md) and [data model](data-model.md). Changing a decoding setting may reinitialize playback; preserve position/pause when supported and show a recoverable error if the requested path is unavailable.
 
 ## Keyboard map
+
+These are the defaults. View > Keyboard shortcuts lists every command: choose one, then press the new keys. Assigning a used shortcut moves it and says which command lost it. Keys that move focus, edit text, open menus or belong to Windows cannot be assigned, and Esc cancels. Menus and tooltips always show the current shortcuts. The same panel turns on media keys and global shortcuts for play, stop, next, previous, volume and mute; this is off by default because it takes those keys from other apps. Global shortcuts need Ctrl, Alt or a function key.
 
 | Shortcut | Action |
 | --- | --- |
@@ -130,10 +133,19 @@ Disable Resume videos when history is off and explain why. Resume rules and rete
 | Ctrl+Shift+O | Load external subtitle |
 | PageUp / PageDown | Previous / next queue item |
 | [ / ] | Subtitle delay -0.1 / +0.1 seconds |
+| Ctrl+T | Jump to time |
+| , / . | Previous / next frame |
+| L | Set loop start, then end, then clear |
+| Shift+PageUp / Shift+PageDown | Previous / next chapter |
+| J / K | Sound 0.05 seconds earlier / later |
+| A / C / Z | Next aspect ratio / crop / zoom |
+| Shift+S | Take a snapshot |
+| T | Always on top |
+| Ctrl+I | Media information |
 | Ctrl+, | Settings |
 | Ctrl+Q | Close window |
 | F10 | Move focus to the menu bar (File) |
-| Alt+F / P / A / S / V | Open the File / Playback / Audio / Subtitles / View menu |
+| Alt+F / P / A / D / S / V | Open the File / Playback / Audio / Video / Subtitles / View menu |
 
 Do not intercept character/arrow shortcuts while a text field, slider, menu, or native dialog owns the relevant input. Slider arrows adjust the focused slider. Space activates a focused button before acting as a global play shortcut. Do not process one action through both egui and mpv key bindings.
 

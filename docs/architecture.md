@@ -41,6 +41,9 @@ flowchart LR
 | `tracks.rs` | Implemented M3 track labels, selection policy, delay clamping and bounded sidecar matching; may move under `media/` |
 | `queue.rs`, `resume.rs`, `playlist.rs` | Implemented M4 queue policy, resume rules and M3U/M3U8 parsing/export; pure, no I/O |
 | `storage.rs`, `preferences.rs`, `persistence.rs` | Implemented M4 SQLite repository, TOML preferences and the bounded storage worker; may move under `storage/` |
+| `adjust.rs`, `shortcuts.rs`, `media_files.rs` | Implemented picture/sound/subtitle values, shortcut commands and chords, and bounded folder scanning; no UI or engine access |
+| `app_features.rs` | Implemented everyday controls, their menus and panels |
+| `engine/ffi/hotkeys.rs`, `engine/ffi/instance.rs` | Implemented global shortcut thread and the pipe that hands files to an open window |
 | `platform/` | Platform paths, file dialogs, fullscreen and loader differences |
 | `diagnostics/` | Local logging, engine metadata and benchmark markers |
 

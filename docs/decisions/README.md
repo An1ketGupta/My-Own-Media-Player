@@ -14,6 +14,7 @@ Decision records capture context, alternatives, the selected direction and conse
 | [0006: M2 interface ownership](0006-m2-interface.md) | Accepted; native automated checks, manual desktop gate pending | 2026-12-02 |
 | [0007: M3 track and subtitle ownership](0007-m3-tracks.md) | Accepted; native track/subtitle checks passed, PGS/font/audible checks pending | 2026-12-02 |
 | [0008: M4 queue, persistence and resume ownership](0008-m4-queue-persistence.md) | Accepted; native queue/storage/resume checks passed, drag/two-window/dialog checks pending | 2026-12-02 |
+| [0010: Everyday controls, one shared window and global shortcuts](0010-everyday-controls.md) | Accepted; native feature checks passed | 2026-12-22 |
 
 Accepted means a selected direction, not a benchmark result or a completed implementation.
 

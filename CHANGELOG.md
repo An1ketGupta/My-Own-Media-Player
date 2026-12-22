@@ -4,6 +4,19 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ## Unreleased
 
+### Added
+
+- **Position:** jump to a typed time, next and previous frame, A–B loop, and chapters with marks on the
+  seek bar.
+- **Picture:** a Video menu with aspect ratio, crop, zoom and PNG snapshots.
+- **Sound:** audio delay, a choice of output device, and volume up to 150%.
+- **Subtitles:** size, font, color and text encoding.
+- **Queue:** shuffle, and Open folder. Folders can also be dropped or passed as arguments.
+- **Window:** always on top, media information, and opening files in the window that is already open
+  (can be turned off in Settings).
+- **Shortcuts:** every shortcut can be changed under View > Keyboard shortcuts. Media keys and global
+  shortcuts can work while another app is in front; this is off by default.
+
 ### Fixed
 
 - Text copied in other apps can be pasted into Hushframe's text fields, including the file path box.

@@ -48,7 +48,8 @@ The table is authoritative; the diagram omits some transitions for readability.
 - Dropping one recognized subtitle file during Ready attaches it to the current item. Dropping only subtitle files while no item is loaded explains that a video must be opened first. A media drop replaces the queue; accompanying subtitles attach to the first loaded media item. Do not attach a subtitle to a superseded generation.
 - Preserve dialog/argument/drop order when the OS supplies one. If it does not, use natural filename order and document this in UI help.
 - A dropped local M3U/M3U8 file imports as a playlist. Mixed media/playlist drops are rejected with an instruction to import the playlist separately.
-- Folder drops and recursive folder scanning are deferred; explain this without scanning the disk.
+- Open folder, a dropped folder or a folder argument replaces the queue with the audio and video files inside it, including subfolders, in natural name order (2 before 10). Files are recognized by extension. The scan runs off the UI thread, does not follow links, and stops at 12 levels, 200,000 directory entries or a full queue. A folder without media says so and leaves the queue alone.
+- Files opened from another app go to the window that is already open and bring it to the front. Files that arrive within 1.5 seconds of each other are one request and share the queue, because Explorer starts one process per selected file. Settings can turn this off; `--software` always opens its own window.
 - Validate local path type and length before dispatch. File extensions help route subtitles/playlists, but the engine determines whether a media file is decodable.
 - A newer open supersedes an older request. Serialize native loads, ignore obsolete state, and preserve each outgoing file's last valid progress snapshot before replacement.
 - Initial playback is automatic after loading, except when a paused queue selection explicitly requests pause. Never resume the old item because a late event arrived.
@@ -63,7 +64,19 @@ Seek by slider release uses an absolute exact seek where the format supports it.
 
 During slider drag, show a preview timestamp without repeatedly seeking. On release dispatch one final target; rapid keyboard repeats coalesce to the latest accumulated target. Ignore obsolete seek completions. Preserve pause through seeks. Loading and seek actions must not block input or painting.
 
-Speed is 0.25x to 4x, default 1x. Volume is 0-100, default 70; mute preserves the previous volume. Persist volume/mute and the preferred speed, but initialize them before autoplay so a new file does not briefly play at a different volume.
+Speed is 0.25x to 4x, default 1x. Volume is 0-150, default 70; above 100 amplifies; mute preserves the previous volume. Persist volume/mute and the preferred speed, but initialize them before autoplay so a new file does not briefly play at a different volume.
+
+Jump to time accepts seconds, `m:ss` or `h:mm:ss` with optional decimals, and explains a typo or a time past the end. Next and previous frame pause the video first; stepping onto the last frame stays there. Chapters inside a file can be listed and chosen; Previous chapter returns to the current chapter's start when more than three seconds into it. Disc titles are not supported.
+
+The A–B loop key sets the start, then the end, then clears the loop. An end at or before the start moves the start. A start without an end does not repeat anything.
+
+## Picture and sound adjustments
+
+Aspect ratio, crop, zoom, audio delay and the A–B loop belong to the open file and return to normal for the next one. Crop cuts the picture evenly from two sides to the chosen shape and accounts for a forced aspect ratio. Zoom is 50% to 200%. Audio delay moves in 0.05-second steps within -60 to +60 seconds; positive plays sound later.
+
+A snapshot saves the current picture with subtitles, at the video's own resolution, as a new PNG in the Pictures folder's `Hushframe` subfolder. It never overwrites a file.
+
+The chosen output device is saved. When it is not connected, playback uses the Windows default without forgetting the choice; if it disappears during playback, sound moves to the default device with a message.
 
 ## Track and subtitle policy
 
@@ -73,6 +86,7 @@ Speed is 0.25x to 4x, default 1x. Volume is 0-100, default 70; mute preserves th
 - Recognized sidecar names are `<name>.<ext>`, `<name>.<language>.<ext>`, `<name>.<flag>.<ext>` and `<name>.<language>.<flag>.<ext>`, where language is a 2-3 letter code with optional region and flag is forced, sdh, cc or default. Attach explicit subtitles and sidecars only after their own item loads. Explicit subtitles win. Otherwise, unless the mode is Off, select a sidecar in the first preferred language that has one; keep an engine-selected embedded subtitle already in an earlier preferred language; else select the plain sidecar (sorted first).
 - Target SRT, ASS/SSA, WebVTT, and embedded text/image subtitle samples as described in [compatibility](compatibility.md). Let libmpv/libass perform composition and ASS styling.
 - Delay increments are 0.1 seconds; positive delay displays subtitles later. Clamp user delay to -60 to +60 seconds and provide Reset. Reset to zero on each different media item; switching tracks within an item preserves the current delay.
+- Subtitle size, font, color and text encoding are saved and apply to every file. Styled ASS and picture subtitles keep their own font and color. The encoding applies to text files that are not UTF-8; changing it reloads the current subtitle file.
 - Persist preferred languages and subtitle mode. Session-specific numeric track IDs and subtitle delay do not become preferences for unrelated files.
 - Missing saved language preferences fall back gracefully. A selected track disappearing updates the view and gives a concise message.
 
@@ -83,6 +97,8 @@ The application owns queue order and next-item policy. Keep only the current ite
 Entries can repeat the same media. Each has its own entry ID. Selecting an entry opens it and plays; paused double-click behavior is the same as play. Next and Previous select adjacent entries. Previous always selects the previous entry, not a restart shortcut. At either boundary with no neighbor, keep the current selection and give a quiet boundary indication.
 
 Natural EOF advances to the next entry. At the final entry, enter Ended and keep the last video frame on screen. Reaching the end while paused is not natural EOF: the item stays paused there until playback continues. A file that opens but decodes no audio or video is a failure, not EOF. Repeat Off/One/All is available; default Off. Repeat One replays natural EOF at zero; it does not loop a failed item. Explicit Next still moves to the neighbor. Repeat All wraps at natural EOF and explicit Next/Previous.
+
+Shuffle plays every entry once in random order before Next stops or Repeat All draws a new order. The list itself never moves. Previous retraces the order; choosing an entry plays it now and continues from there; new entries join those still to come. The setting is saved, the order is not.
 
 Remove a noncurrent entry without interrupting playback. Removing the active entry captures progress and selects its former next neighbor, otherwise its previous neighbor. Continue playing only if the removed item was playing; otherwise load the replacement paused. If the queue becomes empty, stop. Reordering preserves the active entry ID.
 

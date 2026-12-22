@@ -9,7 +9,9 @@ No network-isolation or parser-sandbox claim follows from these defaults.
 
 ## Product data
 
-The player works locally without an account, telemetry, advertising, cloud sync or automatic crash uploads. Preferences, paths, history and playlists remain in per-user application-data directories. There is no application HTTP server, exposed IPC endpoint or plugin execution interface in the first release.
+The player works locally without an account, telemetry, advertising, cloud sync or automatic crash uploads. Preferences, paths, history and playlists remain in per-user application-data directories. There is no application HTTP server or plugin execution interface in the first release. The only inter-process endpoint is a local named pipe that receives file paths from later launches of the app: it rejects remote clients, grants other accounts no write access, limits message size, and treats the paths like dropped files ([ADR 0010](decisions/0010-everyday-controls.md)).
+
+Global shortcuts are off by default. When on, Windows reports only the registered key combinations; the app does not observe other typing.
 
 The program does not modify media or subtitle source files. Remove from queue, delete playlist and clear history operate on app state only. User-requested playlist export writes a new local file through an explicit save flow.
 

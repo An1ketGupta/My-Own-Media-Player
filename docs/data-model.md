@@ -132,6 +132,14 @@ hardware_decoding = "auto"
 preferred_audio_languages = []
 preferred_subtitle_languages = []
 subtitle_mode = "auto"
+shuffle = false
+audio_device = "auto"
+
+[subtitles]
+scale = 1.0
+font = ""
+color = "white"
+encoding = "auto"
 
 [history]
 enabled = true
@@ -142,12 +150,21 @@ theme = "dark"
 reduced_motion = false
 always_show_controls = false
 queue_visible = false
+single_window = true
+global_shortcuts = false
+
+# Only shortcuts that differ from the defaults; "" means none.
+[shortcuts]
+mute = "Ctrl+M"
+
+[global_shortcuts]
+play_pause = "Ctrl+Alt+P"
 
 [diagnostics]
 level = "info"
 ```
 
-Validate enum values, ranges and finite floats. Unknown optional keys can be ignored for forward compatibility; an unsupported schema version must be reported and preserved rather than overwritten. Do not deserialize arbitrary mpv options or executable commands from the preferences file. Window geometry can be added as a versioned optional structure when implemented and must be clamped to the current work area.
+Validate enum values, ranges and finite floats. Shortcut entries accept only known commands and allowed key combinations; a rejected entry keeps its default. Unknown optional keys can be ignored for forward compatibility; an unsupported schema version must be reported and preserved rather than overwritten. Do not deserialize arbitrary mpv options or executable commands from the preferences file. Window geometry can be added as a versioned optional structure when implemented and must be clamped to the current work area.
 
 Write settings to a sibling temporary file, flush, and atomically replace using platform-appropriate APIs. Serialize updates on the storage worker, preserve a last-known-good backup, and merge dirty preference keys against the latest compatible file when another process modified it. Detect unrecoverable conflict or invalid data; do not silently reset the user's entire configuration.
 

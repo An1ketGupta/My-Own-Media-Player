@@ -45,6 +45,7 @@ Primary user: an individual who regularly watches local videos or listens to loc
 | P10 | Efficiency | Run and publish the agreed benchmark suite; meet or explicitly revise provisional budgets with evidence before release |
 | P11 | Privacy | No telemetry, account, online subtitle search, or automatic network access during ordinary local playback |
 | P12 | Distribution | A clean Windows machine can launch the packaged player with its documented prerequisites and native dependencies |
+| P13 | Everyday controls | Picture shape and zoom, snapshots, jump to time, frame steps, A–B loop, chapters, audio delay and output device, shuffle, folder opening, subtitle appearance, media information and editable shortcuts work as described in [playback](playback.md) and [design](design.md); see the [evidence](../verification/everyday-features.md) |
 
 For P10, all mandatory budgets must pass on the designated reference machine or be revised before release with a recorded rationale. An unmeasured result does not satisfy the requirement.
 
@@ -54,11 +55,11 @@ For P10, all mandatory budgets must pass on the designated reference machine or 
 - One visible queue; named saved playlists are managed from the queue panel.
 - Recent files capped at 100 visible records. Resume storage is described separately in the [data model](data-model.md).
 - Playback speed range 0.25x to 4x; preserve pitch where the engine supports it.
-- Volume range 0 to 100 percent; amplification above 100 is deferred.
+- Volume range 0 to 150 percent; above 100 amplifies and can distort.
 - Explicit subtitle loading plus same-folder, same-basename subtitle discovery.
 - Relative playlist file paths resolve against the playlist's directory.
 - No background full-disk media indexing in the first release.
-- Second launches may create another process in the first release; single-instance handoff is deferred. Persisted queue saves use the revision checks in the data model.
+- Opening files while a window is open uses that window, unless turned off in Settings. Launching without files still opens another window; persisted queue saves use the revision checks in the data model.
 
 Detailed behavior belongs to [playback](playback.md); appearance belongs to [design](design.md).
 

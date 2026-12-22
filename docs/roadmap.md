@@ -42,9 +42,13 @@ Windows CI definition. The executable, native initialization and desktop setup/e
 - UI changes include keyboard/focus and scaling verification appropriate to the change.
 - Product scope expansion updates acceptance criteria before it enters implementation.
 
+## Added before the first release
+
+The owner asked for the everyday controls that VLC has and Hushframe lacked. All 17 are implemented: see [P13](product.md#first-release-requirements), [ADR 0010](decisions/0010-everyday-controls.md) and the [evidence](../verification/everyday-features.md).
+
 ## Deferred backlog
 
-Network streams, media-library indexing/search, single-instance handoff, custom window chrome, thumbnail scrubbing, HDR-native output, casting, disc menus, equalizer/effects, plugin systems, global media keys, configurable shortcut editing, automatic updates, and mobile support are candidates after the local player is dependable. Their ordering is not committed.
+Network streams, media-library indexing/search, custom window chrome, thumbnail scrubbing, HDR-native output, casting, disc menus, equalizer/effects, plugin systems, automatic updates, and mobile support are candidates after the local player is dependable. Their ordering is not committed.
 
 ## Known technical risks and planned resolution
 

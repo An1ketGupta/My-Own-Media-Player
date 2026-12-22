@@ -9,10 +9,11 @@ Project repository: [An1ketGupta/My-Own-Media-Player](https://github.com/An1ketG
 ## First release
 
 - Windows desktop application; Linux and macOS follow in later milestones.
-- Local video and audio playback with seeking, volume, fullscreen, and playback speed.
+- Local video and audio playback with seeking, volume, fullscreen, playback speed, frame steps, A–B loop and chapters.
+- Aspect ratio, crop, zoom, snapshots, audio delay and a choice of sound device.
 - Embedded and external subtitles, audio-track selection, and subtitle timing adjustment.
-- An editable queue, saved playlists, recent files, and resume playback.
-- An interface designed for mouse and keyboard use, with controls that recede during viewing.
+- An editable queue with shuffle and whole-folder opening, saved playlists, recent files, and resume playback.
+- An interface designed for mouse and keyboard use, with shortcuts you can change and controls that recede during viewing.
 
 Compatibility means a documented, tested set of containers, codecs, and subtitle types. Actual support depends on the bundled media engine and hardware. See [compatibility](docs/compatibility.md).
 
