@@ -1,0 +1,24 @@
+{
+  "install_code": 0,
+  "installed": true,
+  "shortcut": true,
+  "registered": true,
+  "file": "a first.mp4",
+  "run1_title": "a first.mp4 \u2014 Hushframe",
+  "run1_responding": true,
+  "run1_cpu_s": 1.3,
+  "run1_closed": true,
+  "run1_exit": 0,
+  "run2_title": "a first.mp4 \u2014 Hushframe",
+  "run2_responding": true,
+  "run2_cpu_s": 1.3,
+  "run2_closed": true,
+  "run2_exit": 0,
+  "data_files": [
+    "player.sqlite3 69632",
+    "player.log 660"
+  ],
+  "uninstall_code": 0,
+  "program_removed": true,
+  "data_kept": true
+}

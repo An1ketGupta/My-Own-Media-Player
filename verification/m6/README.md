@@ -91,8 +91,25 @@ pre-release. Format, Clippy, tests and CI passed on that commit.
 
 The package checks ran twice on these files. The second run passed every check. In the first, the
 newer-database warning was not recorded, although the database was unchanged; it appeared in three
-targeted repeats and in the second run. Stray input dismissing it is the likely cause, not a
-confirmed one. The published files were downloaded again without an account and match these hashes.
+targeted repeats and in the second run. Reading the code later showed that opening a file at startup
+cleared the warning if saved data had loaded first. That is fixed for 0.1.0-alpha.2, and the package
+check now fails without the warning. The published files were downloaded again without an account and match these hashes.
+
+## Next version, not published (0.1.0-alpha.2, 2026-12-22)
+
+Built from the clean commit after `568e75c`, with the [new playback engine](../engine-0.42.0-dev.md).
+This build has no OpenSubtitles app key, so it leaves online subtitles out (`online_subtitles: false`).
+It is a test build; a release must be built again with the key.
+
+| Check | Result |
+| --- | --- |
+| Package checks on the ZIP and installer | Pass, including the newer-database warning |
+| Silent upgrade from the published 0.1.0-alpha.1 installer | Pass: a saved playlist was kept |
+| Fresh user on this machine ([results](fresh-user-alpha2.json)) | Pass: no earlier Hushframe data, silent install, a video loaded on two launches, both closed normally, uninstall removed the program and kept the data |
+
+The fresh-user run used an ordinary user terminal and moved existing data aside. This machine still has
+developer tools, so it does not replace the clean-machine run. The interactive installer pages were
+not exercised.
 
 ## Open
 
