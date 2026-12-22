@@ -2,7 +2,9 @@
 //! are ignored; an unsupported schema version is preserved and never overwritten. Writes go to
 //! a sibling temporary file that atomically replaces the original, keeping a last-known-good
 //! backup. Callers run this off the UI painting path (storage worker).
-use crate::interaction::TransportSettings;
+use crate::adjust::{SUBTITLE_COLORS, SUBTITLE_ENCODINGS, SubtitleStyle};
+use crate::interaction::{MAX_VOLUME, TransportSettings};
+use crate::shortcuts::Shortcuts;
 use crate::tracks::{SubtitleMode, TrackPreferences, parse_languages};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -56,6 +58,15 @@ pub struct Preferences {
     pub always_show_controls: bool,
     pub queue_visible: bool,
     pub log_level: LogLevel,
+    pub shuffle: bool,
+    /// Engine name of the output device; `auto` follows the Windows default.
+    pub audio_device: String,
+    pub subtitle_style: SubtitleStyle,
+    /// Files opened from outside go to a window that is already open.
+    pub single_window: bool,
+    pub shortcuts: Shortcuts,
+    /// Media keys and global shortcuts work while another app is in front.
+    pub global_shortcuts: bool,
 }
 impl Default for Preferences {
     fn default() -> Self {
@@ -69,6 +80,12 @@ impl Default for Preferences {
             always_show_controls: false,
             queue_visible: false,
             log_level: LogLevel::Info,
+            shuffle: false,
+            audio_device: "auto".into(),
+            subtitle_style: SubtitleStyle::default(),
+            single_window: true,
+            shortcuts: Shortcuts::default(),
+            global_shortcuts: false,
         }
     }
 }
@@ -122,7 +139,7 @@ pub fn parse(text: &str) -> Result<Loaded, PreferencesError> {
         table: &table,
         rejected: &mut out.rejected,
     };
-    if let Some(v) = reader.float("playback", "volume", |v| (0.0..=100.0).contains(&v)) {
+    if let Some(v) = reader.float("playback", "volume", |v| (0.0..=MAX_VOLUME).contains(&v)) {
         p.transport.volume = v;
     }
     if let Some(v) = reader.boolean("playback", "muted") {
@@ -155,6 +172,61 @@ pub fn parse(text: &str) -> Result<Loaded, PreferencesError> {
     ) {
         p.tracks.subtitle_mode = v;
     }
+    if let Some(v) = reader.boolean("playback", "shuffle") {
+        p.shuffle = v;
+    }
+    if let Some(v) = reader.value("playback", "audio_device", |v| {
+        v.as_str()
+            .filter(|name| {
+                !name.is_empty() && name.len() <= 512 && !name.chars().any(char::is_control)
+            })
+            .map(str::to_owned)
+    }) {
+        p.audio_device = v;
+    }
+    if let Some(v) = reader.value("subtitles", "scale", |v| {
+        SubtitleStyle::parse_scale(v.as_float()?)
+    }) {
+        p.subtitle_style.scale = v;
+    }
+    if let Some(v) = reader.value("subtitles", "font", |v| match v.as_str()? {
+        "" => Some(None),
+        name => SubtitleStyle::parse_font(name).map(|name| Some(name.to_owned())),
+    }) {
+        p.subtitle_style.font = v;
+    }
+    if let Some(v) = reader.value("subtitles", "color", |v| {
+        let text = v.as_str()?;
+        SUBTITLE_COLORS
+            .iter()
+            .find(|(name, ..)| *name == text)
+            .map(|(name, ..)| *name)
+    }) {
+        p.subtitle_style.color = v;
+    }
+    if let Some(v) = reader.value("subtitles", "encoding", |v| {
+        let text = v.as_str()?;
+        SUBTITLE_ENCODINGS
+            .iter()
+            .find(|(name, _)| *name == text)
+            .map(|(name, _)| *name)
+    }) {
+        p.subtitle_style.encoding = v;
+    }
+    if let Some(v) = reader.boolean("ui", "single_window") {
+        p.single_window = v;
+    }
+    if let Some(v) = reader.boolean("ui", "global_shortcuts") {
+        p.global_shortcuts = v;
+    }
+    let entries = reader.texts("shortcuts");
+    for id in p.shortcuts.restore(pairs(&entries)) {
+        reader.rejected.push(format!("shortcuts.{id}"));
+    }
+    let entries = reader.texts("global_shortcuts");
+    for id in p.shortcuts.restore_global(pairs(&entries)) {
+        reader.rejected.push(format!("global_shortcuts.{id}"));
+    }
     if let Some(v) = reader.boolean("history", "enabled") {
         p.history_enabled = v;
     }
@@ -176,6 +248,12 @@ pub fn parse(text: &str) -> Result<Loaded, PreferencesError> {
         p.log_level = v;
     }
     Ok(out)
+}
+
+fn pairs(entries: &[(String, String)]) -> impl Iterator<Item = (&str, &str)> {
+    entries
+        .iter()
+        .map(|(id, text)| (id.as_str(), text.as_str()))
 }
 
 struct Reader<'a> {
@@ -205,6 +283,25 @@ impl Reader<'_> {
             self.rejected.push(format!("{section}.{key}"));
         }
         converted
+    }
+    /// Every text entry of a section; other values are recorded as rejected.
+    fn texts(&mut self, section: &str) -> Vec<(String, String)> {
+        let entries = match self.table.get(section) {
+            None => return Vec::new(),
+            Some(Value::Table(entries)) => entries,
+            Some(_) => {
+                self.rejected.push(section.to_string());
+                return Vec::new();
+            }
+        };
+        let mut out = Vec::new();
+        for (id, value) in entries.iter().take(256) {
+            match value.as_str() {
+                Some(text) => out.push((id.clone(), text.to_owned())),
+                None => self.rejected.push(format!("{section}.{id}")),
+            }
+        }
+        out
     }
     fn boolean(&mut self, section: &str, key: &str) -> Option<bool> {
         self.value(section, key, Value::as_bool)
@@ -246,24 +343,45 @@ pub fn serialize(p: &Preferences) -> String {
         SubtitleMode::Off => "off",
         SubtitleMode::Always => "always",
     };
+    // Command names and chords contain only letters, digits, `_` and `+`.
+    let shortcuts = |entries: Vec<(crate::shortcuts::Command, String)>| -> String {
+        entries
+            .iter()
+            .map(|(command, chord)| format!("{} = \"{chord}\"\n", command.id()))
+            .collect()
+    };
     // Floats use Debug formatting so 70.0 stays a TOML float, never an integer.
     format!(
         "schema_version = {SCHEMA_VERSION}\n\n[playback]\nvolume = {:?}\nmuted = {}\nspeed = {:?}\n\
          hardware_decoding = \"{decoding}\"\npreferred_audio_languages = {}\n\
-         preferred_subtitle_languages = {}\nsubtitle_mode = \"{mode}\"\n\n\
+         preferred_subtitle_languages = {}\nsubtitle_mode = \"{mode}\"\n\
+         shuffle = {}\naudio_device = {}\n\n\
+         [subtitles]\nscale = {:?}\nfont = \"{}\"\ncolor = \"{}\"\nencoding = \"{}\"\n\n\
          [history]\nenabled = {}\nresume_video = {}\n\n\
-         [ui]\ntheme = \"dark\"\nreduced_motion = {}\nalways_show_controls = {}\nqueue_visible = {}\n\n\
+         [ui]\ntheme = \"dark\"\nreduced_motion = {}\nalways_show_controls = {}\nqueue_visible = {}\n\
+         single_window = {}\nglobal_shortcuts = {}\n\n\
+         [shortcuts]\n{}\n[global_shortcuts]\n{}\n\
          [diagnostics]\nlevel = \"{}\"\n",
         p.transport.volume,
         p.transport.muted,
         p.transport.speed,
         langs(&p.tracks.audio_languages),
         langs(&p.tracks.subtitle_languages),
+        p.shuffle,
+        Value::String(p.audio_device.clone()),
+        p.subtitle_style.scale,
+        p.subtitle_style.font.as_deref().unwrap_or(""),
+        p.subtitle_style.color,
+        p.subtitle_style.encoding,
         p.history_enabled,
         p.resume_video,
         p.reduced_motion,
         p.always_show_controls,
         p.queue_visible,
+        p.single_window,
+        p.global_shortcuts,
+        shortcuts(p.shortcuts.changes()),
+        shortcuts(p.shortcuts.global_entries()),
         p.log_level.as_str(),
     )
 }
@@ -365,6 +483,28 @@ pub fn merge(base: &Preferences, current: &Preferences, disk: &Preferences) -> P
             &disk.queue_visible,
         ),
         log_level: pick(&base.log_level, &current.log_level, &disk.log_level),
+        shuffle: pick(&base.shuffle, &current.shuffle, &disk.shuffle),
+        audio_device: pick(
+            &base.audio_device,
+            &current.audio_device,
+            &disk.audio_device,
+        ),
+        subtitle_style: pick(
+            &base.subtitle_style,
+            &current.subtitle_style,
+            &disk.subtitle_style,
+        ),
+        single_window: pick(
+            &base.single_window,
+            &current.single_window,
+            &disk.single_window,
+        ),
+        shortcuts: pick(&base.shortcuts, &current.shortcuts, &disk.shortcuts),
+        global_shortcuts: pick(
+            &base.global_shortcuts,
+            &current.global_shortcuts,
+            &disk.global_shortcuts,
+        ),
     }
 }
 
@@ -447,6 +587,21 @@ mod tests {
         p.history_enabled = false;
         p.queue_visible = true;
         p.log_level = LogLevel::Debug;
+        p.shuffle = true;
+        p.audio_device = "wasapi/{0.0-\"quoted\\}".into();
+        p.subtitle_style = SubtitleStyle {
+            scale: 1.25,
+            font: Some("Georgia".into()),
+            color: "yellow",
+            encoding: "cp1251",
+        };
+        p.single_window = false;
+        p.global_shortcuts = true;
+        use crate::shortcuts::{Chord, Command};
+        p.shortcuts.set(Command::Mute, Chord::parse("Ctrl+M"));
+        p.shortcuts.set(Command::Crop, None);
+        p.shortcuts
+            .set_global(Command::Next, Chord::parse("Ctrl+Alt+Right"));
         let loaded = parse(&serialize(&p)).unwrap();
         assert_eq!(loaded.preferences, p);
         assert!(loaded.rejected.is_empty());

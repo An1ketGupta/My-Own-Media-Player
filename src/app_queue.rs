@@ -254,6 +254,12 @@ impl FoundationApp {
             always_show_controls: self.always_controls,
             queue_visible: self.library.queue_open,
             log_level: self.library.log_level,
+            shuffle: self.library.queue.shuffle(),
+            audio_device: self.features.audio_device.clone(),
+            subtitle_style: self.features.style.clone(),
+            single_window: self.features.single_window,
+            shortcuts: self.features.shortcuts.clone(),
+            global_shortcuts: self.features.global_shortcuts,
         }
     }
 
@@ -272,6 +278,12 @@ impl FoundationApp {
         self.always_controls = preferences.always_show_controls;
         self.library.queue_open = preferences.queue_visible;
         self.library.log_level = preferences.log_level;
+        self.library.queue.set_shuffle(preferences.shuffle);
+        self.features.audio_device = preferences.audio_device.clone();
+        self.features.style = preferences.subtitle_style.clone();
+        self.features.single_window = preferences.single_window;
+        self.features.shortcuts = preferences.shortcuts.clone();
+        self.features.global_shortcuts = preferences.global_shortcuts;
         self.library.sent_preferences = Some(self.current_preferences());
     }
 
@@ -734,8 +746,19 @@ impl FoundationApp {
         });
     }
 
-    /// Route opened/dropped paths: media replaces the queue, a single playlist imports.
+    /// Route opened/dropped paths. Anything that might be a folder is looked into first.
     pub(super) fn route_paths(&mut self, paths: Vec<PathBuf>, ctx: &egui::Context) {
+        if paths
+            .iter()
+            .any(|path| media_player::media_files::needs_expansion(path))
+        {
+            self.start_scan(paths, ctx);
+        } else {
+            self.route_files(paths, ctx);
+        }
+    }
+    /// Media files replace the queue, a single playlist imports.
+    pub(super) fn route_files(&mut self, paths: Vec<PathBuf>, ctx: &egui::Context) {
         let (playlists, rest): (Vec<_>, Vec<_>) = paths.into_iter().partition(|p| is_playlist(p));
         let (subtitles, media): (Vec<_>, Vec<_>) =
             rest.into_iter().partition(|p| tracks::is_subtitle_path(p));
@@ -780,6 +803,14 @@ impl FoundationApp {
                 {
                     self.enqueue(Action::SetRepeat(repeat), &ctx);
                 }
+            }
+            let shuffle = self.library.queue.shuffle();
+            if ui
+                .selectable_label(shuffle, "Shuffle")
+                .on_hover_text("Play the queue in random order. The list stays as it is.")
+                .clicked()
+            {
+                self.enqueue(Action::Feature(ui::Feature::Shuffle(!shuffle)), &ctx);
             }
         });
         ui.horizontal_wrapped(|ui| {

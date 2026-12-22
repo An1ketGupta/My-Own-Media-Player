@@ -1,6 +1,9 @@
 //! Pure transport validation and overlay timing, independent of native playback and widgets.
 use std::time::Duration;
 
+/// Above 100% the sound is amplified, which can distort loud recordings.
+pub const MAX_VOLUME: f64 = 150.0;
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TransportSettings {
     pub volume: f64,
@@ -19,7 +22,7 @@ impl Default for TransportSettings {
 impl TransportSettings {
     pub fn valid(self) -> bool {
         self.volume.is_finite()
-            && (0.0..=100.0).contains(&self.volume)
+            && (0.0..=MAX_VOLUME).contains(&self.volume)
             && self.speed.is_finite()
             && (0.25..=4.0).contains(&self.speed)
     }
@@ -72,6 +75,34 @@ pub fn timestamp(seconds: Option<f64>) -> String {
     } else {
         format!("{}:{:02}", seconds / 60, seconds % 60)
     }
+}
+
+/// Read a typed time: seconds, `m:ss` or `h:mm:ss`, with optional decimals on the seconds.
+pub fn parse_timestamp(text: &str) -> Option<f64> {
+    let parts: Vec<&str> = text.trim().split(':').map(str::trim).collect();
+    let (last, leading) = parts.split_last()?;
+    if leading.len() > 2 {
+        return None;
+    }
+    let digits = |s: &str| !s.is_empty() && s.len() <= 9 && s.bytes().all(|b| b.is_ascii_digit());
+    let (whole, fraction) = last.split_once('.').unwrap_or((last, "0"));
+    if !digits(whole) || !digits(fraction) || !leading.iter().all(|part| digits(part)) {
+        return None;
+    }
+    let seconds: f64 = last.parse().ok()?;
+    let mut total = 0.0;
+    for (index, part) in leading.iter().enumerate() {
+        let value: f64 = part.parse().ok()?;
+        // Only the first field may exceed 59, so 90:00 works but 1:75:00 is a typo.
+        if index > 0 && value >= 60.0 {
+            return None;
+        }
+        total = total * 60.0 + value;
+    }
+    if !leading.is_empty() && seconds >= 60.0 {
+        return None;
+    }
+    Some(total * 60.0 + seconds)
 }
 
 /// An axis-aligned rectangle in one coordinate space: `[left, top, right, bottom]`.
@@ -152,7 +183,7 @@ mod tests {
     }
     #[test]
     fn transport_rejects_nonfinite_and_out_of_range_values() {
-        for volume in [f64::NAN, f64::INFINITY, -0.1, 100.1] {
+        for volume in [f64::NAN, f64::INFINITY, -0.1, 150.1] {
             assert!(
                 !TransportSettings {
                     volume,
@@ -256,6 +287,23 @@ mod tests {
         assert_eq!(subtitle_position(Some(0.2)), 78);
         // A tiny window never pushes subtitles above the middle.
         assert_eq!(subtitle_position(Some(0.9)), 50);
+    }
+    #[test]
+    fn typed_times_accept_common_forms_and_reject_typos() {
+        for (text, seconds) in [
+            ("83", 83.0),
+            (" 1:23 ", 83.0),
+            ("90:00", 5400.0),
+            ("1:02:03.5", 3723.5),
+            ("0:00", 0.0),
+        ] {
+            assert_eq!(parse_timestamp(text), Some(seconds), "{text}");
+        }
+        for text in [
+            "", ":", "1:", "1:75", "1:75:00", "-5", "1e9", "1:2:3:4", "abc", "1.2.3", "inf",
+        ] {
+            assert_eq!(parse_timestamp(text), None, "{text}");
+        }
     }
     #[test]
     fn unknown_and_invalid_times_are_never_invented_durations() {

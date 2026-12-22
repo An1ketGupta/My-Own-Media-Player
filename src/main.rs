@@ -3,12 +3,17 @@
 mod app;
 mod ui;
 
-use std::{path::PathBuf, process::ExitCode};
+use std::{
+    path::PathBuf,
+    process::ExitCode,
+    sync::{Arc, OnceLock},
+};
 
 use media_player::{
     diagnostics, engine,
     persistence::Locations,
     platform::{self, AppPaths},
+    preferences,
 };
 
 #[derive(Default)]
@@ -108,11 +113,24 @@ fn window_icon() -> eframe::egui::IconData {
     }
 }
 
+/// Receive files from later launches; each request repaints the window once it exists.
+fn start_server(
+    name: &str,
+    window: &Arc<OnceLock<eframe::egui::Context>>,
+) -> Option<engine::InstanceServer> {
+    let window = window.clone();
+    engine::InstanceServer::start(name.to_owned(), move || {
+        if let Some(window) = window.get() {
+            window.request_repaint();
+        }
+    })
+}
+
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let options = options().map_err(std::io::Error::other)?;
     if options.help {
         println!(
-            "Hushframe {}\n\nUsage: hushframe [--runtime-dir ABSOLUTE_DIRECTORY] [--software] [--data-dir ABSOLUTE_DIRECTORY] [FILE...]\n\nSeveral files form the queue and the first one plays. One .m3u/.m3u8 file is imported as the queue.\n--check-engine Verify native initialization without a window.\n--software Use software decoding for this run; default Auto.\n--data-dir Keep settings, history and playlists in this directory instead of the per-user locations.\n--verify-session OUTPUT.json Run the developer pause/seek/resize/replace/stop exercise with the supplied files.\n--verify-interface SCRIPT.json Run explicit developer interface captures/input checks.",
+            "Hushframe {}\n\nUsage: hushframe [--runtime-dir ABSOLUTE_DIRECTORY] [--software] [--data-dir ABSOLUTE_DIRECTORY] [FILE...]\n\nSeveral files form the queue and the first one plays. One .m3u/.m3u8 file is imported as the queue. A folder adds the media files inside it. If a Hushframe window is already open, files open there unless that is turned off in Settings.\n--check-engine Verify native initialization without a window.\n--software Use software decoding for this run; default Auto.\n--data-dir Keep settings, history and playlists in this directory instead of the per-user locations.\n--verify-session OUTPUT.json Run the developer pause/seek/resize/replace/stop exercise with the supplied files.\n--verify-interface SCRIPT.json Run explicit developer interface captures/input checks.",
             env!("CARGO_PKG_VERSION")
         );
         return Ok(());
@@ -131,6 +149,37 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             preferences: Some(paths.preferences.clone()),
         },
         (None, Err(_)) => Locations::default(),
+    };
+    // Developer verification uses the shared window and snapshot folder only with its own data.
+    let isolated = options.verify.is_some() || options.interface.is_some();
+    let snapshots = match &options.data_dir {
+        Some(dir) => Some(dir.join("Snapshots")),
+        None if isolated => None,
+        None => platform::snapshot_directory(),
+    };
+    let window = Arc::new(OnceLock::new());
+    let server = match &locations.database {
+        Some(database) if !options.check_engine => {
+            let name = engine::instance_name(database);
+            let reuse = !options.files.is_empty()
+                && !options.software
+                && !isolated
+                && locations
+                    .preferences
+                    .as_deref()
+                    .and_then(|path| preferences::load(path).ok())
+                    .is_none_or(|loaded| loaded.preferences.single_window);
+            if reuse && engine::send_to_instance(&name, &options.files) {
+                return Ok(());
+            }
+            let server = start_server(&name, &window);
+            // Several launches at once: another one became the open window in the meantime.
+            if server.is_none() && reuse && engine::send_to_instance(&name, &options.files) {
+                return Ok(());
+            }
+            server
+        }
+        _ => None,
     };
     let (log_guard, log_warning) = match &paths {
         Ok(paths) => match diagnostics::start(&paths.logs) {
@@ -173,6 +222,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             "Hushframe",
             native,
             Box::new(move |context| {
+                let _ = window.set(context.egui_ctx.clone());
                 if context.gl.is_none() {
                     return Err(std::io::Error::other(
                         "The OpenGL window could not be initialized.",
@@ -190,6 +240,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     options.close_after_ms,
                     options.interface,
                     locations,
+                    server,
+                    snapshots,
                 )?))
             }),
         )

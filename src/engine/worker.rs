@@ -1,5 +1,6 @@
 use super::{EngineError, EngineInfo, VideoSurface, ffi::playback::Backend, verify_runtime};
 use crate::{
+    adjust::{self, Chapter, LoopPoints, Picture, SubtitleStyle},
     controller::{Generation, Phase, PlaybackEvent, PlaybackState},
     interaction::TransportSettings,
     resume::{self, Stored},
@@ -7,7 +8,7 @@ use crate::{
 };
 use std::ffi::CString;
 use std::{
-    collections::VecDeque,
+    collections::{HashMap, VecDeque},
     path::PathBuf,
     sync::{
         Arc, Mutex,
@@ -57,6 +58,32 @@ pub struct PlaybackSnapshot {
     pub av_offset: Option<f64>,
     /// Engine description of the active video codec, for verification records.
     pub video_codec: String,
+    pub chapters: Vec<Chapter>,
+    /// Confirmed audio delay in seconds; positive plays sound later.
+    pub audio_delay: f64,
+    pub loop_points: LoopPoints,
+    /// Requested picture adjustments of the current item.
+    pub picture: Picture,
+    /// The engine's own aspect, crop and zoom values, for verification records.
+    pub engine_picture: [String; 3],
+    /// Saved look of text subtitles, applied to every file.
+    pub subtitle_style: SubtitleStyle,
+    /// Chosen output device; `auto` follows the Windows default.
+    pub audio_device: String,
+    pub audio_devices: Vec<AudioDevice>,
+    pub information: Option<(Generation, Vec<InfoSection>)>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct AudioDevice {
+    pub name: String,
+    pub description: String,
+}
+/// One group of the media information panel: a heading and its (label, value) rows.
+#[derive(Clone, Debug, PartialEq)]
+pub struct InfoSection {
+    pub heading: String,
+    pub rows: Vec<(String, String)>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -94,6 +121,18 @@ enum Command {
     SubtitleDelay(Generation, f64),
     /// Vertical subtitle position in percent of the picture height (100 = bottom).
     SubtitlePosition(u8),
+    Picture(Generation, Picture),
+    AudioDelay(Generation, f64),
+    Loop(Generation, LoopPoints),
+    /// Show the next (`true`) or previous frame and stay paused.
+    Step(Generation, bool),
+    /// Save the picture as a PNG in this directory, named after the media and position.
+    Snapshot(Generation, PathBuf),
+    /// Apply the style or device stored in the snapshot.
+    SubtitleStyle,
+    AudioDevice,
+    RefreshDevices,
+    Information(Generation),
 }
 struct Action {
     generation: Generation,
@@ -104,6 +143,8 @@ struct Action {
     message: Option<&'static str>,
     /// Re-read the track list after the engine replies.
     tracks: bool,
+    /// Message shown once the engine accepts the command.
+    done: Option<String>,
 }
 impl Action {
     fn new(generation: Generation, args: &[&str]) -> Self {
@@ -114,6 +155,7 @@ impl Action {
             fatal: false,
             message: None,
             tracks: false,
+            done: None,
         }
     }
     fn tracks(mut self, message: &'static str) -> Self {
@@ -124,6 +166,23 @@ impl Action {
 }
 const SUBTITLE_FAILED: &str = "This subtitle file could not be loaded. Check that it is a readable SRT, ASS/SSA or WebVTT file.";
 const PLAYBACK_FAILED: &str = "This file could not be played. Open another file or retry.";
+const SNAPSHOT_FAILED: &str =
+    "The snapshot could not be saved. Check that your Pictures folder is writable.";
+const DEVICE_LOST: &str = "The chosen sound device is unavailable. Using the default device.";
+/// Properties that return to these values for each file, or follow saved settings.
+const PROPERTY_DEFAULTS: &[(&str, &str)] = &[
+    ("video-aspect-override", "no"),
+    ("video-crop", ""),
+    ("video-zoom", "0"),
+    ("ab-loop-a", "no"),
+    ("ab-loop-b", "no"),
+    ("audio-delay", "0"),
+    ("sub-scale", "1"),
+    ("sub-font", "sans-serif"),
+    ("sub-color", "#FFFFFFFF"),
+    ("sub-codepage", "auto"),
+    ("audio-device", "auto"),
+];
 const TRACK_FAILED: &str = "That track could not be selected. Choose another track.";
 struct Queue {
     items: VecDeque<Command>,
@@ -177,6 +236,13 @@ impl EngineWorker {
             let mut refresh = false;
             // An accepted pause command samples engine state immediately.
             let mut confirm = false;
+            // Values the engine has accepted, so opening a file only sends what differs.
+            let mut applied: HashMap<String, String> = PROPERTY_DEFAULTS
+                .iter()
+                .map(|(name, value)| ((*name).to_owned(), (*value).to_owned()))
+                .collect();
+            // After a frame step the engine runs briefly before it pauses itself again.
+            let mut stepping: Option<Instant> = None;
             let fail = |generation: Generation, message: String| {
                 if let Ok(mut value) = view.lock()
                     && value.state.generation == generation
@@ -237,6 +303,15 @@ impl EngineWorker {
                             {
                                 refresh |= action.tracks;
                                 if event.error >= 0 {
+                                    if let [command, name, value] = action.args.as_slice()
+                                        && command == "set"
+                                        && let Some(known) = applied.get_mut(name)
+                                    {
+                                        known.clone_from(value);
+                                    }
+                                    if let Some(text) = action.done {
+                                        publish(EngineStatus::Notice(text));
+                                    }
                                     // Confirm an accepted pause change on this pass instead of
                                     // waiting for the next periodic sample (up to 250 ms).
                                     confirm |= action.args.first().is_some_and(|a| a == "set")
@@ -276,6 +351,7 @@ impl EngineWorker {
                                 let artist =
                                     engine.text(c"metadata/by-key/artist").unwrap_or_default();
                                 let observed = read_tracks(engine);
+                                let chapters = read_chapters(engine);
                                 let delay = engine.number(c"sub-delay").unwrap_or(0.0);
                                 if let Ok(mut value) = view.lock()
                                     && value.state.apply(
@@ -288,6 +364,7 @@ impl EngineWorker {
                                     value.loads += 1;
                                     value.title = title;
                                     value.artist = artist;
+                                    value.chapters = chapters;
                                     value.subtitle_delay = tracks::clamp_delay(delay);
                                     let mut follow = Vec::new();
                                     let (subtitles, found) = pending
@@ -449,10 +526,33 @@ impl EngineWorker {
                                 paused,
                             } => match local_path(&path) {
                                 Ok(native) => {
-                                    let (settings, preferences) = view
+                                    let (settings, preferences, style, device) = view
                                         .lock()
-                                        .map(|v| (v.transport, v.preferences.clone()))
+                                        .map(|v| {
+                                            (
+                                                v.transport,
+                                                v.preferences.clone(),
+                                                v.subtitle_style.clone(),
+                                                v.audio_device.clone(),
+                                            )
+                                        })
                                         .unwrap_or_default();
+                                    // A saved device can be unplugged; opening it would be silent.
+                                    let device = available_device(engine, &device);
+                                    for (name, default) in PROPERTY_DEFAULTS {
+                                        let wanted = match *name {
+                                            "audio-device" => device.clone(),
+                                            name => style_property(&style, name)
+                                                .unwrap_or_else(|| (*default).to_owned()),
+                                        };
+                                        if applied.get(*name) != Some(&wanted) {
+                                            actions.push_back(Action::new(
+                                                generation,
+                                                &["set", name, &wanted],
+                                            ));
+                                        }
+                                    }
+                                    stepping = None;
                                     let explicit_paths: Vec<String> = subtitles
                                         .iter()
                                         .filter_map(|path| subtitle_path(path).ok())
@@ -502,6 +602,7 @@ impl EngineWorker {
                                             fatal: false,
                                             message: None,
                                             tracks: false,
+                                            done: None,
                                         });
                                     }
                                     for args in [
@@ -540,6 +641,7 @@ impl EngineWorker {
                                             fatal: true,
                                             message: None,
                                             tracks: false,
+                                            done: None,
                                         });
                                     }
                                 }
@@ -548,10 +650,14 @@ impl EngineWorker {
                                     fail(generation, message);
                                 }
                             },
-                            Command::Pause(generation, paused) => actions.push_back(Action::new(
-                                generation,
-                                &["set", "pause", if paused { "yes" } else { "no" }],
-                            )),
+                            Command::Pause(generation, paused) => {
+                                // Playing on after a step: the end of the file is a real end.
+                                stepping = None;
+                                actions.push_back(Action::new(
+                                    generation,
+                                    &["set", "pause", if paused { "yes" } else { "no" }],
+                                ));
+                            }
                             Command::Track(generation, kind, id) => {
                                 let valid = view.lock().is_ok_and(|value| {
                                     value.state.generation == generation
@@ -612,6 +718,143 @@ impl EngineWorker {
                                         &["set", "sub-pos", &percent.min(100).to_string()],
                                     ));
                                 }
+                            }
+                            Command::Picture(generation, picture) => {
+                                let aspect = picture
+                                    .aspect
+                                    .map_or("no".to_owned(), |(w, h)| format!("{w}:{h}"));
+                                let size = |name| engine.number(name).unwrap_or(0.0) as u32;
+                                let (width, height) =
+                                    (size(c"video-dec-params/w"), size(c"video-dec-params/h"));
+                                // A forced aspect ratio changes the shape of each pixel.
+                                let pixel_aspect = match picture.aspect {
+                                    Some((w, h)) => {
+                                        f64::from(w) * f64::from(height)
+                                            / (f64::from(h) * f64::from(width))
+                                    }
+                                    None => engine.number(c"video-dec-params/par").unwrap_or(1.0),
+                                };
+                                let crop = picture
+                                    .crop
+                                    .and_then(|ratio| {
+                                        adjust::crop_rectangle(width, height, pixel_aspect, ratio)
+                                    })
+                                    .map_or(String::new(), |(w, h, x, y)| {
+                                        format!("{w}x{h}+{x}+{y}")
+                                    });
+                                let zoom = format!("{:.4}", picture.zoom.log2());
+                                for (name, value) in [
+                                    ("video-aspect-override", aspect),
+                                    ("video-crop", crop),
+                                    ("video-zoom", zoom),
+                                ] {
+                                    actions
+                                        .push_back(Action::new(generation, &["set", name, &value]));
+                                }
+                            }
+                            Command::AudioDelay(generation, seconds) => {
+                                actions.push_back(Action::new(
+                                    generation,
+                                    &["set", "audio-delay", &format!("{seconds:.2}")],
+                                ));
+                            }
+                            Command::Loop(generation, points) => {
+                                for (name, value) in
+                                    [("ab-loop-a", points.start), ("ab-loop-b", points.end)]
+                                {
+                                    let value =
+                                        value.map_or("no".to_owned(), |v| format!("{v:.3}"));
+                                    actions
+                                        .push_back(Action::new(generation, &["set", name, &value]));
+                                }
+                            }
+                            Command::Step(generation, forward) => {
+                                stepping = Some(Instant::now());
+                                actions.push_back(Action::new(
+                                    generation,
+                                    &[if forward {
+                                        "frame-step"
+                                    } else {
+                                        "frame-back-step"
+                                    }],
+                                ));
+                            }
+                            Command::Snapshot(generation, directory) => {
+                                let media = view.lock().ok().and_then(|v| v.state.media.clone());
+                                let position = engine.number(c"time-pos");
+                                match snapshot_path(&directory, media.as_deref(), position) {
+                                    Some((path, name)) => {
+                                        let mut action = Action::new(
+                                            generation,
+                                            &["screenshot-to-file", &path, "subtitles"],
+                                        );
+                                        action.message = Some(SNAPSHOT_FAILED);
+                                        action.done = Some(format!("Snapshot saved: {name}"));
+                                        actions.push_back(action);
+                                    }
+                                    None => {
+                                        publish(EngineStatus::Failure(SNAPSHOT_FAILED.into()));
+                                    }
+                                }
+                            }
+                            Command::SubtitleStyle => {
+                                let current = view.lock().ok().map(|v| {
+                                    let external = v.tracks.iter().any(|t| {
+                                        t.kind == TrackKind::Subtitle
+                                            && t.selected
+                                            && t.info.external
+                                    });
+                                    (v.state.generation, v.subtitle_style.clone(), external)
+                                });
+                                if let Some((generation, style, external)) = current {
+                                    let encoding = applied.get("sub-codepage").cloned();
+                                    for (name, _) in PROPERTY_DEFAULTS {
+                                        if let Some(value) = style_property(&style, name)
+                                            && applied.get(*name) != Some(&value)
+                                        {
+                                            actions.push_back(Action::new(
+                                                generation,
+                                                &["set", name, &value],
+                                            ));
+                                        }
+                                    }
+                                    // The encoding is used while a file loads, so load it again.
+                                    if external && encoding.as_deref() != Some(style.encoding) {
+                                        actions.push_back(
+                                            Action::new(generation, &["sub-reload"])
+                                                .tracks(SUBTITLE_FAILED),
+                                        );
+                                    }
+                                }
+                            }
+                            Command::AudioDevice => {
+                                let current = view
+                                    .lock()
+                                    .ok()
+                                    .map(|v| (v.state.generation, v.audio_device.clone()));
+                                if let Some((generation, device)) = current {
+                                    let device = available_device(engine, &device);
+                                    actions.push_back(Action::new(
+                                        generation,
+                                        &["set", "audio-device", &device],
+                                    ));
+                                }
+                            }
+                            Command::RefreshDevices => {
+                                let devices = read_devices(engine);
+                                if let Ok(mut value) = view.lock() {
+                                    value.audio_devices = devices;
+                                }
+                                notify();
+                            }
+                            Command::Information(generation) => {
+                                let information = read_information(engine);
+                                if let Ok(mut value) = view.lock()
+                                    && value.state.generation == generation
+                                {
+                                    value.information = Some((generation, information));
+                                }
+                                notify();
                             }
                             Command::Settings(settings) => {
                                 let generation = view.lock().map(|v| v.state.generation).ok();
@@ -694,7 +937,11 @@ impl EngineWorker {
                     // can come from the container, and the output keeps the previous file\'s.
                     let decoded = engine.number(c"video-dec-params/w").is_some()
                         || engine.number(c"audio-params/samplerate").is_some();
-                    if decoded {
+                    if stepping.is_some() {
+                        // Stepping onto the last frame stays there, like pausing at the end.
+                        actions.push_back(Action::new(generation, &["set", "pause", "yes"]));
+                        stepping = None;
+                    } else if decoded {
                         if let Ok(mut value) = view.lock() {
                             value.state.apply(generation, PlaybackEvent::Ended);
                         }
@@ -704,6 +951,13 @@ impl EngineWorker {
                     } else {
                         fail(generation, PLAYBACK_FAILED.into());
                     }
+                }
+                let settling = stepping.is_some_and(|since| {
+                    since.elapsed() < Duration::from_millis(500)
+                        || (since.elapsed() < Duration::from_secs(2) && !engine.flag(c"pause"))
+                });
+                if !settling {
+                    stepping = None;
                 }
                 let playing = view
                     .lock()
@@ -740,6 +994,15 @@ impl EngineWorker {
                             });
                             let av_offset = has_video.then(|| engine.number(c"avsync")).flatten();
                             let video_codec = engine.text(c"video-codec").unwrap_or_default();
+                            let audio_delay = engine.number(c"audio-delay").unwrap_or(0.0);
+                            let loop_points = LoopPoints {
+                                start: engine.number(c"ab-loop-a"),
+                                end: engine.number(c"ab-loop-b"),
+                            };
+                            let engine_picture =
+                                [c"video-aspect-override", c"video-crop", c"video-zoom"]
+                                    .map(|name| engine.text(name).unwrap_or_default());
+                            let sound = engine.number(c"current-tracks/audio/id").is_some();
                             let count = engine.number(c"track-list/count").map_or(0, |count| {
                                 (count.max(0.0) as usize).min(tracks::MAX_TRACKS)
                             });
@@ -764,6 +1027,26 @@ impl EngineWorker {
                                 value.frame_counters = frame_counters;
                                 value.av_offset = av_offset;
                                 value.video_codec = video_codec;
+                                value.audio_delay = adjust::clamp_audio_delay(audio_delay);
+                                value.loop_points = loop_points;
+                                value.engine_picture = engine_picture;
+                                // The engine drops the audio track when its device goes away.
+                                // Sound cannot be switched off in the app, so this is a loss.
+                                if !sound
+                                    && applied.get("audio-device").is_some_and(|d| d != "auto")
+                                    && value.tracks.iter().any(|t| t.kind == TrackKind::Audio)
+                                {
+                                    applied.insert("audio-device".into(), "auto".into());
+                                    actions.push_back(Action::new(
+                                        generation,
+                                        &["set", "audio-device", "auto"],
+                                    ));
+                                    let mut action =
+                                        Action::new(generation, &["set", "aid", "auto"])
+                                            .tracks(TRACK_FAILED);
+                                    action.done = Some(DEVICE_LOST.into());
+                                    actions.push_back(action);
+                                }
                                 refresh |= value.tracks.len() != count;
                             }
                             notify();
@@ -811,6 +1094,7 @@ impl EngineWorker {
                     || in_flight.is_some()
                     || pending
                     || refresh
+                    || settling
                     || !actions.is_empty()
                 {
                     thread::park_timeout(Duration::from_millis(if playing { 25 } else { 10 }));
@@ -912,6 +1196,7 @@ impl EngineWorker {
         value.resumed = None;
         value.frame_counters = None;
         value.av_offset = None;
+        clear_item(&mut value);
         queue.items.push_back(Command::Open {
             generation,
             path,
@@ -980,6 +1265,71 @@ impl EngineWorker {
     pub fn set_subtitle_position(&self, percent: u8) -> bool {
         self.push(Command::SubtitlePosition(percent.min(100)))
     }
+    /// Generation of a file that is open, including one held on its last frame.
+    fn open_generation(&self, ended: bool) -> Option<Generation> {
+        let state = self.snapshot()?.state;
+        (state.phase == Phase::Ready || (ended && state.phase == Phase::Ended))
+            .then_some(state.generation)
+    }
+    /// Change aspect ratio, crop and zoom of the current video.
+    pub fn set_picture(&self, picture: Picture) -> bool {
+        let Some(generation) = self.open_generation(true) else {
+            return false;
+        };
+        let Ok(mut value) = self.snapshot.try_lock() else {
+            return false;
+        };
+        if value.state.generation != generation {
+            return false;
+        }
+        value.picture = picture;
+        drop(value);
+        self.push(Command::Picture(generation, picture))
+    }
+    pub fn set_audio_delay(&self, seconds: f64) -> bool {
+        self.open_generation(false).is_some_and(|generation| {
+            self.push(Command::AudioDelay(
+                generation,
+                adjust::clamp_audio_delay(seconds),
+            ))
+        })
+    }
+    pub fn set_loop(&self, points: LoopPoints) -> bool {
+        self.open_generation(false)
+            .is_some_and(|generation| self.push(Command::Loop(generation, points)))
+    }
+    /// Pause and show the next or previous video frame.
+    pub fn step_frame(&self, forward: bool) -> bool {
+        self.open_generation(false)
+            .is_some_and(|generation| self.push(Command::Step(generation, forward)))
+    }
+    pub fn snapshot_picture(&self, directory: PathBuf) -> bool {
+        self.open_generation(true)
+            .is_some_and(|generation| self.push(Command::Snapshot(generation, directory)))
+    }
+    pub fn set_subtitle_style(&self, style: SubtitleStyle) -> bool {
+        let Ok(mut value) = self.snapshot.try_lock() else {
+            return false;
+        };
+        value.subtitle_style = style;
+        drop(value);
+        self.push(Command::SubtitleStyle)
+    }
+    pub fn set_audio_device(&self, name: String) -> bool {
+        let Ok(mut value) = self.snapshot.try_lock() else {
+            return false;
+        };
+        value.audio_device = name;
+        drop(value);
+        self.push(Command::AudioDevice)
+    }
+    pub fn refresh_audio_devices(&self) -> bool {
+        self.push(Command::RefreshDevices)
+    }
+    pub fn request_information(&self) -> bool {
+        self.open_generation(true)
+            .is_some_and(|generation| self.push(Command::Information(generation)))
+    }
     /// Session preferences apply to the next open; they never change the current item.
     pub fn set_preferences(&self, preferences: TrackPreferences) -> bool {
         let Ok(mut value) = self.snapshot.try_lock() else {
@@ -1038,6 +1388,18 @@ impl EngineWorker {
             Command::SubtitlePosition(_) => queue
                 .items
                 .retain(|item| !matches!(item, Command::SubtitlePosition(_))),
+            Command::Picture(..)
+            | Command::AudioDelay(..)
+            | Command::Loop(..)
+            | Command::SubtitleStyle
+            | Command::AudioDevice
+            | Command::RefreshDevices
+            | Command::Information(_) => {
+                let kind = std::mem::discriminant(&command);
+                queue
+                    .items
+                    .retain(|item| std::mem::discriminant(item) != kind);
+            }
             _ => {}
         }
         if queue.items.len() >= 128 {
@@ -1069,6 +1431,7 @@ impl EngineWorker {
                 value.resumed = None;
                 value.frame_counters = None;
                 value.av_offset = None;
+                clear_item(&mut value);
             }
         }
         self.stop_playback.store(true, Ordering::Release);
@@ -1104,6 +1467,55 @@ impl Drop for EngineWorker {
         }
     }
 }
+/// Forget everything that belongs to one opened file.
+fn clear_item(value: &mut PlaybackSnapshot) {
+    value.chapters.clear();
+    value.audio_delay = 0.0;
+    value.loop_points = LoopPoints::default();
+    value.picture = Picture::default();
+    value.engine_picture = Default::default();
+    value.information = None;
+}
+
+/// The engine value of a saved subtitle style property; `None` for other properties.
+fn style_property(style: &SubtitleStyle, name: &str) -> Option<String> {
+    Some(match name {
+        "sub-scale" => style.scale.to_string(),
+        "sub-font" => style.font.clone().unwrap_or_else(|| "sans-serif".into()),
+        "sub-color" => style.engine_color().to_owned(),
+        "sub-codepage" => style.encoding.to_owned(),
+        _ => return None,
+    })
+}
+
+/// A new PNG path in `directory`, created if needed: "name 0-01-23.png", then "… (2).png".
+fn snapshot_path(
+    directory: &std::path::Path,
+    media: Option<&std::path::Path>,
+    position: Option<f64>,
+) -> Option<(String, String)> {
+    std::fs::create_dir_all(directory).ok()?;
+    let stem: String = media
+        .and_then(|path| path.file_stem())
+        .map(|stem| stem.to_string_lossy().chars().take(120).collect())
+        .unwrap_or_else(|| "Snapshot".into());
+    let seconds = position.unwrap_or(0.0).max(0.0) as u64;
+    let time = format!(
+        "{}-{:02}-{:02}",
+        seconds / 3600,
+        seconds / 60 % 60,
+        seconds % 60
+    );
+    (1..1000)
+        .map(|n| match n {
+            1 => format!("{} {time}.png", stem.trim_end()),
+            n => format!("{} {time} ({n}).png", stem.trim_end()),
+        })
+        .map(|name| (directory.join(&name), name))
+        .find(|(path, _)| !path.exists())
+        .and_then(|(path, name)| Some((native_path_text(&path).ok()?, name)))
+}
+
 fn local_path(path: &std::path::Path) -> Result<String, String> {
     let path = std::fs::canonicalize(path).map_err(|_| {
         "This file could not be opened. Check that it exists and is readable.".to_owned()
@@ -1184,6 +1596,167 @@ fn sidecars(media: &std::path::Path, explicit: &[String]) -> (Vec<Sidecar>, bool
         })
         .collect();
     (sidecars, found.truncated)
+}
+
+const MAX_CHAPTERS: usize = 1000;
+fn read_chapters(engine: &Backend) -> Vec<Chapter> {
+    let count = engine
+        .number(c"chapter-list/count")
+        .map_or(0, |count| (count.max(0.0) as usize).min(MAX_CHAPTERS));
+    let property = |index: usize, name: &str| {
+        CString::new(format!("chapter-list/{index}/{name}")).expect("ASCII property name")
+    };
+    (0..count)
+        .filter_map(|index| {
+            Some(Chapter {
+                start: engine.number(&property(index, "time"))?.max(0.0),
+                title: engine
+                    .text(&property(index, "title"))
+                    // The engine invents "(unnamed)" for chapters without a title.
+                    .filter(|title| !title.trim().is_empty() && title != "(unnamed)"),
+            })
+        })
+        .collect()
+}
+
+const MAX_DEVICES: usize = 64;
+/// Output devices the engine can open, with the automatic choice first.
+fn read_devices(engine: &Backend) -> Vec<AudioDevice> {
+    let count = engine
+        .number(c"audio-device-list/count")
+        .map_or(0, |count| (count.max(0.0) as usize).min(MAX_DEVICES));
+    let property = |index: usize, name: &str| {
+        CString::new(format!("audio-device-list/{index}/{name}")).expect("ASCII property name")
+    };
+    (0..count)
+        .filter_map(|index| {
+            let name = engine.text(&property(index, "name"))?;
+            let description = engine
+                .text(&property(index, "description"))
+                .filter(|text| !text.is_empty())
+                .unwrap_or_else(|| name.clone());
+            Some(AudioDevice { name, description })
+        })
+        .collect()
+}
+fn available_device(engine: &Backend, wanted: &str) -> String {
+    if !matches!(wanted, "" | "auto") && read_devices(engine).iter().any(|d| d.name == wanted) {
+        wanted.to_owned()
+    } else {
+        "auto".to_owned()
+    }
+}
+
+/// Describe the open file for the media information panel. Missing values are left out.
+fn read_information(engine: &Backend) -> Vec<InfoSection> {
+    let mut sections = Vec::new();
+    let mut add = |heading: &str, rows: Vec<(&str, Option<String>)>| {
+        let rows: Vec<_> = rows
+            .into_iter()
+            .filter_map(|(label, value)| Some((label.to_owned(), value.filter(|v| !v.is_empty())?)))
+            .collect();
+        if !rows.is_empty() {
+            sections.push(InfoSection {
+                heading: heading.to_owned(),
+                rows,
+            });
+        }
+    };
+    let bitrate = |name| {
+        engine
+            .number(name)
+            .filter(|bits| *bits >= 1.0)
+            .map(|bits| format!("{:.0} kb/s", bits / 1000.0))
+    };
+    add(
+        "File",
+        vec![
+            ("Format", engine.text(c"file-format")),
+            (
+                "Size",
+                engine
+                    .number(c"file-size")
+                    .map(|bytes| format!("{:.1} MB", bytes / 1_000_000.0)),
+            ),
+            (
+                "Duration",
+                engine
+                    .number(c"duration")
+                    .map(|seconds| crate::interaction::timestamp(Some(seconds))),
+            ),
+        ],
+    );
+    let size = |w, h| {
+        Some(format!(
+            "{:.0} × {:.0}",
+            engine.number(w)?,
+            engine.number(h)?
+        ))
+    };
+    if engine.number(c"video-dec-params/w").is_some() {
+        add(
+            "Video",
+            vec![
+                ("Codec", engine.text(c"video-codec")),
+                (
+                    "Resolution",
+                    size(c"video-dec-params/w", c"video-dec-params/h"),
+                ),
+                ("Displayed as", size(c"video-params/dw", c"video-params/dh")),
+                (
+                    "Frame rate",
+                    engine
+                        .number(c"container-fps")
+                        .map(|fps| format!("{} fps", (fps * 1000.0).round() / 1000.0)),
+                ),
+                ("Bit rate", bitrate(c"video-bitrate")),
+                ("Pixel format", engine.text(c"video-params/pixelformat")),
+                ("Color", engine.text(c"video-params/colormatrix")),
+                ("Transfer", engine.text(c"video-params/gamma")),
+                (
+                    "Decoding",
+                    engine.text(c"hwdec-current").map(|name| {
+                        if name == "no" {
+                            "Software".into()
+                        } else {
+                            format!("Hardware ({name})")
+                        }
+                    }),
+                ),
+            ],
+        );
+    }
+    add(
+        "Audio",
+        vec![
+            ("Codec", engine.text(c"audio-codec")),
+            (
+                "Sample rate",
+                engine
+                    .number(c"audio-params/samplerate")
+                    .map(|rate| format!("{rate:.0} Hz")),
+            ),
+            ("Channels", engine.text(c"audio-params/channels")),
+            ("Bit rate", bitrate(c"audio-bitrate")),
+        ],
+    );
+    let count = engine
+        .number(c"metadata/list/count")
+        .map_or(0, |count| (count.max(0.0) as usize).min(64));
+    let tag = |index: usize, part: &str| {
+        engine.text(&CString::new(format!("metadata/list/{index}/{part}")).expect("ASCII name"))
+    };
+    let tags: Vec<_> = (0..count)
+        .filter_map(|index| Some((tag(index, "key")?, tag(index, "value")?)))
+        .map(|(key, value)| (key, value.chars().take(500).collect::<String>()))
+        .collect();
+    add(
+        "Tags",
+        tags.iter()
+            .map(|(key, value)| (key.as_str(), Some(value.clone())))
+            .collect(),
+    );
+    sections
 }
 
 /// Read the engine's track list on the worker. Property names are built from bounded indices.
@@ -1269,7 +1842,7 @@ mod tests {
     fn settings_coalesce_atomically_and_survive_open_and_stop() {
         let worker = isolated_worker();
         let mut settings = TransportSettings::default();
-        for volume in 0..=100 {
+        for volume in 0..=150 {
             settings.volume = volume as f64;
             assert!(worker.set_transport(settings));
         }
@@ -1277,7 +1850,7 @@ mod tests {
         let busy = worker.snapshot.lock().unwrap();
         assert!(!worker.set_transport(TransportSettings::default()));
         assert!(
-            matches!(worker.commands.lock().unwrap().items.front(), Some(Command::Settings(value)) if value.volume == 100.0)
+            matches!(worker.commands.lock().unwrap().items.front(), Some(Command::Settings(value)) if value.volume == 150.0)
         );
         drop(busy);
         assert!(worker.open("video.mp4".into(), false));

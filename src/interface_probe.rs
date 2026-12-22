@@ -2,7 +2,9 @@
 use super::FoundationApp;
 use crate::ui::Action;
 use eframe::egui;
+use media_player::adjust;
 use media_player::queue::{EntryId, Repeat};
+use media_player::shortcuts::Command;
 use media_player::tracks::{SubtitleMode, TrackKind};
 use serde::Deserialize;
 use std::{
@@ -36,7 +38,40 @@ enum Operation {
         ctrl: bool,
         #[serde(default)]
         shift: bool,
+        #[serde(default)]
+        alt: bool,
+        /// Send the press without its release, as while a key is held.
+        #[serde(default)]
+        held: bool,
     },
+    /// Run a shortcut command by its settings name.
+    Command {
+        id: String,
+    },
+    /// Open the jump panel, type this time and confirm.
+    Jump {
+        text: String,
+    },
+    SubtitleStyle {
+        scale: f64,
+        font: String,
+        color: String,
+        encoding: String,
+    },
+    AudioDevice {
+        name: String,
+    },
+    /// Start recording a shortcut; the next `key` step supplies it.
+    RecordShortcut {
+        id: String,
+        #[serde(default)]
+        global: bool,
+    },
+    GlobalShortcuts {
+        enabled: bool,
+    },
+    Information,
+    ShortcutsPanel,
     Open {
         path: PathBuf,
     },
@@ -211,6 +246,11 @@ impl InterfaceProbe {
                 Operation::Key { key, .. } if key_value(key).is_none() => {
                     return Err("Unknown probe key".into());
                 }
+                Operation::Command { id } | Operation::RecordShortcut { id, .. }
+                    if Command::parse(id).is_none() =>
+                {
+                    return Err("Unknown probe command".into());
+                }
                 Operation::Capture { name }
                     if name.is_empty()
                         || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') =>
@@ -304,16 +344,23 @@ impl InterfaceProbe {
                 ctx.request_repaint();
             }
             match &step.action {
-                Operation::Key { key, ctrl, shift } => {
+                Operation::Key {
+                    key,
+                    ctrl,
+                    shift,
+                    alt,
+                    held,
+                } => {
                     let modifiers = egui::Modifiers {
                         ctrl: *ctrl,
                         command: *ctrl,
                         shift: *shift,
+                        alt: *alt,
                         ..Default::default()
                     };
                     let key = key_value(key).expect("validated probe key");
                     self.input.push(egui::Event::ModifiersChanged(modifiers));
-                    for pressed in [true, false] {
+                    for pressed in [true, false].into_iter().take(2 - usize::from(*held)) {
                         self.input.push(egui::Event::Key {
                             key,
                             physical_key: Some(key),
@@ -323,6 +370,45 @@ impl InterfaceProbe {
                         });
                     }
                 }
+                Operation::Command { id } => {
+                    let command = Command::parse(id).expect("validated command");
+                    let action = app.command_action(command);
+                    app.actions.push(action);
+                }
+                Operation::Jump { text } => {
+                    if !app.features.jump_open {
+                        app.toggle_panel(crate::ui::Panel::Jump);
+                    }
+                    app.type_jump(text);
+                    app.jump(ctx);
+                }
+                Operation::SubtitleStyle {
+                    scale,
+                    font,
+                    color,
+                    encoding,
+                } => {
+                    let named = |list: Vec<&'static str>, name: &str| {
+                        list.into_iter().find(|n| *n == name).unwrap_or_default()
+                    };
+                    app.features.style = adjust::SubtitleStyle {
+                        scale: *scale,
+                        font: Some(font.clone()).filter(|font| !font.is_empty()),
+                        color: named(adjust::SUBTITLE_COLORS.iter().map(|c| c.0).collect(), color),
+                        encoding: named(
+                            adjust::SUBTITLE_ENCODINGS.iter().map(|e| e.0).collect(),
+                            encoding,
+                        ),
+                    };
+                }
+                Operation::AudioDevice { name } => app.features.audio_device = name.clone(),
+                Operation::RecordShortcut { id, global } => {
+                    app.features.recording =
+                        Some((Command::parse(id).expect("validated command"), *global));
+                }
+                Operation::GlobalShortcuts { enabled } => app.features.global_shortcuts = *enabled,
+                Operation::Information => app.toggle_panel(crate::ui::Panel::Information),
+                Operation::ShortcutsPanel => app.toggle_panel(crate::ui::Panel::Help),
                 Operation::Open { path } => app.actions.push(Action::Open(path.clone())),
                 // A minimized/zero-sized framebuffer cannot be read back. On a shared desktop,
                 // restore this developer window and retry for 3 s before recording a skip.
@@ -353,6 +439,7 @@ impl InterfaceProbe {
                     // Restores so far: a run whose count grows was hidden for part of it.
                     if let Some(last) = self.records.last_mut() {
                         last["window_restores"] = self.restores.into();
+                        last["features"] = app.feature_record();
                     }
                 }
                 Operation::Size { width, height } => ctx.send_viewport_cmd(
@@ -575,6 +662,6 @@ fn key_value(name: &str) -> Option<egui::Key> {
         "L" => egui::Key::L,
         "PageUp" => egui::Key::PageUp,
         "PageDown" => egui::Key::PageDown,
-        _ => return None,
+        other => return egui::Key::from_name(other),
     })
 }

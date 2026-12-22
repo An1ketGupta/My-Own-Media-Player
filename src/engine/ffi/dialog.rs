@@ -15,6 +15,8 @@ type Selection = Result<Vec<PathBuf>, String>;
 pub enum PickerKind {
     /// Replace the queue with the chosen files.
     Media,
+    /// Choose one folder.
+    Folder,
     /// Append the chosen files to the queue.
     AddMedia,
     Subtitle,
@@ -141,17 +143,140 @@ fn cancel_dialog(thread_id: u32) {
 #[cfg(not(windows))]
 fn cancel_dialog(_: u32) {}
 
+/// The Windows folder dialog. Its COM interface is called through its vtable because the
+/// bindings in use carry no COM interfaces.
+#[cfg(windows)]
+fn choose_folder() -> Selection {
+    use std::{ffi::OsString, ffi::c_void, os::windows::ffi::OsStringExt, ptr};
+    use windows_sys::{
+        Win32::System::Com::{
+            CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE,
+            CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize,
+        },
+        core::GUID,
+    };
+    const FILE_OPEN_DIALOG: GUID = GUID::from_u128(0xdc1c5a9c_e88a_4dde_a5a1_60f82a20aef7);
+    const IID_FILE_OPEN_DIALOG: GUID = GUID::from_u128(0xd57c7288_d4ad_4768_be02_9d969532d960);
+    // Slots from shobjidl_core.h, counted from IUnknown.
+    const RELEASE: usize = 2;
+    const SHOW: usize = 3;
+    const SET_OPTIONS: usize = 9;
+    const GET_OPTIONS: usize = 10;
+    const SET_TITLE: usize = 17;
+    const GET_RESULT: usize = 20;
+    const ITEM_GET_DISPLAY_NAME: usize = 5;
+    // Pick folders, real file-system folders only, and leave no trace in recent items.
+    const OPTIONS: u32 = 0x20 | 0x40 | 0x0200_0000;
+    const FILE_SYSTEM_PATH: u32 = 0x8005_8000;
+    const CANCELLED: i32 = 0x8007_04C7_u32 as i32;
+    type Object = *mut c_void;
+
+    /// Function pointer in `slot` of a COM object's vtable.
+    ///
+    /// # Safety
+    /// `object` must be a live COM interface whose vtable has more than `slot` entries.
+    unsafe fn method(object: Object, slot: usize) -> *const c_void {
+        // SAFETY: A COM interface pointer points to a pointer to its method table (caller).
+        unsafe { *(*object.cast::<*const *const c_void>()).add(slot) }
+    }
+    let failed = |code: i32| {
+        Err(format!(
+            "The folder picker could not open (code {code:#x}). Drop the folder on the window instead."
+        ))
+    };
+    let title: Vec<u16> = "Open folder\0".encode_utf16().collect();
+    // SAFETY: Runs on the dedicated dialog thread, which initializes COM for itself and leaves
+    // it afterwards. Each vtable slot is transmuted to its documented `system` signature and
+    // called on the live object that owns it. Every returned interface is released once, the
+    // returned string is copied before it is freed, and all out-pointers are local variables.
+    unsafe {
+        let entered = CoInitializeEx(
+            ptr::null(),
+            (COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) as u32,
+        );
+        if entered < 0 {
+            return failed(entered);
+        }
+        let mut dialog: Object = ptr::null_mut();
+        let code = CoCreateInstance(
+            &FILE_OPEN_DIALOG,
+            ptr::null_mut(),
+            CLSCTX_INPROC_SERVER,
+            &IID_FILE_OPEN_DIALOG,
+            &mut dialog,
+        );
+        let release = |object: Object| {
+            let call: unsafe extern "system" fn(Object) -> u32 =
+                std::mem::transmute(method(object, RELEASE));
+            call(object);
+        };
+        let result = if code < 0 || dialog.is_null() {
+            failed(code)
+        } else {
+            let get_options: unsafe extern "system" fn(Object, *mut u32) -> i32 =
+                std::mem::transmute(method(dialog, GET_OPTIONS));
+            let set_options: unsafe extern "system" fn(Object, u32) -> i32 =
+                std::mem::transmute(method(dialog, SET_OPTIONS));
+            let set_title: unsafe extern "system" fn(Object, *const u16) -> i32 =
+                std::mem::transmute(method(dialog, SET_TITLE));
+            let show: unsafe extern "system" fn(Object, Object) -> i32 =
+                std::mem::transmute(method(dialog, SHOW));
+            let get_result: unsafe extern "system" fn(Object, *mut Object) -> i32 =
+                std::mem::transmute(method(dialog, GET_RESULT));
+            let mut options = 0;
+            get_options(dialog, &mut options);
+            // Without the folder option this would be an ordinary file dialog.
+            let mut code = set_options(dialog, options | OPTIONS);
+            set_title(dialog, title.as_ptr());
+            if code >= 0 {
+                code = show(dialog, ptr::null_mut());
+            }
+            let mut item: Object = ptr::null_mut();
+            if code >= 0 {
+                code = get_result(dialog, &mut item);
+            }
+            let result = if code == CANCELLED {
+                Ok(Vec::new())
+            } else if code < 0 || item.is_null() {
+                failed(code)
+            } else {
+                let display_name: unsafe extern "system" fn(Object, u32, *mut *mut u16) -> i32 =
+                    std::mem::transmute(method(item, ITEM_GET_DISPLAY_NAME));
+                let mut text: *mut u16 = ptr::null_mut();
+                let code = display_name(item, FILE_SYSTEM_PATH, &mut text);
+                let result = if code < 0 || text.is_null() {
+                    failed(code)
+                } else {
+                    let length = (0..).take_while(|i| *text.add(*i) != 0).count();
+                    let path = OsString::from_wide(std::slice::from_raw_parts(text, length));
+                    CoTaskMemFree(text.cast());
+                    Ok(vec![PathBuf::from(path)])
+                };
+                release(item);
+                result
+            };
+            release(dialog);
+            result
+        };
+        CoUninitialize();
+        result
+    }
+}
+
 #[cfg(windows)]
 pub fn choose(kind: PickerKind) -> Selection {
+    if kind == PickerKind::Folder {
+        return choose_folder();
+    }
     use std::{
         ffi::OsString,
         os::windows::ffi::{OsStrExt, OsStringExt},
     };
     use windows_sys::Win32::UI::Controls::Dialogs::*;
-    const MEDIA: &str = "Audio and video\0*.mp4;*.mkv;*.webm;*.avi;*.mov;*.m4v;*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac\0All files\0*.*\0\0";
+    const MEDIA: &str = "Audio and video\0*.mp4;*.mkv;*.webm;*.avi;*.mov;*.m4v;*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac;*.wmv;*.flv;*.mpg;*.mpeg;*.ts;*.m2ts;*.ogv;*.3gp;*.wma;*.aiff;*.mka\0All files\0*.*\0\0";
     const PLAYLISTS: &str = "Playlists\0*.m3u8;*.m3u\0\0";
     let (filter, title) = match kind {
-        PickerKind::Media => (MEDIA, "Open audio or video\0"),
+        PickerKind::Media | PickerKind::Folder => (MEDIA, "Open audio or video\0"),
         PickerKind::AddMedia => (MEDIA, "Add to queue\0"),
         PickerKind::Subtitle => (
             "Subtitles\0*.srt;*.ass;*.ssa;*.vtt\0All files\0*.*\0\0",

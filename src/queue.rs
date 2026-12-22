@@ -79,6 +79,10 @@ pub struct Queue {
     next_id: u64,
     /// Entries tried and failed in the current advancement cycle.
     attempts: HashSet<EntryId>,
+    /// Play order while shuffle is on: every entry exactly once. Empty when shuffle is off.
+    order: Vec<EntryId>,
+    shuffle: bool,
+    random: u64,
 }
 
 impl Queue {
@@ -103,6 +107,67 @@ impl Queue {
     pub fn set_repeat(&mut self, repeat: Repeat) {
         self.repeat = repeat;
     }
+    pub fn shuffle(&self) -> bool {
+        self.shuffle
+    }
+    /// Turn shuffle on or off. The queue list and the active entry never change; only the
+    /// order in which Next, Previous and natural end move does.
+    pub fn set_shuffle(&mut self, shuffle: bool) {
+        self.shuffle = shuffle;
+        self.reshuffle(true);
+    }
+    /// Draw a new play order. The active entry comes first when `active_first`, otherwise last.
+    fn reshuffle(&mut self, active_first: bool) {
+        self.order.clear();
+        if !self.shuffle {
+            return;
+        }
+        self.order.extend(self.entries.iter().map(|entry| entry.id));
+        for index in (1..self.order.len()).rev() {
+            let other = self.random_below(index + 1);
+            self.order.swap(index, other);
+        }
+        if let Some(at) = self
+            .active
+            .and_then(|id| self.order.iter().position(|other| *other == id))
+        {
+            let to = if active_first {
+                0
+            } else {
+                self.order.len() - 1
+            };
+            self.order.swap(at, to);
+        }
+    }
+    /// xorshift64*, seeded once from the standard library's per-process random keys.
+    fn random_below(&mut self, bound: usize) -> usize {
+        if self.random == 0 {
+            use std::hash::{BuildHasher, Hasher};
+            let hasher = std::collections::hash_map::RandomState::new().build_hasher();
+            self.random = hasher.finish() | 1;
+        }
+        self.random ^= self.random >> 12;
+        self.random ^= self.random << 25;
+        self.random ^= self.random >> 27;
+        let value = self.random.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 32;
+        (value as usize) % bound.max(1)
+    }
+    /// The entry at a position of the play order.
+    fn at(&self, index: usize) -> EntryId {
+        if self.shuffle {
+            self.order[index]
+        } else {
+            self.entries[index].id
+        }
+    }
+    /// Position of an entry in the play order.
+    fn turn(&self, id: EntryId) -> Option<usize> {
+        if self.shuffle {
+            self.order.iter().position(|other| *other == id)
+        } else {
+            self.position(id)
+        }
+    }
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
@@ -125,19 +190,31 @@ impl Queue {
         self.entries.clear();
         self.attempts.clear();
         self.active = None;
+        self.order.clear();
         let accepted = self.append(paths);
         self.active = self.entries.first().map(|entry| entry.id);
+        self.reshuffle(true);
         accepted
     }
 
     /// Append without changing the active entry. Returns the number accepted.
     pub fn append(&mut self, paths: impl IntoIterator<Item = PathBuf>) -> usize {
         let mut accepted = 0;
+        let played = self
+            .active
+            .and_then(|id| self.turn(id))
+            .map_or(0, |index| index + 1);
         for path in paths {
             if self.entries.len() >= MAX_ENTRIES {
                 break;
             }
             let entry = self.allocate(path);
+            if self.shuffle {
+                // Somewhere among the entries still to come.
+                let ahead = self.order.len().saturating_sub(played);
+                let at = played.min(self.order.len()) + self.random_below(ahead + 1);
+                self.order.insert(at, entry.id);
+            }
             self.entries.push(entry);
             accepted += 1;
         }
@@ -171,12 +248,25 @@ impl Queue {
         self.active = active.filter(|id| self.entry(*id).is_some());
         self.repeat = repeat;
         self.attempts.clear();
+        self.reshuffle(true);
     }
 
     /// Explicit selection, e.g. double-click in the queue. Starts a new advancement cycle.
     pub fn select(&mut self, id: EntryId) -> bool {
         if self.entry(id).is_none() {
             return false;
+        }
+        if self.shuffle
+            && self.active != Some(id)
+            && let Some(at) = self.turn(id)
+        {
+            // Play the chosen entry next, so Previous still returns to where we were.
+            self.order.remove(at);
+            let after = self
+                .active
+                .and_then(|active| self.turn(active))
+                .map_or(0, |index| index + 1);
+            self.order.insert(after, id);
         }
         self.active = Some(id);
         self.attempts.clear();
@@ -185,6 +275,7 @@ impl Queue {
 
     pub fn clear(&mut self) {
         self.entries.clear();
+        self.order.clear();
         self.active = None;
         self.attempts.clear();
     }
@@ -214,11 +305,12 @@ impl Queue {
     }
 
     fn step(&mut self, direction: isize, explicit: bool) -> Advance {
-        let Some(current) = self.active.and_then(|id| self.position(id)) else {
+        let Some(current) = self.active.and_then(|id| self.turn(id)) else {
             return match self.entries.first() {
-                Some(entry) if explicit => {
-                    self.active = Some(entry.id);
-                    Advance::Play(entry.id)
+                Some(_) if explicit => {
+                    let first = self.at(0);
+                    self.active = Some(first);
+                    Advance::Play(first)
                 }
                 _ => Advance::Boundary,
             };
@@ -226,7 +318,11 @@ impl Queue {
         let wrap = self.repeat == Repeat::All;
         match self.neighbor(current, direction, wrap) {
             Some(index) => {
-                let id = self.entries[index].id;
+                if self.shuffle && direction > 0 && index <= current && self.order.len() > 1 {
+                    // Every entry has played: draw a new order that does not repeat this one.
+                    self.reshuffle(false);
+                }
+                let id = self.at(index);
                 self.active = Some(id);
                 Advance::Play(id)
             }
@@ -265,10 +361,10 @@ impl Queue {
         if self.active != Some(id) {
             return Advance::Boundary;
         }
-        let Some(current) = self.position(id) else {
+        let (Some(listed), Some(current)) = (self.position(id), self.turn(id)) else {
             return Advance::Exhausted;
         };
-        self.entries[current].failed = true;
+        self.entries[listed].failed = true;
         self.attempts.insert(id);
         let wrap = self.repeat == Repeat::All;
         let mut index = current;
@@ -276,7 +372,7 @@ impl Queue {
             match self.neighbor(index, 1, wrap) {
                 Some(next) => {
                     index = next;
-                    let candidate = self.entries[index].id;
+                    let candidate = self.at(index);
                     if !self.attempts.contains(&candidate) {
                         self.active = Some(candidate);
                         return Advance::Play(candidate);
@@ -291,19 +387,19 @@ impl Queue {
     /// Remove an entry. Removing the active entry selects its former next neighbor, otherwise
     /// its previous neighbor. Never touches the media file.
     pub fn remove(&mut self, id: EntryId) -> Removal {
-        let Some(index) = self.position(id) else {
+        let (Some(listed), Some(index)) = (self.position(id), self.turn(id)) else {
             return Removal::NotFound;
         };
-        self.entries.remove(index);
+        self.entries.remove(listed);
+        if self.shuffle {
+            self.order.remove(index);
+        }
         self.attempts.remove(&id);
         if self.active != Some(id) {
             return Removal::Inactive;
         }
-        let replacement = self
-            .entries
-            .get(index)
-            .or_else(|| index.checked_sub(1).and_then(|i| self.entries.get(i)))
-            .map(|entry| entry.id);
+        let replacement =
+            (!self.entries.is_empty()).then(|| self.at(index.min(self.entries.len() - 1)));
         self.active = replacement;
         match replacement {
             Some(id) => Removal::Replaced(id),
@@ -443,6 +539,64 @@ mod tests {
         let accepted = q.append(std::iter::repeat_n(PathBuf::from("x"), MAX_ENTRIES));
         assert_eq!(accepted, MAX_ENTRIES - 3);
         assert_eq!(q.len(), MAX_ENTRIES);
+    }
+
+    #[test]
+    fn shuffle_plays_everything_once_and_keeps_the_list_and_history() {
+        let names: Vec<String> = (0..50).map(|n| n.to_string()).collect();
+        let mut q = Queue::default();
+        q.replace(names.iter().map(PathBuf::from));
+        let listed = ids(&q);
+        q.set_shuffle(true);
+        assert_eq!(ids(&q), listed, "the list itself never moves");
+        let mut played = vec![q.active().unwrap()];
+        while let Advance::Play(id) = q.natural_end() {
+            played.push(id);
+        }
+        assert_eq!(played.len(), 50);
+        assert_eq!(played.iter().collect::<HashSet<_>>().len(), 50);
+        assert_ne!(
+            played, listed,
+            "50 entries in list order would not be shuffled"
+        );
+        assert_eq!(q.select_previous(), Advance::Play(played[48]));
+        // A chosen entry plays now; Previous returns to the one before it.
+        q.select(played[3]);
+        assert_eq!(q.select_previous(), Advance::Play(played[48]));
+        q.set_shuffle(false);
+        q.select(listed[7]);
+        assert_eq!(q.select_next(), Advance::Play(listed[8]));
+    }
+
+    #[test]
+    fn shuffle_wraps_without_an_immediate_repeat_and_survives_edits() {
+        let mut q = queue(&["a", "b", "c"]);
+        q.set_repeat(Repeat::All);
+        q.set_shuffle(true);
+        for _ in 0..200 {
+            let before = q.active();
+            assert!(matches!(q.natural_end(), Advance::Play(id) if Some(id) != before));
+        }
+        q.append(["d", "e"].map(PathBuf::from));
+        let mut sorted = q.order.clone();
+        sorted.sort();
+        assert_eq!(sorted, ids(&q));
+        while q.len() > 1 {
+            let active = q.active().unwrap();
+            assert!(matches!(q.remove(active), Removal::Replaced(id) if q.entry(id).is_some()));
+            assert_eq!(q.order.len(), q.len());
+        }
+        let last = q.active().unwrap();
+        assert_eq!(q.remove(last), Removal::Emptied);
+        // Failures stay bounded in shuffled order too.
+        let mut q = queue(&["x", "y", "z"]);
+        q.set_repeat(Repeat::All);
+        q.set_shuffle(true);
+        let mut failures = 1;
+        while let Advance::Play(_) = q.failed(q.active().unwrap()) {
+            failures += 1;
+        }
+        assert_eq!(failures, 3);
     }
 
     #[test]

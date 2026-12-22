@@ -5,9 +5,14 @@ mod worker;
 
 pub use ffi::dialog::{MediaPicker, PickerKind};
 pub use ffi::display::work_area_near;
+pub use ffi::hotkeys::{GlobalHotkeys, HotkeyEvent};
+pub use ffi::instance::{InstanceServer, instance_name, send_to_instance};
 pub use ffi::playback::{GlResolver, VideoSurface};
 pub use runtime::{RuntimeManifest, VerifiedRuntime, verify_runtime};
-pub use worker::{EngineStatus, EngineWorker, FrameCounters, OpenRequest, PlaybackSnapshot};
+pub use worker::{
+    AudioDevice, EngineStatus, EngineWorker, FrameCounters, InfoSection, OpenRequest,
+    PlaybackSnapshot,
+};
 
 use std::path::Path;
 

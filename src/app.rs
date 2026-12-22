@@ -22,7 +22,8 @@ enum MenuAccess {
     Activate,
 }
 
-/// The menu a key opens: F10 focuses File; Alt+F/P/A/S/V open File/Playback/Audio/Subtitles/View.
+/// The menu a key opens: F10 focuses File; Alt+F/P/A/D/S/V open
+/// File/Playback/Audio/Video/Subtitles/View.
 fn menu_shortcut(key: egui::Key, modifiers: egui::Modifiers) -> Option<(usize, bool)> {
     use egui::Key;
     if key == Key::F10 && modifiers.is_none() {
@@ -35,8 +36,9 @@ fn menu_shortcut(key: egui::Key, modifiers: egui::Modifiers) -> Option<(usize, b
         Key::F => 0,
         Key::P => 1,
         Key::A => 2,
-        Key::S => 3,
-        Key::V => 4,
+        Key::D => 3,
+        Key::S => 4,
+        Key::V => 5,
         _ => return None,
     };
     Some((menu, true))
@@ -94,8 +96,8 @@ pub struct FoundationApp {
     /// Re-checks still allowed in this round, so an uncooperative window cannot cause a
     /// repaint loop.
     fit_budget: u8,
-    /// Top-level menu buttons (File, Playback, Audio, Subtitles, View), recorded while drawing.
-    menu_ids: [egui::Id; 5],
+    /// Top-level menu buttons (File, Playback, Audio, Video, Subtitles, View), recorded while drawing.
+    menu_ids: [egui::Id; 6],
     /// Keyboard menu access waiting for the next frame: which menu, and whether to open it.
     menu_access: Option<MenuAccess>,
     /// Subtitle position last sent to the engine (100 = normal; lower while controls show).
@@ -113,6 +115,7 @@ pub struct FoundationApp {
     subtitle_languages: String,
     preference_error: Option<String>,
     library: Library,
+    features: Features,
     close_flushed: bool,
 }
 impl FoundationApp {
@@ -178,6 +181,8 @@ impl FoundationApp {
         close_after_ms: Option<u64>,
         probe: Option<InterfaceProbe>,
         locations: Locations,
+        server: Option<media_player::engine::InstanceServer>,
+        snapshots: Option<PathBuf>,
     ) -> Result<Self, std::io::Error> {
         ui::configure(&context.egui_ctx);
         let resolver = context
@@ -242,7 +247,7 @@ impl FoundationApp {
             window_scale: None,
             fit_checks: 3,
             fit_budget: 20,
-            menu_ids: [egui::Id::NULL; 5],
+            menu_ids: [egui::Id::NULL; 6],
             menu_access: None,
             subtitle_position: 100,
             ui_frames: 0,
@@ -263,6 +268,7 @@ impl FoundationApp {
                 forced_software: software,
                 ..Library::default()
             },
+            features: Features::new(server, snapshots),
             close_flushed: false,
         })
     }
@@ -394,6 +400,7 @@ impl eframe::App for FoundationApp {
         if let Some(probe) = &mut self.probe {
             input.events.append(&mut probe.input);
         }
+        self.features.record_keys(input);
         if self.menu_access == Some(MenuAccess::Activate) {
             self.menu_access = None;
             for pressed in [true, false] {
@@ -477,6 +484,7 @@ impl eframe::App for FoundationApp {
                         self.open(path);
                     }
                 } else {
+                    self.note_external();
                     self.route_paths(paths, ctx);
                 }
             }
@@ -512,6 +520,7 @@ impl eframe::App for FoundationApp {
                                 self.actions.push(Action::AddSubtitle(paths.remove(0)))
                             }
                             PickerKind::Media => self.route_paths(paths, ctx),
+                            PickerKind::Folder => self.start_scan(paths, ctx),
                             PickerKind::AddMedia => self.actions.push(Action::AddFiles(paths)),
                             PickerKind::ImportPlaylist => {
                                 self.actions.push(Action::Import(paths.remove(0)))
@@ -531,6 +540,7 @@ impl eframe::App for FoundationApp {
                 Err(std::sync::mpsc::TryRecvError::Empty) => {}
             }
         }
+        self.features_tick(ctx);
         for action in std::mem::take(&mut self.actions) {
             self.dispatch(action, ctx);
         }
@@ -695,7 +705,7 @@ mod tests {
         use egui::{Key, Modifiers};
         assert_eq!(menu_shortcut(Key::F10, Modifiers::NONE), Some((0, false)));
         assert_eq!(menu_shortcut(Key::F, Modifiers::ALT), Some((0, true)));
-        assert_eq!(menu_shortcut(Key::V, Modifiers::ALT), Some((4, true)));
+        assert_eq!(menu_shortcut(Key::V, Modifiers::ALT), Some((5, true)));
         // Plain F is fullscreen, Ctrl+Alt is AltGr text entry, Shift+F10 is not menu access.
         assert_eq!(menu_shortcut(Key::F, Modifiers::NONE), None);
         assert_eq!(
@@ -713,6 +723,10 @@ mod view;
 #[path = "app_queue.rs"]
 mod library;
 use library::Library;
+
+#[path = "app_features.rs"]
+mod features;
+use features::Features;
 
 #[path = "interface_probe.rs"]
 mod probe;

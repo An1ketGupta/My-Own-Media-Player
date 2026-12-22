@@ -1,4 +1,5 @@
 use eframe::egui::{self, Color32, Pos2, Stroke, Vec2};
+use media_player::adjust::Ratio;
 use media_player::queue::{EntryId, Repeat};
 use media_player::tracks::TrackKind;
 use std::path::PathBuf;
@@ -18,9 +19,32 @@ pub enum Panel {
     Diagnostics,
     Help,
     Path,
+    Jump,
+    Information,
+}
+
+/// Playback, picture and window controls handled in `app_features.rs`.
+pub enum Feature {
+    Panel(Panel),
+    /// Next (`true`) or previous video frame.
+    Step(bool),
+    /// Set the loop start, then its end, then clear it.
+    LoopPoint,
+    Chapter(bool),
+    Shuffle(bool),
+    /// Relative audio delay change in seconds.
+    AudioDelay(f64),
+    ResetAudioDelay,
+    Aspect(Option<Ratio>),
+    Crop(Option<Ratio>),
+    Zoom(f64),
+    Snapshot,
+    OnTop(bool),
+    FolderDialog,
 }
 
 pub enum Action {
+    Feature(Feature),
     OpenDialog,
     Open(PathBuf),
     /// Open one media file and attach explicit subtitles after it loads.

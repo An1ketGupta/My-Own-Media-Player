@@ -1,7 +1,7 @@
 //! Resolve paths once at startup, never from the current working directory while painting.
 use std::path::{Path, PathBuf};
 
-use directories::BaseDirs;
+use directories::{BaseDirs, UserDirs};
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -30,6 +30,11 @@ impl AppPaths {
             logs: base.data_local_dir().join("Hushframe/logs"),
         })
     }
+}
+
+/// Where snapshots are saved: a Hushframe folder inside the person's Pictures folder.
+pub fn snapshot_directory() -> Option<PathBuf> {
+    Some(UserDirs::new()?.picture_dir()?.join("Hushframe"))
 }
 
 /// Packages put the private runtime beside the executable. Development uses an explicit override.

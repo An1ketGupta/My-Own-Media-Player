@@ -14,6 +14,8 @@ use super::{EngineError, EngineInfo, VerifiedRuntime};
 
 pub(super) mod dialog;
 pub(super) mod display;
+pub(super) mod hotkeys;
+pub(super) mod instance;
 pub(super) mod playback;
 
 #[repr(C)]
@@ -181,6 +183,8 @@ fn initialize_handle(functions: Functions) -> Result<OwnedHandle, EngineError> {
         ("keep-open", c"keep-open", c"yes"),
         ("keep-open-pause", c"keep-open-pause", c"no"),
         ("vo", c"vo", c"libmpv"),
+        // interaction::MAX_VOLUME
+        ("volume-max", c"volume-max", c"150"),
         ("volume", c"volume", c"70"),
         ("pause", c"pause", c"yes"),
     ];
