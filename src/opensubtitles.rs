@@ -405,16 +405,21 @@ mod tests {
         let mut client = Client::new(Access::default());
         client.loaded = true; // The person's saved account is not read.
         let found = client
-            .search("Big Buck Bunny", &["en".into(), "es".into()], None)
+            .search(
+                "Night of the Living Dead 1968",
+                &["en".into(), "es".into()],
+                None,
+            )
             .unwrap();
         println!("{} results", found.len());
         let first = found.first().expect("a result");
         let saved = client
             .download(first, Path::new("no such video.mp4"), &folder, false)
             .unwrap();
+        let text = std::fs::read_to_string(&saved.path).unwrap();
         println!(
-            "{} bytes, {:?} left today",
-            std::fs::metadata(&saved.path).unwrap().len(),
+            "{} timed lines, {:?} left today",
+            text.matches("-->").count(),
             saved.remaining
         );
         std::fs::remove_dir_all(folder).unwrap();
