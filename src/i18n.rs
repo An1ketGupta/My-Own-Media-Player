@@ -129,7 +129,7 @@ macro_rules! tr {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{adjust, shortcuts};
+    use crate::{adjust, effects, shortcuts};
     use std::collections::BTreeSet;
 
     /// Contents of every string literal in code, without tests and comments.
@@ -248,6 +248,16 @@ mod tests {
             adjust::Visual::ALL.iter().map(|v| v.label()).collect(),
             adjust::SUBTITLE_COLORS.iter().map(|c| c.1).collect(),
             adjust::SUBTITLE_ENCODINGS.iter().map(|e| e.1).collect(),
+            adjust::STRENGTHS.to_vec(),
+            adjust::Deinterlace::ALL.iter().map(|d| d.label()).collect(),
+            effects::PRESETS.iter().map(|p| p.0).collect(),
+            effects::Compressor::ALL.iter().map(|c| c.label()).collect(),
+            effects::Spatial::ALL.iter().map(|c| c.label()).collect(),
+            effects::Passthrough::ALL
+                .iter()
+                .map(|c| c.label())
+                .collect(),
+            effects::StereoMode::ALL.iter().map(|c| c.label()).collect(),
             // Keys named by a sign look the same everywhere.
             shortcuts::KEYS
                 .iter()

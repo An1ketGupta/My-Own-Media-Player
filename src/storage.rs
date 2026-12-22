@@ -451,7 +451,7 @@ impl Store {
             return Err(StorageError::TooManyBookmarks);
         }
         let name = (1..)
-            .map(|n| format!("Bookmark {n}"))
+            .map(|n| crate::tr!("Bookmark {}", n))
             .find(|name| existing.iter().all(|b| b.name != *name))
             .expect("an unused number exists");
         let transaction = self.connection.transaction()?;

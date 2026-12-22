@@ -125,6 +125,7 @@ pub struct FoundationApp {
     window: WindowState,
     online: OnlineState,
     subtitle_search: SubtitleSearch,
+    effects: Effects,
     close_flushed: bool,
 }
 impl FoundationApp {
@@ -288,6 +289,7 @@ impl FoundationApp {
             window: WindowState::new(context),
             online: OnlineState::new(access, art_folder),
             subtitle_search: SubtitleSearch::new(subtitle_folder),
+            effects: Effects::default(),
             close_flushed: false,
         })
     }
@@ -564,6 +566,7 @@ impl eframe::App for FoundationApp {
         }
         self.window_tick(ctx);
         self.features_tick(ctx);
+        self.effects_tick();
         for action in std::mem::take(&mut self.actions) {
             self.dispatch(action, ctx);
         }
@@ -764,6 +767,9 @@ use subtitle_search::SubtitleSearch;
 #[path = "app_window.rs"]
 mod window;
 use window::WindowState;
+#[path = "app_effects.rs"]
+mod effects_view;
+use effects_view::Effects;
 
 #[path = "interface_probe.rs"]
 mod probe;

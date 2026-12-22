@@ -35,6 +35,8 @@ commands! {
     LoopPoints, "loop_points", "Set A\u{2013}B loop start, end, then clear", "L", false;
     PreviousChapter, "previous_chapter", "Previous chapter", "Shift+PageUp", false;
     NextChapter, "next_chapter", "Next chapter", "Shift+PageDown", false;
+    AddBookmark, "add_bookmark", "Add a bookmark here", "B", false;
+    Bookmarks, "bookmarks", "Bookmarks", "Ctrl+B", false;
     Shuffle, "shuffle", "Shuffle on / off", "", false;
     QuitAtEnd, "quit_at_end", "Close when the queue ends on / off", "", false;
     VolumeUp, "volume_up", "Volume up 5%", "Up", true;
@@ -42,6 +44,9 @@ commands! {
     Mute, "mute", "Mute / unmute", "M", false;
     AudioEarlier, "audio_earlier", "Sound 0.05 seconds earlier", "J", true;
     AudioLater, "audio_later", "Sound 0.05 seconds later", "K", true;
+    PitchDown, "pitch_down", "Pitch down one semitone", "", true;
+    PitchUp, "pitch_up", "Pitch up one semitone", "", true;
+    SoundEffects, "sound_effects", "Equalizer and sound effects", "Ctrl+E", false;
     SubtitleEarlier, "subtitle_earlier", "Subtitles 0.1 seconds earlier", "OpenBracket", true;
     SubtitleLater, "subtitle_later", "Subtitles 0.1 seconds later", "CloseBracket", true;
     LoadSubtitles, "load_subtitles", "Load subtitle file", "Ctrl+Shift+O", false;
@@ -49,6 +54,9 @@ commands! {
     AspectRatio, "aspect_ratio", "Next aspect ratio", "A", false;
     Crop, "crop", "Next crop", "C", false;
     Zoom, "zoom", "Next zoom", "Z", false;
+    Rotate, "rotate", "Rotate a quarter turn", "R", false;
+    Deinterlace, "deinterlace", "Next deinterlacing mode", "D", false;
+    Colors, "colors", "Picture colors", "", false;
     Snapshot, "snapshot", "Take a snapshot", "Shift+S", false;
     Visuals, "visuals", "Next visual for audio", "V", false;
     Fullscreen, "fullscreen", "Fullscreen on / off", "F", false;

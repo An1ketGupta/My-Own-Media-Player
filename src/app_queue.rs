@@ -187,6 +187,7 @@ impl FoundationApp {
                 self.notice = Some((tr!("Saved playlist “{}”", name), Instant::now()));
             }
             Reply::PlaylistConflict => self.library.playlist_conflict = true,
+            Reply::Bookmarks(path, list, change) => self.bookmarks_changed(path, list, change),
             Reply::QueueConflict(latest) => self.library.queue_conflict = Some(latest),
             Reply::Imported { path, import } => {
                 let skipped = import.skipped.len();
@@ -269,6 +270,7 @@ impl FoundationApp {
             visual: self.features.visual,
             language: self.features.language,
             online: self.online.preferences(),
+            sound: self.effects.sound,
         }
     }
 
@@ -297,6 +299,7 @@ impl FoundationApp {
         self.features.visual = preferences.visual;
         self.set_language(preferences.language);
         self.online.adopt(&preferences.online);
+        self.effects.sound = preferences.sound;
         self.library.sent_preferences = Some(self.current_preferences());
     }
 
@@ -502,6 +505,7 @@ impl FoundationApp {
                     if self.library.loaded != Some(generation) {
                         self.library.loaded = Some(generation);
                         self.library.queue.loaded(entry);
+                        self.request_bookmarks();
                         if self.library.history_enabled
                             && let Some(path) = state.media.clone()
                         {

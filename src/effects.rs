@@ -1,6 +1,9 @@
 //! Sound effects and the engine filter text they become. Pure data: no engine or widgets.
 //! Filter text is built only from the fixed names and bounded numbers in this file.
 
+use crate::i18n::tr;
+use crate::tr;
+
 /// Centre frequency of each equalizer band in hertz.
 pub const BANDS: [u32; 10] = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 /// Largest boost or cut in decibels, for each band and the preamp.
@@ -242,9 +245,9 @@ pub fn engine_sound(
 
 pub fn pitch_label(semitones: i32) -> String {
     match semitones {
-        0 => "Normal".into(),
-        1 | -1 => format!("{semitones:+} semitone"),
-        _ => format!("{semitones:+} semitones"),
+        0 => tr("Normal").into(),
+        1 | -1 => tr!("{} semitone", format!("{semitones:+}")),
+        _ => tr!("{} semitones", format!("{semitones:+}")),
     }
 }
 

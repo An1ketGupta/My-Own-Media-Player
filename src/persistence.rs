@@ -6,7 +6,9 @@ use crate::playlist::{self, Import, ImportError};
 use crate::preferences::{self, Loaded, Preferences, PreferencesError};
 use crate::queue::{EntryId, Repeat};
 use crate::resume::Stored;
-use crate::storage::{self, PlaylistSummary, QueueSnapshot, Recent, SavedPlaylist, Store};
+use crate::storage::{
+    self, Bookmark, PlaylistSummary, QueueSnapshot, Recent, SavedPlaylist, Store,
+};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
@@ -40,6 +42,20 @@ pub enum Progress {
     Clear,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub enum BookmarkChange {
+    /// Only read the list.
+    None,
+    Add {
+        position_ms: i64,
+    },
+    Rename {
+        id: i64,
+        name: String,
+    },
+    Delete(i64),
+}
+
 #[derive(Debug)]
 pub enum Request {
     SavePreferences(Box<Preferences>),
@@ -65,6 +81,8 @@ pub enum Request {
         existing: Option<(i64, i64)>,
     },
     DeletePlaylist(i64),
+    /// Change one file's bookmarks; every change answers with the resulting list.
+    Bookmarks(PathBuf, BookmarkChange),
     Import(PathBuf),
     Export {
         path: PathBuf,
@@ -98,6 +116,8 @@ pub enum Reply {
         name: String,
     },
     PlaylistConflict,
+    /// The file's bookmarks after this change was saved.
+    Bookmarks(PathBuf, Vec<Bookmark>, BookmarkChange),
     QueueConflict(Option<QueueSnapshot>),
     Imported {
         path: PathBuf,
@@ -470,6 +490,23 @@ impl<N: Fn()> Worker<N> {
                 };
                 match store.delete_playlist(id).and_then(|()| store.playlists()) {
                     Ok(list) => self.out.reply(Reply::Playlists(list)),
+                    Err(error) => self.out.fail(&error, error.category()),
+                }
+            }
+            Request::Bookmarks(path, change) => {
+                let Some(store) = self.store.as_mut() else {
+                    return;
+                };
+                let result = match &change {
+                    BookmarkChange::None => Ok(()),
+                    BookmarkChange::Add { position_ms } => {
+                        store.add_bookmark(&path, *position_ms, now)
+                    }
+                    BookmarkChange::Rename { id, name } => store.rename_bookmark(*id, name),
+                    BookmarkChange::Delete(id) => store.delete_bookmark(*id),
+                };
+                match result.and_then(|()| store.bookmarks(&path)) {
+                    Ok(list) => self.out.reply(Reply::Bookmarks(path, list, change)),
                     Err(error) => self.out.fail(&error, error.category()),
                 }
             }

@@ -3,6 +3,7 @@
 //! a sibling temporary file that atomically replaces the original, keeping a last-known-good
 //! backup. Callers run this off the UI painting path (storage worker).
 use crate::adjust::{SUBTITLE_COLORS, SUBTITLE_ENCODINGS, SubtitleStyle, Visual};
+use crate::effects::{Compressor, Passthrough, SoundSettings, Spatial, clamp_gain};
 use crate::i18n::Language;
 use crate::interaction::{MAX_VOLUME, TransportSettings};
 use crate::shortcuts::Shortcuts;
@@ -73,6 +74,7 @@ pub struct Preferences {
     pub visual: Visual,
     /// `None` follows Windows.
     pub language: Option<Language>,
+    pub sound: SoundSettings,
     pub online: OnlinePreferences,
 }
 /// Lookups that may run on their own, all off by default.
@@ -106,6 +108,7 @@ impl Default for Preferences {
             visual: Visual::Off,
             language: None,
             online: OnlinePreferences::default(),
+            sound: SoundSettings::default(),
         }
     }
 }
@@ -232,6 +235,34 @@ pub fn parse(text: &str) -> Result<Loaded, PreferencesError> {
             .map(|(name, _)| *name)
     }) {
         p.subtitle_style.encoding = v;
+    }
+    let gain = |v: &Value| {
+        let gain = v.as_float().or_else(|| v.as_integer().map(|i| i as f64))?;
+        (clamp_gain(gain) == gain).then_some(gain)
+    };
+    if let Some(v) = reader.boolean("sound", "equalizer") {
+        p.sound.equalizer.enabled = v;
+    }
+    if let Some(v) = reader.value("sound", "preamp", gain) {
+        p.sound.equalizer.preamp = v;
+    }
+    if let Some(v) = reader.value("sound", "bands", |v| {
+        let gains: Option<Vec<f64>> = v.as_array()?.iter().map(gain).collect();
+        gains?.try_into().ok()
+    }) {
+        p.sound.equalizer.gains = v;
+    }
+    if let Some(v) = reader.boolean("sound", "even_volume") {
+        p.sound.normalize = v;
+    }
+    if let Some(v) = reader.choice("sound", "compressor", Compressor::NAMES) {
+        p.sound.compressor = v;
+    }
+    if let Some(v) = reader.choice("sound", "spatial", Spatial::NAMES) {
+        p.sound.spatial = v;
+    }
+    if let Some(v) = reader.choice("sound", "passthrough", Passthrough::NAMES) {
+        p.sound.passthrough = v;
     }
     if let Some(v) = reader.boolean("ui", "single_window") {
         p.single_window = v;
@@ -404,6 +435,8 @@ pub fn serialize(p: &Preferences) -> String {
          preferred_subtitle_languages = {}\nsubtitle_mode = \"{mode}\"\n\
          shuffle = {}\naudio_device = {}\nvisual = \"{}\"\n\n\
          [subtitles]\nscale = {:?}\nfont = \"{}\"\ncolor = \"{}\"\nencoding = \"{}\"\n\n\
+         [sound]\nequalizer = {}\npreamp = {:?}\nbands = {:?}\neven_volume = {}\n\
+         compressor = \"{}\"\nspatial = \"{}\"\npassthrough = \"{}\"\n\n\
          [history]\nenabled = {}\nresume_video = {}\n\n\
          [ui]\ntheme = \"dark\"\nreduced_motion = {}\nalways_show_controls = {}\nqueue_visible = {}\n\
          single_window = {}\nglobal_shortcuts = {}\ntray_icon = {}\nlanguage = \"{}\"\n\n\
@@ -422,6 +455,13 @@ pub fn serialize(p: &Preferences) -> String {
         p.subtitle_style.font.as_deref().unwrap_or(""),
         p.subtitle_style.color,
         p.subtitle_style.encoding,
+        p.sound.equalizer.enabled,
+        p.sound.equalizer.preamp,
+        p.sound.equalizer.gains,
+        p.sound.normalize,
+        p.sound.compressor.name(),
+        p.sound.spatial.name(),
+        p.sound.passthrough.name(),
         p.history_enabled,
         p.resume_video,
         p.reduced_motion,
@@ -579,6 +619,7 @@ pub fn merge(base: &Preferences, current: &Preferences, disk: &Preferences) -> P
                 &disk.online.find_art,
             ),
         },
+        sound: pick(&base.sound, &current.sound, &disk.sound),
     }
 }
 
@@ -669,6 +710,11 @@ mod tests {
             color: "yellow",
             encoding: "cp1251",
         };
+        p.sound.equalizer.choose(crate::effects::PRESETS[1].1);
+        p.sound.normalize = true;
+        p.sound.compressor = Compressor::Medium;
+        p.sound.spatial = Spatial::Room;
+        p.sound.passthrough = Passthrough::Basic;
         p.single_window = false;
         p.global_shortcuts = true;
         p.tray_icon = true;
@@ -692,7 +738,8 @@ mod tests {
         let text = "schema_version = 1\nfuture_key = 3\n[playback]\nvolume = 250.0\nspeed = nan\n\
                     muted = true\nhardware_decoding = \"vaapi --exec\"\n\
                     preferred_audio_languages = [\"en\", \"x;rm\"]\n[ui]\nreduced_motion = \"yes\"\n\
-                    always_show_controls = true\n[history]\nunknown = 1\n";
+                    always_show_controls = true\n[history]\nunknown = 1\n\
+                    [sound]\nbands = [1.0]\npreamp = 90.0\nspatial = \"x,exec\"\neven_volume = true\n";
         let loaded = parse(text).unwrap();
         let p = loaded.preferences;
         assert_eq!(p.transport.volume, 70.0);
@@ -708,6 +755,9 @@ mod tests {
                 "playback.speed",
                 "playback.hardware_decoding",
                 "playback.preferred_audio_languages",
+                "sound.preamp",
+                "sound.bands",
+                "sound.spatial",
                 "ui.reduced_motion"
             ]
         );

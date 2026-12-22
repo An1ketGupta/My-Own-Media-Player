@@ -196,7 +196,7 @@ pub(super) fn works_with_focus(chord: &Chord) -> bool {
 impl FoundationApp {
     /// The action a shortcut performs right now.
     pub(super) fn command_action(&self, command: Command) -> Action {
-        let picture = self.snapshot.picture;
+        let picture = self.shown_picture();
         match command {
             Command::PlayPause => Action::TogglePlay,
             Command::Stop => Action::Stop,
@@ -230,6 +230,14 @@ impl FoundationApp {
             }
             Command::Crop => Action::Feature(Feature::Crop(adjust::next_ratio(picture.crop))),
             Command::Zoom => Action::Feature(Feature::Zoom(adjust::next_zoom(picture.zoom))),
+            Command::Rotate => self.rotated(1),
+            Command::Deinterlace => self.deinterlaced(picture.deinterlace.next()),
+            Command::Colors => Action::Feature(Feature::Panel(Panel::Colors)),
+            Command::SoundEffects => Action::Feature(Feature::Panel(Panel::Sound)),
+            Command::PitchDown => self.pitched(-1),
+            Command::PitchUp => self.pitched(1),
+            Command::AddBookmark => Action::Feature(Feature::AddBookmark),
+            Command::Bookmarks => Action::Feature(Feature::Panel(Panel::Bookmarks)),
             Command::Snapshot => Action::Feature(Feature::Snapshot),
             Command::Visuals => Action::Feature(Feature::Visual(self.features.visual.next())),
             Command::Fullscreen => Action::Fullscreen,
@@ -245,11 +253,11 @@ impl FoundationApp {
         }
     }
 
-    fn say(&mut self, text: impl Into<String>) {
+    pub(super) fn say(&mut self, text: impl Into<String>) {
         self.notice = Some((text.into(), Instant::now()));
     }
     /// Report a control that needs a playing or paused file, or a busy engine.
-    fn refuse(&mut self, needs_video: bool) {
+    pub(super) fn refuse(&mut self, needs_video: bool) {
         let open = matches!(self.snapshot.state.phase, Phase::Ready | Phase::Ended);
         if !open || (needs_video && !self.snapshot.has_video) {
             self.say(if needs_video {
@@ -319,7 +327,7 @@ impl FoundationApp {
             }
             Feature::ResetAudioDelay => self.set_audio_delay(0.0),
             Feature::Aspect(aspect) => {
-                let mut picture = self.snapshot.picture;
+                let mut picture = self.shown_picture();
                 picture.aspect = aspect;
                 self.set_picture(
                     picture,
@@ -327,16 +335,20 @@ impl FoundationApp {
                 );
             }
             Feature::Crop(crop) => {
-                let mut picture = self.snapshot.picture;
+                let mut picture = self.shown_picture();
                 picture.crop = crop;
                 let label = crop.map_or(tr("None").into(), |_| adjust::ratio_label(crop));
                 self.set_picture(picture, tr!("Crop: {}", label));
             }
             Feature::Zoom(zoom) => {
-                let mut picture = self.snapshot.picture;
+                let mut picture = self.shown_picture();
                 picture.zoom = zoom;
                 self.set_picture(picture, tr!("Zoom: {}%", (zoom * 100.0).round()));
             }
+            Feature::Picture(picture, message) => self.set_picture(picture, message),
+            Feature::FileSound(sound, message) => self.set_file_sound(sound, message),
+            Feature::AddBookmark => self.add_bookmark(),
+            Feature::Bookmark(change) => self.change_bookmark(change),
             Feature::Snapshot => {
                 let Some(directory) = self.features.snapshots.clone() else {
                     self.warning = Some(
@@ -443,12 +455,7 @@ impl FoundationApp {
         self.say(tr!("Audio delay {}", adjust::audio_delay_label(delay)));
     }
     fn set_picture(&mut self, picture: adjust::Picture, message: String) {
-        if self.snapshot.has_video
-            && self
-                .worker
-                .as_ref()
-                .is_some_and(|worker| worker.set_picture(picture))
-        {
+        if self.request_picture(picture) {
             self.say(message);
         } else {
             self.refuse(true);
@@ -764,7 +771,13 @@ impl FoundationApp {
             ui.close();
         }
     }
-    fn choice(&mut self, ui: &mut egui::Ui, selected: bool, label: String, feature: Feature) {
+    pub(super) fn choice(
+        &mut self,
+        ui: &mut egui::Ui,
+        selected: bool,
+        label: String,
+        feature: Feature,
+    ) {
         if ui.selectable_label(selected, label).clicked() {
             let ctx = ui.ctx().clone();
             self.enqueue(Action::Feature(feature), &ctx);
@@ -775,7 +788,7 @@ impl FoundationApp {
     pub(super) fn video_menu(&mut self, ui: &mut egui::Ui) {
         let video = self.snapshot.has_video
             && matches!(self.snapshot.state.phase, Phase::Ready | Phase::Ended);
-        let picture = self.snapshot.picture;
+        let picture = self.shown_picture();
         let ratios = || std::iter::once(None).chain(adjust::RATIOS.iter().copied().map(Some));
         ui.add_enabled_ui(video, |ui| {
             let label = self.features.menu(tr("Aspect ratio"), Command::AspectRatio);
@@ -808,6 +821,7 @@ impl FoundationApp {
                 }
             });
         });
+        ui.add_enabled_ui(video, |ui| self.picture_effects_menu(ui));
         ui.separator();
         self.command_item(ui, video, tr("Take a snapshot"), Command::Snapshot);
         if let Some(directory) = &self.features.snapshots {
@@ -833,6 +847,7 @@ impl FoundationApp {
             _ => tr("Set loop start here"),
         };
         self.command_item(ui, seekable, text, Command::LoopPoints);
+        self.bookmark_menu(ui, seekable);
         let chapters = self.snapshot.chapters.clone();
         ui.add_enabled_ui(seekable && !chapters.is_empty(), |ui| {
             ui.menu_button(tr("Chapters"), |ui| {
@@ -952,6 +967,7 @@ impl FoundationApp {
                 }
             }
         });
+        self.sound_effects_menu(ui);
         ui.separator();
         ui.label(tr!(
             "Audio delay: {}",
@@ -1203,6 +1219,15 @@ impl FoundationApp {
                 );
             }
         }
+        for bookmark in self.bookmarks() {
+            let center = egui::pos2(x(bookmark.position_ms as f64 / 1000.0), rect.top() + 4.0);
+            let corner = |dx, dy| center + egui::vec2(dx, dy);
+            ui.painter().add(egui::Shape::convex_polygon(
+                vec![corner(-4.0, -4.0), corner(4.0, -4.0), corner(0.0, 4.0)],
+                ui::ACCENT,
+                egui::Stroke::NONE,
+            ));
+        }
         for chapter in self.snapshot.chapters.iter().filter(|c| c.start > 0.0) {
             let center = rect.center().y;
             ui.painter().vline(
@@ -1252,6 +1277,7 @@ impl FoundationApp {
             "shortcut_message": f.shortcut_message,
             "recording": f.recording.map(|(command, _)| command.id()),
             "unavailable_shortcuts": f.unavailable,
+            "effects": self.effects_record(),
         })
     }
     /// Developer verification: set the jump text as if typed.

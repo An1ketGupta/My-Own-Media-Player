@@ -1,6 +1,8 @@
 use eframe::egui::{self, Color32, Pos2, Stroke, Vec2};
-use media_player::adjust::{Ratio, Visual};
+use media_player::adjust::{Picture, Ratio, Visual};
+use media_player::effects::FileSound;
 use media_player::i18n::tr;
+use media_player::persistence::BookmarkChange;
 use media_player::queue::{EntryId, Repeat, SortBy};
 use media_player::tr;
 use media_player::tracks::TrackKind;
@@ -25,7 +27,7 @@ pub fn items(count: usize) -> String {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Panel {
     Settings,
     Diagnostics,
@@ -34,6 +36,9 @@ pub enum Panel {
     Jump,
     Information,
     FindSubtitles,
+    Sound,
+    Colors,
+    Bookmarks,
 }
 
 /// Playback, picture and window controls handled in `app_features.rs`.
@@ -51,6 +56,12 @@ pub enum Feature {
     Aspect(Option<Ratio>),
     Crop(Option<Ratio>),
     Zoom(f64),
+    /// Any other picture change, with the message to show for it.
+    Picture(Picture, String),
+    /// Stereo mode and pitch of the open file, with the message to show.
+    FileSound(FileSound, String),
+    AddBookmark,
+    Bookmark(BookmarkChange),
     Snapshot,
     Visual(Visual),
     OnTop(bool),

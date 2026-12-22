@@ -3,6 +3,8 @@ use super::FoundationApp;
 use crate::ui::Action;
 use eframe::egui;
 use media_player::adjust;
+use media_player::effects;
+use media_player::persistence::BookmarkChange;
 use media_player::queue::{EntryId, Repeat, SortBy};
 use media_player::shortcuts::Command;
 use media_player::tracks::{SubtitleMode, TrackKind};
@@ -90,6 +92,36 @@ enum Operation {
         covers: bool,
     },
     Information,
+    /// Picture values not covered by commands. Missing ones return to normal.
+    Picture {
+        #[serde(default)]
+        colors: [i32; 5],
+        #[serde(default)]
+        turns: u8,
+        #[serde(default)]
+        flip: [bool; 2],
+        #[serde(default)]
+        sharpen: u8,
+        #[serde(default)]
+        denoise: u8,
+        #[serde(default)]
+        smooth: bool,
+    },
+    /// Sound settings written as the `[sound]` section of the settings file.
+    Sound {
+        settings: String,
+    },
+    FileSound {
+        stereo: String,
+        #[serde(default)]
+        semitones: i32,
+    },
+    /// Rename the n-th bookmark (1-based), or delete it without a name.
+    Bookmark {
+        index: usize,
+        #[serde(default)]
+        name: Option<String>,
+    },
     ShortcutsPanel,
     Sort {
         by: String,
@@ -467,6 +499,66 @@ impl InterfaceProbe {
                     app.online.find_art = *covers;
                 }
                 Operation::Information => app.toggle_panel(crate::ui::Panel::Information),
+                Operation::Picture {
+                    colors: [brightness, contrast, saturation, hue, gamma],
+                    turns,
+                    flip,
+                    sharpen,
+                    denoise,
+                    smooth,
+                } => {
+                    let picture = adjust::Picture {
+                        colors: adjust::Colors {
+                            brightness: *brightness,
+                            contrast: *contrast,
+                            saturation: *saturation,
+                            hue: *hue,
+                            gamma: *gamma,
+                        },
+                        turns: *turns,
+                        flip_horizontal: flip[0],
+                        flip_vertical: flip[1],
+                        sharpen: *sharpen,
+                        denoise: *denoise,
+                        smooth_bands: *smooth,
+                        ..adjust::Picture::default()
+                    };
+                    app.request_picture(picture);
+                }
+                Operation::Sound { settings } => {
+                    let text = format!("schema_version = 1\n[sound]\n{settings}\n");
+                    match media_player::preferences::parse(&text) {
+                        Ok(loaded) => app.effects.sound = loaded.preferences.sound,
+                        Err(_) => tracing::warn!("probe_sound_rejected"),
+                    }
+                }
+                Operation::FileSound { stereo, semitones } => {
+                    let mode = effects::StereoMode::NAMES
+                        .iter()
+                        .find(|(name, _)| name == stereo);
+                    let sound = effects::FileSound {
+                        stereo: mode.map(|(_, mode)| *mode).unwrap_or_default(),
+                        semitones: *semitones,
+                    };
+                    app.actions
+                        .push(Action::Feature(crate::ui::Feature::FileSound(
+                            sound,
+                            String::new(),
+                        )));
+                }
+                Operation::Bookmark { index, name } => {
+                    let id = app
+                        .bookmarks()
+                        .get(index.saturating_sub(1))
+                        .map_or(-1, |b| b.id);
+                    app.change_bookmark(match name {
+                        Some(name) => BookmarkChange::Rename {
+                            id,
+                            name: name.clone(),
+                        },
+                        None => BookmarkChange::Delete(id),
+                    });
+                }
                 Operation::ShortcutsPanel => app.toggle_panel(crate::ui::Panel::Help),
                 Operation::Open { path } => app.actions.push(Action::Open(path.clone())),
                 // A minimized/zero-sized framebuffer cannot be read back. On a shared desktop,

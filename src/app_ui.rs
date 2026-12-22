@@ -15,6 +15,9 @@ impl FoundationApp {
             ui::Panel::Jump => self.features.jump_open,
             ui::Panel::Information => self.features.information_open,
             ui::Panel::FindSubtitles => self.subtitle_search.open,
+            ui::Panel::Sound | ui::Panel::Colors | ui::Panel::Bookmarks => {
+                self.effects.is_open(panel)
+            }
         };
         self.close_panels();
         match panel {
@@ -32,6 +35,11 @@ impl FoundationApp {
             }
             ui::Panel::Information => self.features.information_open = !was_open,
             ui::Panel::FindSubtitles => self.subtitle_search.open = !was_open,
+            ui::Panel::Sound | ui::Panel::Colors | ui::Panel::Bookmarks => {
+                if !was_open {
+                    self.effects.open(panel);
+                }
+            }
         }
     }
     pub(super) fn close_panels(&mut self) {
@@ -43,6 +51,7 @@ impl FoundationApp {
         self.features.information_open = false;
         self.subtitle_search.open = false;
         self.features.recording = None;
+        self.effects.close();
     }
     pub(super) fn enqueue(&mut self, action: Action, ctx: &egui::Context) {
         self.actions.push(action);
@@ -457,6 +466,8 @@ impl FoundationApp {
                 self.features.information_open = false;
             } else if self.subtitle_search.open {
                 self.subtitle_search.open = false;
+            } else if self.effects.any_open() {
+                self.effects.close();
             } else if self.path_open {
                 self.path_open = false;
             } else if self.help_open {
@@ -483,6 +494,7 @@ impl FoundationApp {
             || self.settings_open
             || self.help_open
             || self.diagnostics_open
+            || self.effects.editing_text()
             || ctx.memory(|m| m.focused().is_some());
         let mut commands = Vec::new();
         ctx.input_mut(|i| {
@@ -1017,6 +1029,7 @@ impl FoundationApp {
                     || self.features.jump_open
                     || self.features.information_open
                     || self.subtitle_search.open
+                    || self.effects.any_open()
                     || self.diagnostics_open
                     || self.picker.is_some()
                     || self.warning.is_some()
@@ -1469,7 +1482,7 @@ impl FoundationApp {
                         }
                     });
                 }
-                ui.label(tr("Clearing history removes recent files and resume points. Saved playlists and the queue keep their items."));
+                ui.label(tr("Clearing history removes recent files and resume points. Saved playlists, bookmarks and the queue keep their items."));
                 ui.separator();
                 ui.heading(tr("Appearance"));
                 self.language_setting(ui);
@@ -1564,6 +1577,7 @@ impl FoundationApp {
             });
         self.path_open &= path_open;
         self.feature_panels(ctx);
+        self.effect_panels(ctx);
     }
 }
 
