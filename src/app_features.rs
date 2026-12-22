@@ -267,6 +267,8 @@ impl FoundationApp {
                     ready && video && self.worker.as_ref().is_some_and(|w| w.step_frame(forward));
                 if sent {
                     self.keyboard_seek = None;
+                    // Stepping pauses. Play pressed before that is confirmed must mean play.
+                    self.requested_pause = Some((self.snapshot.state.generation, true));
                 } else {
                     self.refuse(true);
                 }

@@ -3,13 +3,13 @@
 Checks of the 17 everyday controls added in [ADR 0010](../docs/decisions/0010-everyday-controls.md), on
 the development machine (Windows 11 x64) with generated fixtures and isolated data directories.
 
-Reproduce with `python scripts/verify_features.py`, about 50 seconds. It injects input into the release
+Reproduce with `python scripts/verify_features.py`, about a minute. It injects input into the release
 app, reads confirmed engine values, inspects app-owned captures, and starts real second launches.
 
 | Feature | What was checked | Result |
 | --- | --- | --- |
 | Jump to time | `0:10` lands on 10.0 s; a typo and a time past the end are explained | Pass |
-| Frame step | Two steps move 0.08 s at 25 fps, one back moves 0.04 s; the last frame stays; playing on after a step still finishes the file | Pass |
+| Frame step | Two steps move 0.08 s at 25 fps, one back moves 0.04 s; the last frame stays; play pressed 0.02 s after a step while paused, or 0.1 s after one while playing, resumes and still finishes the file | Pass |
 | A–B loop | Playback stays between the two points; a start alone does not repeat the file | Pass |
 | Chapters | Titles and times read from the file; next, previous and the last-chapter message. Disc titles are not supported | Pass |
 | Aspect ratio, crop, zoom | Measured in captures: 4:3 aspect keeps the whole picture, a 4:3 crop removes exactly the fixture's side bars, 50% zoom halves the width | Pass |
@@ -17,7 +17,7 @@ app, reads confirmed engine values, inspects app-owned captures, and starts real
 | Audio delay | Engine reports +0.15 s after three steps; the next file starts at 0 | Pass |
 | Output device | A saved device that is missing falls back to the default and is not forgotten | Pass |
 | Volume above 100% | Engine reports 150 | Pass |
-| Subtitle appearance | 200% yellow Georgia against 100% white; a Windows-1251 file becomes readable Cyrillic | Pass |
+| Subtitle appearance | 200% yellow Georgia against 100% white; a Windows-1251 file reads as Cyrillic when detected or chosen, and is garbled by a wrong choice | Pass |
 | Shuffle | List order unchanged and setting restored after restart; every entry once, wrap and edits in unit tests | Pass |
 | Open folder | Natural order with non-media skipped; an empty folder is explained; choosing and cancelling in the Windows folder dialog | Pass |
 | One window | A second launch exits and its file opens in the first window; three files at once share the queue; a folder works | Pass |
@@ -34,8 +34,9 @@ app, reads confirmed engine values, inspects app-owned captures, and starts real
 | Web addresses | Open path and a real second launch explain that they are not supported; the queue is unchanged | Pass |
 | Queue panel | One title and "1 item" in an app capture at 800 × 600 | Pass |
 
-While adding these, two runs with more windows open at once missed their scripted times while the
-computer was busy. The script now opens at most three at a time, and passed twice in a row.
+While adding these, three runs missed their scripted times, probably because files loaded slowly. Loading took
+0.25 to 1.7 seconds in both the previous and the new build. The script now opens at most three windows
+at a time and allows three more seconds after opening a file.
 
 ## Desktop run
 

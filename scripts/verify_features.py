@@ -111,6 +111,12 @@ def main():
     def run(name, data, steps, launches=(), watch=None):
         """Run one probe session. `launches` are (seconds, [paths], count-at-once) second starts.
         `watch` runs beside the session with the app's process id."""
+        # Loading takes 0.25 to 1.7 s here, and longer on a busy computer. Each 'slack' step moves
+        # everything after it, launches included, by three seconds.
+        slack = [t for t, action, _ in steps if action == 'slack']
+        later = lambda t: t + 3 * sum(at < t for at in slack)
+        steps = [(later(t), action, values) for t, action, values in steps if action != 'slack']
+        launches = [(later(t), groups) for t, groups in launches]
         session, script = output / name, output / (name + '-script.json')
         script.write_text(json.dumps({'output': str(session), 'steps': [dict(at=t, action=x, **v) for t, x, v in steps]},
                                      ensure_ascii=False), encoding='utf-8')
@@ -184,10 +190,16 @@ def main():
         return sum(rgba[i] > 200 and rgba[i + 1] > 200 and (rgba[i + 2] > 200) == blue
                    for y in range(height // 2, height) for i in range((y * width + width // 4) * 4, (y * width + width * 3 // 4) * 4, 4))
 
+    def yellow(image):
+        """Where yellow subtitle pixels are, above the playback controls."""
+        width, height, rgba = image
+        return {i for i in range(height // 2 * width * 4, height * 4 // 5 * width * 4, 4)
+                if rgba[i] > 200 and rgba[i + 1] > 200 and rgba[i + 2] < 100}
+
     def check_playback():
         # Position, loop, sound
         r, _ = run('playback', output / 'data-playback', [
-            s(2.5, 'open', path=str(video)), rec(4, 'opened'), s(4.1, 'key', key='Space'), s(4.4, 'jump', text='0:10'), rec(5, 'jumped'),
+            s(2.5, 'open', path=str(video)), s(2.6, 'slack'), rec(4, 'opened'), s(4.1, 'key', key='Space'), s(4.4, 'jump', text='0:10'), rec(5, 'jumped'),
             s(5.1, 'key', key='Period'), s(5.8, 'key', key='Period'), rec(6.6, 'stepped'),
             s(6.7, 'key', key='Comma'), rec(7.6, 'stepped-back'),
             s(7.7, 'key', key='PageDown', shift=True), rec(8.4, 'chapter-next'),
@@ -202,9 +214,10 @@ def main():
             s(20.8, 'key', key='Space'), s(21, 'jump', text='59.88'), *[s(21.6 + i / 2, 'key', key='Period') for i in range(5)],
             rec(25, 'last-frame'),
             s(25.1, 'jump', text='58.5'), s(25.6, 'key', key='L'), s(25.8, 'key', key='Space'), rec(28.5, 'half-loop-ended'),
-            s(28.6, 'open', path=str(video)), s(29.8, 'key', key='Space'), s(30.1, 'jump', text='58.5'),
-            s(30.6, 'key', key='Period'), s(30.8, 'key', key='Space'), rec(34, 'stepped-then-ended'),
-            s(34.1, 'open', path=str(episodes[0])), rec(35.7, 'next-file'), s(35.8, 'close')])
+            s(28.6, 'open', path=str(video)), s(28.7, 'slack'), s(29, 'key', key='Period'), s(29.1, 'key', key='Space'), rec(29.7, 'played-after-step'),
+            s(29.8, 'key', key='Space'), s(30.1, 'jump', text='58.5'),
+            s(30.6, 'key', key='Period'), s(30.62, 'key', key='Space'), rec(34, 'stepped-then-ended'),
+            s(34.1, 'open', path=str(episodes[0])), s(34.2, 'slack'), rec(35.7, 'next-file'), s(35.8, 'close')])
         assert [t for t, _ in r['opened']['chapters']] == ['Opening', 'Zweites Kapitel ü', None], r['opened']['chapters']
         assert [round(t) for _, t in r['opened']['chapters']] == [0, 20, 40]
         near(r['jumped']['position'], 10, .05)
@@ -231,6 +244,7 @@ def main():
         assert 'AAC' in info['Audio.Codec'] and info['File.Duration'] == '1:00', info
         near(r['last-frame']['position'], 59.96, .05)
         assert r['half-loop-ended']['phase'] == 'Ended', 'A loop start alone must not repeat the file'
+        assert not r['played-after-step']['paused'], 'Play right after a step taken while playing must play'
         assert r['stepped-then-ended']['phase'] == 'Ended', 'Playing on after a frame step must still finish the file'
         fresh = r['next-file']
         assert fresh['media'] == 'Ep 1.mp4' and fresh['audio_delay'] == 0 and fresh['loop'] == [None, None] and not fresh['chapters'], fresh
@@ -239,7 +253,7 @@ def main():
         # Picture and subtitles
         data = output / 'data-picture'
         r, images = run('picture', data, [
-            s(2.5, 'open', path=str(video)), s(3.6, 'key', key='Space'), s(4, 'capture', name='plain'),
+            s(2.5, 'open', path=str(video)), s(2.6, 'slack'), s(3.6, 'key', key='Space'), s(4, 'capture', name='plain'),
             c(4.2, 'aspect_ratio'), c(4.4, 'aspect_ratio'), s(5, 'capture', name='aspect-4-3'), rec(5.1, 'aspect'),
             c(5.2, 'crop'), c(5.4, 'crop'), s(6, 'capture', name='aspect-and-crop'),
             *[c(6.1 + i / 10, 'aspect_ratio') for i in range(8)], s(7.6, 'capture', name='crop-4-3'), rec(7.7, 'crop'),
@@ -248,9 +262,10 @@ def main():
             s(10.8, 'key', key='S', shift=True), rec(11.5, 'snapshot-again'),
             c(11.6, 'zoom'), c(11.7, 'zoom'), s(11.8, 'subtitle', path=str(media / 'cyrillic.srt')), s(12.6, 'capture', name='subtitle'),
             s(12.7, 'subtitle_style', scale=2, font='Georgia', color='yellow', encoding='auto'), s(13.4, 'capture', name='subtitle-large'),
-            s(13.5, 'subtitle_style', scale=2, font='Georgia', color='yellow', encoding='cp1251'), rec(14.6, 'encoding'),
+            s(13.5, 'subtitle_style', scale=2, font='Georgia', color='yellow', encoding='cp1252'), s(14.6, 'capture', name='subtitle-wrong'),
+            s(14.7, 'subtitle_style', scale=2, font='Georgia', color='yellow', encoding='cp1251'), rec(15.6, 'encoding'),
             s(15.7, 'capture', name='subtitle-cp1251'), s(16, 'key', key='D', alt=True), s(16.6, 'capture', name='video-menu'),
-            s(16.8, 'open', path=str(video)), rec(18.5, 'reopened'), s(18.6, 'close')])
+            s(16.8, 'open', path=str(video)), s(16.9, 'slack'), rec(18.5, 'reopened'), s(18.6, 'close')])
         plain, aspect, both, crop, zoom = (widths(images[k]) for k in ['plain', 'aspect-4-3', 'aspect-and-crop', 'crop-4-3', 'zoom-50'])
         summary['picture_widths'] = {'plain': plain, 'aspect': aspect, 'both': both, 'crop': crop, 'zoom': zoom}
         assert plain[1] > 100, plain
@@ -269,7 +284,10 @@ def main():
         small, large = bright(images['subtitle'], True), bright(images['subtitle-large'], False)
         summary['subtitle_pixels'] = {'white 100%': small, 'yellow 200%': large}
         assert small > 200 and large > 2 * small, (small, large)
-        assert images['subtitle-large'][2] != images['subtitle-cp1251'][2], 'The encoding changes the text shown'
+        auto, wrong, right = (yellow(images[k]) for k in ['subtitle-large', 'subtitle-wrong', 'subtitle-cp1251'])
+        summary['encoding_pixels'] = {'auto': len(auto), 'wrong differs': len(auto ^ wrong), 'right differs': len(auto ^ right)}
+        assert auto and len(auto ^ wrong) > len(auto) / 2, 'A wrong encoding garbles the text'
+        assert len(auto ^ right) < len(auto) / 50, 'The right encoding reads like the detected one'
         assert r['encoding']['subtitle_style'] == ['2', 'Georgia', 'yellow', 'cp1251'] and not r['encoding']['warning']
         assert r['reopened']['engine_picture'][:2] == ['-2.000000', ''] and float(r['reopened']['engine_picture'][2]) == 0
 
@@ -277,15 +295,15 @@ def main():
         # Folder, shuffle, one window, shortcuts
         data = output / 'data-shell'
         r, _ = run('shell', data, [
-            s(2.5, 'drop', paths=[str(folder)]), rec(4, 'folder'), s(4.1, 'drop', paths=[str(media / 'Empty')]), rec(4.6, 'empty-folder'),
-            rec(7.5, 'handed-over'), rec(10.5, 'together'), rec(13.5, 'folder-handed-over'),
+            s(2.5, 'drop', paths=[str(folder)]), s(2.6, 'slack'), rec(4, 'folder'), s(4.1, 'drop', paths=[str(media / 'Empty')]), rec(4.6, 'empty-folder'),
+            s(5.6, 'slack'), rec(7.5, 'handed-over'), rec(10.5, 'together'), rec(13.5, 'folder-handed-over'),
             c(13.6, 'shuffle'), c(13.7, 'always_on_top'), rec(14, 'shuffle'),
             s(14.1, 'shortcuts_panel'), s(14.2, 'record_shortcut', id='mute'), s(14.3, 'key', key='V', ctrl=True), rec(14.6, 'reserved'),
             s(14.7, 'key', key='F', alt=True), rec(15, 'menu-key'), s(15.1, 'key', key='Space'), rec(15.4, 'moved'),
             s(15.5, 'record_shortcut', id='crop'), s(15.6, 'capture', name='shortcuts'), s(15.9, 'key', key='Escape'), rec(16.1, 'cancelled'),
             s(16.2, 'key', key='Escape'), s(16.4, 'key', key='Space'), rec(16.9, 'muted'),
             s(17.2, 'audio_device', name='wasapi/{missing}'),
-            s(17.4, 'open', path=str(video)), rec(19, 'missing-device'), s(19.2, 'close')],
+            s(17.4, 'open', path=str(video)), s(17.5, 'slack'), rec(19, 'missing-device'), s(19.2, 'close')],
             launches=[(5.5, [['chapters.mkv']]), (8.5, [[str(p)] for p in episodes]), (11.5, [['Season 1']])])
         assert names(r['folder']) == ['Ep 1.mp4', 'Ep 2.mp4', 'Ep 10.mp4'] and r['folder']['media'] == 'Ep 1.mp4', r['folder']
         assert 'no audio or video files' in r['empty-folder']['warning'] and names(r['empty-folder']) == names(r['folder'])
@@ -323,7 +341,7 @@ def main():
         address = 'https://example.com/film.mp4'
         p, images = run('open-path', output / 'data-path', [
             s(2.3, 'size', width=800, height=600), s(2.5, 'path'), s(3, 'type', text=address), s(3.3, 'key', key='Enter'), rec(3.8, 'address'),
-            s(3.9, 'type', text=f'"{video}"'), s(4.2, 'key', key='Enter'), rec(5.6, 'quoted'), rec(7.4, 'address-launched'),
+            s(3.9, 'type', text=f'"{video}"'), s(4.2, 'key', key='Enter'), s(4.3, 'slack'), rec(5.6, 'quoted'), rec(7.4, 'address-launched'),
             c(7.5, 'toggle_queue'), s(8.2, 'capture', name='one-item'), s(8.5, 'path'), s(9, 'type', text='x'), rec(9.4, 'reopened'), s(9.5, 'close')],
             launches=[(6, [[address]])])
         assert p['address']['path_open'] and p['address']['path_text'] == address, 'Open path accepts typing at once'

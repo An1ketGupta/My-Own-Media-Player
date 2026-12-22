@@ -25,6 +25,7 @@ User-visible changes and significant repository milestones are recorded here. Th
 
 ### Fixed
 
+- Play pressed right after a frame step starts playback; the key press could be lost.
 - Open path is ready for typing or pasting as soon as it opens, replaces the path from last time, and
   accepts the quotes that Copy as path adds in Explorer.
 - Web addresses get a clear "not supported" message instead of being queued as files that couldn't play.

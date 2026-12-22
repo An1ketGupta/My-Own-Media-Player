@@ -243,6 +243,8 @@ impl EngineWorker {
                 .collect();
             // After a frame step the engine runs briefly before it pauses itself again.
             let mut stepping: Option<Instant> = None;
+            // Play pressed during a step: the engine would pause itself again when the step ends.
+            let mut resume: Option<Generation> = None;
             let fail = |generation: Generation, message: String| {
                 if let Ok(mut value) = view.lock()
                     && value.state.generation == generation
@@ -553,6 +555,7 @@ impl EngineWorker {
                                         }
                                     }
                                     stepping = None;
+                                    resume = None;
                                     let explicit_paths: Vec<String> = subtitles
                                         .iter()
                                         .filter_map(|path| subtitle_path(path).ok())
@@ -651,12 +654,14 @@ impl EngineWorker {
                                 }
                             },
                             Command::Pause(generation, paused) => {
-                                // Playing on after a step: the end of the file is a real end.
-                                stepping = None;
-                                actions.push_back(Action::new(
-                                    generation,
-                                    &["set", "pause", if paused { "yes" } else { "no" }],
-                                ));
+                                resume = (!paused && stepping.is_some()).then_some(generation);
+                                if resume.is_none() {
+                                    stepping = None;
+                                    actions.push_back(Action::new(
+                                        generation,
+                                        &["set", "pause", if paused { "yes" } else { "no" }],
+                                    ));
+                                }
                             }
                             Command::Track(generation, kind, id) => {
                                 let valid = view.lock().is_ok_and(|value| {
@@ -770,6 +775,7 @@ impl EngineWorker {
                             }
                             Command::Step(generation, forward) => {
                                 stepping = Some(Instant::now());
+                                resume = None;
                                 actions.push_back(Action::new(
                                     generation,
                                     &[if forward {
@@ -937,7 +943,8 @@ impl EngineWorker {
                     // can come from the container, and the output keeps the previous file\'s.
                     let decoded = engine.number(c"video-dec-params/w").is_some()
                         || engine.number(c"audio-params/samplerate").is_some();
-                    if stepping.is_some() {
+                    // Playing on after a step makes the end of the file a real end.
+                    if stepping.is_some() && resume.is_none() {
                         // Stepping onto the last frame stays there, like pausing at the end.
                         actions.push_back(Action::new(generation, &["set", "pause", "yes"]));
                         stepping = None;
@@ -952,11 +959,22 @@ impl EngineWorker {
                         fail(generation, PLAYBACK_FAILED.into());
                     }
                 }
+                if let Some(generation) = resume
+                    && in_flight.is_none()
+                    && actions.is_empty()
+                    && stepping.is_none_or(|since| {
+                        engine.flag(c"pause") || since.elapsed() >= Duration::from_secs(2)
+                    })
+                {
+                    actions.push_back(Action::new(generation, &["set", "pause", "no"]));
+                    resume = None;
+                    stepping = None;
+                }
                 let settling = stepping.is_some_and(|since| {
                     since.elapsed() < Duration::from_millis(500)
                         || (since.elapsed() < Duration::from_secs(2) && !engine.flag(c"pause"))
                 });
-                if !settling {
+                if !settling && resume.is_none() {
                     stepping = None;
                 }
                 let playing = view
@@ -973,7 +991,9 @@ impl EngineWorker {
                         });
                         if ready {
                             let position = engine.number(c"time-pos");
-                            let paused = engine.flag(c"pause");
+                            // The engine unpauses itself briefly to show a step. Reporting that
+                            // would turn a Play press into Pause.
+                            let paused = stepping.is_some() || engine.flag(c"pause");
                             let decoder =
                                 engine.text(c"hwdec-current").unwrap_or_else(|| "no".into());
                             let has_video = engine.number(c"video-params/w").is_some();
@@ -1095,6 +1115,7 @@ impl EngineWorker {
                     || pending
                     || refresh
                     || settling
+                    || resume.is_some()
                     || !actions.is_empty()
                 {
                     thread::park_timeout(Duration::from_millis(if playing { 25 } else { 10 }));
