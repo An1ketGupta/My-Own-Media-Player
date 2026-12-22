@@ -47,6 +47,8 @@ pub enum Feature {
     Zoom(f64),
     Snapshot,
     OnTop(bool),
+    /// Small window with one row of controls.
+    MiniView(bool),
     FolderDialog,
     /// Open the queue with its search box ready for typing.
     FindInQueue,
@@ -162,6 +164,9 @@ pub enum Icon {
     Muted,
     Fullscreen,
     Music,
+    Previous,
+    Next,
+    Window,
 }
 
 /// Application-owned vector geometry: no icon font, missing glyph, or external asset dependency.
@@ -188,6 +193,34 @@ pub fn paint_icon(p: &egui::Painter, center: Pos2, icon: Icon, size: f32, color:
         Icon::Pause => {
             rect((-0.35, -0.45), (-0.1, 0.45));
             rect((0.1, -0.45), (0.35, 0.45));
+        }
+        Icon::Previous | Icon::Next => {
+            let side = if matches!(icon, Icon::Next) {
+                1.0
+            } else {
+                -1.0
+            };
+            p.add(egui::Shape::convex_polygon(
+                vec![
+                    point(-0.35 * side, -0.4),
+                    point(0.2 * side, 0.0),
+                    point(-0.35 * side, 0.4),
+                ],
+                color,
+                Stroke::NONE,
+            ));
+            rect((0.22 * side, -0.4), (0.38 * side, 0.4));
+        }
+        Icon::Window => {
+            for (a, b) in [
+                ((-0.45, -0.4), (0.45, -0.4)),
+                ((0.45, -0.4), (0.45, 0.4)),
+                ((0.45, 0.4), (-0.45, 0.4)),
+                ((-0.45, 0.4), (-0.45, -0.4)),
+                ((-0.45, -0.2), (0.45, -0.2)),
+            ] {
+                line(a, b);
+            }
         }
         Icon::Stop => rect((-0.35, -0.35), (0.35, 0.35)),
         Icon::Fullscreen => {

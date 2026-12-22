@@ -118,6 +118,7 @@ pub struct FoundationApp {
     preference_error: Option<String>,
     library: Library,
     features: Features,
+    window: WindowState,
     close_flushed: bool,
 }
 impl FoundationApp {
@@ -153,7 +154,7 @@ impl FoundationApp {
             [outer.min.x, outer.min.y, outer.max.x, outer.max.y],
             [inner.width(), inner.height()],
             work,
-            MIN_WINDOW_SIZE,
+            self.minimum_size(),
         ) {
             tracing::info!("window_moved_on_screen");
             if let Some(size) = fit.inner_size {
@@ -273,6 +274,7 @@ impl FoundationApp {
                 ..Library::default()
             },
             features: Features::new(server, snapshots),
+            window: WindowState::default(),
             close_flushed: false,
         })
     }
@@ -417,8 +419,8 @@ impl eframe::App for FoundationApp {
                 });
             }
         }
-        // Menus exist only outside fullscreen and while no native dialog owns input.
-        if self.fullscreen || self.picker.is_some() {
+        // Menus exist only in the full window and while no native dialog owns input.
+        if self.fullscreen || self.window.mini || self.picker.is_some() {
             return;
         }
         let mut access = None;
@@ -544,6 +546,7 @@ impl eframe::App for FoundationApp {
                 Err(std::sync::mpsc::TryRecvError::Empty) => {}
             }
         }
+        self.window_tick(ctx);
         self.features_tick(ctx);
         for action in std::mem::take(&mut self.actions) {
             self.dispatch(action, ctx);
@@ -586,7 +589,9 @@ impl eframe::App for FoundationApp {
                 .window_scale
                 .is_some_and(|applied| (applied - scale).abs() > 0.001)
             {
-                ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(MIN_WINDOW_SIZE.into()));
+                ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(
+                    self.minimum_size().into(),
+                ));
                 self.fit_checks = 3;
                 self.fit_budget = 20;
             }
@@ -731,6 +736,10 @@ use library::Library;
 #[path = "app_features.rs"]
 mod features;
 use features::Features;
+
+#[path = "app_window.rs"]
+mod window;
+use window::WindowState;
 
 #[path = "interface_probe.rs"]
 mod probe;

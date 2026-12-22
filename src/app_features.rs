@@ -224,6 +224,7 @@ impl FoundationApp {
             Command::Zoom => Action::Feature(Feature::Zoom(adjust::next_zoom(picture.zoom))),
             Command::Snapshot => Action::Feature(Feature::Snapshot),
             Command::Fullscreen => Action::Fullscreen,
+            Command::MiniView => Action::Feature(Feature::MiniView(!self.window.mini)),
             Command::AlwaysOnTop => Action::Feature(Feature::OnTop(!self.features.on_top)),
             Command::OpenFiles => Action::OpenDialog,
             Command::OpenFolder => Action::Feature(Feature::FolderDialog),
@@ -257,7 +258,10 @@ impl FoundationApp {
         let video = self.snapshot.has_video
             && matches!(self.snapshot.state.phase, Phase::Ready | Phase::Ended);
         match feature {
-            Feature::Panel(panel) => self.toggle_panel(panel),
+            Feature::Panel(panel) => {
+                self.set_mini(false, ctx);
+                self.toggle_panel(panel);
+            }
             Feature::Step(forward) => {
                 let sent =
                     ready && video && self.worker.as_ref().is_some_and(|w| w.step_frame(forward));
@@ -345,7 +349,9 @@ impl FoundationApp {
                     "Always on top off"
                 });
             }
+            Feature::MiniView(mini) => self.set_mini(mini, ctx),
             Feature::FindInQueue => {
+                self.set_mini(false, ctx);
                 self.library.queue_open = true;
                 self.library.focus_search = true;
             }
@@ -678,7 +684,7 @@ impl FoundationApp {
                 ui.separator();
                 ui.heading("Fixed keys");
                 for (key, action) in [
-                    ("Esc", "Close a popup or panel; leave fullscreen"),
+                    ("Esc", "Close a popup or panel; leave fullscreen or the mini view"),
                     ("Tab / Shift+Tab", "Move keyboard focus"),
                     ("F10", "Move focus to the menu bar"),
                     (
@@ -1125,6 +1131,7 @@ impl FoundationApp {
         serde_json::json!({
             "on_top": f.on_top,
             "quit_at_end": f.quit_at_end,
+            "mini": self.window.mini,
             "path_text": self.path,
             "path_error": self.path_error,
             "jump_open": f.jump_open,

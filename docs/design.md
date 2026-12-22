@@ -87,6 +87,12 @@ The seek bar shows elapsed and total time; unknown duration uses a neutral track
 
 Volume has a mute toggle and 0-150 slider. A compact popup offers track selection and speed. Track labels combine name, language, codec when useful, and forced/default indicators; supply Audio 1 or Subtitle 1 when metadata is absent.
 
+## Mini view
+
+A 400 x 225 window in the bottom right corner of the usable desktop, above other windows, with the title bar kept. It shows the video or the audio screen and one row of controls: play/pause, previous, next, seek and back to the full window. The menu and queue are hidden. The controls fade like the normal transport.
+
+Drag the picture to move the window and resize it from its edges, down to 280 x 158. It reopens where it was last left in this window. Esc, the last button or Ctrl+M restores the full window's size, position, maximized state and always-on-top choice. Opening the queue, settings or another panel also leaves the mini view, because they need the space. Fullscreen works from the mini view and returns to it.
+
 ## Queue and playlists
 
 Show current item, title, duration when known, and missing/error status. Support keyboard selection, drag reordering, add/remove, clear queue, save as a named playlist, and M3U8 import/export. Removing an entry never deletes its media file. Clearly distinguish Remove from queue from Clear history.
@@ -130,7 +136,7 @@ These are the defaults. View > Keyboard shortcuts lists every command: choose on
 | Up / Down | Volume +5 / -5 percentage points |
 | M | Mute/unmute |
 | F | Toggle fullscreen |
-| Esc | Close the topmost popup/panel; otherwise leave fullscreen |
+| Esc | Close the topmost popup/panel; otherwise leave fullscreen or the mini view |
 | Ctrl+L | Show/hide queue |
 | Ctrl+F | Search the queue |
 | Ctrl+Shift+O | Load external subtitle |
@@ -144,6 +150,7 @@ These are the defaults. View > Keyboard shortcuts lists every command: choose on
 | A / C / Z | Next aspect ratio / crop / zoom |
 | Shift+S | Take a snapshot |
 | T | Always on top |
+| Ctrl+M | Mini view |
 | Ctrl+I | Media information |
 | Ctrl+, | Settings |
 | Ctrl+Q | Close window |

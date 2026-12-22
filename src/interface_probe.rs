@@ -137,6 +137,9 @@ enum Operation {
         #[serde(default)]
         click: bool,
     },
+    Maximize {
+        on: bool,
+    },
     Stop,
     Close,
     /// M4: replace the queue with these files and play the first.
@@ -463,6 +466,16 @@ impl InterfaceProbe {
                     if let Some(last) = self.records.last_mut() {
                         last["window_restores"] = self.restores.into();
                         last["features"] = app.feature_record();
+                        last["window"] = ctx.input(|i| {
+                            let v = i.viewport();
+                            serde_json::json!({
+                                "outer": v.outer_rect.map(|r| [r.min.x, r.min.y, r.max.x, r.max.y]),
+                                "inner": v.inner_rect.map(|r| [r.width(), r.height()]),
+                                "scale": v.native_pixels_per_point,
+                                "maximized": v.maximized,
+                                "minimized": v.minimized,
+                            })
+                        });
                     }
                 }
                 Operation::Size { width, height } => ctx.send_viewport_cmd(
@@ -517,6 +530,9 @@ impl InterfaceProbe {
                     app.subtitle_languages = subtitle_languages.clone();
                     app.audio_languages = audio_languages.clone();
                     app.apply_preferences();
+                }
+                Operation::Maximize { on } => {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(*on));
                 }
                 Operation::Stop => app.actions.push(Action::Stop),
                 Operation::Pointer { x, y, click } => {

@@ -15,13 +15,7 @@ impl FoundationApp {
             ui::Panel::Jump => self.features.jump_open,
             ui::Panel::Information => self.features.information_open,
         };
-        self.settings_open = false;
-        self.diagnostics_open = false;
-        self.help_open = false;
-        self.path_open = false;
-        self.features.jump_open = false;
-        self.features.information_open = false;
-        self.features.recording = None;
+        self.close_panels();
         match panel {
             ui::Panel::Settings => self.settings_open = !was_open,
             ui::Panel::Diagnostics => self.diagnostics_open = !was_open,
@@ -37,6 +31,15 @@ impl FoundationApp {
             }
             ui::Panel::Information => self.features.information_open = !was_open,
         }
+    }
+    pub(super) fn close_panels(&mut self) {
+        self.settings_open = false;
+        self.diagnostics_open = false;
+        self.help_open = false;
+        self.path_open = false;
+        self.features.jump_open = false;
+        self.features.information_open = false;
+        self.features.recording = None;
     }
     pub(super) fn enqueue(&mut self, action: Action, ctx: &egui::Context) {
         self.actions.push(action);
@@ -199,6 +202,11 @@ impl FoundationApp {
             Action::SetRepeat(repeat) => {
                 self.library.queue.set_repeat(repeat);
                 self.library.queue_dirty = true;
+            }
+            // The mini view hides the queue, so asking for it there means showing it.
+            Action::ToggleQueue if self.window.mini => {
+                self.library.queue_open = true;
+                self.set_mini(false, ctx);
             }
             Action::ToggleQueue => self.library.queue_open = !self.library.queue_open,
             Action::PlayQueue => {
@@ -437,6 +445,8 @@ impl FoundationApp {
                 self.settings_open = false;
             } else if self.fullscreen {
                 self.actions.push(Action::Fullscreen);
+            } else if self.window.mini {
+                self.set_mini(false, ctx);
             } else if let Some(id) = ctx.memory(|m| m.focused()) {
                 ctx.memory_mut(|m| m.surrender_focus(id));
             }
@@ -512,7 +522,7 @@ impl FoundationApp {
     }
     pub(super) fn draw_ui(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
-        if !self.fullscreen {
+        if !self.fullscreen && !self.window.mini {
             egui::Panel::top("menu")
                 .frame(egui::Frame::new().fill(ui::PANEL).inner_margin(8.0))
                 .show(root, |ui| {
@@ -679,6 +689,7 @@ impl FoundationApp {
                                 self.enqueue(Action::ToggleQueue, &ctx);
                                 ui.close();
                             }
+                            self.command_item(ui, true, "Mini view", Command::MiniView);
                             if ui
                                 .checkbox(
                                     &mut self.features.on_top.clone(),
@@ -715,7 +726,7 @@ impl FoundationApp {
         }
         // Wide windows dock the queue; narrow windows show it as a dismissible overlay.
         let docked = ctx.content_rect().width() >= 900.0;
-        if self.library.queue_open && !self.fullscreen && docked {
+        if self.library.queue_open && !self.fullscreen && !self.window.mini && docked {
             egui::Panel::right("queue")
                 .resizable(true)
                 .default_size(280.0)
@@ -730,7 +741,16 @@ impl FoundationApp {
                 if let Some(probe) = &mut self.probe {
                     probe.viewport_size = viewport.size();
                 }
-                let response = ui.allocate_rect(viewport, egui::Sense::CLICK);
+                let mini = self.mini();
+                let sense = if mini {
+                    egui::Sense::click_and_drag()
+                } else {
+                    egui::Sense::CLICK
+                };
+                let response = ui.allocate_rect(viewport, sense);
+                if response.drag_started_by(egui::PointerButton::Primary) {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
+                }
                 if response.clicked() {
                     ctx.memory_mut(|m| {
                         if let Some(id) = m.focused() {
@@ -753,14 +773,16 @@ impl FoundationApp {
                     ui.painter().rect_filled(viewport, 0.0, ui::BACKGROUND);
                 }
                 // Screen content stays clear of the bottom transport and its seek preview.
+                let (margin, below) = if mini { (12.0, 72.0) } else { (24.0, 132.0) };
                 let content = egui::Rect::from_min_max(
-                    viewport.min + egui::vec2(24.0, 24.0),
-                    viewport.max - egui::vec2(24.0, 132.0),
+                    viewport.min + egui::vec2(margin, margin),
+                    viewport.max - egui::vec2(margin, below),
                 );
                 ui.scope_builder(egui::UiBuilder::new().max_rect(content), |ui| {
                     ui.set_clip_rect(content);
                     ui.vertical_centered(|ui| {
-                        ui.add_space((content.height() * 0.33).max(0.0));
+                        let above = if mini { 0.0 } else { 0.33 };
+                        ui.add_space((content.height() * above).max(0.0));
                         if !self.engine_available {
                             ui.heading(if self.initializing {
                                 "Getting ready"
@@ -805,7 +827,9 @@ impl FoundationApp {
                                             None => "Drop files or folders here".into(),
                                         },
                                     );
-                                    self.recent_list(ui);
+                                    if !mini {
+                                        self.recent_list(ui);
+                                    }
                                 }
                                 Phase::Loading => {
                                     ui.heading("Opening file…");
@@ -840,14 +864,14 @@ impl FoundationApp {
                                 }
                                 Phase::Ready | Phase::Ended if !self.snapshot.has_video => {
                                     let (rect, _) = ui.allocate_exact_size(
-                                        egui::vec2(64.0, 64.0),
+                                        egui::Vec2::splat(if mini { 40.0 } else { 64.0 }),
                                         egui::Sense::hover(),
                                     );
                                     ui::paint_icon(
                                         ui.painter(),
                                         rect.center(),
                                         Icon::Music,
-                                        48.0,
+                                        if mini { 32.0 } else { 48.0 },
                                         ui::ACCENT,
                                     );
                                     if self.snapshot.title.is_empty() {
@@ -962,18 +986,27 @@ impl FoundationApp {
                 // Fraction of the video area the controls cover, while they are drawn.
                 let mut covered = None;
                 if opacity > 0.0 && self.engine_available {
+                    let (inset, height, padding) = if mini {
+                        (8.0, 64.0, 8.0)
+                    } else {
+                        (16.0, 120.0, 12.0)
+                    };
                     let rect = egui::Rect::from_min_max(
-                        egui::pos2(viewport.left() + 16.0, viewport.bottom() - 120.0),
-                        viewport.right_bottom() - egui::vec2(16.0, 16.0),
+                        egui::pos2(viewport.left() + inset, viewport.bottom() - height),
+                        viewport.right_bottom() - egui::vec2(inset, inset),
                     );
                     let result = ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
                         ui.set_opacity(opacity);
                         egui::Frame::new()
                             .fill(ui::PANEL)
                             .corner_radius(8)
-                            .inner_margin(12.0)
+                            .inner_margin(padding)
                             .show(ui, |ui| {
-                                self.transport_ui(ui);
+                                if mini {
+                                    self.mini_transport(ui);
+                                } else {
+                                    self.transport_ui(ui);
+                                }
                             });
                     });
                     self.controls_hovered = result
@@ -1002,6 +1035,91 @@ impl FoundationApp {
             );
         }
     }
+    /// The seek slider, leaving `reserved` points free after it.
+    pub(super) fn seek_bar(&mut self, ui: &mut egui::Ui, reserved: f32) {
+        let ctx = ui.ctx().clone();
+        let ready = self.snapshot.state.phase == Phase::Ready;
+        let mut position = self
+            .seek_preview
+            .or(self.snapshot.state.position)
+            .unwrap_or(0.0);
+        let old_width = ui.spacing().slider_width;
+        ui.spacing_mut().slider_width = (ui.available_width() - reserved).max(60.0);
+        if let Some(duration) = self.snapshot.state.duration {
+            let seek = ui.add_enabled(
+                ready && self.snapshot.state.seekable,
+                egui::Slider::new(&mut position, 0.0..=duration.max(0.001)).show_value(false),
+            );
+            seek.widget_info(|| {
+                egui::WidgetInfo::labeled(
+                    egui::accesskit::Role::Slider,
+                    seek.enabled(),
+                    "Seek position",
+                )
+            });
+            if seek.dragged() {
+                self.seek_preview = Some(position);
+            }
+            if seek.drag_stopped() || (seek.changed() && !seek.dragged()) {
+                self.enqueue(Action::Seek(position), &ctx);
+                self.seek_preview = None;
+            } else if seek.enabled() && self.seek_preview.is_none() {
+                // A press and release that arrive in the same frame (quick taps, touchpads)
+                // never move the slider; seek to where the pointer landed instead.
+                if let Some(tap) = same_frame_tap(ui).filter(|p| seek.rect.contains(*p)) {
+                    let inset = seek.rect.height() / 2.5;
+                    let span = (seek.rect.width() - 2.0 * inset).max(1.0);
+                    let fraction = ((tap.x - seek.rect.left() - inset) / span).clamp(0.0, 1.0);
+                    self.enqueue(Action::Seek(f64::from(fraction) * duration), &ctx);
+                }
+            }
+            self.seek_marks(ui, seek.rect, duration);
+        } else {
+            let (rect, _) = ui.allocate_exact_size(
+                egui::vec2(ui.spacing().slider_width, 36.0),
+                egui::Sense::hover(),
+            );
+            ui.painter().line_segment(
+                [rect.left_center(), rect.right_center()],
+                egui::Stroke::new(2.0, ui::BOUNDARY),
+            );
+        }
+        ui.spacing_mut().slider_width = old_width;
+    }
+    pub(super) fn play_button(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        let ready = self.snapshot.state.phase == Phase::Ready;
+        let ended = self.snapshot.state.phase == Phase::Ended;
+        let paused = self
+            .requested_pause
+            .map_or(self.snapshot.state.paused, |(_, paused)| paused);
+        let label = self.features.tip(
+            if ended {
+                "Replay"
+            } else if paused {
+                "Play"
+            } else {
+                "Pause"
+            },
+            Command::PlayPause,
+        );
+        if ui::icon_button(
+            ui,
+            if paused || ended {
+                Icon::Play
+            } else {
+                Icon::Pause
+            },
+            &label,
+            ready
+                || ended
+                || (self.snapshot.state.phase == Phase::Empty && !self.library.queue.is_empty()),
+        )
+        .clicked()
+        {
+            self.enqueue(Action::TogglePlay, &ctx);
+        }
+    }
     pub(super) fn transport_ui(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         let ready = self.snapshot.state.phase == Phase::Ready;
@@ -1011,52 +1129,7 @@ impl FoundationApp {
                     .or(self.keyboard_seek)
                     .or(self.snapshot.state.position),
             ));
-            let mut position = self
-                .seek_preview
-                .or(self.snapshot.state.position)
-                .unwrap_or(0.0);
-            let old_width = ui.spacing().slider_width;
-            ui.spacing_mut().slider_width = (ui.available_width() - 78.0).max(60.0);
-            if let Some(duration) = self.snapshot.state.duration {
-                let seek = ui.add_enabled(
-                    ready && self.snapshot.state.seekable,
-                    egui::Slider::new(&mut position, 0.0..=duration.max(0.001)).show_value(false),
-                );
-                seek.widget_info(|| {
-                    egui::WidgetInfo::labeled(
-                        egui::accesskit::Role::Slider,
-                        seek.enabled(),
-                        "Seek position",
-                    )
-                });
-                if seek.dragged() {
-                    self.seek_preview = Some(position);
-                }
-                if seek.drag_stopped() || (seek.changed() && !seek.dragged()) {
-                    self.enqueue(Action::Seek(position), &ctx);
-                    self.seek_preview = None;
-                } else if seek.enabled() && self.seek_preview.is_none() {
-                    // A press and release that arrive in the same frame (quick taps, touchpads)
-                    // never move the slider; seek to where the pointer landed instead.
-                    if let Some(tap) = same_frame_tap(ui).filter(|p| seek.rect.contains(*p)) {
-                        let inset = seek.rect.height() / 2.5;
-                        let span = (seek.rect.width() - 2.0 * inset).max(1.0);
-                        let fraction = ((tap.x - seek.rect.left() - inset) / span).clamp(0.0, 1.0);
-                        self.enqueue(Action::Seek(f64::from(fraction) * duration), &ctx);
-                    }
-                }
-                self.seek_marks(ui, seek.rect, duration);
-            } else {
-                let (rect, _) = ui.allocate_exact_size(
-                    egui::vec2(ui.spacing().slider_width, 36.0),
-                    egui::Sense::hover(),
-                );
-                ui.painter().line_segment(
-                    [rect.left_center(), rect.right_center()],
-                    egui::Stroke::new(2.0, ui::BOUNDARY),
-                );
-            }
-            ui.spacing_mut().slider_width = old_width;
+            self.seek_bar(ui, 78.0);
             ui.label(interaction::timestamp(self.snapshot.state.duration));
         });
         ui.horizontal(|ui| {
@@ -1064,33 +1137,7 @@ impl FoundationApp {
             let paused = self
                 .requested_pause
                 .map_or(self.snapshot.state.paused, |(_, paused)| paused);
-            let label = self.features.tip(
-                if ended {
-                    "Replay"
-                } else if paused {
-                    "Play"
-                } else {
-                    "Pause"
-                },
-                Command::PlayPause,
-            );
-            if ui::icon_button(
-                ui,
-                if paused || ended {
-                    Icon::Play
-                } else {
-                    Icon::Pause
-                },
-                &label,
-                ready
-                    || ended
-                    || (self.snapshot.state.phase == Phase::Empty
-                        && !self.library.queue.is_empty()),
-            )
-            .clicked()
-            {
-                self.enqueue(Action::TogglePlay, &ctx);
-            }
+            self.play_button(ui);
             if ui::icon_button(
                 ui,
                 Icon::Stop,
@@ -1187,6 +1234,9 @@ impl FoundationApp {
                         ui.close();
                     }
                     ui.menu_button("Video", |ui| self.video_menu(ui));
+                    if !self.fullscreen {
+                        self.command_item(ui, true, "Mini view", Command::MiniView);
+                    }
                     if ui.button("Media information").clicked() {
                         self.toggle_panel(ui::Panel::Information);
                         ui.close();
@@ -1236,7 +1286,11 @@ impl FoundationApp {
         });
     }
     pub(super) fn panels(&mut self, ctx: &egui::Context) {
-        if self.library.queue_open && !self.fullscreen && ctx.content_rect().width() < 900.0 {
+        if self.library.queue_open
+            && !self.fullscreen
+            && !self.window.mini
+            && ctx.content_rect().width() < 900.0
+        {
             let mut open = true;
             egui::Window::new("Queue")
                 .open(&mut open)

@@ -49,6 +49,7 @@ commands! {
     Zoom, "zoom", "Next zoom", "Z", false;
     Snapshot, "snapshot", "Take a snapshot", "Shift+S", false;
     Fullscreen, "fullscreen", "Fullscreen on / off", "F", false;
+    MiniView, "mini_view", "Mini view on / off", "Ctrl+M", false;
     AlwaysOnTop, "always_on_top", "Always on top on / off", "T", false;
     OpenFiles, "open_files", "Open files", "Ctrl+O", false;
     OpenFolder, "open_folder", "Open folder", "", false;

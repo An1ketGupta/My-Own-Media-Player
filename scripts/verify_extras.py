@@ -13,6 +13,7 @@ import threading
 import time
 import uuid
 
+from verify_features import windows
 from verify_m4 import ROOT, png, sha256
 
 
@@ -87,6 +88,8 @@ class Checks:
         for name, seconds in [('Ep 10.mkv', 20), ('Ep 2.mp4', 20), ('zebra.mkv', 20), ('short a.mkv', 2), ('short b.mkv', 2)]:
             self.make('-f', 'lavfi', '-i', f'color=c=teal:s=320x240:r=10:d={seconds}', '-c:v', 'libx264', '-preset',
                       'ultrafast', '-pix_fmt', 'yuv420p', name)
+        self.make('-f', 'lavfi', '-i', 'sine=frequency=440:duration=30', '-metadata', 'title=Test tone', '-metadata',
+                  'artist=Nobody', 'tone.flac')
 
     def check_queue(self):
         files = [str(self.media / n) for n in ('zebra.mkv', 'Ep 10.mkv', 'Ep 2.mp4')]
@@ -115,6 +118,34 @@ class Checks:
         assert r['second']['media'] == 'short b.mkv' and r['second']['quit_at_end'], 'It waits for the whole queue'
         kept, _, _ = self.run('stay', [step(2.4, 'play_files', paths=files[:1]), record(6.5, 'ended'), step(6.6, 'close')])
         assert kept['ended']['phase'] == 'Ended' and not kept['ended']['quit_at_end']
+
+    def check_mini(self):
+        files = [str(self.media / n) for n in ('zebra.mkv', 'tone.flac')]
+        topmost = {}
+
+        def watch(pid):
+            started = time.monotonic()
+            for name, at in [('mini', 5.4), ('full', 8.4)]:
+                time.sleep(max(0, started + at - time.monotonic()))
+                topmost[name] = any(top for _, top in windows(pid).values())
+        r, images, _ = self.run('mini', [
+            step(2.3, 'play_files', paths=files), record(4, 'before'), step(4.1, 'key', key='M', ctrl=True), record(5, 'mini'),
+            capture(5.1, 'mini'), step(6, 'key', key='PageDown'), record(7.2, 'next'), capture(7.3, 'mini-audio'),
+            step(7.5, 'key', key='Escape'), record(8.2, 'left'), step(8.8, 'maximize', on=True), step(9.6, 'key', key='M', ctrl=True),
+            record(10.6, 'from-maximized'), step(10.7, 'key', key='L', ctrl=True), record(11.8, 'queue'), step(12, 'maximize', on=False),
+            record(12.8, 'restored'), step(12.9, 'key', key='F'), step(13.8, 'key', key='M', ctrl=True), record(15, 'from-fullscreen'),
+            step(15.1, 'command', id='settings'), record(16, 'settings'), step(16.1, 'close')], watch)
+        size = lambda name: [round(v) for v in r[name]['window']['inner']]
+        near = lambda a, b: all(abs(x - y) <= 1.5 for x, y in zip(a['window']['outer'], b['window']['outer']))
+        assert r['mini']['mini'] and size('mini') == [400, 225], r['mini']['window']
+        assert topmost == {'mini': True, 'full': False}, topmost
+        assert r['next']['media'] == 'tone.flac' and r['next']['mini'], 'Shortcuts work in the mini view'
+        assert not r['left']['mini'] and near(r['left'], r['before']), (r['left']['window'], r['before']['window'])
+        assert r['from-maximized']['mini'] and size('from-maximized') == [400, 225] and not r['from-maximized']['window']['maximized']
+        assert r['queue']['queue_open'] and not r['queue']['mini'] and r['queue']['window']['maximized'], r['queue']['window']
+        assert near(r['restored'], r['before']), (r['restored']['window'], r['before']['window'])
+        assert r['from-fullscreen']['mini'] and not r['from-fullscreen']['fullscreen'] and size('from-fullscreen') == [400, 225]
+        assert r['settings']['settings_open'] and not r['settings']['mini'], 'Panels need the full window'
 
 
 def main():
