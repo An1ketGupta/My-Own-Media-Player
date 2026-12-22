@@ -65,7 +65,7 @@ sent to the speakers; nobody listened.
 
 M1 playback, M2 interface, M3 tracks, M4 queue and M5 privacy pass. Two click positions in the M3 script
 moved because the Video menu and the subtitle Appearance entry changed the layout. The M5 performance
-budgets were not measured again. The ZIP and installer built from commit 06b0e30 pass the M6 package
+budgets were not measured again. The ZIP and installer built from commit 1ea491c pass the M6 package
 checks, including silent install, reinstall and uninstall.
 
 ## Not covered
