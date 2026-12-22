@@ -4,7 +4,7 @@ An open-source desktop media player built with Rust, egui/eframe, and libmpv. Th
 
 Project repository: [An1ketGupta/My-Own-Media-Player](https://github.com/An1ketGupta/My-Own-Media-Player). Follow the [incremental delivery workflow](docs/development.md#repository-and-incremental-delivery) to commit and push each coherent, checked change as work progresses.
 
-**Current status: M0, M1, M5 and M6 complete locally; M2–M4 implemented with manual checks outstanding.** Hushframe plays local video and audio with tracks, subtitles, a queue, saved playlists and resume. Every performance budget passes on the reference machine ([M5 evidence](verification/m5/README.md)), and a portable ZIP and per-user installer pass local package checks ([M6 evidence](verification/m6/README.md)). [M2](verification/m2/README.md), [M3](verification/m3/README.md) and [M4](verification/m4/README.md) evidence list the remaining manual items: physical-device input, Narrator, 200% and cross-monitor DPI, PGS subtitles and Explorer drop. No release has been published.
+**Current status: M0, M1, M5 and M6 complete locally; M2–M4 implemented with manual checks outstanding.** Hushframe plays local video and audio with tracks, subtitles, a queue, saved playlists and resume. The [everyday controls](verification/everyday-features.md), [extras](verification/extras.md) and [effects and bookmarks](verification/effects-and-bookmarks.md) added since are implemented with local evidence. Every performance budget passes on the reference machine ([M5 evidence](verification/m5/README.md)), and a portable ZIP and per-user installer pass local package checks ([M6 evidence](verification/m6/README.md)). [M2](verification/m2/README.md), [M3](verification/m3/README.md) and [M4](verification/m4/README.md) evidence list the remaining manual items: physical-device input, Narrator, 200% and cross-monitor DPI, real disc-ripped PGS subtitles and Explorer drop. No release has been published.
 
 ## First release
 
@@ -12,6 +12,10 @@ Project repository: [An1ketGupta/My-Own-Media-Player](https://github.com/An1ketG
 - Local video and audio playback with seeking, volume, fullscreen, playback speed, frame steps, A–B loop and chapters.
 - Aspect ratio, crop, zoom, snapshots, audio delay and a choice of sound device.
 - Embedded and external subtitles, audio-track selection, and subtitle timing adjustment.
+- Equalizer, sound effects and pitch; picture colors, rotation, filters and deinterlacing.
+- Named bookmarks, a mini view, visuals for audio files, and an optional icon next to the clock.
+- Optional online subtitle search, cover art and update checks. Ordinary playback stays offline.
+- Interface in English, German, Spanish, French and Hindi. The translations are AI-written and still need review by native speakers.
 - An editable queue with shuffle and whole-folder opening, saved playlists, recent files, and resume playback.
 - An interface designed for mouse and keyboard use, with shortcuts you can change and controls that recede during viewing.
 
@@ -39,7 +43,7 @@ Start at the [documentation index](docs/index.md). Recommended reading order:
 1. [Product](docs/product.md): scope and acceptance criteria.
 2. [Design](docs/design.md): visual language, layouts, and interactions.
 3. [Architecture](docs/architecture.md) and [playback](docs/playback.md): component contracts and behavior.
-4. [Development](docs/development.md): planned setup and build workflow.
+4. [Development](docs/development.md): setup and build workflow.
 5. [Roadmap](docs/roadmap.md): implementation sequence and milestone gates.
 6. [Testing](docs/testing.md) and [performance](docs/performance.md): validation strategy.
 
@@ -54,12 +58,11 @@ $runtimeDir = (Resolve-Path .\runtime\mpv).Path
 cargo run --release --locked -- --runtime-dir $runtimeDir "C:\Media\video.mp4"
 ```
 
-The executable is `target
-elease\hushframe.exe`. Omit the file to open an empty player. Use Open file / Ctrl+O, File > Open path, or drop files onto the window; several files form a queue. Add `--software` to force software decoding; Auto is the default. `--check-engine` checks native initialization/destruction without a window. `--data-dir` keeps settings, history and playlists in a chosen directory.
+The executable is `target\release\hushframe.exe`. Omit the file to open an empty player. Use Open file / Ctrl+O, File > Open path, or drop files onto the window; several files form a queue. Add `--software` to force software decoding; Auto is the default. `--check-engine` checks native initialization/destruction without a window. `--data-dir` keeps settings, history and playlists in a chosen directory.
 
 To build the portable ZIP and the per-user installer (NSIS 3.13 required), run `python scripts/package_windows.py`; see [releasing](docs/releasing.md).
 
-Planned Windows prerequisites are the Rust MSVC toolchain, Visual Studio C++ Build Tools and Windows SDK, a working OpenGL driver, and an architecture-matched libmpv runtime. No cloud service or database server is required.
+Windows build prerequisites are the Rust MSVC toolchain, Visual Studio C++ Build Tools and Windows SDK, a working OpenGL driver, and an architecture-matched libmpv runtime. No cloud service or database server is required.
 
 ## Releases and license
 

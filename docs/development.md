@@ -98,7 +98,7 @@ preserves contents and writes acquisition.json with measured DLL hashes. Existin
 is never overwritten. Use -ArchivePath with a local copy of the selected archive for offline setup.
 The PowerShell execution-policy option applies only to that process, not saved machine/user policy.
 
-The app does not download anything. Default DLL lookup uses runtime/mpv beside the executable;
+The app never downloads the playback engine. Its optional online lookups are described in [security and privacy](security-and-privacy.md#online-lookups). Default DLL lookup uses runtime/mpv beside the executable;
 development uses the absolute override above. Loading is scoped to the DLL directory and System32.
 The GUI shows setup/readiness/error and offers retry. --check-engine runs the same native verification,
 initialization and destruction without a window. Pass one local file argument to autoplay, add

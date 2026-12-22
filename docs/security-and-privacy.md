@@ -1,6 +1,6 @@
 # Security and privacy boundaries
 
-Status: first-release implementation requirements. No application security test has run.
+Status: first-release implementation requirements. The local [privacy check](../verification/m5/README.md) passes; no broader application security test has run.
 
 M1 implements app-owned config/script/input defaults, disables implicit file autoloading and
 external references, validates local paths on the worker and uses typed native command arguments.

@@ -1,8 +1,8 @@
-# Manual checks for M2, M3 and M4
+# Manual checks for M2, M3, M4 and newer features
 
 These are the acceptance checks that automated runs cannot establish. They need a person at the
 machine with a physical keyboard, mouse, speakers or headphones and, for some steps, Narrator and a
-second monitor. Allow about 30–40 minutes. Record what you actually observe; leave a box unticked
+second monitor. Allow about 30–40 minutes for M2–M4, plus time for the newer features. Record what you actually observe; leave a box unticked
 and write a note when something differs. The results feed the M2–M4 evidence records
 ([M2](m2/README.md), [M3](m3/README.md), [M4](m4/README.md)).
 
@@ -10,18 +10,36 @@ and write a note when something differs. The results feed the M2–M4 evidence r
 
 - Build is current: `cargo build --release --locked`.
 - Do not run benchmark or verification scripts at the same time; they open their own windows.
-- Test files are in `.build\manual\fixtures` (generated, not personal media). Settings, history
+- Test files are in `.build\manual\fixtures` (generated, not personal media). If that folder is
+  missing, create it with the commands under [Create the test files](#create-the-test-files). Settings, history
   and playlists for these checks go to `.build\manual\data`, not your normal profile.
 
 Start the player with this command (run from the repository folder). Use the same command for
 every step unless a step says otherwise:
 
 ```powershell
-& .\target\release\media-player.exe --runtime-dir "$PWD\runtime\mpv" --data-dir "$PWD\.build\manual\data"
+& .\target\release\hushframe.exe --runtime-dir "$PWD\runtime\mpv" --data-dir "$PWD\.build\manual\data"
 ```
 
 To start with a file, add its full path at the end, for example
 `"$PWD\.build\manual\fixtures\video test.mp4"`.
+
+### Create the test files
+
+This needs Python and ffmpeg on PATH, and a `.build\manual` folder without `m1`, `m3` or `m4` in it.
+The first command opens and closes player windows; the whole set takes about a minute and a half.
+
+```powershell
+python scripts\verify_m1.py --output-dir .build\manual\m1
+python -c "import sys; from pathlib import Path; sys.path.insert(0, 'scripts'); import verify_m3, verify_m4; root = Path('.build/manual').resolve(); verify_m3.fixtures(root / 'm3', 'ffmpeg'); verify_m4.fixtures(root / 'm4', 'ffmpeg')"
+New-Item -ItemType Directory -Force .build\manual\fixtures | Out-Null
+Copy-Item '.build\manual\m1\video test.mp4', '.build\manual\m1\audio test.wav', '.build\manual\m1\invalid media.bin' .build\manual\fixtures
+Copy-Item .build\manual\m3\*, .build\manual\m4\* .build\manual\fixtures -Recurse -Force
+python scripts\pgs_fixture.py .build\manual\fixtures
+```
+
+The two attached-font files are not generated. Skip that item if you do not have them; it was
+checked in the desktop-controlled run.
 
 Result key: tick the box for pass; for a failure, write what happened after the item.
 
@@ -111,7 +129,7 @@ three subtitle tracks (English text, French styled, German bitmap).
 - [ ] `unicode ü 字幕.vtt` loads and displays its text correctly.
 
 `pgs test.mkv` is a generated Blu-ray PGS fixture (`python scripts/pgs_fixture.py
-.build\manualixtures`). If you have a real Blu-ray rip (MKV with a PGS track, or a `.sup`
+.build\manual\fixtures`). If you have a real Blu-ray rip (MKV with a PGS track, or a `.sup`
 file), try that too and note what it was.
 The attached-font check uses `attached font.mkv` and `no attached font.mkv`: the first renders in a
 serif font, the second in the system sans-serif fallback.
@@ -128,7 +146,7 @@ Use `.build\manual\fixtures` for these files.
 
 - [ ] File > Open files: select `a first.mp4`, `b second.mp3` and `c third.flac` together
       (Ctrl+click). All three are queued and the first plays.
-- [ ] File > Add to queue: select `ünïcode 曲.mp3`. It is appended without interrupting playback.
+- [ ] File > Add to queue: select `# ünïcode 曲.mp3`. It is appended without interrupting playback.
 - [ ] File > Export queue: the save dialog suggests `.m3u8`; save to `.build\manual\export.m3u8`.
       Saving over an existing file asks for confirmation first.
 - [ ] File > Import playlist: choose `export.m3u8`. Its items are appended to the queue.
@@ -136,6 +154,7 @@ Use `.build\manual\fixtures` for these files.
 
 ### Queue panel with the mouse (Ctrl+L)
 
+- [ ] Drag a file from Explorer onto the window; it opens.
 - [ ] Drag an entry to a new position; the order changes and playback is not interrupted.
 - [ ] Double-click an entry to play it.
 - [ ] The remove (✕) button removes an entry; the file on disk is unchanged.
@@ -166,6 +185,22 @@ Start the player twice with the same command so both use the same data folder.
 - [ ] Settings > History > Clear history… asks first, and "History cleared." appears afterwards.
 - [ ] Settings > History > Clear history removes recent files and resume points but keeps
       playlists and the queue.
+
+## Newer features
+
+- [ ] Ctrl+E opens the equalizer. Turning it on and moving a band changes the sound at once, and the
+      settings are still there after a restart.
+- [ ] Changing the stereo mode and pitch is audible and does not interrupt playback.
+- [ ] R rotates the picture; Picture colors changes it, and its reset restores it.
+- [ ] B adds a bookmark. Ctrl+B lists it; rename it, seek to it and delete it.
+- [ ] Ctrl+M opens the mini view. Drag and resize it; Esc restores the full window.
+- [ ] Turn on Show an icon next to the clock. The icon looks right; clicking it hides and shows the
+      window, and its right-click menu works.
+- [ ] Pointing at the taskbar button shows working Previous, Play/Pause and Next buttons.
+- [ ] With `audio test.wav` playing, Audio > Visuals shows Bars, Waves and Stereo scope.
+- [ ] Each interface language can be chosen under Settings > Appearance, and no text is cut off.
+- [ ] With a real OpenSubtitles.com account and API key, Subtitles > Find subtitles online signs in,
+      finds subtitles for a real video and attaches the chosen ones.
 
 ---
 
