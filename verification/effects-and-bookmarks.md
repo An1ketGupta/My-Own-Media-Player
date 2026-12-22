@@ -34,6 +34,13 @@ Unit tests cover filter text limits, preset headroom, preferences, the version 1
 Changing two color values together sometimes left a paused picture at the older second value: 4 of 72 changes
 before the fix described in the ADR. After it, all 90 paused and all 42 playing changes captured were correct.
 
+## Regression runs
+
+The M1 to M4, everyday-control and window scripts pass on the merged build. The M5 media matrix (34 runs,
+including 4K) finished without errors or dropped frames with automatic deinterlacing on; it ran before the online
+lookup changes were merged. The tray and idle-repaint checks each failed once while other test windows were
+open and passed when run alone.
+
 ## Not covered
 
 Listening tests, a surround receiver, real broadcast or DVD recordings, spoken slider names in Narrator, and
