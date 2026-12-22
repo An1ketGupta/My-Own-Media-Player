@@ -8,7 +8,7 @@ Everything below links to the evidence it rests on; do not add claims without ev
 ## What Hushframe is
 
 A focused, offline media player for local video and audio files on Windows. No account, no
-telemetry and no online lookup. Licensed GPL-3.0-or-later ([ADR 0009](decisions/0009-m6-release-identity.md)).
+telemetry and no online lookup unless you ask for one or turn it on. Licensed GPL-3.0-or-later ([ADR 0009](decisions/0009-m6-release-identity.md)).
 
 ## Features in this preview
 
