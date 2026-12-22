@@ -73,3 +73,15 @@ checks, including silent install, reinstall and uninstall.
 Listening by ear, unplugging a sound device during playback, pressing physical media keys, switching
 between two output devices (this machine has one), dropping a folder from Explorer, and opening a file
 from Explorer into the open window.
+
+## Playlist paths, last-frame stepping and layout fixes (2026-12-22)
+
+Run on the release build of this change, on the development machine:
+
+| Check | Result |
+| --- | --- |
+| Playlist naming `\\localhost\C$\…` files, dropped and imported | Skipped with a message; the local entry plays. The same playlist opened from that share plays |
+| Playlists disguised as media (M3U, HLS, ffconcat, EDL, CUE) pointing at the same share | Refused by the engine |
+| Stepping past the last frame, four sessions at 0.3 to 0.61 s between steps | Before: one session of four ended the video (73 of its 83 records). After: 242 steps, all paused on the last frame |
+| Failed-file buttons and the Spanish queue, 640×420 and larger | Centered; "Ordenar" stays on one line |
+| M2, M3, M4, M5 privacy, everyday controls, extras, effects | Pass. The first privacy run was cut short when its window was closed early; the repeat passed |

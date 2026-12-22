@@ -902,8 +902,14 @@ impl FoundationApp {
                                     ui.label(tr(
                                         "Check that the file is available, or choose another file.",
                                     ));
-                                    ui.horizontal_wrapped(|ui| {
-                                        if ui.button(tr("Retry file")).clicked() {
+                                    let buttons = [
+                                        tr("Retry file"),
+                                        tr("Locate file…"),
+                                        tr("Open another file"),
+                                        tr("Details"),
+                                    ];
+                                    match ui::centered_buttons(ui, &buttons) {
+                                        Some(0) => {
                                             if self.library.queue.active().is_some() {
                                                 self.enqueue(Action::PlayQueue, &ctx);
                                             } else if let Some(path) =
@@ -912,16 +918,10 @@ impl FoundationApp {
                                                 self.enqueue(Action::Open(path), &ctx);
                                             }
                                         }
-                                        if ui.button(tr("Locate file…")).clicked() {
-                                            self.enqueue(Action::OpenDialog, &ctx);
-                                        }
-                                        if ui.button(tr("Open another file")).clicked() {
-                                            self.enqueue(Action::OpenDialog, &ctx);
-                                        }
-                                        if ui.button(tr("Details")).clicked() {
-                                            self.toggle_panel(ui::Panel::Diagnostics);
-                                        }
-                                    });
+                                        Some(1 | 2) => self.enqueue(Action::OpenDialog, &ctx),
+                                        Some(_) => self.toggle_panel(ui::Panel::Diagnostics),
+                                        None => {}
+                                    }
                                 }
                                 Phase::Ready | Phase::Ended if backdrop => {}
                                 Phase::Ready | Phase::Ended if !self.snapshot.has_video => {

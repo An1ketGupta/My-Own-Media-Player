@@ -18,12 +18,16 @@ User-visible changes and significant repository milestones are recorded here. Pu
 
 - An imported playlist could make Windows contact a server chosen by whoever wrote it. Files on other computers
   are now skipped with a message, unless the playlist is on the same network share.
+- Stepping past the last frame could end the video instead of staying paused on it.
+- The buttons on the "could not be opened" screen are centered under the message, the Sort button no longer
+  breaks its label in narrow Spanish windows, and subtitle files you add keep their full name in the menu.
 - The app could freeze when a sound device refused surround passthrough.
 - A warning about saved data from a newer version could disappear when the app was started with a file.
 
 ## 0.1.0-alpha.1 (2026-12-22)
 
-The first public preview: an unsigned Windows x64 installer and portable ZIP. [Release](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1)
+The first public preview: an unsigned Windows x64 installer and portable ZIP. Both files were withdrawn on
+2026-12-22 because of the engine license problem described above. [Release](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1)
 
 ### Added
 

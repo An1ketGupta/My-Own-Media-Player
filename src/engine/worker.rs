@@ -514,8 +514,11 @@ impl EngineWorker {
                                     for (index, path) in subtitles.iter().enumerate() {
                                         let flag = if index == 0 { "select" } else { "auto" };
                                         follow.push(
-                                            Action::new(generation, &["sub-add", path, flag])
-                                                .tracks(SUBTITLE_FAILED),
+                                            Action::new(
+                                                generation,
+                                                &["sub-add", path, flag, &file_title(path)],
+                                            )
+                                            .tracks(SUBTITLE_FAILED),
                                         );
                                     }
                                     if subtitles.is_empty()
@@ -837,8 +840,11 @@ impl EngineWorker {
                                 });
                                 match subtitle_path(&path) {
                                     Ok(path) if current => actions.push_back(
-                                        Action::new(generation, &["sub-add", &path, "select"])
-                                            .tracks(SUBTITLE_FAILED),
+                                        Action::new(
+                                            generation,
+                                            &["sub-add", &path, "select", &file_title(&path)],
+                                        )
+                                        .tracks(SUBTITLE_FAILED),
                                     ),
                                     Ok(_) => {}
                                     Err(message) => {
@@ -1120,6 +1126,13 @@ impl EngineWorker {
                     .map(|(_, action)| action)
                     .chain(&actions)
                     .any(|action| action.args.get(1).is_some_and(|name| name == GRAPH));
+                // A pause that is still on its way: until it takes effect the engine reads as playing
+                // at the end of the file, which would turn a frame step into a finished item.
+                let pausing = in_flight
+                    .iter()
+                    .map(|(_, action)| action)
+                    .chain(&actions)
+                    .any(|action| action.args == ["set", "pause", "yes"]);
                 // Opening a file applies the sound settings itself.
                 sound_due &= ready;
                 // The engine holds the file open at its end, so no END_FILE arrives. A user who
@@ -1128,6 +1141,7 @@ impl EngineWorker {
                 if ready
                     && !(rebuilding && (in_flight.is_some() || !actions.is_empty()))
                     && engine.flag(c"eof-reached")
+                    && !pausing
                     && !engine.flag(c"pause")
                     && let Some(generation) = native_generation
                 {
@@ -1947,6 +1961,15 @@ fn subtitle_path(path: &std::path::Path) -> Result<String, String> {
     native_path_text(&path)
 }
 
+/// Menu name for a subtitle file. Without one the engine drops the part it shares with the video,
+/// which can leave only "srt".
+fn file_title(path: &str) -> String {
+    std::path::Path::new(path)
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
+
 /// A discovered same-basename subtitle, attached after its own generation loads.
 struct Sidecar {
     path: String,
@@ -1974,11 +1997,8 @@ fn sidecars(media: &std::path::Path, explicit: &[String]) -> (Vec<Sidecar>, bool
         .filter_map(|path| {
             let native = native_path_text(path).ok()?;
             (!explicit.contains(&native)).then(|| Sidecar {
+                title: file_title(&native),
                 path: native,
-                title: path
-                    .file_name()
-                    .map(|name| name.to_string_lossy().into_owned())
-                    .unwrap_or_default(),
                 language: tracks::sidecar_language(media, path).flatten(),
             })
         })

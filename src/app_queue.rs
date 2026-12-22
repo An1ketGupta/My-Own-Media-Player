@@ -904,23 +904,27 @@ impl FoundationApp {
             {
                 self.enqueue(Action::ClearQueue, &ctx);
             }
-            ui.add_enabled_ui(count > 1, |ui| {
-                ui.menu_button(tr("Sort"), |ui| {
-                    for (by, label) in [
-                        (SortBy::Name, tr("Name, A to Z")),
-                        (SortBy::NameReversed, tr("Name, Z to A")),
-                        (SortBy::Folder, tr("Folder")),
-                        (SortBy::Type, tr("File type")),
-                    ] {
-                        if ui.button(label).clicked() {
-                            self.enqueue(Action::Feature(ui::Feature::SortQueue(by)), &ctx);
-                            ui.close();
+            // One unbroken label: a button that does not fit moves to the next line whole.
+            let sort = egui::Button::new(tr("Sort")).wrap_mode(egui::TextWrapMode::Extend);
+            if count > 1 {
+                let (button, _) =
+                    egui::containers::menu::MenuButton::from_button(sort).ui(ui, |ui| {
+                        for (by, label) in [
+                            (SortBy::Name, tr("Name, A to Z")),
+                            (SortBy::NameReversed, tr("Name, Z to A")),
+                            (SortBy::Folder, tr("Folder")),
+                            (SortBy::Type, tr("File type")),
+                        ] {
+                            if ui.button(label).clicked() {
+                                self.enqueue(Action::Feature(ui::Feature::SortQueue(by)), &ctx);
+                                ui.close();
+                            }
                         }
-                    }
-                })
-                .response
-                .on_hover_text(tr("Reorder the list once"));
-            });
+                    });
+                button.on_hover_text(tr("Reorder the list once"));
+            } else {
+                ui.add_enabled(false, sort);
+            }
         });
         ui.horizontal(|ui| {
             let field = ui.add(

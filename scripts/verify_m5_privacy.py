@@ -104,7 +104,7 @@ def main():
         '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:10\n#EXTINF:10.0,\n'
         f'{url}/segment0.ts\n#EXT-X-ENDLIST\n', encoding='ascii')
     (media / 'playlist disguised.mkv').write_text(f'#EXTM3U\n#EXTINF:5,Remote\n{url}/remote.mp4\n', encoding='ascii')
-    (media / 'remote.m3u8').write_text(f'#EXTM3U\n{url}/import.mp4\nnormal.mp4\n', encoding='utf-8')
+    (media / 'remote.m3u8').write_text(f'#EXTM3U\n{url}/import.mp4\n\\\\localhost\\hushframe-none\\share.mp4\nnormal.mp4\n', encoding='utf-8')
     (media / 'normal.srt').write_text('1\n00:00:00,000 --> 00:00:19,000\nLocal subtitle\n', encoding='utf-8')
     hashes = {p.name: sha256(p) for p in media.iterdir()}
     summary = {'binary_sha256': sha256(binary), 'listener_port': listener.port, 'fixtures': hashes,
@@ -156,6 +156,8 @@ def main():
             assert records[name]['phase'] != 'Ready' or not records[name]['video'], (name, records[name])
         imported = records['after-import']
         assert [e['name'] for e in imported['queue']][-1:] == ['normal.mp4'], imported
+        assert not any(e['name'] == 'share.mp4' for e in imported['queue']), ('Network path queued', imported)
+        assert '1 item' in (records['import']['warning'] or ''), ('Network path skipped with a message', records['import'])
         assert not listener.hits, ('Network access attempted', listener.hits)
         owned = [s for sample in socket_samples for s in sample['sockets']]
         assert not owned, ('App owned network sockets', owned)

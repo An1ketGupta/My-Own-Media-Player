@@ -19,6 +19,42 @@ pub const ERROR: Color32 = Color32::from_rgb(255, 180, 171);
 pub const ADDRESS_UNSUPPORTED: &str =
     "Hushframe plays files on this computer. Web addresses are not supported.";
 
+/// Buttons in centered lines, wrapping between buttons. Returns the index of the clicked one.
+pub fn centered_buttons(ui: &mut egui::Ui, labels: &[&str]) -> Option<usize> {
+    let gap = ui.spacing().item_spacing.x;
+    let padding = 2.0 * ui.spacing().button_padding.x;
+    let available = ui.available_width();
+    let mut lines: Vec<(f32, Vec<usize>)> = Vec::new();
+    for (index, label) in labels.iter().enumerate() {
+        let text = egui::WidgetText::from(*label).into_galley(
+            ui,
+            Some(egui::TextWrapMode::Extend),
+            f32::INFINITY,
+            egui::TextStyle::Button,
+        );
+        let width = text.size().x + padding;
+        match lines.last_mut() {
+            Some((used, line)) if *used + gap + width <= available => {
+                *used += gap + width;
+                line.push(index);
+            }
+            _ => lines.push((width, vec![index])),
+        }
+    }
+    let mut clicked = None;
+    for (width, line) in lines {
+        ui.horizontal(|ui| {
+            ui.add_space(((available - width) / 2.0).max(0.0));
+            for index in line {
+                if ui.button(labels[index]).clicked() {
+                    clicked = Some(index);
+                }
+            }
+        });
+    }
+    clicked
+}
+
 pub fn items(count: usize) -> String {
     if count == 1 {
         tr("1 item").into()
