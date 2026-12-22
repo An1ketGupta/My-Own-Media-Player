@@ -8,12 +8,15 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 use thiserror::Error;
 
-pub const SCHEMA_VERSION: i64 = 1;
+pub const SCHEMA_VERSION: i64 = 2;
 pub const RECENT_LIMIT: i64 = 100;
 pub const PROGRESS_LIMIT: i64 = 1000;
+/// Bookmarks kept for one file.
+pub const BOOKMARK_LIMIT: i64 = 200;
 
 /// Ordered, embedded migrations. Index N migrates from user_version N to N + 1.
-const MIGRATIONS: &[&str] = &[r"
+const MIGRATIONS: &[&str] = &[
+    r"
 CREATE TABLE media (
     id INTEGER PRIMARY KEY,
     platform TEXT NOT NULL CHECK (platform IN ('windows', 'unix')),
@@ -74,7 +77,18 @@ CREATE INDEX recent_play_opened ON recent_play(opened_ms DESC);
 CREATE INDEX progress_updated ON playback_progress(updated_ms DESC);
 CREATE INDEX playlist_entry_media ON playlist_entry(media_id);
 CREATE INDEX queue_entry_media ON queue_entry(media_id);
-"];
+",
+    r"
+CREATE TABLE bookmark (
+    id INTEGER PRIMARY KEY,
+    media_id INTEGER NOT NULL REFERENCES media(id) ON DELETE CASCADE,
+    position_ms INTEGER NOT NULL CHECK (position_ms >= 0),
+    name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 120),
+    created_ms INTEGER NOT NULL,
+    UNIQUE (media_id, position_ms)
+);
+",
+];
 
 #[derive(Debug, Error)]
 pub enum StorageError {
@@ -90,6 +104,10 @@ pub enum StorageError {
     NotFound,
     #[error("Playlist names need 1 to 120 characters.")]
     InvalidName,
+    #[error("Bookmark names need 1 to 120 characters.")]
+    InvalidBookmark,
+    #[error("This file already has 200 bookmarks. Delete one to add another.")]
+    TooManyBookmarks,
 }
 impl StorageError {
     /// Stable, path-free category for logs.
@@ -101,6 +119,8 @@ impl StorageError {
             Self::Conflict { .. } => "storage_conflict",
             Self::NotFound => "storage_not_found",
             Self::InvalidName => "storage_invalid_name",
+            Self::InvalidBookmark => "storage_invalid_bookmark",
+            Self::TooManyBookmarks => "storage_bookmark_limit",
         }
     }
 }
@@ -173,6 +193,14 @@ pub struct SavedPlaylist {
     pub name: String,
     pub revision: i64,
     pub entries: Vec<(PathBuf, String)>,
+}
+
+/// A named position in one file.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Bookmark {
+    pub id: i64,
+    pub position_ms: i64,
+    pub name: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -269,7 +297,8 @@ impl Store {
         transaction.execute(
             "DELETE FROM media WHERE id NOT IN (
                 SELECT media_id FROM recent_play UNION SELECT media_id FROM playback_progress
-                UNION SELECT media_id FROM playlist_entry UNION SELECT media_id FROM queue_entry)",
+                UNION SELECT media_id FROM playlist_entry UNION SELECT media_id FROM queue_entry
+                UNION SELECT media_id FROM bookmark)",
             [],
         )?;
         Ok(())
@@ -389,7 +418,74 @@ impl Store {
         Ok(transaction.commit()?)
     }
 
-    /// Delete recent and resume records. Saved playlists and the queue keep their paths.
+    /// Bookmarks of one file in playing order.
+    pub fn bookmarks(&self, path: &Path) -> Result<Vec<Bookmark>, StorageError> {
+        let Some(id) = self.existing_media(path)? else {
+            return Ok(Vec::new());
+        };
+        let mut statement = self.connection.prepare(
+            "SELECT id, position_ms, name FROM bookmark WHERE media_id = ?1 ORDER BY position_ms",
+        )?;
+        let rows = statement.query_map([id], |row| {
+            Ok(Bookmark {
+                id: row.get(0)?,
+                position_ms: row.get(1)?,
+                name: row.get(2)?,
+            })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// Add "Bookmark N" at a position. A position that already has one keeps it.
+    pub fn add_bookmark(
+        &mut self,
+        path: &Path,
+        position_ms: i64,
+        now: i64,
+    ) -> Result<(), StorageError> {
+        let existing = self.bookmarks(path)?;
+        if existing.iter().any(|b| b.position_ms == position_ms) {
+            return Ok(());
+        }
+        if existing.len() as i64 >= BOOKMARK_LIMIT {
+            return Err(StorageError::TooManyBookmarks);
+        }
+        let name = (1..)
+            .map(|n| format!("Bookmark {n}"))
+            .find(|name| existing.iter().all(|b| b.name != *name))
+            .expect("an unused number exists");
+        let transaction = self.connection.transaction()?;
+        let media = Self::media_id(&transaction, path, now)?;
+        // Another window may have added the same position since the check above.
+        transaction.execute(
+            "INSERT INTO bookmark (media_id, position_ms, name, created_ms)
+             VALUES (?1, ?2, ?3, ?4) ON CONFLICT (media_id, position_ms) DO NOTHING",
+            params![media, position_ms, name, now],
+        )?;
+        Ok(transaction.commit()?)
+    }
+
+    pub fn rename_bookmark(&mut self, id: i64, name: &str) -> Result<(), StorageError> {
+        let name = name.trim();
+        if name.is_empty() || name.chars().count() > 120 {
+            return Err(StorageError::InvalidBookmark);
+        }
+        // One deleted in another window is simply gone from the list sent back.
+        self.connection.execute(
+            "UPDATE bookmark SET name = ?1 WHERE id = ?2",
+            params![name, id],
+        )?;
+        Ok(())
+    }
+
+    pub fn delete_bookmark(&mut self, id: i64) -> Result<(), StorageError> {
+        let transaction = self.connection.transaction()?;
+        transaction.execute("DELETE FROM bookmark WHERE id = ?1", [id])?;
+        Self::prune(&transaction)?;
+        Ok(transaction.commit()?)
+    }
+
+    /// Delete recent and resume records. Saved playlists, bookmarks and the queue keep their paths.
     pub fn clear_history(&mut self) -> Result<(), StorageError> {
         let transaction = self.connection.transaction()?;
         transaction.execute("DELETE FROM recent_play", [])?;
@@ -799,6 +895,69 @@ mod tests {
             .query_row("SELECT COUNT(*) FROM media", [], |r| r.get(0))
             .unwrap();
         assert_eq!(media, 2, "history-only media pruned; referenced media kept");
+    }
+
+    #[test]
+    fn version_1_data_survives_the_upgrade() {
+        let path = temp("upgrade");
+        {
+            let connection = Connection::open(&path).unwrap();
+            connection.execute_batch(MIGRATIONS[0]).unwrap();
+            connection.pragma_update(None, "user_version", 1).unwrap();
+            let mut store = Store { connection };
+            let transaction = store.connection.transaction().unwrap();
+            let media = Store::media_id(&transaction, Path::new("C:/a.mkv"), 1).unwrap();
+            transaction
+                .execute("INSERT INTO recent_play VALUES (?1, 5)", [media])
+                .unwrap();
+            transaction.commit().unwrap();
+        }
+        let mut store = Store::open(&path).unwrap();
+        assert_eq!(store.schema_version().unwrap(), SCHEMA_VERSION);
+        assert_eq!(store.recent(10).unwrap()[0].path, Path::new("C:/a.mkv"));
+        store.add_bookmark(Path::new("C:/a.mkv"), 1, 6).unwrap();
+        assert_eq!(store.bookmarks(Path::new("C:/a.mkv")).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn bookmarks_are_ordered_named_limited_and_kept_when_history_is_cleared() {
+        let mut store = Store::open_in_memory().unwrap();
+        let (a, b) = (Path::new("C:/a.mkv"), Path::new("C:/b.mkv"));
+        for position in [9000, 3000, 9000] {
+            store.add_bookmark(a, position, 1).unwrap();
+        }
+        let names = |store: &Store| -> Vec<(i64, String)> {
+            let list = store.bookmarks(a).unwrap();
+            list.into_iter().map(|b| (b.position_ms, b.name)).collect()
+        };
+        assert_eq!(
+            names(&store),
+            [(3000, "Bookmark 2".into()), (9000, "Bookmark 1".into())]
+        );
+        let id = store.bookmarks(a).unwrap()[0].id;
+        store.rename_bookmark(id, "  Göl  ").unwrap();
+        assert!(matches!(
+            store.rename_bookmark(id, "  "),
+            Err(StorageError::InvalidBookmark)
+        ));
+        store.clear_history().unwrap();
+        assert_eq!(names(&store)[0], (3000, "Göl".into()));
+        assert!(store.bookmarks(b).unwrap().is_empty());
+        for bookmark in store.bookmarks(a).unwrap() {
+            store.delete_bookmark(bookmark.id).unwrap();
+        }
+        let media: i64 = store
+            .connection
+            .query_row("SELECT COUNT(*) FROM media", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(media, 0, "a file without bookmarks is forgotten");
+        for position in 0..BOOKMARK_LIMIT {
+            store.add_bookmark(b, position, 1).unwrap();
+        }
+        assert!(matches!(
+            store.add_bookmark(b, BOOKMARK_LIMIT, 1),
+            Err(StorageError::TooManyBookmarks)
+        ));
     }
 
     #[test]
