@@ -12,6 +12,7 @@ User-visible changes and significant repository milestones are recorded here. Pu
   zvbi teletext library, parts of which are GPL-2-only and cannot be combined with this app's license.
   Teletext subtitles in TV recordings are no longer available.
 - Packages include the license text and exact source revision of every library inside the playback engine.
+- `serde_json` is updated to 1.0.157, which fixes three published advisories.
 
 ### Fixed
 
