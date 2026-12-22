@@ -38,13 +38,13 @@ not rebuilt or rerun with these features.
 
 ## Real services
 
-Two tests that use the internet are run by hand with `cargo test --lib --locked -- --ignored live_`:
+Tests that use the internet are run by hand with `cargo test --lib --locked -- --ignored live_`:
 
 | Service | Result |
 | --- | --- |
 | GitHub | Answers that no versions are published, which is correct |
 | MusicBrainz and Cover Art Archive | A cover was found and downloaded. Earlier attempts got "busy" answers from MusicBrainz |
-| OpenSubtitles.com | Only the refusal of an invalid API key was seen. Sign-in, search and download need a real account and are **not verified** |
+| OpenSubtitles.com | With the project's key and no account (2026-12-22): a search for "Night of the Living Dead 1968" gave 46 results and one download gave 934 timed lines, with 3 downloads left that day. This tests the app's search and download code, not the window. Signing in with an account is **not verified** |
 
 ## Not verified
 

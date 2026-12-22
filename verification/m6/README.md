@@ -98,16 +98,45 @@ check now fails without the warning. The published files were downloaded again w
 The installer and ZIP were deleted from the release on 2026-12-22, at the owner's request, because the engine contains
 zvbi ([ADR 0015](../../docs/decisions/0015-engine-without-zvbi.md)). The release page and checksums remain.
 
-## Next version, not published (0.1.0-alpha.2, 2026-12-22)
+## Next version, not published (0.1.0-alpha.2, 2026-12-23)
 
-Built from the clean commit after `568e75c`, with the [new playback engine](../engine-0.42.0-dev.md).
-This build has no OpenSubtitles app key, so it leaves online subtitles out (`online_subtitles: false`).
-It is a test build; a release must be built again with the key.
+Release candidate built from clean commit `bae78da` with the [new playback engine](../engine-0.42.0-dev.md) and
+the project's OpenSubtitles key (`online_subtitles: true`). [Results](alpha2-checks.json)
+
+| File | SHA-256 |
+| --- | --- |
+| Hushframe-0.1.0-alpha.2-x64.zip | `773dace105192f18b0c2716da7e88e17538adf70ca62767e103ac7926dec9846` |
+| Hushframe-0.1.0-alpha.2-x64-setup.exe | `bd05a213e7001aeb9e1a377041ba09cf45fe3a97c2604aa72e555457ea4324f4` |
+
+All checks ran on the packaged program on the development machine:
 
 | Check | Result |
 | --- | --- |
 | Package checks on the ZIP and installer | Pass, including the newer-database warning |
 | Silent upgrade from the published 0.1.0-alpha.1 installer | Pass: a saved playlist was kept |
+| Native suites: M2, M3, M4, everyday features, effects, extras, privacy | Pass |
+| Opening a file before the engine is ready | Pass 3 of 3; a missing engine still shows its message |
+| 30 generated damaged files (MP4, MKV, WebM, MP3, FLAC) | Pass: no crash or hang, and a normal file played afterwards |
+| Format matrix, 34 sessions | Every file played. No session dropped more than 0.2% of frames except 4K H.264 in Auto: 14% |
+| Launch, open, seek (p95, 20 runs) | Pass: 0.82 s, 0.95 s, 0.12 s |
+| Working set, idle and 1080p (1 run, not the 3 the method asks for) | 97 MiB and 328 MiB, within budget |
+| 60-minute playback | No errors. Private memory stepped from 278 to 374 MiB at minute 10, then stayed at 374-382 |
+| Orderly close | 1.13 s p95 after opening one file. **Over the 2 s target** after switching between files: 3.4 and 4.1 s |
+
+- **Memory step:** a short session with the same actions moved between about 340 and 400 MiB depending on the
+  last seek, and fell to about 200 MiB on audio files, so the step is not steady growth.
+- **Slow close:** the app logs its own exit within about a second; the process then lingers. 0.1.0-alpha.1 does the
+  same (4.2 and 4.6 s), so it is not new. The cause is not known.
+- **An earlier build with the key, `1659c46`, was rejected.** 6 of its 34 matrix sessions never played: a file opened
+  while the engine was starting was refused. That is fixed, and the matrix now fails if a file does not play.
+  Its 4K H.264 session in Auto dropped 62% of frames.
+- **One unexplained failure:** on a local build of the fix, Pause from the tray menu did nothing once. It passed in
+  five repeats and in the full suite on this package. Lost window focus during the test is likely but not proven.
+
+An earlier alpha.2 test build without the key passed a fresh-user run:
+
+| Check | Result |
+| --- | --- |
 | Fresh user on this machine ([results](fresh-user-alpha2.json)) | Pass: no earlier Hushframe data, silent install, a video loaded on two launches, both closed normally, uninstall removed the program and kept the data |
 
 The fresh-user run used an ordinary user terminal and moved existing data aside. This machine still has

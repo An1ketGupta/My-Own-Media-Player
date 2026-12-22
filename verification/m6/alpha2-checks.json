@@ -1,0 +1,447 @@
+{
+ "date": "2026-12-22/23",
+ "commit": "bae78da",
+ "online_subtitles": true,
+ "sha256": {
+  "zip": "773dace105192f18b0c2716da7e88e17538adf70ca62767e103ac7926dec9846",
+  "setup": "bd05a213e7001aeb9e1a377041ba09cf45fe3a97c2604aa72e555457ea4324f4",
+  "exe": "ac3323557e8b0452def34a901616eb8327c9217a53664c0d47be51d62f023830"
+ },
+ "passed": [
+  "package",
+  "silent upgrade from 0.1.0-alpha.1",
+  "m2",
+  "m3",
+  "m4",
+  "features",
+  "effects",
+  "extras",
+  "privacy",
+  "damaged files",
+  "early open"
+ ],
+ "benchmark": {
+  "launch_seconds": {
+   "median": 0.717,
+   "p95": 0.824,
+   "max": 0.908
+  },
+  "open_seconds": {
+   "median": 0.887,
+   "p95": 0.952,
+   "max": 0.958
+  },
+  "seek_seconds": {
+   "median": 0.121,
+   "p95": 0.125,
+   "max": 0.125
+  },
+  "close_seconds": {
+   "median": 1.026,
+   "p95": 1.134,
+   "max": 1.137
+  },
+  "idle_working_set_mib": 96.7,
+  "playback_1080p_working_set_mib": 327.5,
+  "resource_runs": 1
+ },
+ "matrix": [
+  {
+   "fixture": "h264-1080p30-aac.mp4",
+   "mode": "software",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "h264-1080p30-aac.mp4",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "d3d11va-copy",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "hevc-1080p30-aac.mkv",
+   "mode": "software",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "hevc-1080p30-aac.mkv",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "d3d11va-copy",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "hevc10-1080p30-opus.mkv",
+   "mode": "software",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "hevc10-1080p30-opus.mkv",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "d3d11va-copy",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "vp9-1080p30-opus.webm",
+   "mode": "software",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "vp9-1080p30-opus.webm",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "d3d11va-copy",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "av1-1080p30-opus.mkv",
+   "mode": "software",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "av1-1080p30-opus.mkv",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "d3d11va-copy",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "h264-1080p60-aac.mp4",
+   "mode": "software",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "h264-1080p60-aac.mp4",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "d3d11va-copy",
+   "dropped_percent": 0.16666666666666666
+  },
+  {
+   "fixture": "h264-720p25-pcm.mov",
+   "mode": "software",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "h264-720p25-pcm.mov",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "d3d11va-copy",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "h264-720p24-ac3.ts",
+   "mode": "software",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "h264-720p24-ac3.ts",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "d3d11va-copy",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "mpeg2-720x576p25-mp2.mpg",
+   "mode": "software",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "mpeg2-720x576p25-mp2.mpg",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "mpeg4-640x480p30-mp3.avi",
+   "mode": "software",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "mpeg4-640x480p30-mp3.avi",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "hevc-2160p30-aac.mkv",
+   "mode": "software",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "hevc-2160p30-aac.mkv",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "d3d11va-copy",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "h264-2160p30-aac.mp4",
+   "mode": "software",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "h264-2160p30-aac.mp4",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "d3d11va-copy",
+   "dropped_percent": 14.068441064638783
+  },
+  {
+   "fixture": "h264-1080p30-aac.mp4",
+   "mode": "software",
+   "subtitles": "dense.srt",
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "h264-1080p30-aac.mp4",
+   "mode": "auto",
+   "subtitles": "dense.srt",
+   "phase": "Ready",
+   "decoder": "d3d11va-copy",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "h264-1080p30-aac.mp4",
+   "mode": "software",
+   "subtitles": "styled.ass",
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "h264-1080p30-aac.mp4",
+   "mode": "auto",
+   "subtitles": "styled.ass",
+   "phase": "Ready",
+   "decoder": "d3d11va-copy",
+   "dropped_percent": 0.0
+  },
+  {
+   "fixture": "tone.mp3",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": null
+  },
+  {
+   "fixture": "tone.flac",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": null
+  },
+  {
+   "fixture": "tone.wav",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": null
+  },
+  {
+   "fixture": "tone.m4a",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": null
+  },
+  {
+   "fixture": "tone.ogg",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": null
+  },
+  {
+   "fixture": "tone.opus",
+   "mode": "auto",
+   "subtitles": null,
+   "phase": "Ready",
+   "decoder": "no",
+   "dropped_percent": null
+  }
+ ],
+ "soak": {
+  "minutes": 60,
+  "actions": 226,
+  "windows": [
+   {
+    "minute": 0,
+    "working_set_mib": 323.40234375,
+    "private_mib": 275.703125,
+    "handles": 877.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 5,
+    "working_set_mib": 325.59765625,
+    "private_mib": 278.15234375,
+    "handles": 878.0,
+    "gdi": 39,
+    "user": 36
+   },
+   {
+    "minute": 10,
+    "working_set_mib": 414.265625,
+    "private_mib": 373.73828125,
+    "handles": 849.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 15,
+    "working_set_mib": 414.9609375,
+    "private_mib": 374.60546875,
+    "handles": 850.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 20,
+    "working_set_mib": 414.98046875,
+    "private_mib": 375.71484375,
+    "handles": 849.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 25,
+    "working_set_mib": 418.888671875,
+    "private_mib": 378.32421875,
+    "handles": 850.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 30,
+    "working_set_mib": 419.88671875,
+    "private_mib": 379.37109375,
+    "handles": 850.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 35,
+    "working_set_mib": 419.51953125,
+    "private_mib": 380.44921875,
+    "handles": 761.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 40,
+    "working_set_mib": 423.3515625,
+    "private_mib": 381.9921875,
+    "handles": 761.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 45,
+    "working_set_mib": 422.84765625,
+    "private_mib": 381.8671875,
+    "handles": 761.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 50,
+    "working_set_mib": 418.123046875,
+    "private_mib": 379.0234375,
+    "handles": 761.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 55,
+    "working_set_mib": 417.900390625,
+    "private_mib": 377.857421875,
+    "handles": 760.0,
+    "gdi": 39,
+    "user": 35
+   }
+  ],
+  "growth_after_first_window": {
+   "private_mib": 99.705078125,
+   "handles": -118.0
+  },
+  "end": {
+   "phase": "Ready",
+   "decoder": "no",
+   "media": "tone.m4a",
+   "error": null,
+   "warning": null,
+   "frame_counters": null
+  }
+ },
+ "close_after_switching_files_seconds": {
+  "note": "Script close to process exit after about 25 s of switching, seeking and pausing; each version with its own engine",
+  "alpha.2": [
+   3.417,
+   4.097
+  ],
+  "alpha.1": [
+   4.195,
+   4.571
+  ]
+ }
+}

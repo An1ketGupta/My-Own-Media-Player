@@ -24,7 +24,7 @@ Use release builds with equivalent settings. Disable verbose engine logs during 
 | Dropped frames | <= 0.1% after warm-up on baseline fixtures | Engine counters and visible playback check |
 | Input to visual control feedback | p95 <= 100 ms | User-intent marker to corresponding painted feedback |
 | Stable A/V offset | Within +/-80 ms on the sync fixture | A/V test pattern and observation/capture evidence |
-| Orderly close | <= 2 s on healthy local playback | Close accepted to process exit; exclude and separately report simulated faults |
+| Orderly close | <= 2 s on healthy local playback | Close accepted to process exit; exclude and separately report simulated faults. Met after opening one file; missed after switching between files ([M6 evidence](../verification/m6/README.md#next-version-not-published-010-alpha2-2026-12-23)) |
 
 MiB means 1,048,576 bytes. CPU percentages above use total machine capacity; tools that show 100% per core must be normalized by logical CPU count. These figures are budgets, not estimates of native decoder limits for arbitrary media.
 
