@@ -123,8 +123,9 @@ It replaces the candidate from `28d9b9b` and fixes four playback faults ([result
 - All 34 matrix sessions played and none dropped a frame, 4K included.
 - Launch, open and close p95: 0.58 s, 0.72 s and 0.60 s. A first benchmark run measured 0.93 s, 1.26 s and 0.56 s; its open
   time was over the 1 s target. The previous package opened files equally fast in alternating runs (0.65 s for both).
-- **Not run on this build:** the 60-minute playback (the laptop was on battery), the resource benchmark, and the scripted install and
-  upgrade. The installer itself has not changed since they passed on `28d9b9b`.
+- The scripted install, reinstall and uninstall, the refusal to install into an occupied folder, and the silent upgrade from the
+  0.1.0-alpha.1 installer with a saved playlist kept ([results](alpha2-install-checks-f4eb6d9.json)).
+- **Not run on this build:** the 60-minute playback and the resource benchmark.
 
 The tray menu fault below could not be reproduced: 8 of 8 repeats passed, as did two runs with another window opening over the menu.
 

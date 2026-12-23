@@ -8,7 +8,7 @@ Status: **draft, not published.** Remove this section when publishing. Still to 
 - [x] Repeat the checks under "Verified on" with the release candidate ([results](../verification/m6/README.md#next-version-not-published-010-alpha2-2026-12-23)).
       A new build needs them again.
 - [x] Sign in to OpenSubtitles with a real account.
-- [ ] Run the scripted install and upgrade on the current candidate (passed on the one before it).
+- [x] Run the scripted install and upgrade on the current candidate ([results](../verification/m6/alpha2-install-checks-f4eb6d9.json)).
 - [ ] Run the 60-minute playback on the current candidate.
 - [ ] Install by hand on a clean PC, then update the clean-PC limit below.
 

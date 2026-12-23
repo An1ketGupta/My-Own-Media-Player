@@ -1,0 +1,189 @@
+{
+  "commit": "f4eb6d9",
+  "date": "2026-12-23",
+  "package_checks": {
+    "status": "completed",
+    "artifacts": {
+      "Hushframe-0.1.0-alpha.2-x64-setup.exe": "345a2e945aa6c20014244d30efbd9acd33aadbc4871cfc6a37e9169120fd67f4",
+      "Hushframe-0.1.0-alpha.2-x64.zip": "00f25aca3ab376bb1f9302d65ab6919e6a6f31f5c3e73a3a2c21f1b9b368d4e9",
+      "SHA256SUMS.txt": "28d2da3da28b2079fd20bbd65e5c1f0f1876ac04e5a7cc10d80c87bedcfc6e0f"
+    },
+    "checks": {
+      "zip_layout": [
+        "BUILD_INFO.json",
+        "README.txt",
+        "THIRD_PARTY_NOTICES.txt",
+        "hushframe.exe",
+        "licenses",
+        "licenses\\Hushframe-GPL-3.0-or-later.txt",
+        "licenses\\engine",
+        "licenses\\engine\\amf-headers",
+        "licenses\\engine\\amf-headers\\LICENSE.txt",
+        "licenses\\engine\\aribb24",
+        "licenses\\engine\\aribb24\\COPYING.txt",
+        "licenses\\engine\\brotli"
+      ],
+      "no_console_window": true,
+      "zip_check_engine": {
+        "code": 0,
+        "stdout": "Engine initialized and destroyed successfully.\nmpv v0.42.0-dev-gaf4a2cd74\nClient API 2.7\nPlayback and rendering were not exercised.",
+        "stderr": ""
+      },
+      "zip_playback": {
+        "code": 0,
+        "phase": "Ready",
+        "position": 3.6333333333333333,
+        "decoder": "d3d11va-copy",
+        "error": null,
+        "subtitle_selected": [
+          "clip ü.srt — SRT, External"
+        ]
+      },
+      "missing_runtime": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "The playback components are missing. Reinstall Hushframe, or extract the complete download again, then retry."
+      },
+      "corrupt_runtime": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "A playback component failed its integrity check. Reinstall Hushframe, or extract the complete download again."
+      },
+      "future_schema": {
+        "code": 0,
+        "unchanged": true,
+        "warning": "Your saved data was created by a newer version (schema 999). It was left unchanged.",
+        "storage_started": true
+      },
+      "normal_launch": {
+        "windows_closed": 2,
+        "exit_code": 0,
+        "appdata_existed_before": {
+          "appdata": false,
+          "localappdata": true
+        },
+        "localappdata_after": [
+          "logs",
+          "logs\\player.log",
+          "player.sqlite3"
+        ],
+        "bundle_unchanged": true,
+        "cwd_unchanged": true
+      },
+      "occupied_destination": {
+        "code": 2,
+        "unrelated_file_preserved": true,
+        "registered": false
+      },
+      "installer": {
+        "code": 0,
+        "files": 946,
+        "shortcut": true,
+        "entry": {
+          "DisplayName": "Hushframe",
+          "DisplayVersion": "0.1.0-alpha.2",
+          "InstallLocation": "%LOCALAPPDATA%\\Programs\\Hushframe",
+          "UninstallString": "\"%LOCALAPPDATA%\\Programs\\Hushframe\\Uninstall.exe\""
+        },
+        "check_engine": {
+          "code": 0,
+          "stdout": "Engine initialized and destroyed successfully.\nmpv v0.42.0-dev-gaf4a2cd74\nClient API 2.7\nPlayback and rendering were not exercised.",
+          "stderr": ""
+        },
+        "normal_launch": {
+          "windows_closed": 2,
+          "exit_code": 0
+        },
+        "reinstall": {
+          "code": 0,
+          "state_preserved": true,
+          "state_files": 1,
+          "check_engine": 0
+        },
+        "uninstall": {
+          "code": 0,
+          "executable_removed": true,
+          "directory_removed": true,
+          "shortcut_removed": true,
+          "entry_removed": true,
+          "user_state_kept": true
+        }
+      }
+    },
+    "limits": [
+      "Runs on the development machine, not a clean Windows install.",
+      "Visual DPI, fullscreen, dialogs and drop are not exercised here."
+    ]
+  },
+  "upgrade": {
+    "old": {
+      "installer": "Hushframe-0.1.0-alpha.1-x64-setup.exe",
+      "sha256": "4cd0028affc0989918d0c2bc72807dd367e3bcee1953eb870a107dbb89d7a77c",
+      "install": {
+        "code": 0,
+        "entry": {
+          "DisplayName": "Hushframe",
+          "DisplayVersion": "0.1.0-alpha.1",
+          "InstallLocation": "%LOCALAPPDATA%\\Programs\\Hushframe",
+          "UninstallString": "\"%LOCALAPPDATA%\\Programs\\Hushframe\\Uninstall.exe\""
+        },
+        "help": [
+          "Hushframe 0.1.0-alpha.1"
+        ]
+      },
+      "launch": {
+        "windows_closed": 2,
+        "exit_code": 0
+      },
+      "schema_version": 2
+    },
+    "new": {
+      "installer": "Hushframe-0.1.0-alpha.2-x64-setup.exe",
+      "sha256": "345a2e945aa6c20014244d30efbd9acd33aadbc4871cfc6a37e9169120fd67f4",
+      "install": {
+        "code": 0,
+        "entry": {
+          "DisplayName": "Hushframe",
+          "DisplayVersion": "0.1.0-alpha.2",
+          "InstallLocation": "%LOCALAPPDATA%\\Programs\\Hushframe",
+          "UninstallString": "\"%LOCALAPPDATA%\\Programs\\Hushframe\\Uninstall.exe\""
+        },
+        "help": [
+          "Hushframe 0.1.0-alpha.2"
+        ],
+        "check_engine": 0,
+        "state_unchanged_by_installer": true,
+        "state_files": 1
+      },
+      "launch": {
+        "windows_closed": 2,
+        "exit_code": 0
+      },
+      "marker_playlist_kept": true,
+      "schema_version": 2
+    },
+    "status": "passed",
+    "limits": "Development machine, silent installs only; interactive installer pages and a clean machine are separate manual checks.",
+    "person_state_moved_aside": 1,
+    "uninstall": {
+      "code": 0,
+      "executable_removed": true,
+      "directory_removed": true,
+      "entry_removed": true,
+      "user_state_kept": true
+    },
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "person_state_restored": true,
+    "cleanup_errors": []
+  }
+}
