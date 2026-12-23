@@ -277,7 +277,11 @@ def main():
         plain, aspect, both, crop, zoom = (widths(images[k]) for k in ['plain', 'aspect-4-3', 'aspect-and-crop', 'crop-4-3', 'zoom-50'])
         summary['picture_widths'] = {'plain': plain, 'aspect': aspect, 'both': both, 'crop': crop, 'zoom': zoom}
         assert plain[1] > 100, plain
-        near(sum(aspect) / sum(plain), (4 / 3) / (16 / 9) * images['plain'][1] / images['plain'][1], .06)
+        # The picture area is the window without 10 points at each edge. 16:9 fills its width there,
+        # and 4:3 its height.
+        width, height = images['plain'][:2]
+        edges = 20 * width / 1100
+        near(sum(aspect) / sum(plain), (height - edges) * (4 / 3) / (width - edges), .01)
         assert aspect[1] > 50, 'Changing the aspect ratio keeps the whole picture'
         near(both[1], aspect[1], 6)
         assert crop[1] <= 4 and crop[0] > 600, ('A 4:3 crop removes exactly the bars', crop)

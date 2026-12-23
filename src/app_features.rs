@@ -1084,7 +1084,7 @@ impl FoundationApp {
     }
     pub(super) fn feature_panels(&mut self, ctx: &egui::Context) {
         let mut open = self.features.jump_open;
-        egui::Window::new(tr("Jump to time"))
+        ui::dialog(ctx, tr("Jump to time"))
             .open(&mut open)
             .default_width(280.0)
             .collapsible(false)
@@ -1116,7 +1116,7 @@ impl FoundationApp {
         self.features.jump_open &= open;
 
         let mut open = self.features.information_open;
-        egui::Window::new(tr("Media information"))
+        ui::dialog(ctx, tr("Media information"))
             .open(&mut open)
             .default_width(420.0)
             .collapsible(false)
@@ -1249,6 +1249,7 @@ impl FoundationApp {
             "on_top": f.on_top,
             "quit_at_end": f.quit_at_end,
             "mini": self.window.mini,
+            "window_moves": self.window.moves,
             "hidden": self.window.hidden,
             "tray_shown": self.window.tray_shown(),
             "taskbar_shown": self.window.taskbar_shown(),
@@ -1256,6 +1257,7 @@ impl FoundationApp {
             "path_text": self.path,
             "path_error": self.path_error,
             "controls_fit": self.controls_fit,
+            "thumbnails": self.pictures.ready(),
             "jump_open": f.jump_open,
             "jump_error": f.jump_error,
             "information_open": f.information_open,

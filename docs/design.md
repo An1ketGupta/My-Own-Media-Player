@@ -1,24 +1,23 @@
 # Interface and interaction design
 
-Status: product design specification with M2 core interface implemented: native title bar, menus, empty/loading/video/audio/error screens, overlay transport, session settings, native file picker and fullscreen. [M2 evidence](../verification/m2/README.md) separates native automated input/capture checks from pending physical keyboard, screen-reader and cross-monitor DPI acceptance. M3 adds the Subtitles menu, audio track list, transport Tracks popup, subtitle picker and session subtitle/language settings ([M3 evidence](../verification/m3/README.md)). M4 adds the queue panel (docked from 900 pixels wide, an overlay below), recent files, the resume message with Start over, the History settings section and persisted settings ([M4 evidence](../verification/m4/README.md)). Dimensions are logical pixels unless stated otherwise.
+Status: product design specification with M2 core interface implemented: menus, empty/loading/video/audio/error screens, overlay transport, session settings, native file picker and fullscreen. [M2 evidence](../verification/m2/README.md) separates native automated input/capture checks from pending physical keyboard, screen-reader and cross-monitor DPI acceptance. M3 adds the Subtitles menu, audio track list, transport Tracks popup, subtitle picker and session subtitle/language settings ([M3 evidence](../verification/m3/README.md)). M4 adds the queue panel (beside the picture in wide windows, over it in narrow ones), recent files, the resume message with Start over, the History settings section and persisted settings ([M4 evidence](../verification/m4/README.md)). The layout below is the "Capsule" design chosen by the owner on 2026-12-23 ([ADR 0016](decisions/0016-capsule-interface.md)); evidence for M2–M6 shows the earlier layout. Dimensions are logical pixels unless stated otherwise.
 
 ## Visual direction
 
-A dark, quiet application with the video as the strongest visual element. Use familiar transport symbols, precise labels, and a small number of panels. Retain the native Windows title bar initially for standard move, resize, maximize, close, and accessibility behavior.
+A dark, quiet application with the video as the strongest visual element. Use familiar transport symbols, precise labels, and a small number of panels.
 
-The window contains a compact menu row, the media viewport, an optional queue panel on the right, and an overlay transport near the bottom of the viewport. Modal dialogs are reserved for file selection and actions that need an explicit choice.
+The picture fills the window with a 10-pixel edge and rounded corners. Everything else floats over it in fully rounded bars: the menu button and title in the top left corner; queue, mini view, fullscreen and the window buttons in the top right; and one capsule with the playback controls near the bottom. There is no Windows title bar and no menu row. Modal dialogs are reserved for file selection and actions that need an explicit choice.
 
 ```text
 +------------------------------------------------------------------+
-| Native title bar: Hushframe                           _   []   X  |
-| File   Playback   Audio   Video   Subtitles   View     Settings   |
-|                                                   | Queue        |
-|                                                   | 1. Current   |
-|                    Media viewport                 | 2. Next      |
-|                                                   | 3. Later     |
-|                                                   |              |
-|  00:12:34 ----------------------------- 01:42:10     |              |
-|  Prev  Play/Pause  Next   Volume   Tracks  Speed  FS |              |
+|  ( ≡  Title )                   ( Queue Mini Full ) ( _  []  X ) |
+|                                                  +-------------+ |
+|                                                  | Queue    ⤨ ↻ …| |
+|                    Picture                       | Find        | |
+|                                                  | 1. Current  | |
+|                                                  | 2. Next     | |
+|   ( |<  (>)  >|  12:34 ------o------ 1:42:10 | Vol CC … )      | |
+|                                                  +-------------+ |
 +------------------------------------------------------------------+
 ```
 
@@ -28,49 +27,51 @@ This diagram defines information placement, not a pixel-perfect mockup.
 
 | Token | Value / rule |
 | --- | --- |
-| Window background | `#111318` |
-| Panel surface | `#1A1D24` |
-| Raised control surface | `#242934` |
-| Decorative divider | `#3A4252` |
-| Meaningful control boundary | `#6B778C` |
+| Window background | `#0E1014` |
+| Stage behind covers and messages | `#15181F` |
+| Panel surface: bars, capsule, cards, menus | `#1B1E26` |
+| Raised control surface | `#2A303C` |
+| Divider, unfilled part of a bar | `#3A4150` |
+| Chosen entry | `#2B4A78` |
+| Meaningful control boundary | `#758298` |
 | Primary text | `#F2F4F8` |
 | Secondary text | `#B7BECC` |
-| Accent / focus | `#80B7FF` |
+| Accent / focus | `#80B7FF`; symbols on it `#0D1626` |
 | Error text | `#FFB4AB` |
 | Warning text | `#FFD58A` |
 | Video letterbox | `#000000` |
 | Spacing | Multiples of 4; normal gaps 8/12/16/24 |
-| Control radius | 6; panels/popovers 8 |
-| Body / secondary / heading size | 14 / 12 / 20 |
-| Typical control target | At least 36 x 36; transport actions 40 x 40 |
+| Radius | Bars and round buttons: half their height; video 18; cover 32; drop area and queue card 28; recent files 20; windows 18; menus 14; buttons 10 |
+| Body / secondary / heading size | 14 / 12–13 / 18; home title 28 |
+| Typical control target | At least 36 x 36; symbols 40 x 40, play 52 x 52; row buttons in the queue 30 x 30 |
 | Focus indicator | 2-pixel accent outline with visible offset |
 
-Use a redistributable font with Latin and common European coverage; verify and bundle its license before including it. Discover system fallback fonts for CJK, Devanagari, Arabic, and other scripts; never turn a missing glyph into an application error. M2 uses egui 0.38.0's built-in Ubuntu Light for proportional text and Hack Regular for diagnostics, with eframe system-font fallback enabled. Applicable font/icon license texts are retained under [packaging/fonts](../packaging/fonts/README.md); transport/music icons are application-owned vector geometry. Use vector transport icons with text tooltips and accessible names. Bundle no untracked font/icon asset.
+On Windows, text uses the computer's own Segoe UI, with Semibold for names and headings; nothing is bundled. If it is missing, and on other systems, egui's built-in Ubuntu Light is used. Hack Regular shows diagnostics. System fallback fonts cover CJK, Devanagari, Arabic, and other scripts; never turn a missing glyph into an application error. License texts of the built-in fonts are retained under [packaging/fonts](../packaging/fonts/README.md); all icons are application-owned vector geometry with text tooltips and accessible names. Bundle no untracked font/icon asset.
 
 Validate ordinary text at a contrast ratio of at least 4.5:1 and meaningful UI boundaries/focus indicators at least 3:1 against their actual background. The palette is a starting point; verify disabled, hover and overlay states as well.
 
-Use an opaque panel surface behind transport text and controls so their readability does not depend on the video frame underneath. Fade the panel as a group only while it becomes inactive; an interactive/focused panel is fully visible.
+Use an opaque panel surface behind transport text and controls so their readability does not depend on the video frame underneath. Fade the bars and the capsule together only while it becomes inactive; while one is used or has keyboard focus, all are fully visible.
 
 ## Window and layout
 
 - Initial size: 1100 x 700, clamped to the available work area; minimum target: 640 x 400.
-- Queue panel: 280 logical pixels by default, resizable within available width.
-- Below 900 pixels wide, use the queue as a dismissible overlay panel so video remains usable.
-- At small sizes, group secondary actions into a More menu. Keep play/pause, seek, mute, and fullscreen reachable.
+- Move the window by dragging the picture or the strip at the top; a double-click on the strip maximizes, on the picture it toggles fullscreen. The outer 6 pixels of each edge resize the window.
+- Queue card: 360 wide beside the picture by default, resizable. In windows narrower than 1000 it lies over the picture instead, so video remains usable.
+- The capsule is at most 820 wide and 72 high and holds only symbols and times, so it fits the smallest window in every language.
 - Preserve aspect ratio and letterbox by default. The Video menu offers other aspect ratios, crop and zoom for the current file.
 - Menus taller than the window scroll and show a scroll bar.
 - Recompute layout and physical-pixel render dimensions on resize and monitor/DPI changes.
-- Fullscreen removes window chrome and menu rows while retaining accessible overlay controls. The window is one pixel taller than the screen: at exactly its size, some graphics drivers take over the display and freeze the picture while switching. On a screen below, that pixel row can be visible.
+- Fullscreen removes the edge, the rounded corners and the window buttons; the other bars and the capsule stay available. The window is one pixel taller than the screen: at exactly its size, some graphics drivers take over the display and freeze the picture while switching. On a screen below, that pixel row can be visible.
 
 ## Screens and states
 
 | State | Presentation and available actions |
 | --- | --- |
-| Empty | App name, Open file button, drop hint, recent files when enabled |
+| Empty (home) | Drop area with Open files and Open folder, highlighted while files are dragged over the window; Resume queue when one was restored; recent files when enabled. No capsule |
 | Loading | File name and unobtrusive progress indicator; open another item remains possible |
 | Video playing | Video with transport shown on interaction |
 | Paused | Last frame, visible transport, clearly indicated paused state |
-| Audio only | Cover art or the chosen visual above the title and artist; otherwise a simple music symbol, title/artist and transport |
+| Audio only | Square cover art with rounded corners, or the chosen visual, above the title and artist; otherwise a simple music symbol, title/artist and transport |
 | Ended | Retained last frame where available, replay action and queue access |
 | File error | Short explanation, retry/locate/open actions; queue remains usable |
 | Engine unavailable | Setup explanation and diagnostics access; file playback disabled |
@@ -79,13 +80,25 @@ While the controls are visible over video, subtitles move up just above them (ne
 
 Controls do not disappear while paused, a menu is open, keyboard focus is inside them, the pointer is over them, seeking is in progress, or an actionable message is visible.
 
+## Home
+
+Under "Pick up where you left off", up to six recent files appear as cards in three columns, or two or one when there is less room. A card shows a picture, the name, and the time left with a progress bar; without a saved position it shows the folder. A click opens the file and continues there. Clear history asks first.
+
+Pictures come from Windows, as in Explorer, and load in the background; until then, or when there is none, a film or music symbol is shown. Files on other computers always show the symbol, so that a list never contacts one.
+
+## Menu
+
+The button in the top left corner opens File, Playback, Audio, Video, Subtitles, View and Settings.
+
 ## Transport behavior
 
-While video is playing, hide transport after 2.5 seconds without relevant interaction and fade over 150 milliseconds. Pointer movement, focus navigation, or a transport shortcut reveals it. An accessibility preference disables hiding and animations. Audio-only playback keeps transport visible.
+The capsule holds, in this order: previous, play/pause (the only filled button), next, elapsed time, seek bar, total time, volume, audio and subtitle tracks, and More. More has speed, stop, open files, video, media information, settings and keyboard shortcuts.
+
+While video is playing, hide the capsule and the bars at the top after 2.5 seconds without relevant interaction and fade over 150 milliseconds. Pointer movement, focus navigation, or a transport shortcut reveals it. An accessibility preference disables hiding and animations. Audio-only playback keeps transport visible.
 
 The seek bar shows elapsed and total time; unknown duration uses a neutral track with no draggable thumb. During dragging show the target timestamp, but issue the final seek on release. Small marks below the bar show chapter starts, and an accent bracket shows the A–B loop. Hover thumbnails are deferred. The final seek behavior and keyboard increments are specified in [playback](playback.md).
 
-Volume has a mute toggle and 0-150 slider. A compact popup offers track selection and speed. Track labels combine name, language, codec when useful, and forced/default indicators; supply Audio 1 or Subtitle 1 when metadata is absent.
+Volume opens a popup with a mute button, a 0-150 slider and the percentage; the symbol shows when sound is muted. Track labels combine name, language, codec when useful, and forced/default indicators; supply Audio 1 or Subtitle 1 when metadata is absent.
 
 ## Find subtitles online
 
@@ -93,7 +106,7 @@ Subtitles > Find subtitles online opens a panel. It shows the title guessed from
 
 ## Cover art and visuals
 
-Files without video show their embedded cover, an image named cover, front, folder, album or albumart (JPEG or PNG) from the same folder, or a cover found online earlier, scaled to fit between the menu and the title. Audio > Visuals replaces it with Bars, Waves or Stereo scope, drawn in the accent color on black; Off is the default. The choice is saved and applies to every file without video, and changing it does not interrupt the sound. Audio > Find cover art online is available when the file names its artist and has no cover; a short message reports the result. Reduce motion turns visuals off and disables the menu. The controls stay visible for audio, except over a cover or visual in fullscreen, where they fade as for video.
+Files without video show their embedded cover, an image named cover, front, folder, album or albumart (JPEG or PNG) from the same folder, or a cover found online earlier, scaled to fit between the top bar and the title. Audio > Visuals replaces it with Bars, Waves or Stereo scope, drawn in the accent color on black; Off is the default. The choice is saved and applies to every file without video, and changing it does not interrupt the sound. Audio > Find cover art online is available when the file names its artist and has no cover; a short message reports the result. Reduce motion turns visuals off and disables the menu. The controls stay visible for audio, except over a cover or visual in fullscreen, where they fade as for video.
 
 ## Sound, color and bookmark panels
 
@@ -103,7 +116,7 @@ Bookmarks (Ctrl+B) lists the open file's bookmarks in time order: the time butto
 
 ## Mini view
 
-A 400 x 225 window in the bottom right corner of the usable desktop, above other windows, with the title bar kept. It shows the video or the audio screen and one row of controls: play/pause, previous, next, seek and back to the full window. The menu and queue are hidden. The controls fade like the normal transport.
+A 400 x 225 window in the bottom right corner of the usable desktop, above other windows. It shows the video or the audio screen and one row of controls: play/pause, previous, next, seek and back to the full window, and a close button in the top right corner. The menu and queue are hidden. The controls fade like the normal transport.
 
 Drag the picture to move the window and resize it from its edges, down to 280 x 158. It reopens where it was last left in this window. Esc, the last button or Ctrl+M restores the full window's size, position, maximized state and always-on-top choice. Opening the queue, settings or another panel also leaves the mini view, because they need the space. Fullscreen works from the mini view and returns to it.
 
@@ -115,7 +128,7 @@ Pointing at the taskbar button shows Previous, Play/Pause and Next under the win
 
 ## Queue and playlists
 
-Show current item, title, duration when known, and missing/error status. Support keyboard selection, drag reordering, add/remove, clear queue, save as a named playlist, and M3U8 import/export. Removing an entry never deletes its media file. Clearly distinguish Remove from queue from Clear history.
+Each row shows a picture, the name and the folder, or that the file could not be played. The current item is filled with the color for chosen entries. Move up, move down and remove appear while the pointer is over a row or the keyboard is in it; they always exist for the keyboard and screen readers. Shuffle and repeat (off, all, one) are symbols in the heading, and More has sorting and Clear queue. Saved playlists opens a second page with saving, import and export. Support keyboard selection, drag reordering, add/remove, clear queue, save as a named playlist, and M3U8 import/export. Removing an entry never deletes its media file. Clearly distinguish Remove from queue from Clear history.
 
 A search box sits above the list with a clear button; numbers beside results are positions in the whole queue. When nothing matches, say so instead of showing the empty-queue text.
 
@@ -179,7 +192,7 @@ These are the defaults. View > Keyboard shortcuts lists every command: choose on
 | Ctrl+I | Media information |
 | Ctrl+, | Settings |
 | Ctrl+Q | Close window |
-| F10 | Move focus to the menu bar (File) |
+| F10 | Move focus to the menu button |
 | Alt+F / P / A / D / S / V | Open the File / Playback / Audio / Video / Subtitles / View menu |
 
 Do not intercept character/arrow shortcuts while a text field, slider, menu, or native dialog owns the relevant input. Slider arrows adjust the focused slider. Space activates a focused button before acting as a global play shortcut. Do not process one action through both egui and mpv key bindings.

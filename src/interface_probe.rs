@@ -187,6 +187,9 @@ enum Operation {
         y: f32,
         #[serde(default)]
         click: bool,
+        /// Press without releasing, to start a drag with the next `pointer` step.
+        #[serde(default)]
+        hold: bool,
     },
     TrayIcon {
         enabled: bool,
@@ -593,6 +596,11 @@ impl InterfaceProbe {
                         last["features"] = app.feature_record();
                         last["features"]["online"] = app.online_record();
                         last["features"]["subtitle_search"] = app.subtitle_search_record();
+                        last["focus"] = ctx
+                            .memory(|m| m.focused())
+                            .and_then(|id| ctx.read_response(id))
+                            .map(|r| [r.rect.min.x, r.rect.min.y, r.rect.max.x, r.rect.max.y])
+                            .into();
                         last["window"] = ctx.input(|i| {
                             let v = i.viewport();
                             serde_json::json!({
@@ -663,11 +671,12 @@ impl InterfaceProbe {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(*on));
                 }
                 Operation::Stop => app.actions.push(Action::Stop),
-                Operation::Pointer { x, y, click } => {
+                Operation::Pointer { x, y, click, hold } => {
                     let pos = egui::pos2(*x, *y);
                     self.input.push(egui::Event::PointerMoved(pos));
-                    if *click {
-                        for pressed in [true, false] {
+                    if *click || *hold {
+                        let states: &[bool] = if *hold { &[true] } else { &[true, false] };
+                        for &pressed in states {
                             self.input.push(egui::Event::PointerButton {
                                 pos,
                                 button: egui::PointerButton::Primary,

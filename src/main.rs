@@ -240,6 +240,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 .with_icon(window_icon())
                 .with_inner_size([1100.0, 700.0])
                 .with_min_inner_size(app::MIN_WINDOW_SIZE)
+                // The app draws its own window buttons and resize edges.
+                .with_decorations(false)
                 .with_clamp_size_to_monitor_size(true),
             ..Default::default()
         };

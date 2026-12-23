@@ -23,6 +23,17 @@ pub fn is_media(path: &Path) -> bool {
         .is_some_and(|e| EXTENSIONS.iter().any(|known| e.eq_ignore_ascii_case(known)))
 }
 
+/// Whether a file most likely holds only sound, by its name.
+pub fn is_audio(path: &Path) -> bool {
+    const AUDIO: &[&str] = &[
+        "mp3", "flac", "wav", "ogg", "oga", "opus", "m4a", "aac", "wma", "aiff", "aif", "alac",
+        "ape", "mka", "ac3", "dts",
+    ];
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| AUDIO.iter().any(|known| e.eq_ignore_ascii_case(known)))
+}
+
 /// Whether a path might be a folder and needs `expand` before opening. Never touches the disk.
 pub fn needs_expansion(path: &Path) -> bool {
     let playlist = path.extension().and_then(|e| e.to_str()).is_some_and(|e| {

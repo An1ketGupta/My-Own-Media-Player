@@ -50,6 +50,8 @@ They then asked for queue search and sorting, a mini view with an icon next to t
 
 Eight more areas followed: equalizer, volume evening, stereo and space effects with pitch, surround passthrough, picture colors, picture filters, deinterlacing and bookmarks. They are implemented as [P15](product.md#first-release-requirements) with [ADR 0014](decisions/0014-effects-and-bookmarks.md) and local [evidence](../verification/effects-and-bookmarks.md). Passthrough to a real receiver is untested.
 
+On 2026-12-23 the owner chose a new look, the "Capsule" design: floating rounded controls over the picture, a home screen with recent files, and no Windows title bar. It is implemented as described in [design](design.md) and [ADR 0016](decisions/0016-capsule-interface.md), with local [evidence](../verification/capsule-interface.md). Moving and snapping the window with a real mouse, Narrator and several monitors are still to be checked by hand.
+
 ## Deferred backlog
 
 Network streams, media-library indexing/search, custom window chrome, thumbnail scrubbing, HDR-native output, casting, disc menus, plugin systems, automatic installation of updates, and mobile support are candidates after the local player is dependable. Their ordering is not committed.

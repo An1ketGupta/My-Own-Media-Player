@@ -16,25 +16,28 @@ use std::{
     time::{Duration, Instant},
 };
 
-/// F10 focuses the menu bar; Alt+letter opens a menu. Opening takes two frames: focus the
-/// menu button first, then deliver Enter to it as a keyboard activation.
+/// F10 focuses the menu button; Alt+letter opens one of its parts. Each step takes a frame:
+/// focus the menu button, deliver Enter to it as a keyboard activation, then do the same with
+/// the part once it is on screen.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum MenuAccess {
-    Focus { menu: usize, open: bool },
+    Focus { part: Option<usize> },
+    Open { part: usize },
+    Part { part: usize, tries: u8 },
     Activate,
 }
 
-/// The menu a key opens: F10 focuses File; Alt+F/P/A/D/S/V open
+/// The part of the menu a key opens: F10 focuses the menu button (`None`); Alt+F/P/A/D/S/V open
 /// File/Playback/Audio/Video/Subtitles/View.
-fn menu_shortcut(key: egui::Key, modifiers: egui::Modifiers) -> Option<(usize, bool)> {
+fn menu_shortcut(key: egui::Key, modifiers: egui::Modifiers) -> Option<Option<usize>> {
     use egui::Key;
     if key == Key::F10 && modifiers.is_none() {
-        return Some((0, false));
+        return Some(None);
     }
     if !(modifiers.alt && !modifiers.ctrl && !modifiers.shift && !modifiers.command) {
         return None;
     }
-    let menu = match key {
+    let part = match key {
         Key::F => 0,
         Key::P => 1,
         Key::A => 2,
@@ -43,7 +46,7 @@ fn menu_shortcut(key: egui::Key, modifiers: egui::Modifiers) -> Option<(usize, b
         Key::V => 5,
         _ => return None,
     };
-    Some((menu, true))
+    Some(Some(part))
 }
 
 /// Smallest window size, in points, that keeps the transport and menus usable.
@@ -90,6 +93,11 @@ pub struct FoundationApp {
     always_controls: bool,
     last_interaction: Instant,
     controls_hovered: bool,
+    /// The pointer is over the bar at the top.
+    bar_hovered: bool,
+    pictures: Pictures,
+    /// The screen without an open file was shown in the last frame.
+    at_home: bool,
     picker: Option<media_player::engine::MediaPicker>,
     engine_available: bool,
     initializing: bool,
@@ -102,9 +110,11 @@ pub struct FoundationApp {
     /// Re-checks still allowed in this round, so an uncooperative window cannot cause a
     /// repaint loop.
     fit_budget: u8,
-    /// Top-level menu buttons (File, Playback, Audio, Video, Subtitles, View), recorded while drawing.
+    /// The menu button, or NULL while it is not drawn.
+    menu_root: egui::Id,
+    /// Parts of the menu (File, Playback, Audio, Video, Subtitles, View) on screen in this frame.
     menu_ids: [egui::Id; 6],
-    /// Keyboard menu access waiting for the next frame: which menu, and whether to open it.
+    /// The next step of opening the menu from the keyboard.
     menu_access: Option<MenuAccess>,
     /// Subtitle position last sent to the engine (100 = normal; lower while controls show).
     subtitle_position: u8,
@@ -129,6 +139,36 @@ pub struct FoundationApp {
     close_flushed: bool,
 }
 impl FoundationApp {
+    /// Move keyboard focus to the menu button or a part of the menu, once it is on screen.
+    fn menu_steps(&mut self, ctx: &egui::Context) {
+        match self.menu_access {
+            Some(MenuAccess::Focus { part }) => {
+                if self.menu_root == egui::Id::NULL {
+                    // Hidden with the other controls; bring them back first.
+                    self.last_interaction = Instant::now();
+                } else {
+                    egui::Popup::close_all(ctx);
+                    ctx.memory_mut(|m| m.request_focus(self.menu_root));
+                    self.menu_access = part.map(|part| MenuAccess::Open { part });
+                }
+                ctx.request_repaint();
+            }
+            Some(MenuAccess::Part { part, tries }) => {
+                let id = self.menu_ids.get(part).copied().unwrap_or(egui::Id::NULL);
+                if id != egui::Id::NULL {
+                    ctx.memory_mut(|m| m.request_focus(id));
+                    self.menu_access = Some(MenuAccess::Activate);
+                } else {
+                    // Closed again in the meantime: give up instead of waiting for ever.
+                    self.menu_access = tries
+                        .checked_sub(1)
+                        .map(|tries| MenuAccess::Part { part, tries });
+                }
+                ctx.request_repaint();
+            }
+            _ => {}
+        }
+    }
     /// Move or shrink a restored window that extends past the monitor's usable area.
     fn keep_window_on_screen(&mut self, ctx: &egui::Context) {
         let (outer, inner, scale, unrestored) = ctx.input(|i| {
@@ -257,6 +297,9 @@ impl FoundationApp {
             always_controls: false,
             last_interaction: Instant::now(),
             controls_hovered: false,
+            bar_hovered: false,
+            pictures: Pictures::default(),
+            at_home: false,
             picker: None,
             engine_available: false,
             initializing: true,
@@ -264,6 +307,7 @@ impl FoundationApp {
             window_scale: None,
             fit_checks: 3,
             fit_budget: 20,
+            menu_root: egui::Id::NULL,
             menu_ids: [egui::Id::NULL; 6],
             menu_access: None,
             subtitle_position: 100,
@@ -422,8 +466,13 @@ impl eframe::App for FoundationApp {
             input.events.append(&mut probe.input);
         }
         self.features.record_keys(input);
-        if self.menu_access == Some(MenuAccess::Activate) {
-            self.menu_access = None;
+        let enter = match self.menu_access {
+            Some(MenuAccess::Activate) => Some(None),
+            Some(MenuAccess::Open { part }) => Some(Some(MenuAccess::Part { part, tries: 10 })),
+            _ => None,
+        };
+        if let Some(next) = enter {
+            self.menu_access = next;
             for pressed in [true, false] {
                 input.events.push(egui::Event::Key {
                     key: egui::Key::Enter,
@@ -434,8 +483,8 @@ impl eframe::App for FoundationApp {
                 });
             }
         }
-        // Menus exist only in the full window and while no native dialog owns input.
-        if self.fullscreen || self.window.mini || self.picker.is_some() {
+        // The mini view has no menu, and a native dialog owns the input while it is open.
+        if self.mini() || self.picker.is_some() {
             return;
         }
         let mut access = None;
@@ -446,9 +495,9 @@ impl eframe::App for FoundationApp {
                 modifiers,
                 ..
             } => match menu_shortcut(*key, *modifiers) {
-                Some((menu, open)) => {
+                Some(part) => {
                     if *pressed {
-                        access = Some(MenuAccess::Focus { menu, open });
+                        access = Some(MenuAccess::Focus { part });
                     }
                     false
                 }
@@ -527,6 +576,7 @@ impl eframe::App for FoundationApp {
         }
         self.storage_tick(ctx);
         self.online_tick(ctx);
+        self.pictures_tick(ctx);
         self.queue_tick(ctx);
         if self.snapshot.state.phase != Phase::Ready
             || self.keyboard_seek.is_some_and(|target| {
@@ -651,18 +701,7 @@ impl eframe::App for FoundationApp {
         self.ui_frames += 1;
         self.draw_ui(root);
         let ctx = root.ctx().clone();
-        if let Some(MenuAccess::Focus { menu, open }) = self.menu_access
-            && let Some(id) = self
-                .menu_ids
-                .get(menu)
-                .copied()
-                .filter(|id| *id != egui::Id::NULL)
-        {
-            egui::Popup::close_all(&ctx);
-            ctx.memory_mut(|m| m.request_focus(id));
-            self.menu_access = open.then_some(MenuAccess::Activate);
-            ctx.request_repaint();
-        }
+        self.menu_steps(&ctx);
         paint_focus_ring(&ctx);
         if let Some(mut probe) = self.probe.take() {
             probe.painted(self);
@@ -728,11 +767,17 @@ fn paint_focus_ring(ctx: &egui::Context) {
     if !rect.is_positive() {
         return;
     }
+    // Round symbols get a round outline.
+    let radius = if (rect.width() - rect.height()).abs() < 1.0 {
+        rect.height() / 2.0 + 1.0
+    } else {
+        11.0
+    };
     ctx.layer_painter(response.layer_id)
         .with_clip_rect(rect.expand(4.0))
         .rect_stroke(
             rect.expand(1.0),
-            6.0,
+            radius,
             egui::Stroke::new(2.0, ui::ACCENT),
             egui::StrokeKind::Outside,
         );
@@ -744,9 +789,9 @@ mod tests {
     #[test]
     fn menu_keys_follow_windows_conventions_and_leave_other_keys_alone() {
         use egui::{Key, Modifiers};
-        assert_eq!(menu_shortcut(Key::F10, Modifiers::NONE), Some((0, false)));
-        assert_eq!(menu_shortcut(Key::F, Modifiers::ALT), Some((0, true)));
-        assert_eq!(menu_shortcut(Key::V, Modifiers::ALT), Some((5, true)));
+        assert_eq!(menu_shortcut(Key::F10, Modifiers::NONE), Some(None));
+        assert_eq!(menu_shortcut(Key::F, Modifiers::ALT), Some(Some(0)));
+        assert_eq!(menu_shortcut(Key::V, Modifiers::ALT), Some(Some(5)));
         // Plain F is fullscreen, Ctrl+Alt is AltGr text entry, Shift+F10 is not menu access.
         assert_eq!(menu_shortcut(Key::F, Modifiers::NONE), None);
         assert_eq!(
@@ -776,6 +821,10 @@ use online::OnlineState;
 #[path = "app_subtitles.rs"]
 mod subtitle_search;
 use subtitle_search::SubtitleSearch;
+
+#[path = "app_home.rs"]
+mod home;
+use home::Pictures;
 
 #[path = "app_window.rs"]
 mod window;

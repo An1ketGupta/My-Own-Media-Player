@@ -33,7 +33,7 @@ def png(path, width, height, rgba):
 
 
 def bright_pixels(rgba, width, height, scale):
-    """Bright pixels between the menu/notice area and the transport overlay.
+    """Bright pixels between the bar and messages at the top and the controls.
 
     Fixture subtitles are placed mid-frame, so a visible transport (live pointer activity on a
     shared desktop) cannot hide or imitate them. The generated video background is dark blue.
@@ -53,10 +53,11 @@ def count_bright(rgba, width, top, bottom):
 
 def bottom_band(rgba, width, height, scale):
     """WebVTT escapes positioning tags, so its cue stays at the bottom. Count it only when the
-    transport panel (#1A1D24 at its left inset) is hidden; otherwise report inconclusive (-1)."""
-    x, y = int(30 * scale), height - int(60 * scale)
+    controls (#1B1E26 at the capsule's left end) are hidden; otherwise report inconclusive (-1)."""
+    left = (width / scale - min(820, width / scale - 48)) / 2
+    x, y = int((left + 10) * scale), height - int(72 * scale)
     pixel = rgba[(y * width + x) * 4:(y * width + x) * 4 + 3]
-    if all(abs(a - b) <= 4 for a, b in zip(pixel, (26, 29, 36))):
+    if all(abs(a - b) <= 4 for a, b in zip(pixel, (27, 30, 38))):
         return -1
     return count_bright(rgba, width, height - int(150 * scale), height)
 
@@ -275,12 +276,13 @@ def main():
         pair_selected = selected(pair, 'Subtitle')
         assert pair_selected and pair_selected[0]['label'].startswith('styled.ass'), pair
 
-        # Pointer path through the real menus at 1100x700 logical: open, inspect, choose a track.
+        # The Subtitles menu by keyboard, then the tracks button of the controls by pointer, at
+        # 1100x700 logical: open, inspect, choose a track.
         r, _ = run('menus', [
             s(3, 'open', path=str(mkv)), s(7, 'key', key='Space'),
-            s(8, 'pointer', x=234, y=26, click=True), s(9, 'capture', name='subtitles-menu'), s(9.5, 'key', key='Escape'),
-            s(10, 'pointer', x=394, y=655), s(10.5, 'pointer', x=394, y=655, click=True), s(11.5, 'capture', name='tracks-menu'),
-            s(12, 'pointer', x=469, y=157, click=True), s(13.5, 'record', name='clicked'), s(14, 'close')])
+            s(8, 'key', key='S', alt=True), s(9, 'capture', name='subtitles-menu'), s(9.3, 'key', key='Escape'), s(9.6, 'key', key='Escape'),
+            s(10, 'pointer', x=878, y=628), s(10.5, 'pointer', x=878, y=628, click=True), s(11.5, 'capture', name='tracks-menu'),
+            s(12, 'pointer', x=766, y=205, click=True), s(13.5, 'record', name='clicked'), s(14, 'close')])
         clicked = selected(r['clicked'], 'Audio')
         assert clicked and clicked[0]['label'] == 'Commentary — Japanese, AAC', r['clicked']
 

@@ -165,7 +165,7 @@ impl FoundationApp {
 
     pub(super) fn subtitle_search_panel(&mut self, ctx: &egui::Context) {
         let mut open = self.subtitle_search.open;
-        egui::Window::new(tr("Find subtitles online"))
+        ui::dialog(ctx, tr("Find subtitles online"))
             .open(&mut open)
             .default_width(460.0)
             .collapsible(false)

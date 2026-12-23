@@ -13,7 +13,7 @@ The player works locally without an account, telemetry, advertising, cloud sync 
 
 Global shortcuts are off by default. When on, Windows reports only the registered key combinations; the app does not observe other typing.
 
-The program does not modify media or subtitle source files. Remove from queue, delete playlist and clear history operate on app state only. User-requested playlist export writes a new local file through an explicit save flow.
+The program does not modify media or subtitle source files. Remove from queue, delete playlist and clear history operate on app state only. User-requested playlist export writes a new local file through an explicit save flow. Pictures of recent and queued files are made by Windows, which may keep them in its own thumbnail cache; the app keeps them in memory only and does not ask for files on other computers.
 
 History and resume default to enabled. Provide clear history, disable history, clear queue, delete playlist and clear logs as distinct actions. Saved/current playlists and bookmarks still contain paths when history is disabled; explain this in settings. The [data model](data-model.md) owns exact retention and deletion semantics.
 

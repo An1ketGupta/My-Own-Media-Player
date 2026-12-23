@@ -24,6 +24,10 @@ pub(super) struct WindowState {
     maximized: bool,
     /// Frames to ignore while Windows applies a new placement.
     settling: u8,
+    /// An edge of the window is being dragged.
+    pub resizing: bool,
+    /// Times the window was handed to Windows to be moved, for the developer checks.
+    pub moves: u32,
     /// Setting: show an icon next to the clock.
     pub tray_icon: bool,
     /// The window was hidden from that icon.
@@ -55,6 +59,8 @@ impl WindowState {
             small: None,
             maximized: false,
             settling: 0,
+            resizing: false,
+            moves: 0,
             tray_icon: false,
             hidden: false,
             tray: None,
@@ -170,6 +176,16 @@ impl FoundationApp {
         self.fit_checks = 3;
         self.fit_budget = 20;
         ctx.request_repaint();
+    }
+
+    /// Let Windows move the window while a drag that began on `handle` lasts.
+    pub(super) fn drag_window(&mut self, handle: &egui::Response) {
+        if handle.drag_started_by(egui::PointerButton::Primary) && !self.window.resizing {
+            self.window.moves += 1;
+            handle
+                .ctx
+                .send_viewport_cmd(egui::ViewportCommand::StartDrag);
+        }
     }
 
     /// Bring the window back from the notification area or the taskbar.
@@ -290,7 +306,7 @@ impl FoundationApp {
         let ctx = ui.ctx().clone();
         ui.spacing_mut().item_spacing.x = 6.0;
         ui.horizontal(|ui| {
-            self.play_button(ui);
+            self.play_button(ui, 40.0);
             let queued = self.library.queue.len() > 1;
             for (icon, text, command, action) in [
                 (

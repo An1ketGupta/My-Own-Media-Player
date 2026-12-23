@@ -66,6 +66,8 @@ pub enum Request {
         token: u64,
         path: PathBuf,
     },
+    /// Send the recent files again, with the progress saved since.
+    Recent,
     ClearHistory,
     SaveQueue {
         entries: Vec<(EntryId, PathBuf)>,
@@ -358,6 +360,12 @@ impl<N: Fn()> Worker<N> {
                 {
                     Ok(recent) => self.out.reply(Reply::Recent(recent)),
                     Err(error) => self.out.fail(&error, error.category()),
+                }
+            }
+            Request::Recent => {
+                let recent = self.store.as_ref().map(|s| s.recent(RECENT_SHOWN));
+                if let Some(Ok(recent)) = recent {
+                    self.out.reply(Reply::Recent(recent));
                 }
             }
             Request::Progress(path, progress) => {

@@ -6,6 +6,13 @@ User-visible changes and significant repository milestones are recorded here. Pu
 
 ### Changed
 
+- **A new look.** The picture fills the window with rounded corners, and the controls float over it: a capsule at
+  the bottom, and small bars at the top for the menu, queue, mini view, fullscreen and window buttons. The six
+  menus are behind one menu button; F10 and Alt+letter still work.
+- **Home screen** with a drop area and up to six recent files, each with a picture, the time left and how far it
+  was played. A click continues there.
+- **Queue** as a rounded card with a picture and folder for each file. Saved playlists have their own page in it.
+- Volume, tracks and less used controls open from symbols, so the controls have the same size in every language.
 - **Online subtitles** no longer ask for your own API key. A few downloads a day need no account; signing in
   with a free OpenSubtitles.com account allows more. Sign-in details saved by 0.1.0-alpha.1 are not reused.
 - The playback engine is a newer libmpv build (0.42.0-dev-gaf4a2cd74). The one in 0.1.0-alpha.1 contains the

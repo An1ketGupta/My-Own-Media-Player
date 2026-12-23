@@ -44,6 +44,8 @@ pub(super) struct Library {
     pub token: u64,
     pub queue_dirty: bool,
     pub queue_open: bool,
+    /// The queue panel shows the saved playlists instead of the queue.
+    pub playlists_open: bool,
     /// Text in the queue's search box; empty shows everything.
     pub search: String,
     pub focus_search: bool,
@@ -864,33 +866,36 @@ impl FoundationApp {
         library.matches.as_ref().map(|(_, _, found)| found.clone())
     }
 
-    /// The floating window already has a "Queue" title; the docked panel needs its own.
-    pub(super) fn queue_panel(&mut self, ui: &mut egui::Ui, heading: bool) {
+    /// The queue, or the saved playlists, inside a rounded card.
+    pub(super) fn queue_panel(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         let count = self.library.queue.len();
+        // A question about a saved playlist must not wait on the hidden page.
+        if matches!(self.library.confirm, Some(Confirm::ReplacePlaylist { .. }))
+            || self.library.playlist_conflict
+        {
+            self.library.playlists_open = true;
+        }
         ui.horizontal(|ui| {
-            if heading {
-                ui.heading(tr("Queue"));
-            }
-            ui.colored_label(ui::SECONDARY, ui::items(count));
-        });
-        ui.horizontal_wrapped(|ui| {
-            ui.label(tr("Repeat"));
-            for (repeat, label) in [
-                (Repeat::Off, tr("Off")),
-                (Repeat::One, tr("One")),
-                (Repeat::All, tr("All")),
-            ] {
-                if ui
-                    .selectable_label(self.library.queue.repeat() == repeat, label)
-                    .clicked()
-                {
-                    self.enqueue(Action::SetRepeat(repeat), &ctx);
-                }
-            }
+            let buttons = 3.0 * 40.0;
+            ui.spacing_mut().item_spacing.x = 0.0;
+            let width = (ui.available_width() - buttons).max(60.0);
+            ui.allocate_ui_with_layout(
+                egui::vec2(width, 44.0),
+                egui::Layout::top_down(egui::Align::Min),
+                |ui| {
+                    ui.set_width(width);
+                    ui.spacing_mut().item_spacing.y = 0.0;
+                    ui.add(egui::Label::new(egui::RichText::new(tr("Queue")).heading()).truncate());
+                    ui.label(
+                        egui::RichText::new(ui::items(count))
+                            .size(13.0)
+                            .color(ui::SECONDARY),
+                    );
+                },
+            );
             let shuffle = self.library.queue.shuffle();
-            if ui
-                .selectable_label(shuffle, tr("Shuffle"))
+            if ui::icon_toggle(ui, Icon::Shuffle, tr("Shuffle"), shuffle)
                 .on_hover_text(tr(
                     "Play the queue in random order. The list stays as it is.",
                 ))
@@ -898,28 +903,18 @@ impl FoundationApp {
             {
                 self.enqueue(Action::Feature(ui::Feature::Shuffle(!shuffle)), &ctx);
             }
-        });
-        ui.horizontal_wrapped(|ui| {
-            if ui
-                .add_enabled(self.picker.is_none(), egui::Button::new(tr("Add files…")))
-                .clicked()
-            {
-                self.enqueue(Action::AddDialog, &ctx);
+            let (icon, label, next) = match self.library.queue.repeat() {
+                Repeat::Off => (Icon::Repeat, tr("Repeat"), Repeat::All),
+                Repeat::All => (Icon::Repeat, tr("Repeat all"), Repeat::One),
+                Repeat::One => (Icon::RepeatOne, tr("Repeat one"), Repeat::Off),
+            };
+            let on = self.library.queue.repeat() != Repeat::Off;
+            if ui::icon_toggle(ui, icon, label, on).clicked() {
+                self.enqueue(Action::SetRepeat(next), &ctx);
             }
-            if ui
-                .add_enabled(count > 0, egui::Button::new(tr("Clear queue")))
-                .on_hover_text(tr(
-                    "Removes items from the queue only. Files are not deleted.",
-                ))
-                .clicked()
-            {
-                self.enqueue(Action::ClearQueue, &ctx);
-            }
-            // One unbroken label: a button that does not fit moves to the next line whole.
-            let sort = egui::Button::new(tr("Sort")).wrap_mode(egui::TextWrapMode::Extend);
-            if count > 1 {
-                let (button, _) =
-                    egui::containers::menu::MenuButton::from_button(sort).ui(ui, |ui| {
+            ui::icon_menu(ui, Icon::More, tr("More"), |ui| {
+                ui.add_enabled_ui(count > 1, |ui| {
+                    ui.menu_button(tr("Sort"), |ui| {
                         for (by, label) in [
                             (SortBy::Name, tr("Name, A to Z")),
                             (SortBy::NameReversed, tr("Name, Z to A")),
@@ -932,17 +927,66 @@ impl FoundationApp {
                             }
                         }
                     });
-                button.on_hover_text(tr("Reorder the list once"));
+                });
+                if ui
+                    .add_enabled(count > 0, egui::Button::new(tr("Clear queue")))
+                    .on_hover_text(tr(
+                        "Removes items from the queue only. Files are not deleted.",
+                    ))
+                    .clicked()
+                {
+                    self.enqueue(Action::ClearQueue, &ctx);
+                    ui.close();
+                }
+            });
+        });
+        // The buttons below the page keep their place while the page changes.
+        let footer = 48.0;
+        let page = egui::vec2(
+            ui.available_width(),
+            (ui.available_height() - footer).max(60.0),
+        );
+        ui.allocate_ui_with_layout(page, egui::Layout::top_down(egui::Align::Min), |ui| {
+            ui.set_min_size(page);
+            if self.library.playlists_open {
+                egui::ScrollArea::vertical()
+                    .id_salt("playlists-page")
+                    .auto_shrink(false)
+                    .show(ui, |ui| self.playlists_page(ui));
             } else {
-                ui.add_enabled(false, sort);
+                self.queue_page(ui);
             }
         });
         ui.horizontal(|ui| {
+            if ui
+                .add_enabled(self.picker.is_none(), egui::Button::new(tr("Add files…")))
+                .clicked()
+            {
+                self.enqueue(Action::AddDialog, &ctx);
+            }
+            let open = self.library.playlists_open;
+            let button = egui::Button::selectable(open, tr("Saved playlists")).truncate();
+            if ui.add(button).clicked() {
+                self.library.playlists_open = !open;
+            }
+        });
+    }
+
+    fn queue_page(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        let count = self.library.queue.len();
+        ui.horizontal(|ui| {
+            let clear = if self.library.search.is_empty() {
+                0.0
+            } else {
+                48.0
+            };
             let field = ui.add(
                 egui::TextEdit::singleline(&mut self.library.search)
                     .hint_text(tr("Find in queue"))
                     .char_limit(200)
-                    .desired_width((ui.available_width() - 48.0).max(80.0)),
+                    .margin(egui::Margin::symmetric(14, 9))
+                    .desired_width((ui.available_width() - clear).max(80.0)),
             );
             let value = self.library.search.clone();
             field.widget_info(|| egui::WidgetInfo {
@@ -962,20 +1006,12 @@ impl FoundationApp {
             {
                 self.enqueue(Action::SelectEntry(id), &ctx);
             }
-            if !self.library.search.is_empty() {
-                let clear = ui
-                    .small_button("✕")
-                    .on_hover_text(tr("Show the whole queue"));
-                clear.widget_info(|| {
-                    egui::WidgetInfo::labeled(
-                        egui::accesskit::Role::Button,
-                        true,
-                        tr("Clear search"),
-                    )
-                });
-                if clear.clicked() {
-                    self.library.search.clear();
-                }
+            if clear > 0.0
+                && ui::icon_button(ui, Icon::Close, tr("Clear search"), true)
+                    .on_hover_text(tr("Show the whole queue"))
+                    .clicked()
+            {
+                self.library.search.clear();
             }
         });
         if let Some(latest) = self.library.queue_conflict.clone() {
@@ -998,9 +1034,7 @@ impl FoundationApp {
                     });
                 });
         }
-        ui.separator();
         let active = self.library.queue.active();
-        let list_height = (ui.available_height() - 210.0).max(120.0);
         if count == 0 {
             ui.colored_label(ui::SECONDARY, tr("Open or drop files to build a queue."));
         }
@@ -1012,135 +1046,163 @@ impl FoundationApp {
         }
         // Rows are virtualized: only visible entries are named and laid out each frame, so a
         // 10,000-item queue costs the same per frame as a short one.
-        let row_height = ui
-            .spacing()
-            .interact_size
-            .y
-            .max(ui.text_style_height(&egui::TextStyle::Button));
+        const ROW: f32 = 56.0;
         let mut dropped: Option<(EntryId, usize)> = None;
+        ui.spacing_mut().item_spacing.y = 4.0;
         egui::ScrollArea::vertical()
             .id_salt("queue-entries")
-            .max_height(list_height)
-            .auto_shrink([false, true])
-            .show_rows(ui, row_height, shown, |ui, rows| {
+            .auto_shrink(false)
+            .show_rows(ui, ROW, shown, |ui, rows| {
                 let entries = self.library.queue.entries();
-                let visible: Vec<(usize, EntryId, String, bool)> = rows
+                let visible: Vec<(usize, EntryId, PathBuf, bool)> = rows
                     .map(|row| results.as_ref().map_or(row, |found| found[row]))
                     .map(|index| {
                         let entry = &entries[index];
-                        (index, entry.id, display_name(&entry.path), entry.failed)
+                        (index, entry.id, entry.path.clone(), entry.failed)
                     })
                     .collect();
-                for (index, id, name, failed) in visible {
+                for (index, id, path, failed) in visible {
+                    let name = display_name(&path);
                     let current = active == Some(id);
-                    let row = ui.horizontal(|ui| {
-                        ui.set_height(row_height);
-                        // The failure mark leads the row so a narrow panel cannot truncate it.
-                        let mut text = egui::RichText::new(format!(
-                            "{}{}{}. {}",
-                            if failed { "⚠ " } else { "" },
-                            if current { "▶ " } else { "" },
-                            index + 1,
-                            name,
-                        ));
-                        if failed {
-                            text = text.color(ui::ERROR);
-                        }
-                        // Reserve the row controls' width before laying out the name, so a long
-                        // name truncates instead of running under the buttons.
-                        let spacing = ui.spacing().item_spacing.x;
-                        let controls = 3.0 * (row_height + spacing);
-                        let name_width = (ui.available_width() - controls).max(row_height);
-                        let label = ui
-                            .allocate_ui(egui::vec2(name_width, row_height), |ui| {
-                                ui.add(
-                                    egui::Button::selectable(current, text)
-                                        .truncate()
-                                        .sense(egui::Sense::click_and_drag()),
-                                )
-                            })
-                            .inner
-                            .on_hover_text(if failed {
-                                tr("Couldn't play this file. Double-click or press Enter to try again.")
-                            } else if searching {
-                                tr("Double-click or press Enter to play.")
-                            } else {
-                                tr("Double-click or press Enter to play. Drag to reorder.")
-                            });
-                        if failed {
-                            label.widget_info(|| {
-                                egui::WidgetInfo::selected(
-                                    egui::accesskit::Role::Button,
-                                    true,
-                                    current,
-                                    tr!("{}. {}, couldn't play", index + 1, name),
-                                )
-                            });
-                        }
-                        // Neighbors are hidden while searching, so moving would be a guess.
-                        if !searching {
-                            label.dnd_set_drag_payload(id);
-                        }
-                        if label.double_clicked()
-                            || (label.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))
-                        {
-                            self.enqueue(Action::SelectEntry(id), &ctx);
-                        }
-                        // Controls follow the name in visual and focus order; each carries an
-                        // accessible name that says which entry it acts on.
-                        let named = |response: egui::Response, enabled: bool, action: String| {
-                            response.widget_info(|| {
-                                egui::WidgetInfo::labeled(
-                                    egui::accesskit::Role::Button,
-                                    enabled,
-                                    &action,
-                                )
-                            });
-                            response
-                        };
-                        let up = index > 0 && !searching;
-                        if named(
-                            ui.add_enabled(up, egui::Button::new("↑").small()),
-                            up,
-                            tr!("Move {} up", name),
-                        )
-                        .on_hover_text(tr("Move up"))
-                        .clicked()
-                        {
-                            self.enqueue(Action::MoveEntry(id, index - 1), &ctx);
-                        }
-                        let down = index + 1 < count && !searching;
-                        if named(
-                            ui.add_enabled(down, egui::Button::new("↓").small()),
-                            down,
-                            tr!("Move {} down", name),
-                        )
-                        .on_hover_text(tr("Move down"))
-                        .clicked()
-                        {
-                            self.enqueue(Action::MoveEntry(id, index + 1), &ctx);
-                        }
-                        if named(
-                            ui.small_button("✕"),
+                    let (rect, _) = ui.allocate_exact_size(
+                        egui::vec2(ui.available_width(), ROW),
+                        egui::Sense::hover(),
+                    );
+                    let row_id = ui.scope_id().with(("queue-row", id.0));
+                    let row = ui.interact(rect, row_id, egui::Sense::click_and_drag());
+                    row.widget_info(|| {
+                        egui::WidgetInfo::selected(
+                            egui::accesskit::Role::Button,
                             true,
-                            tr!("Remove {} from queue", name),
+                            current,
+                            if failed {
+                                tr!("{}. {}, couldn't play", index + 1, name)
+                            } else {
+                                format!("{}. {}", index + 1, name)
+                            },
                         )
-                        .on_hover_text(tr("Remove from queue (the file is kept)"))
-                        .clicked()
-                        {
-                            self.enqueue(Action::RemoveEntry(id), &ctx);
-                        }
-                        label
                     });
-                    if let Some(payload) = row.inner.dnd_release_payload::<EntryId>() {
+                    // Controls follow the name in focus order; each carries an accessible name
+                    // that says which entry it acts on. They are always there for the keyboard
+                    // and screen readers, and painted while the row is in use.
+                    let up = index > 0 && !searching;
+                    let down = index + 1 < count && !searching;
+                    let controls = [
+                        (Icon::Up, tr!("Move {} up", name), up),
+                        (Icon::Down, tr!("Move {} down", name), down),
+                        (Icon::Close, tr!("Remove {} from queue", name), true),
+                    ];
+                    let slot = |n: usize| {
+                        let center = rect.right() - 20.0 - 30.0 * (2 - n) as f32;
+                        egui::Rect::from_center_size(
+                            egui::pos2(center, rect.center().y),
+                            egui::Vec2::splat(30.0),
+                        )
+                    };
+                    let focused = |n: usize| ctx.memory(|m| m.has_focus(row_id.with(n)));
+                    let used = ui.rect_contains_pointer(rect)
+                        || row.has_focus()
+                        || (0..controls.len()).any(focused);
+                    let fill = if current {
+                        ui::SELECTED
+                    } else if used {
+                        ui::RAISED
+                    } else {
+                        egui::Color32::TRANSPARENT
+                    };
+                    ui.painter().rect_filled(rect, 14.0, fill);
+                    for (n, (icon, label, enabled)) in controls.into_iter().enumerate() {
+                        let button = ui::row_button(
+                            ui,
+                            slot(n),
+                            row_id.with(n),
+                            icon,
+                            &label,
+                            enabled,
+                            used,
+                        );
+                        if button.clicked() {
+                            self.enqueue(
+                                match n {
+                                    0 => Action::MoveEntry(id, index - 1),
+                                    1 => Action::MoveEntry(id, index + 1),
+                                    _ => Action::RemoveEntry(id),
+                                },
+                                &ctx,
+                            );
+                        }
+                    }
+                    let picture = egui::Rect::from_min_size(
+                        rect.min + egui::Vec2::splat(6.0),
+                        egui::Vec2::splat(44.0),
+                    );
+                    self.paint_picture(ui, picture, 10, &path);
+                    let left = picture.right() + 12.0;
+                    let right = if used {
+                        slot(0).left() - 4.0
+                    } else {
+                        rect.right() - 10.0
+                    };
+                    let (second, color) = if failed {
+                        (tr("Couldn't play this file").to_owned(), ui::ERROR)
+                    } else if current {
+                        (super::home::folder_name(&path), ui::TEXT)
+                    } else {
+                        (super::home::folder_name(&path), ui::SECONDARY)
+                    };
+                    ui::text_line(
+                        ui.painter(),
+                        egui::pos2(left, rect.top() + 9.0),
+                        right - left,
+                        name,
+                        ui::strong(14.0),
+                        ui::TEXT,
+                    );
+                    ui::text_line(
+                        ui.painter(),
+                        egui::pos2(left, rect.top() + 30.0),
+                        right - left,
+                        second,
+                        egui::FontId::proportional(12.5),
+                        color,
+                    );
+                    // Neighbors are hidden while searching, so moving would be a guess.
+                    if !searching {
+                        row.dnd_set_drag_payload(id);
+                    }
+                    if let Some(payload) = row.dnd_release_payload::<EntryId>() {
                         dropped = Some((*payload, index));
                     }
+                    if row.dnd_hover_payload::<EntryId>().is_some() {
+                        ui.painter().rect_stroke(
+                            rect,
+                            14.0,
+                            egui::Stroke::new(2.0, ui::ACCENT),
+                            egui::StrokeKind::Inside,
+                        );
+                    }
+                    if row.double_clicked()
+                        || (row.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))
+                    {
+                        self.enqueue(Action::SelectEntry(id), &ctx);
+                    }
+                    row.on_hover_text(if failed {
+                        tr("Couldn't play this file. Double-click or press Enter to try again.")
+                    } else if searching {
+                        tr("Double-click or press Enter to play.")
+                    } else {
+                        tr("Double-click or press Enter to play. Drag to reorder.")
+                    });
                 }
             });
         if let Some((id, to)) = dropped {
             self.enqueue(Action::MoveEntry(id, to), &ctx);
         }
-        ui.separator();
+    }
+
+    fn playlists_page(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        let count = self.library.queue.len();
         ui.strong(tr("Saved playlists"));
         ui.horizontal(|ui| {
             let field = ui.add(
@@ -1243,7 +1305,6 @@ impl FoundationApp {
         let playlists = self.library.playlists.clone();
         egui::ScrollArea::vertical()
             .id_salt("saved-playlists")
-            .max_height(120.0)
             .show(ui, |ui| {
                 if playlists.is_empty() {
                     ui.colored_label(ui::SECONDARY, tr("No saved playlists yet."));
@@ -1296,36 +1357,6 @@ impl FoundationApp {
                     }
                 }
             });
-    }
-
-    /// Recent files on the empty screen when history is on.
-    pub(super) fn recent_list(&mut self, ui: &mut egui::Ui) {
-        let ctx = ui.ctx().clone();
-        if self.library.history_enabled && !self.library.recent.is_empty() {
-            ui.add_space(12.0);
-            ui.strong(tr("Recent"));
-            for item in self.library.recent.clone().into_iter().take(5) {
-                if ui
-                    .link(display_name(&item.path))
-                    .on_hover_text(item.display.clone())
-                    .clicked()
-                {
-                    self.enqueue(Action::PlayFiles(vec![item.path], Vec::new()), &ctx);
-                }
-            }
-        }
-        if !self.library.queue.is_empty() {
-            ui.add_space(8.0);
-            if ui
-                .button(tr!(
-                    "Resume queue ({})",
-                    ui::items(self.library.queue.len())
-                ))
-                .clicked()
-            {
-                self.enqueue(Action::PlayQueue, &ctx);
-            }
-        }
     }
 }
 

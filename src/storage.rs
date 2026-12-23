@@ -177,6 +177,8 @@ pub struct Recent {
     pub path: PathBuf,
     pub display: String,
     pub opened_ms: i64,
+    /// Saved position and duration in milliseconds, when playback stopped partway.
+    pub progress: Option<(i64, i64)>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -323,8 +325,10 @@ impl Store {
 
     pub fn recent(&self, limit: i64) -> Result<Vec<Recent>, StorageError> {
         let mut statement = self.connection.prepare(
-            "SELECT m.platform, m.native_path, m.path_display, r.opened_ms
+            "SELECT m.platform, m.native_path, m.path_display, r.opened_ms,
+                    p.position_ms, p.duration_ms
              FROM recent_play r JOIN media m ON m.id = r.media_id
+             LEFT JOIN playback_progress p ON p.media_id = r.media_id
              ORDER BY r.opened_ms DESC, r.media_id DESC LIMIT ?1",
         )?;
         let rows = statement.query_map([limit], |row| {
@@ -333,16 +337,18 @@ impl Store {
                 row.get::<_, Vec<u8>>(1)?,
                 row.get::<_, String>(2)?,
                 row.get::<_, i64>(3)?,
+                row.get::<_, Option<i64>>(4)?.zip(row.get(5)?),
             ))
         })?;
         let mut result = Vec::new();
         for row in rows {
-            let (platform, key, display, opened_ms) = row?;
+            let (platform, key, display, opened_ms, progress) = row?;
             if let Some(path) = native_path(&platform, &key) {
                 result.push(Recent {
                     path,
                     display,
                     opened_ms,
+                    progress,
                 });
             }
         }
@@ -882,6 +888,13 @@ mod tests {
         store
             .record_opened(Path::new("C:/only-history.mp4"), 4)
             .unwrap();
+        store.record_opened(&a, 5).unwrap();
+        let recent = store.recent(10).unwrap();
+        assert_eq!(
+            recent[0].progress.map(|(position, _)| position),
+            Some(20_000)
+        );
+        assert_eq!(recent[1].progress, None);
         store.clear_history().unwrap();
         assert!(store.recent(10).unwrap().is_empty());
         assert_eq!(store.progress(&a).unwrap(), None);

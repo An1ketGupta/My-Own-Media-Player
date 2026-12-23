@@ -20,6 +20,7 @@ Decision records capture context, alternatives, the selected direction and conse
 | [0013: Interface languages](0013-interface-languages.md) | Accepted; native checks passed, native-speaker review pending | 2026-12-22 |
 | [0014: Sound and picture effects, passthrough and bookmarks](0014-effects-and-bookmarks.md) | Accepted; native checks passed, real receiver untested | 2026-12-22 |
 | [0015: Playback engine without zvbi](0015-engine-without-zvbi.md) | Accepted | 2026-12-22 |
+| [0016: Capsule interface, own window frame and Windows thumbnails](0016-capsule-interface.md) | Accepted | 2026-12-23 |
 
 Accepted means a selected direction, not a benchmark result or a completed implementation.
 
