@@ -120,11 +120,14 @@ errors appear in a message box, or as text when started from a terminal.
 - All 34 matrix sessions played. 4K dropped more than before while the laptop ran on battery with other programs busy:
   HEVC 12% in Software and 50% in Auto, H.264 in Auto more than half. Repeated soon after: 0% in Software for both, 0.3% for HEVC in
   Auto and 15% for H.264 in Auto.
-- **Not run on this build:** the scripted install and upgrade, because the owner's copy is installed on this machine,
-  and the 60-minute playback. The change affects only startup and startup messages.
+- Pass: silent install, reinstall and uninstall, refusal of an occupied folder, and silent upgrade from the published
+  0.1.0-alpha.1 installer with a saved playlist kept ([results](alpha2-install-checks.json)). They ran from an
+  ordinary user terminal. The owner's copy was uninstalled first with their agreement; their data was moved aside, put back
+  byte-for-byte identical, and this build was installed afterwards.
+- **Not run on this build:** the 60-minute playback. The change affects only startup and startup messages.
 
 **Checked by the owner** on the `bae78da` candidate: installing by hand, and signing in to OpenSubtitles. Both worked.
-Whether that computer was a clean one is not recorded.
+It was this development machine, not a clean one.
 
 **Checked on `bae78da`** on the development machine ([results](alpha2-checks.json); setup `bd05a213…`, ZIP `773dace1…`):
 
