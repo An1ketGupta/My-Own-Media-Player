@@ -6,11 +6,11 @@ the app by its developer script unless stated otherwise.
 
 ## Check suites
 
-Release build of commit d04c911, SHA-256 `f2aa11744b1f21680b8e35816007e089a55c96a76da925340acff6f61a49756c`.
+Release build of commit fec74fd, SHA-256 `4f0147ce44778a0465cd73bf01fe0ec2bc807945fb0d06c9c527871c255645b2`.
 
 | Check | Result |
 | --- | --- |
-| Formatting, Clippy with warnings denied, 142 unit tests | Pass |
+| Formatting, Clippy with warnings denied, 143 unit tests | Pass |
 | `verify_m1.py` playback | Pass |
 | `verify_m2.py` interface, with at most 3 repaints in 3 idle seconds | Pass |
 | `verify_m3.py` tracks and subtitles | Pass |
@@ -24,17 +24,26 @@ Two scripts were adapted to the new layout: `verify_m3.py` opens the Subtitles m
 tracks button, and `verify_features.py` works out the width of a 4:3 picture from the new picture area.
 
 On an earlier build, an extras run failed three checks (screen-on, saved language, subtitle search) while a compiler
-and other suites used the computer. All ten passed when run alone, on that build's successor and on this one.
+and other suites used the computer. All ten passed when run alone, on every later build.
 
-## Defect found
+## Defects found
 
 After Stop, nothing asked for another frame, so the window kept the last picture until the next input. The playback
 code involved is older than this interface. Fixed in d04c911; `verify_features.py` now checks that the home screen
 is drawn, and the same check failed on a build without the fix.
 
+Without a Windows frame, the drawn area was wrong in three cases, on a 1920 x 1080 screen with a taskbar that hides
+itself. Fixed in fec74fd; the fullscreen check in `verify_extras.py` now covers them and failed on the build before.
+
+| Window | Before | After |
+| --- | --- | --- |
+| Fullscreen from maximized | The screen without the taskbar's area; the same as the screen here, smaller beside a fixed taskbar | The whole screen |
+| Fullscreen from a normal window | From the second row of pixels | The whole screen |
+| Maximized | The whole screen, also the edge that brings the hidden taskbar back | Two rows left free at that edge |
+
 ## Performance
 
-`benchmark_m5.py` on the same build, with fewer and shorter runs than the [budgets](../docs/performance.md) ask for:
+`benchmark_m5.py` on the release build of d04c911, before the window area fix, with fewer and shorter runs than the [budgets](../docs/performance.md) ask for:
 10 launches and seeks instead of 20, and one resource run of 20 s idle and 60 s playback instead of three of 60 s and
 5 min. It is a check for regressions, not a new release measurement.
 
@@ -49,11 +58,25 @@ is drawn, and the same check failed on a build without the fix.
 | 1080p memory and CPU | 284 MiB, 0.4% | 350 MiB, 10% |
 | 1080p dropped frames | 0 of 1800 | 0.1% |
 
-The idle run has no recent files, so pictures on the home screen are not part of that number. 4K was not measured again.
+The idle run has no recent files, so pictures on the home screen are not part of that number.
+
+4K was compared with the previous interface (the 0.1.0-alpha.2 candidate from f4eb6d9) in alternating runs on the
+Intel graphics chip, on mains power, in Auto mode and with the floating controls kept visible. Each run played 5 s in
+a window, 5 s maximized and 5 s fullscreen.
+
+| 4K, 30 frames a second | Previous interface | This build (fec74fd) |
+| --- | --- | --- |
+| H.264, 3 runs each | 0 dropped | 0 dropped |
+| HEVC, 2 runs each | 0 dropped | 0 dropped |
+| Graphics chip while playing, one-second samples | About 52-73% busy | About 54-73% busy |
+
+Entering and leaving fullscreen, and maximizing and restoring, were each switched 14 times during 4K H.264 without a
+missing frame. In one earlier run, F did not enter fullscreen while the computer was also being used by hand. It did not
+happen again; the cause is not known.
 
 ## Layout, looked at in app captures
 
-Home was captured again on the build above. The other captures are from builds made while this interface was finished.
+Home was captured again on the build of d04c911. The other captures are from builds made while this interface was finished.
 
 | Screen | Sizes and states |
 | --- | --- |
@@ -91,4 +114,7 @@ and that files on other computers are not asked for.
 
 - Moving, snapping and resizing with a real mouse or touch, and more than one monitor.
 - Narrator with the new controls. Names are set for all of them, but were not listened to.
+- A hidden taskbar sliding in over the maximized window, and a taskbar that is always visible: only the window areas
+  were measured.
+- 4K on battery or with other programs busy, where earlier builds dropped frames.
 - Windows at 200% display scale.
