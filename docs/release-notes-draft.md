@@ -10,7 +10,7 @@ Status: **draft, not published.** Remove this section when publishing. Still to 
 - [x] Sign in to OpenSubtitles with a real account.
 - [x] Run the scripted install and upgrade on the current candidate ([results](../verification/m6/alpha2-install-checks-880d26c.json)).
 - [ ] Move and snap the window with a real mouse; no script can check this.
-- [ ] Run the 60-minute playback on the current candidate.
+- [x] Run the 60-minute playback on the current candidate ([results](../verification/m6/alpha2-measurements-880d26c.json)).
 - [ ] Install by hand on a clean PC, then update the clean-PC limit below.
 
 Everything below links to the evidence it rests on; do not add claims without evidence.

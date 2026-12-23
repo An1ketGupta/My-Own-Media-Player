@@ -70,7 +70,7 @@ def main():
                                 'gdi': max(s['gdi'] for s in window), 'user': max(s['user'] for s in window)})
         records = report['records']
         summary.update({'windows': windows, 'ui_frames': report['ui_frames'],
-                        'close_seconds': (times['exited_ms'] - records[-1]['unix_ms']) / 1000,
+                        'close_seconds': (times['exited_ms'] - records[-1]['unix_ms']) / 1000 - 2,  # recorded 2 s before closing
                         'end': {k: records[-1][k] for k in ('phase', 'decoder', 'media', 'error', 'warning',
                                                             'frame_counters')},
                         'records': [{k: r.get(k) for k in ('name', 'phase', 'media', 'position', 'error')}

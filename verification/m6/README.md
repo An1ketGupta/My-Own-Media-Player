@@ -127,7 +127,14 @@ Clean commit `880d26c`, with the new interface, name, icon and rose accent, and 
 - Pass, from an ordinary terminal: ZIP checks, silent install, reinstall and uninstall, refusal of an occupied folder, and the
   silent upgrade from the Hushframe 0.1.0-alpha.1 installer. Setup removed Hushframe, and Velour took over its data with a
   saved playlist ([results](alpha2-install-checks-880d26c.json)).
-- **Not run on this build yet:** the format matrix, the resource benchmark on a quiet machine, and the 60-minute playback.
+- Pass: all 34 format, 4K, subtitle and audio sessions, with no dropped frames, and a 60-minute playback with 200 actions
+  and no errors. Private memory went from 240 to 251 MiB and handles stayed level ([measurements](alpha2-measurements-880d26c.json)).
+- Pass on the repeat: the full benchmark at 04:49. p95 launch 0.29 s, open 0.42 s, seek 0.11 s, close 0.48 s; idle 122 MiB;
+  1080p 282 MiB, with 0 dropped frames in three 5-minute runs.
+- **Failed once, cause unknown:** the same benchmark at 02:50 dropped 431, 637 and 262 frames (3.0 to 7.6%, limit 0.1%) in its
+  three 5-minute runs. The drops came in bursts, with minutes of none between them. No activity log was running, and the
+  mouse or keyboard was used during part of it. Since then this build dropped none in six 5-minute runs and `ccf7202`, tried
+  for comparison, none in two. Playback code is the same in both.
 - **Open:** taking over a real saved OpenSubtitles account, and OpenSubtitles accepting the new client name.
 
 **Fault in the check script:** on 2026-12-24 `verify_m6_package.py`, started from inside a packaged app, deleted the owner's
