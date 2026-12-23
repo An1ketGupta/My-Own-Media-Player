@@ -60,7 +60,7 @@ Use an opaque panel surface behind transport text and controls so their readabil
 - Preserve aspect ratio and letterbox by default. The Video menu offers other aspect ratios, crop and zoom for the current file.
 - Menus taller than the window scroll and show a scroll bar.
 - Recompute layout and physical-pixel render dimensions on resize and monitor/DPI changes.
-- Fullscreen removes window chrome and menu rows while retaining accessible overlay controls.
+- Fullscreen removes window chrome and menu rows while retaining accessible overlay controls. The window is one pixel taller than the screen: at exactly its size, some graphics drivers take over the display and freeze the picture while switching. On a screen below, that pixel row can be visible.
 
 ## Screens and states
 

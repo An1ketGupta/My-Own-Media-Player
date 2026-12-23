@@ -1,4 +1,5 @@
 //! Previous, play/pause and next buttons under the window's taskbar preview.
+//! Its window hook also keeps fullscreen off the driver's exclusive path (`avoid_exact_cover`).
 //! Everything here runs on the window's own thread.
 use crate::shortcuts::Command;
 
@@ -76,7 +77,10 @@ pub use native::Taskbar;
 #[cfg(windows)]
 mod native {
     use super::{COMMANDS, Glyph, TaskbarState};
-    use crate::engine::ffi::com::{Object, method, release};
+    use crate::engine::ffi::{
+        com::{Object, method, release},
+        display::avoid_exact_cover,
+    };
     use crate::shortcuts::Command;
     use std::{
         cell::{Cell, RefCell},
@@ -96,7 +100,7 @@ mod native {
                 },
                 WindowsAndMessaging::{
                     CreateIcon, DestroyIcon, GetSystemMetrics, HICON, RegisterWindowMessageW,
-                    SM_CXSMICON, WM_COMMAND, WM_NCDESTROY,
+                    SM_CXSMICON, WM_COMMAND, WM_NCDESTROY, WM_WINDOWPOSCHANGING,
                 },
             },
         },
@@ -316,6 +320,14 @@ mod native {
                 (buttons.notify)();
             }
             return 0;
+        } else if message == WM_WINDOWPOSCHANGING {
+            // SAFETY: Forwards the unchanged arguments first, so the window library can choose the
+            // monitor. `lparam` is this message's WINDOWPOS until it returns.
+            return unsafe {
+                let result = DefSubclassProc(window, message, wparam, lparam);
+                avoid_exact_cover(window, lparam as *mut _);
+                result
+            };
         } else if message == WM_NCDESTROY {
             buttons.attached.set(false);
             // SAFETY: Same thread, window and identifiers as the registration.

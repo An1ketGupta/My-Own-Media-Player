@@ -160,6 +160,8 @@ class Checks:
         for name, seconds in [('Ep 10.mkv', 20), ('Ep 2.mp4', 20), ('zebra.mkv', 20), ('short a.mkv', 2), ('short b.mkv', 2)]:
             self.make('-f', 'lavfi', '-i', f'color=c=teal:s=320x240:r=10:d={seconds}', '-c:v', 'libx264', '-preset',
                       'ultrafast', '-pix_fmt', 'yuv420p', name)
+        self.make('-f', 'lavfi', '-i', 'testsrc2=s=1920x1080:r=30:d=20', '-c:v', 'libx264', '-preset', 'ultrafast',
+                  '-pix_fmt', 'yuv420p', 'wide.mp4')
         self.make('-f', 'lavfi', '-i', 'sine=frequency=440:duration=30', '-metadata', 'title=Test tone', '-metadata',
                   'artist=Nobody', 'tone.flac')
         self.make('-f', 'lavfi', '-i', 'color=red:s=300x300:d=0.1', '-frames:v', '1', 'red.png')
@@ -271,6 +273,36 @@ class Checks:
         assert r['paused']['paused'] and r['paused']['hidden'], 'Pause from the menu'
         assert r['next']['media'] == 'zebra.mkv' and not r['next']['hidden'] and not r['next']['paused'], 'Next from the taskbar'
         assert r['taskbar-pause']['paused'] and not r['off']['tray_shown']
+
+    def check_fullscreen(self):
+        """Fullscreen must not freeze the picture, and the screen stays on only while video plays."""
+        user, seen = ctypes.WinDLL('user32'), {}
+
+        def watch(pid):
+            started = time.monotonic()
+            until = lambda at: time.sleep(max(0, started + at - time.monotonic()))
+            before = user.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))
+            try:
+                until(6)
+                rect = wintypes.RECT()
+                user.GetWindowRect(wintypes.HWND(own_window(pid, 'Window Class')), ctypes.byref(rect))
+                seen['window'] = (rect.left, rect.top, rect.right, rect.bottom)
+                seen['screen'] = (0, 0, user.GetSystemMetrics(0), user.GetSystemMetrics(1))
+            finally:
+                user.SetThreadDpiAwarenessContext(ctypes.c_void_p(before))
+        r, _, report = self.run('fullscreen', [
+            step(2, 'open', path=str(self.media / 'wide.mp4')), record(3.4, 'windowed'), step(3.5, 'key', key='F'),
+            record(6.5, 'fullscreen'), step(6.6, 'key', key='Space'), record(7.2, 'paused'), step(7.3, 'key', key='F'),
+            record(8.2, 'left'), step(8.3, 'open', path=str(self.media / 'tone.flac')), record(9.8, 'sound'), step(9.9, 'close')], watch)
+        # A window exactly as large as the screen makes some drivers take over the display.
+        width, height = seen['screen'][2:]
+        assert seen['window'] == (0, 0, width, height + 1), seen
+        assert r['fullscreen']['fullscreen'] and not r['left']['fullscreen']
+        assert r['left']['window']['inner'] == r['windowed']['window']['inner'], 'Leaving fullscreen restores the window'
+        shown = r['fullscreen']['new_frames'] - r['windowed']['new_frames']
+        assert shown > 70, f'{shown} of about 90 frames were drawn while entering fullscreen'
+        awake = {name: r[name]['awake'] for name in ('windowed', 'fullscreen', 'paused', 'sound')}
+        assert awake == {'windowed': 'Screen', 'fullscreen': 'Screen', 'paused': 'Nothing', 'sound': 'Computer'}, awake
 
     def check_visuals(self):
         files = [str(self.media / n) for n in ('covered.flac', 'two tracks.mka', 'zebra.mkv')]

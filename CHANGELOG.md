@@ -25,6 +25,9 @@ User-visible changes and significant repository milestones are recorded here. Pu
 - Stepping past the last frame could end the video instead of staying paused on it.
 - The buttons on the "could not be opened" screen are centered under the message, the Sort button no longer
   breaks its label in narrow Spanish windows, and subtitle files you add keep their full name in the menu.
+- The screen could turn off, or the computer go to sleep, while a video played. Video now keeps the screen on, and
+  sound keeps the computer awake. Nothing is held while playback is paused or stopped.
+- Going fullscreen could freeze the picture for two seconds or more on some graphics chips.
 - 4K video dropped frames on integrated graphics, most of all in fullscreen. Drawing it now needs a little over half
   of the graphics chip instead of nearly all of it.
 - Closing the app could take two to four seconds to finish in the background on laptops with a second, NVIDIA

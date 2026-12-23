@@ -1,6 +1,8 @@
 //! The mini view, the icon next to the clock and the taskbar preview buttons.
 use super::*;
-use media_player::engine::{Taskbar, TaskbarState, Tray, TrayEvent, TrayItem, TrayState};
+use media_player::engine::{
+    Awake, Taskbar, TaskbarState, Tray, TrayEvent, TrayItem, TrayState, keep_awake,
+};
 use media_player::shortcuts::Command;
 
 /// Content size of the mini view the first time it opens, and the smallest it can be.
@@ -31,6 +33,8 @@ pub(super) struct WindowState {
     /// The icon could not start; do not try again until the setting changes.
     tray_failed: bool,
     taskbar: Option<Taskbar>,
+    /// What playback currently keeps from turning off.
+    pub awake: Awake,
 }
 impl WindowState {
     pub fn new(context: &eframe::CreationContext<'_>) -> Self {
@@ -57,6 +61,7 @@ impl WindowState {
             tray_state: TrayState::default(),
             tray_failed: false,
             taskbar,
+            awake: Awake::Nothing,
         }
     }
     pub fn tray_shown(&self) -> bool {
@@ -175,10 +180,19 @@ impl FoundationApp {
         ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
         ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
     }
-    /// Keep the tray icon and taskbar buttons current and carry out what was clicked there.
+    /// Keep the screen on for video, and the tray icon and taskbar buttons current; carry out what was clicked there.
     fn outside_controls(&mut self, ctx: &egui::Context) {
         let phase = &self.snapshot.state.phase;
         let playing = *phase == Phase::Ready && !self.snapshot.state.paused;
+        let awake = match (playing, self.snapshot.has_video) {
+            (false, _) => Awake::Nothing,
+            (true, false) => Awake::Computer,
+            (true, true) => Awake::Screen,
+        };
+        if awake != self.window.awake {
+            self.window.awake = awake;
+            keep_awake(awake);
+        }
         let can_play = matches!(phase, Phase::Ready | Phase::Ended)
             || (*phase == Phase::Empty && !self.library.queue.is_empty());
         let can_step = self.library.queue.len() > 1;

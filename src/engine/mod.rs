@@ -7,7 +7,7 @@ pub(crate) use ffi::credentials::{
     Credential, read as read_credential, remove as remove_credential, write as write_credential,
 };
 pub use ffi::dialog::{MediaPicker, PickerKind};
-pub use ffi::display::{windows_language, work_area_near};
+pub use ffi::display::{Awake, keep_awake, windows_language, work_area_near};
 pub use ffi::hotkeys::{GlobalHotkeys, HotkeyEvent};
 pub use ffi::instance::{InstanceServer, instance_name, send_to_instance};
 pub use ffi::message::show_text;

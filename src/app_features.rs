@@ -1252,6 +1252,7 @@ impl FoundationApp {
             "hidden": self.window.hidden,
             "tray_shown": self.window.tray_shown(),
             "taskbar_shown": self.window.taskbar_shown(),
+            "awake": format!("{:?}", self.window.awake),
             "path_text": self.path,
             "path_error": self.path_error,
             "controls_fit": self.controls_fit,
