@@ -7,7 +7,8 @@ Status: **draft, not published.** Remove this section when publishing. Still to 
 - [x] Online subtitles: the release candidate includes the project's OpenSubtitles key (`online_subtitles: true`).
 - [x] Repeat the checks under "Verified on" with the release candidate ([results](../verification/m6/README.md#next-version-not-published-010-alpha2-2026-12-23)).
       A new build needs them again.
-- [ ] Sign in to OpenSubtitles with a real account.
+- [x] Sign in to OpenSubtitles with a real account.
+- [ ] Run the scripted install and upgrade on the current candidate.
 - [ ] Install by hand on a clean PC, then update the clean-PC limit below.
 
 Everything below links to the evidence it rests on; do not add claims without evidence.
@@ -25,7 +26,7 @@ telemetry and no online lookup unless you ask for one or turn it on. Licensed GP
 - **Safer playlists:** an imported playlist can no longer make Windows contact another computer. Files on
   other computers are skipped with a message, unless the playlist is on the same network share.
 - **Online subtitles** no longer need your own API key. Sign-in details saved by 0.1.0-alpha.1 are not reused.
-- **Fixed:** files opened in the first moments after launch not playing; a freeze when a sound device refused surround passthrough; stepping past the last frame ending the
+- **Fixed:** a command window opening beside the app; files opened in the first moments after launch not playing; a freeze when a sound device refused surround passthrough; stepping past the last frame ending the
   video; a warning about saved data from a newer version disappearing at startup; several small layout flaws.
 
 The [changelog](../CHANGELOG.md) has the full list.
@@ -39,7 +40,7 @@ The [changelog](../CHANGELOG.md) has the full list.
   device; media information. Equalizer, sound effects, pitch, colors, rotation, picture filters and
   deinterlacing. Surround passthrough is included but untested with a receiver.
 - **Online subtitles:** search OpenSubtitles.com from the Subtitles menu. A few downloads a day need no
-  account; a free account allows more. Signing in is not yet tested with a real account.
+  account; a free account allows more.
 - **Bookmarks:** named positions in each file.
 - **Tracks and subtitles:** audio and subtitle track menus; SRT, ASS/SSA and WebVTT files, loaded
   explicitly or found next to the video; embedded text, DVD and Blu-ray (PGS) image subtitles;
@@ -79,8 +80,8 @@ The [changelog](../CHANGELOG.md) has the full list.
   monitors with different scaling, Explorer drag-and-drop, the installer's interactive pages, and
   real Blu-ray PGS tracks (only a generated one is tested). See the
   [manual checklist](../verification/manual-checks-m2-m4.md).
-- **4K on Intel graphics:** hardware-decoded 4K dropped 14–62% of frames in some runs, most likely when another app
-  was using the graphics chip too. Choosing Software decoding dropped none in the same tests.
+- **4K on Intel graphics:** hardware-decoded 4K dropped from 14% to more than half of the frames in some runs, most likely when another app
+  was using the graphics chip too. Software decoding usually dropped none, but dropped 12% once on battery with other programs busy.
 - **Closing** can take a few seconds to finish in the background after switching between several files.
 - **Translations:** German, Spanish, French and Hindi were written by AI and not reviewed by native speakers.
 - **Network playlists:** files on other computers that a playlist lists must be opened by hand.
@@ -96,8 +97,8 @@ Filled in at release from `SHA256SUMS.txt` produced by `scripts/package_windows.
 
 | File | SHA-256 |
 | --- | --- |
-| `Hushframe-0.1.0-alpha.2-x64.zip` | `773dace105192f18b0c2716da7e88e17538adf70ca62767e103ac7926dec9846` (candidate) |
-| `Hushframe-0.1.0-alpha.2-x64-setup.exe` | `bd05a213e7001aeb9e1a377041ba09cf45fe3a97c2604aa72e555457ea4324f4` (candidate) |
+| `Hushframe-0.1.0-alpha.2-x64.zip` | `418d57da1ab81fa1b3794aedd3f51af820c0fb6d04c0dee986dcff8b5319792e` (candidate) |
+| `Hushframe-0.1.0-alpha.2-x64-setup.exe` | `d1dd57d7998be42dd3f56220498743a1747ecd69a4770503a0f78fdaefedb17a` (candidate) |
 
 Third-party notices and license texts ship in the `licenses` folder. The playback engine's
 components and their sources are in [components.json](../packaging/native/components.json).

@@ -100,15 +100,33 @@ zvbi ([ADR 0015](../../docs/decisions/0015-engine-without-zvbi.md)). The release
 
 ## Next version, not published (0.1.0-alpha.2, 2026-12-23)
 
-Release candidate built from clean commit `bae78da` with the [new playback engine](../engine-0.42.0-dev.md) and
-the project's OpenSubtitles key (`online_subtitles: true`). [Results](alpha2-checks.json)
+Current release candidate: clean commit `28d9b9b`, with the [new playback engine](../engine-0.42.0-dev.md) and
+the project's OpenSubtitles key (`online_subtitles: true`).
 
 | File | SHA-256 |
 | --- | --- |
-| Hushframe-0.1.0-alpha.2-x64.zip | `773dace105192f18b0c2716da7e88e17538adf70ca62767e103ac7926dec9846` |
-| Hushframe-0.1.0-alpha.2-x64-setup.exe | `bd05a213e7001aeb9e1a377041ba09cf45fe3a97c2604aa72e555457ea4324f4` |
+| Hushframe-0.1.0-alpha.2-x64.zip | `418d57da1ab81fa1b3794aedd3f51af820c0fb6d04c0dee986dcff8b5319792e` |
+| Hushframe-0.1.0-alpha.2-x64-setup.exe | `d1dd57d7998be42dd3f56220498743a1747ecd69a4770503a0f78fdaefedb17a` |
 
-All checks ran on the packaged program on the development machine:
+It replaces the candidate from `bae78da`, which opened a command window beside the player: the program was built for
+the console, and the check scripts hide that window. The package check now reads the program type and fails on it.
+An ordinary start was compared on both: the old one opened a terminal window, the new one only the player. Startup
+errors appear in a message box, or as text when started from a terminal.
+
+**Checked on `28d9b9b`** (2026-12-23):
+
+- Pass: package checks on the ZIP, all seven native suites, early open, damaged files, launch, open and seek
+  (p95 0.76 s, 0.61 s, 0.13 s).
+- All 34 matrix sessions played. 4K dropped more than before while the laptop ran on battery with other programs busy:
+  HEVC 12% in Software and 50% in Auto, H.264 in Auto more than half. Repeated soon after: 0% in Software for both, 0.3% for HEVC in
+  Auto and 15% for H.264 in Auto.
+- **Not run on this build:** the scripted install and upgrade, because the owner's copy is installed on this machine,
+  and the 60-minute playback. The change affects only startup and startup messages.
+
+**Checked by the owner** on the `bae78da` candidate: installing by hand, and signing in to OpenSubtitles. Both worked.
+Whether that computer was a clean one is not recorded.
+
+**Checked on `bae78da`** on the development machine ([results](alpha2-checks.json); setup `bd05a213…`, ZIP `773dace1…`):
 
 | Check | Result |
 | --- | --- |

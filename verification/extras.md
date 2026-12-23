@@ -44,7 +44,7 @@ Tests that use the internet are run by hand with `cargo test --lib --locked -- -
 | --- | --- |
 | GitHub | Answers that no versions are published, which is correct |
 | MusicBrainz and Cover Art Archive | A cover was found and downloaded. Earlier attempts got "busy" answers from MusicBrainz |
-| OpenSubtitles.com | With the project's key and no account (2026-12-22): a search for "Night of the Living Dead 1968" gave 46 results and one download gave 934 timed lines, with 3 downloads left that day. This tests the app's search and download code, not the window. Signing in with an account is **not verified** |
+| OpenSubtitles.com | With the project's key and no account (2026-12-22): a search for "Night of the Living Dead 1968" gave 46 results and one download gave 934 timed lines, with 3 downloads left that day. This tests the app's search and download code, not the window. The owner signed in with an account in the app on 2026-12-23 and reported that it works |
 
 ## Not verified
 
