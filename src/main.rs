@@ -1,4 +1,6 @@
 #![deny(unsafe_code)]
+// A windowed program: Windows opens no console beside the player.
+#![windows_subsystem = "windows"]
 
 mod app;
 mod ui;
@@ -110,7 +112,7 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("{error}");
+            engine::show_text(&error.to_string(), true);
             ExitCode::FAILURE
         }
     }
@@ -142,9 +144,12 @@ fn start_server(
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let options = options().map_err(std::io::Error::other)?;
     if options.help {
-        println!(
-            "Hushframe {}\n\nUsage: hushframe [--runtime-dir ABSOLUTE_DIRECTORY] [--software] [--data-dir ABSOLUTE_DIRECTORY] [FILE...]\n\nSeveral files form the queue and the first one plays. One .m3u/.m3u8 file is imported as the queue. A folder adds the media files inside it. If a Hushframe window is already open, files open there unless that is turned off in Settings.\n--check-engine Verify native initialization without a window.\n--software Use software decoding for this run; default Auto.\n--data-dir Keep settings, history and playlists in this directory instead of the per-user locations.\n--verify-session OUTPUT.json Run the developer pause/seek/resize/replace/stop exercise with the supplied files.\n--verify-interface SCRIPT.json Run explicit developer interface captures/input checks.\n--online-test-server PORT With --verify-interface, send online lookups to this port on this computer instead of the internet.",
-            env!("CARGO_PKG_VERSION")
+        engine::show_text(
+            &format!(
+                "Hushframe {}\n\nUsage: hushframe [--runtime-dir ABSOLUTE_DIRECTORY] [--software] [--data-dir ABSOLUTE_DIRECTORY] [FILE...]\n\nSeveral files form the queue and the first one plays. One .m3u/.m3u8 file is imported as the queue. A folder adds the media files inside it. If a Hushframe window is already open, files open there unless that is turned off in Settings.\n--check-engine Verify native initialization without a window.\n--software Use software decoding for this run; default Auto.\n--data-dir Keep settings, history and playlists in this directory instead of the per-user locations.\n--verify-session OUTPUT.json Run the developer pause/seek/resize/replace/stop exercise with the supplied files.\n--verify-interface SCRIPT.json Run explicit developer interface captures/input checks.\n--online-test-server PORT With --verify-interface, send online lookups to this port on this computer instead of the internet.",
+                env!("CARGO_PKG_VERSION")
+            ),
+            false,
         );
         return Ok(());
     }
@@ -213,9 +218,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let result = if options.check_engine {
         match engine::check_engine(&runtime) {
             Ok(info) => {
-                println!(
-                    "Engine initialized and destroyed successfully.\n{}\nClient API {}.{}\nPlayback and rendering were not exercised.",
-                    info.version, info.api_major, info.api_minor
+                engine::show_text(
+                    &format!(
+                        "Engine initialized and destroyed successfully.\n{}\nClient API {}.{}\nPlayback and rendering were not exercised.",
+                        info.version, info.api_major, info.api_minor
+                    ),
+                    false,
                 );
                 Ok(())
             }

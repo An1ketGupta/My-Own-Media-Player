@@ -10,6 +10,7 @@ pub use ffi::dialog::{MediaPicker, PickerKind};
 pub use ffi::display::{windows_language, work_area_near};
 pub use ffi::hotkeys::{GlobalHotkeys, HotkeyEvent};
 pub use ffi::instance::{InstanceServer, instance_name, send_to_instance};
+pub use ffi::message::show_text;
 pub use ffi::playback::{GlResolver, VideoSurface};
 pub use ffi::taskbar::{Taskbar, TaskbarState};
 pub use ffi::tray::{Tray, TrayEvent, TrayItem, TrayState};

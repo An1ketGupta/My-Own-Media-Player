@@ -101,7 +101,7 @@ The PowerShell execution-policy option applies only to that process, not saved m
 The app never downloads the playback engine. Its optional online lookups are described in [security and privacy](security-and-privacy.md#online-lookups). Default DLL lookup uses runtime/mpv beside the executable;
 development uses the absolute override above. Loading is scoped to the DLL directory and System32.
 The GUI shows setup/readiness/error and offers retry. --check-engine runs the same native verification,
-initialization and destruction without a window. Pass one local file argument to autoplay, add
+initialization and destruction without a window. The app is a windowed program: in PowerShell, pipe a direct call to `Out-Host` to wait for its text and exit code. Pass one local file argument to autoplay, add
 --software to force software decoding, use Open file / Ctrl+O, File > Open path, or drop one file.
 Several startup/dropped media files form the queue and the first plays; one `.m3u`/`.m3u8` imports. Subtitle files dropped with media attach to the first item, or to a playing item. Ctrl+Shift+O loads one. Settings, history, the queue and saved playlists persist in the per-user locations; `--data-dir ABSOLUTE_DIRECTORY` keeps them elsewhere, and developer verification modes use memory unless it is given.
 The native picker runs on an owned thread; closing the app cancels and joins it.

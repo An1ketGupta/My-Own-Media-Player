@@ -18,6 +18,8 @@ User-visible changes and significant repository milestones are recorded here. Pu
 
 - An imported playlist could make Windows contact a server chosen by whoever wrote it. Files on other computers
   are now skipped with a message, unless the playlist is on the same network share.
+- Starting the app no longer opens a command window beside it. If the app cannot start, the reason is shown in a
+  message box.
 - A file opened in the first moments after launch was not played, and a message said the playback components were
   unavailable. It now plays as soon as they are ready.
 - Stepping past the last frame could end the video instead of staying paused on it.

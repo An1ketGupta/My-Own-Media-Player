@@ -81,6 +81,13 @@ def close_windows_of(pid):
     return len(found)
 
 
+def opens_console(executable):
+    """True when Windows would open a console window beside the program (PE subsystem 3)."""
+    data = Path(executable).read_bytes()[:4096]
+    header = int.from_bytes(data[60:64], 'little')
+    return int.from_bytes(data[header + 92:header + 94], 'little') != 2
+
+
 def normal_launch(executable, cwd, seconds=5):
     process = subprocess.Popen([str(executable)], cwd=cwd, env=clean_env(), stdout=subprocess.DEVNULL,
                                stderr=subprocess.DEVNULL)
@@ -160,6 +167,8 @@ def main():
             handle.extractall(portable_root)
         exe = portable_root / PRODUCT / 'hushframe.exe'
         checks['zip_layout'] = tree(portable_root / PRODUCT)[:12]
+        assert not opens_console(exe), 'Starting the app would open a console window'
+        checks['no_console_window'] = True
         checks['zip_check_engine'] = run([exe, '--check-engine'], elsewhere)
         media = output / 'media ü 日本'
         media.mkdir()

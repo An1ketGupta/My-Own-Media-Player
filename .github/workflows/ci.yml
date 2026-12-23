@@ -48,5 +48,6 @@ jobs:
       - name: Native initialization and teardown
         shell: pwsh
         run: |
-          & target/release/hushframe.exe --check-engine --runtime-dir "$env:GITHUB_WORKSPACE\runtime\mpv"
+          # PowerShell waits for a windowed program only when its output is piped.
+          & target/release/hushframe.exe --check-engine --runtime-dir "$env:GITHUB_WORKSPACE\runtime\mpv" | Out-Host
           if ($LASTEXITCODE -ne 0) { throw 'Native initialization failed; this is not a passing engine test.' }

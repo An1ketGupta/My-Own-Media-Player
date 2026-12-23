@@ -19,6 +19,7 @@ pub(super) mod dialog;
 pub(super) mod display;
 pub(super) mod hotkeys;
 pub(super) mod instance;
+pub(super) mod message;
 pub(super) mod playback;
 pub(super) mod taskbar;
 pub(super) mod tray;
