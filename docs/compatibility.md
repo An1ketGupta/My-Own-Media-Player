@@ -76,6 +76,8 @@ For every tested fixture record: fixture ID and SHA-256, app commit/build, OS/ar
 | 1080p H.264 with dense external SRT and styled/moving ASS | Software and Auto | Pass: subtitle-loaded playback, 0 dropped frames | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
 | Generated MP3, FLAC, WAV, M4A/AAC, Ogg/Vorbis and Opus audio files | Auto / no video | Pass: open and progress | [M5 matrix](../benchmarks/results/2026-12-02-m5-rerun/README.md) |
 | Generated MKV with one Blu-ray PGS subtitle (single caption, `pgs_fixture.py`) | Auto | Pass: PGS image label, default selected, rendered, Off and reselect | [M3 evidence](../verification/m3/README.md) |
-| Other listed containers/codecs (WMV/ASF, Ogg video), real disc-ripped PGS tracks, AMD/NVIDIA rendering paths and other platforms | Not measured | Not tested | M7 or later |
+| Generated 720p WMV 8 and MS-MPEG-4 (WMV/ASF), Theora (Ogg), MPEG-1, FLV, H.263 (3GP) and WMA audio | Software and Auto / no (no hardware path chosen) | Pass: open, 1 to 5 s of playback, one seek, 0 dropped frames | 2026-12-23, development build after `f033cf8` |
+| Generated 2160p30 H.264 and HEVC, drawn by the laptop's NVIDIA chip | Auto / d3d11va-copy | Pass: about 6 s each, 0 dropped frames | 2026-12-23, development build with the same engine settings |
+| WMV 9 and VC-1, real disc-ripped PGS tracks, AMD graphics and other platforms | Not measured | Not tested | M7 or later |
 
 Use Pass, Fail, or Not tested. A software fallback pass and a hardware-decode pass are different results. Publish only claims justified by the dated release matrix.

@@ -1,7 +1,7 @@
 # Development guide
 
-M0 and M1 are verified locally on Windows. See [M1 evidence](../verification/m1/README.md) for
-actual playback/render results and limits. The M2 core interface is implemented; [M2 verification](../verification/m2/README.md) records native checks and pending physical input/screen-reader/DPI acceptance. Persistence remains M4 work.
+The app is developed and checked on Windows 11 x64. [Testing](testing.md) lists what has been verified and what is
+still open.
 
 ## Repository and incremental delivery
 

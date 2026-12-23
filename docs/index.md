@@ -1,6 +1,6 @@
 # Documentation index
 
-Status: M0 and M1 complete locally, updated 2026-12-02. See [M1 evidence](../verification/m1/README.md). M2, M3 and M4 are implemented with local automated evidence ([M2](../verification/m2/README.md), [M3](../verification/m3/README.md), [M4](../verification/m4/README.md)); their manual gates and later product/release gates remain pending.
+Status (2026-12-23): M0 to M6 are implemented and checked on one development machine. What has been checked and what is still open is listed in [testing](testing.md); what stands between the current build and a release is in the [release notes draft](release-notes-draft.md).
 
 ## How to read this set
 

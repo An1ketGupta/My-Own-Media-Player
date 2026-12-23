@@ -1,6 +1,6 @@
 # ADR 0001: Native Rust application with egui and libmpv
 
-Date: 2026-12-01. Status: Accepted direction. Implementation and performance validation are pending.
+Date: 2026-12-01. Status: Accepted; implemented, with performance measured on one machine ([M5 evidence](../../verification/m5/README.md)).
 
 ## Context
 

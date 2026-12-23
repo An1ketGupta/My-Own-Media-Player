@@ -2,9 +2,9 @@
 
 Date: 2026-12-02. The queue, saved playlists, M3U/M3U8 import and M3U8 export, history, video
 resume and saved settings are implemented. Native checks pass locally with generated fixtures and
-isolated data directories. The complete M4 gate is **pending** three manual checks: pointer drag
-reordering, two windows editing the same queue or playlist, and the native multi-select and save
-dialogs. Automated checks are kept distinct from those observations.
+isolated data directories. Pointer drag reordering, two windows editing the same queue or playlist, and the
+native multi-select and save dialogs passed in the [desktop-controlled run](../manual-run-2026-12-02.md).
+Dropping files from Explorer is still open.
 
 ## Desktop-controlled acceptance run
 

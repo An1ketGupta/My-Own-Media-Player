@@ -8,12 +8,12 @@ Decision records capture context, alternatives, the selected direction and conse
 | --- | --- | --- |
 | [0001: Native Rust stack](0001-native-rust-stack.md) | Accepted direction | 2026-12-01 |
 | [0002: OpenGL composition](0002-opengl-rendering.md) | Accepted; M1 local prototype passed, broad DPI/GPU gates pending | 2026-12-01 |
-| [0003: Local persistence](0003-local-persistence.md) | Implementation default; validation pending | 2026-12-01 |
+| [0003: Local persistence](0003-local-persistence.md) | Accepted; storage, migration and recovery checks passed | 2026-12-01 |
 | [0004: M0 runtime adapter](0004-m0-runtime-adapter.md) | Accepted; local M0 build/native checks passed | 2026-12-01 |
 | [0005: M1 playback lifecycle](0005-m1-playback-lifecycle.md) | Accepted; local playback/render/shutdown checks passed | 2026-12-02 |
-| [0006: M2 interface ownership](0006-m2-interface.md) | Accepted; native automated checks, manual desktop gate pending | 2026-12-02 |
-| [0007: M3 track and subtitle ownership](0007-m3-tracks.md) | Accepted; native track/subtitle checks passed, PGS/font/audible checks pending | 2026-12-02 |
-| [0008: M4 queue, persistence and resume ownership](0008-m4-queue-persistence.md) | Accepted; native queue/storage/resume checks passed, drag/two-window/dialog checks pending | 2026-12-02 |
+| [0006: M2 interface ownership](0006-m2-interface.md) | Accepted; native checks passed; physical input, Narrator, 200% and mixed-DPI checks pending | 2026-12-02 |
+| [0007: M3 track and subtitle ownership](0007-m3-tracks.md) | Accepted; native track/subtitle, font and generated PGS checks passed; real disc rips untested | 2026-12-02 |
+| [0008: M4 queue, persistence and resume ownership](0008-m4-queue-persistence.md) | Accepted; native queue/storage/resume, drag, two-window and dialog checks passed | 2026-12-02 |
 | [0010: Everyday controls, one shared window and global shortcuts](0010-everyday-controls.md) | Accepted; native feature checks passed | 2026-12-22 |
 | [0011: Mini view, icon next to the clock and taskbar buttons](0011-window-controls.md) | Accepted; native checks passed | 2026-12-22 |
 | [0012: Online lookups](0012-online-lookups.md) | Accepted; native checks passed | 2026-12-22 |
