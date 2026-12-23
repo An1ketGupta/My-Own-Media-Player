@@ -27,6 +27,8 @@ User-visible changes and significant repository milestones are recorded here. Pu
   breaks its label in narrow Spanish windows, and subtitle files you add keep their full name in the menu.
 - 4K video dropped frames on integrated graphics, most of all in fullscreen. Drawing it now needs a little over half
   of the graphics chip instead of nearly all of it.
+- Closing the app could take two to four seconds to finish in the background on laptops with a second, NVIDIA
+  graphics chip. The app no longer wakes that chip.
 - The app could freeze when a sound device refused surround passthrough.
 - A warning about saved data from a newer version could disappear when the app was started with a file.
 

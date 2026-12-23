@@ -202,6 +202,10 @@ fn initialize_handle(functions: Functions) -> Result<OwnedHandle, EngineError> {
         // The default enlarges color with a wide filter at the video's full size. In 4K that alone
         // takes about 40% of an integrated graphics chip, and frames drop when anything else draws.
         ("cscale", c"cscale", c"bilinear"),
+        // By default every way to share decoded frames with the graphics card is loaded at startup.
+        // On laptops with two chips that wakes the NVIDIA one, and closing then waits about two
+        // seconds for it. Hardware decoding copies frames through main memory instead.
+        ("gpu-hwdec-interop", c"gpu-hwdec-interop", c"no"),
     ];
     for (label, name, value) in options {
         // SAFETY: The live uninitialized handle has one owner. The strings are static C strings;

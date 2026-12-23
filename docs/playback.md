@@ -152,6 +152,8 @@ Software fallback is allowed for unsupported hardware decode paths. Provide Auto
 
 Color planes are enlarged with the bilinear filter (`cscale`). The engine's default filter runs at the video's full size and, in 4K, kept an integrated graphics chip about 92% busy, so frames dropped whenever anything else drew.
 
+Decoded frames are not shared directly with the graphics card (`gpu-hwdec-interop=no`); hardware decoders copy them through main memory. Otherwise the engine loads every sharing method at startup, including NVIDIA's, which wakes the second graphics chip of a laptop and makes the process wait for it when closing.
+
 Buffered/stalled media keeps transport responsive and exposes a loading indicator only after 300 milliseconds to avoid flicker. After 10 seconds without progress, offer Stop/Open another file; do not repeatedly restart the engine. Device loss pauses or reports unavailable audio and offers retry; it must not discard the queue or repeatedly open dialogs.
 
 ## Required behavior checks
