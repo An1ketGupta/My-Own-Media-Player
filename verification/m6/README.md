@@ -112,13 +112,32 @@ development machine, on the release build before packaging (`velour.exe` SHA-256
 | New icon, on a development build | Pass: Windows reads the generated pictures from the program, setup, uninstaller and installed program (16 to 256 pixels), and the shortcut uses the program's icon; the window and taskbar pictures were compared by eye. The icon beside the clock uses the program's small sizes and was not looked at live |
 | Setting personal data aside in the package and upgrade scripts | Pass on generated folders ([test](../../scripts/test_verify_upgrade.py)) |
 
-**Not run:** a Velour installer or an ordinary start of Velour, because this machine holds the owner's Hushframe
-installation and data. The real upgrade from a Hushframe installer, taking over a real saved OpenSubtitles account, and
-OpenSubtitles accepting the new client name are open.
+### Velour release candidate, not published (0.1.0-alpha.2, 2026-12-24)
+
+Clean commit `880d26c`, with the new interface, name, icon and rose accent, and the project's OpenSubtitles key
+(`online_subtitles: true`). It replaces every candidate below.
+
+| File | SHA-256 |
+| --- | --- |
+| Velour-0.1.0-alpha.2-x64.zip | `94bbd55a2326c1eaebface3aa8b6100001171aa224b971ea11f9a6cb94cf8fe4` |
+| Velour-0.1.0-alpha.2-x64-setup.exe | `d01b942350392c75b9705e8b249da6d15a09790856cd95874af5df05e4a0f93b` |
+
+- Pass, on the package: M2, M3, M4, everyday features, effects, extras, privacy, damaged files and early open. M2 includes
+  the idle repaint check that failed once on a build of the same source; it did not fail here.
+- Pass, from an ordinary terminal: ZIP checks, silent install, reinstall and uninstall, refusal of an occupied folder, and the
+  silent upgrade from the Hushframe 0.1.0-alpha.1 installer. Setup removed Hushframe, and Velour took over its data with a
+  saved playlist ([results](alpha2-install-checks-880d26c.json)).
+- **Not run on this build yet:** the format matrix, the resource benchmark on a quiet machine, and the 60-minute playback.
+- **Open:** taking over a real saved OpenSubtitles account, and OpenSubtitles accepting the new client name.
+
+**Fault in the check script:** on 2026-12-24 `verify_m6_package.py`, started from inside a packaged app, deleted the owner's
+saved Hushframe data. Windows gave the script a private copy of the data folders, so only that copy was set aside. Velour then
+took over the real folders and the cleanup removed them. They were restored from a backup made three hours earlier. The script
+now refuses to run there. The app itself was not at fault.
 
 ## Next version, not published (0.1.0-alpha.2, 2026-12-23)
 
-Current release candidate: clean commit `f4eb6d9`, with the [new playback engine](../engine-0.42.0-dev.md) and
+Last candidate named Hushframe with the old interface: clean commit `f4eb6d9`, with the [new playback engine](../engine-0.42.0-dev.md) and
 the project's OpenSubtitles key (`online_subtitles: true`).
 
 | File | SHA-256 |

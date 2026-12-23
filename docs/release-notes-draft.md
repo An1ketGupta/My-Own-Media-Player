@@ -8,7 +8,7 @@ Status: **draft, not published.** Remove this section when publishing. Still to 
 - [x] Repeat the checks under "Verified on" with the release candidate ([results](../verification/m6/README.md#next-version-not-published-010-alpha2-2026-12-23)).
       A new build needs them again.
 - [x] Sign in to OpenSubtitles with a real account.
-- [ ] Run the scripted install and upgrade on the current candidate ([passed on the one before it](../verification/m6/alpha2-install-checks-f4eb6d9.json)).
+- [x] Run the scripted install and upgrade on the current candidate ([results](../verification/m6/alpha2-install-checks-880d26c.json)).
 - [ ] Move and snap the window with a real mouse; no script can check this.
 - [ ] Run the 60-minute playback on the current candidate.
 - [ ] Install by hand on a clean PC, then update the clean-PC limit below.
@@ -105,8 +105,8 @@ Filled in at release from `SHA256SUMS.txt` produced by `scripts/package_windows.
 
 | File | SHA-256 |
 | --- | --- |
-| `Velour-0.1.0-alpha.2-x64.zip` | to be filled in from the final package |
-| `Velour-0.1.0-alpha.2-x64-setup.exe` | to be filled in from the final package |
+| `Velour-0.1.0-alpha.2-x64.zip` | `94bbd55a2326c1eaebface3aa8b6100001171aa224b971ea11f9a6cb94cf8fe4` (candidate) |
+| `Velour-0.1.0-alpha.2-x64-setup.exe` | `d01b942350392c75b9705e8b249da6d15a09790856cd95874af5df05e4a0f93b` (candidate) |
 
 Third-party notices and license texts ship in the `licenses` folder. The playback engine's
 components and their sources are in [components.json](../packaging/native/components.json).

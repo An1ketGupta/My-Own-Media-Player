@@ -21,7 +21,7 @@ Decision records capture context, alternatives, the selected direction and conse
 | [0014: Sound and picture effects, passthrough and bookmarks](0014-effects-and-bookmarks.md) | Accepted; native checks passed, real receiver untested | 2026-12-22 |
 | [0015: Playback engine without zvbi](0015-engine-without-zvbi.md) | Accepted | 2026-12-22 |
 | [0016: Capsule interface, own window frame and Windows thumbnails](0016-capsule-interface.md) | Accepted | 2026-12-23 |
-| [0017: The product is called Velour](0017-velour-name.md) | Accepted; full upgrade check pending | 2026-12-24 |
+| [0017: The product is called Velour](0017-velour-name.md) | Accepted; silent upgrade from Hushframe passed, real account takeover open | 2026-12-24 |
 
 Accepted means a selected direction, not a benchmark result or a completed implementation.
 
