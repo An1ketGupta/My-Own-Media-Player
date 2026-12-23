@@ -1,5 +1,6 @@
 //! Previous, play/pause and next buttons under the window's taskbar preview.
-//! Its window hook also keeps fullscreen off the driver's exclusive path (`avoid_exact_cover`).
+//! Its window hook also keeps fullscreen off the driver's exclusive path (`avoid_exact_cover`) and
+//! corrects the area of a maximized or fullscreen window (`correct_frameless_area`).
 //! Everything here runs on the window's own thread.
 use crate::shortcuts::Command;
 
@@ -79,7 +80,7 @@ mod native {
     use super::{COMMANDS, Glyph, TaskbarState};
     use crate::engine::ffi::{
         com::{Object, method, release},
-        display::avoid_exact_cover,
+        display::{avoid_exact_cover, correct_frameless_area},
     };
     use crate::shortcuts::Command;
     use std::{
@@ -90,7 +91,7 @@ mod native {
     };
     use windows_sys::{
         Win32::{
-            Foundation::{HWND, LPARAM, LRESULT, WPARAM},
+            Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM},
             System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance},
             UI::{
                 Shell::{
@@ -100,7 +101,7 @@ mod native {
                 },
                 WindowsAndMessaging::{
                     CreateIcon, DestroyIcon, GetSystemMetrics, HICON, RegisterWindowMessageW,
-                    SM_CXSMICON, WM_COMMAND, WM_NCDESTROY, WM_WINDOWPOSCHANGING,
+                    SM_CXSMICON, WM_COMMAND, WM_NCCALCSIZE, WM_NCDESTROY, WM_WINDOWPOSCHANGING,
                 },
             },
         },
@@ -326,6 +327,16 @@ mod native {
             return unsafe {
                 let result = DefSubclassProc(window, message, wparam, lparam);
                 avoid_exact_cover(window, lparam as *mut _);
+                result
+            };
+        } else if message == WM_NCCALCSIZE && wparam != 0 {
+            // SAFETY: With a nonzero `wparam`, `lparam` is this message's NCCALCSIZE_PARAMS until
+            // it returns. The window library changes it first; no reference is held meanwhile.
+            return unsafe {
+                let area = lparam as *mut RECT;
+                let proposed = *area;
+                let result = DefSubclassProc(window, message, wparam, lparam);
+                correct_frameless_area(window, proposed, area);
                 result
             };
         } else if message == WM_NCDESTROY {

@@ -55,7 +55,7 @@ Use an opaque panel surface behind transport text and controls so their readabil
 ## Window and layout
 
 - Initial size: 1100 x 700, clamped to the available work area; minimum target: 640 x 400.
-- Move the window by dragging the picture or the strip at the top; a double-click on the strip maximizes, on the picture it toggles fullscreen. The outer 6 pixels of each edge resize the window.
+- Move the window by dragging the picture or the strip at the top; a double-click on the strip maximizes, on the picture it toggles fullscreen. A maximized window leaves the edge of a hidden taskbar free, so that the taskbar can come back. The outer 6 pixels of each edge resize the window.
 - Queue card: 360 wide beside the picture by default, resizable. In windows narrower than 1000 it lies over the picture instead, so video remains usable.
 - The capsule is at most 820 wide and 72 high and holds only symbols and times, so it fits the smallest window in every language.
 - Preserve aspect ratio and letterbox by default. The Video menu offers other aspect ratios, crop and zoom for the current file.

@@ -34,6 +34,9 @@ not fit that layout, and its home screen shows pictures of recent files.
 
 - Windows 11 does not show its snap layouts when pointing at the maximize button. Win+Z, Win+arrow keys and dragging
   to an edge do not use that button.
+- The windowing library sizes a maximized frameless window to the screen without the taskbar, also in fullscreen, and
+  a fullscreen one from the second row of pixels. The app's window hook corrects both: fullscreen covers the whole
+  screen, and a maximized window leaves two rows free where a taskbar hides itself, as other frameless apps do.
 - Windows runs its installed thumbnail handlers inside the app to make a picture, as every app that shows Explorer
   thumbnails does. Windows may add the result to its own thumbnail cache; the app stores nothing.
 - A thumbnail request cannot be cancelled. Closing the app does not wait for it.

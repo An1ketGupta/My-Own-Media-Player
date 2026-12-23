@@ -285,18 +285,35 @@ class Checks:
             try:
                 until(6)
                 rect = wintypes.RECT()
-                user.GetWindowRect(wintypes.HWND(own_window(pid, 'Window Class')), ctypes.byref(rect))
+                window = wintypes.HWND(own_window(pid, 'Window Class'))
+
+                def drawn():
+                    corner = wintypes.POINT(0, 0)
+                    user.GetClientRect(window, ctypes.byref(rect))
+                    user.ClientToScreen(window, ctypes.byref(corner))
+                    return (corner.x, corner.y, corner.x + rect.right, corner.y + rect.bottom)
+                user.GetWindowRect(window, ctypes.byref(rect))
                 seen['window'] = (rect.left, rect.top, rect.right, rect.bottom)
                 seen['screen'] = (0, 0, user.GetSystemMetrics(0), user.GetSystemMetrics(1))
+                seen['fullscreen'] = drawn()
+                until(11)
+                seen['maximized'] = drawn()
+                until(12.6)
+                seen['maximized-fullscreen'] = drawn()
             finally:
                 user.SetThreadDpiAwarenessContext(ctypes.c_void_p(before))
         r, _, report = self.run('fullscreen', [
             step(2, 'open', path=str(self.media / 'wide.mp4')), record(3.4, 'windowed'), step(3.5, 'key', key='F'),
             record(6.5, 'fullscreen'), step(6.6, 'key', key='Space'), record(7.2, 'paused'), step(7.3, 'key', key='F'),
-            record(8.2, 'left'), step(8.3, 'open', path=str(self.media / 'tone.flac')), record(9.8, 'sound'), step(9.9, 'close')], watch)
+            record(8.2, 'left'), step(8.3, 'open', path=str(self.media / 'tone.flac')), record(9.8, 'sound'), step(9.9, 'maximize', on=True),
+            step(11.4, 'key', key='F'), step(13, 'close')], watch)
         # A window exactly as large as the screen makes some drivers take over the display.
         width, height = seen['screen'][2:]
         assert seen['window'] == (0, 0, width, height + 1), seen
+        # The app has no Windows frame: fullscreen must leave no gap, and maximized must not cover the
+        # screen exactly, which would also keep a hidden taskbar from coming back.
+        assert seen['fullscreen'] == seen['maximized-fullscreen'] == seen['window'], seen
+        assert seen['maximized'] != seen['screen'], seen
         assert r['fullscreen']['fullscreen'] and not r['left']['fullscreen']
         assert r['left']['window']['inner'] == r['windowed']['window']['inner'], 'Leaving fullscreen restores the window'
         shown = r['fullscreen']['new_frames'] - r['windowed']['new_frames']

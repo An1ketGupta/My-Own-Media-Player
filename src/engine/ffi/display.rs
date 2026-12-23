@@ -98,6 +98,93 @@ pub(super) unsafe fn avoid_exact_cover(
     }
 }
 
+/// Rows or columns left free where a hidden taskbar waits for the pointer.
+const TASKBAR_EDGE: i32 = 2;
+
+/// Area of a maximized window that would otherwise fill its whole monitor (`[left, top, right,
+/// bottom]`). `hidden` tells at which of these edges a taskbar hides itself.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn uncovered([left, top, right, bottom]: [i32; 4], hidden: [bool; 4]) -> [i32; 4] {
+    if hidden == [false; 4] {
+        // See `avoid_exact_cover`: the extra row is below the edge of the screen.
+        return [left, top, right, bottom + 1];
+    }
+    let gap = hidden.map(|hidden| if hidden { TASKBAR_EDGE } else { 0 });
+    [left + gap[0], top + gap[1], right - gap[2], bottom - gap[3]]
+}
+
+/// Correct the area that the window library chose for a maximized or fullscreen window without a
+/// Windows frame. It leaves out the taskbar when a maximized window goes fullscreen and the top
+/// row in any other fullscreen, and a maximized window covers the edge that brings a hidden taskbar
+/// back.
+///
+/// # Safety
+/// `chosen` must be the first rectangle of a `WM_NCCALCSIZE` message (with a nonzero `wparam`)
+/// being handled for `window` on the calling thread, after the window library handled it, and
+/// `proposed` the value it had before.
+#[cfg(windows)]
+pub(super) unsafe fn correct_frameless_area(
+    window: windows_sys::Win32::Foundation::HWND,
+    proposed: windows_sys::Win32::Foundation::RECT,
+    chosen: *mut windows_sys::Win32::Foundation::RECT,
+) {
+    use windows_sys::Win32::{
+        Foundation::RECT,
+        Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONULL, MONITORINFO, MonitorFromRect},
+        UI::{
+            Shell::{ABM_GETAUTOHIDEBAREX, APPBARDATA, SHAppBarMessage},
+            WindowsAndMessaging::{GWL_STYLE, GetWindowLongW, IsZoomed, WS_CAPTION},
+        },
+    };
+    // SAFETY: The caller passes this message's live structure, which only this thread uses until
+    // the message returns.
+    let Some(chosen) = (unsafe { chosen.as_mut() }) else {
+        return;
+    };
+    // SAFETY: `window` is live while it handles a message; both calls only read its state.
+    let (zoomed, style) = unsafe { (IsZoomed(window) != 0, GetWindowLongW(window, GWL_STYLE)) };
+    if style as u32 & WS_CAPTION != WS_CAPTION {
+        // The window library drops this style only for fullscreen, which covers everything.
+        *chosen = proposed;
+        return;
+    }
+    if !zoomed {
+        return;
+    }
+    let mut info = MONITORINFO {
+        cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: `proposed` is a live rectangle and `info` a properly sized structure on this stack.
+    // The monitor handle is owned by the system.
+    let known = unsafe {
+        let monitor = MonitorFromRect(&proposed, MONITOR_DEFAULTTONULL);
+        !monitor.is_null() && GetMonitorInfoW(monitor, &mut info) != 0
+    };
+    let edges = |r: &RECT| [r.left, r.top, r.right, r.bottom];
+    if !known || edges(chosen) != edges(&info.rcMonitor) {
+        return;
+    }
+    // ABE_LEFT, ABE_TOP, ABE_RIGHT and ABE_BOTTOM are 0 to 3, the order used here.
+    let hidden = [0, 1, 2, 3].map(|edge| {
+        let mut bar = APPBARDATA {
+            cbSize: std::mem::size_of::<APPBARDATA>() as u32,
+            uEdge: edge,
+            rc: info.rcMonitor,
+            ..Default::default()
+        };
+        // SAFETY: `bar` is a properly sized structure on this stack; the call only asks.
+        unsafe { SHAppBarMessage(ABM_GETAUTOHIDEBAREX, &mut bar) != 0 }
+    });
+    let [left, top, right, bottom] = uncovered(edges(chosen), hidden);
+    *chosen = RECT {
+        left,
+        top,
+        right,
+        bottom,
+    };
+}
+
 /// What must stay on while something plays.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Awake {
@@ -153,6 +240,16 @@ mod tests {
             GetDesktopWindow, GetSystemMetrics, SM_CXSCREEN, SM_CYSCREEN, SWP_NOSIZE, WINDOWPOS,
         },
     };
+
+    #[test]
+    fn a_maximized_window_leaves_the_hidden_taskbar_reachable() {
+        let screen = [0, 0, 1920, 1080];
+        let bottom = [false, false, false, true];
+        assert_eq!(uncovered(screen, bottom), [0, 0, 1920, 1078]);
+        let left = [true, false, false, false];
+        assert_eq!(uncovered([-1920, 0, 0, 1080], left), [-1918, 0, 0, 1080]);
+        assert_eq!(uncovered(screen, [false; 4]), [0, 0, 1920, 1081]);
+    }
 
     #[test]
     fn each_request_replaces_the_last_and_can_be_withdrawn() {
