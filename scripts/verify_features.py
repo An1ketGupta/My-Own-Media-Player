@@ -199,10 +199,13 @@ def main():
     def check_early_open():
         # A file opened while the playback engine is still starting plays once it is ready.
         r, _ = run('early-open', output / 'data-early', [
-            s(0, 'open', path=str(video)), rec(0.01, 'asked'), s(0.1, 'slack'), rec(4, 'opened'), s(4.1, 'close')])
+            s(0, 'open', path=str(video)), rec(0.01, 'asked'), s(0.1, 'slack'), rec(4, 'opened'),
+            # Nothing else touches the window between Stop and the record.
+            s(4.1, 'stop'), rec(5.6, 'stopped'), s(5.7, 'close')])
         assert r['asked']['phase'] == 'Empty' and not r['asked']['warning'], r['asked']
         assert r['opened']['phase'] == 'Ready' and r['opened']['media'] == 'chapters.mkv', r['opened']
         assert not r['opened']['warning'], r['opened']
+        assert r['stopped']['home'], 'The home screen is drawn as soon as playback stops'
 
     def check_playback():
         # Position, loop, sound

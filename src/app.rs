@@ -630,7 +630,13 @@ impl eframe::App for FoundationApp {
         self.window_tick(ctx);
         self.features_tick(ctx);
         self.effects_tick();
-        for action in std::mem::take(&mut self.actions) {
+        let actions = std::mem::take(&mut self.actions);
+        if !actions.is_empty() {
+            // This frame read the playback state before the actions change it. Media keys and the
+            // tray bring no input that would draw another one.
+            ctx.request_repaint();
+        }
+        for action in actions {
             self.dispatch(action, ctx);
         }
         if self.requested_pause.is_some_and(|(generation, paused)| {

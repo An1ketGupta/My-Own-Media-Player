@@ -1250,6 +1250,7 @@ impl FoundationApp {
             "quit_at_end": f.quit_at_end,
             "mini": self.window.mini,
             "window_moves": self.window.moves,
+            "home": self.at_home,
             "hidden": self.window.hidden,
             "tray_shown": self.window.tray_shown(),
             "taskbar_shown": self.window.taskbar_shown(),

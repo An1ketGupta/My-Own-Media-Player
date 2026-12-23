@@ -30,6 +30,7 @@ User-visible changes and significant repository milestones are recorded here. Pu
 - A file opened in the first moments after launch was not played, and a message said the playback components were
   unavailable. It now plays as soon as they are ready.
 - Stepping past the last frame could end the video instead of staying paused on it.
+- After Stop, the window could keep showing the last picture until the mouse moved over it.
 - The buttons on the "could not be opened" screen are centered under the message, the Sort button no longer
   breaks its label in narrow Spanish windows, and subtitle files you add keep their full name in the menu.
 - The screen could turn off, or the computer go to sleep, while a video played. Video now keeps the screen on, and
