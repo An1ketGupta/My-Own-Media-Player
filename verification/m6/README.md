@@ -100,15 +100,35 @@ zvbi ([ADR 0015](../../docs/decisions/0015-engine-without-zvbi.md)). The release
 
 ## Next version, not published (0.1.0-alpha.2, 2026-12-23)
 
-Current release candidate: clean commit `28d9b9b`, with the [new playback engine](../engine-0.42.0-dev.md) and
+Current release candidate: clean commit `f4eb6d9`, with the [new playback engine](../engine-0.42.0-dev.md) and
 the project's OpenSubtitles key (`online_subtitles: true`).
 
 | File | SHA-256 |
 | --- | --- |
-| Hushframe-0.1.0-alpha.2-x64.zip | `418d57da1ab81fa1b3794aedd3f51af820c0fb6d04c0dee986dcff8b5319792e` |
-| Hushframe-0.1.0-alpha.2-x64-setup.exe | `d1dd57d7998be42dd3f56220498743a1747ecd69a4770503a0f78fdaefedb17a` |
+| Hushframe-0.1.0-alpha.2-x64.zip | `00f25aca3ab376bb1f9302d65ab6919e6a6f31f5c3e73a3a2c21f1b9b368d4e9` |
+| Hushframe-0.1.0-alpha.2-x64-setup.exe | `345a2e945aa6c20014244d30efbd9acd33aadbc4871cfc6a37e9169120fd67f4` |
 
-It replaces the candidate from `bae78da`, which opened a command window beside the player: the program was built for
+It replaces the candidate from `28d9b9b` and fixes four playback faults ([results](alpha2-playback-fixes.json)):
+
+| Fault | Cause | Before | After |
+| --- | --- | --- | --- |
+| 4K dropped frames | Enlarging color with a wide filter kept the Intel chip 92-99% busy | 40 and 68 dropped in 5 s of fullscreen H.264 | 0 in 3 runs, 56-60% busy |
+| Going fullscreen froze the picture | A window exactly as large as the screen; one pixel taller avoids it | About 2 s, sometimes repeatedly | Not seen in later runs; the extras suite now checks it |
+| Slow close | The engine loaded NVIDIA's sharing library, and closing waited for the sleeping chip | 1.8-2.0 s with no file open | 0.25 s |
+| The screen could turn off during a video | The app never asked Windows to keep it on | No request | Request made while video plays, checked from the app's side; nobody has watched a screen past its timeout |
+
+**Checked on `f4eb6d9`** (2026-12-23):
+
+- Pass: package checks on the ZIP, all seven native suites, early open, damaged files.
+- All 34 matrix sessions played and none dropped a frame, 4K included.
+- Launch, open and close p95: 0.58 s, 0.72 s and 0.60 s. A first benchmark run measured 0.93 s, 1.26 s and 0.56 s; its open
+  time was over the 1 s target. The previous package opened files equally fast in alternating runs (0.65 s for both).
+- **Not run on this build:** the 60-minute playback (the laptop was on battery), the resource benchmark, and the scripted install and
+  upgrade. The installer itself has not changed since they passed on `28d9b9b`.
+
+The tray menu fault below could not be reproduced: 8 of 8 repeats passed, as did two runs with another window opening over the menu.
+
+**Earlier candidate `28d9b9b`:** ZIP `418d57da…`, setup `d1dd57d7…`. It replaced the candidate from `bae78da`, which opened a command window beside the player: the program was built for
 the console, and the check scripts hide that window. The package check now reads the program type and fails on it.
 An ordinary start was compared on both: the old one opened a terminal window, the new one only the player. Startup
 errors appear in a message box, or as text when started from a terminal.
@@ -147,7 +167,7 @@ It was this development machine, not a clean one.
 - **Memory step:** a short session with the same actions moved between about 340 and 400 MiB depending on the
   last seek, and fell to about 200 MiB on audio files, so the step is not steady growth.
 - **Slow close:** the app logs its own exit within about a second; the process then lingers. 0.1.0-alpha.1 does the
-  same (4.2 and 4.6 s), so it is not new. The cause is not known.
+  same (4.2 and 4.6 s), so it is not new. Fixed in `f033cf8`.
 - **An earlier build with the key, `1659c46`, was rejected.** 6 of its 34 matrix sessions never played: a file opened
   while the engine was starting was refused. That is fixed, and the matrix now fails if a file does not play.
   Its 4K H.264 session in Auto dropped 62% of frames.

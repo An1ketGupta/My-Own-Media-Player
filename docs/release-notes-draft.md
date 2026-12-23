@@ -8,7 +8,8 @@ Status: **draft, not published.** Remove this section when publishing. Still to 
 - [x] Repeat the checks under "Verified on" with the release candidate ([results](../verification/m6/README.md#next-version-not-published-010-alpha2-2026-12-23)).
       A new build needs them again.
 - [x] Sign in to OpenSubtitles with a real account.
-- [x] Run the scripted install and upgrade on the current candidate.
+- [ ] Run the scripted install and upgrade on the current candidate (passed on the one before it).
+- [ ] Run the 60-minute playback on the current candidate.
 - [ ] Install by hand on a clean PC, then update the clean-PC limit below.
 
 Everything below links to the evidence it rests on; do not add claims without evidence.
@@ -26,7 +27,8 @@ telemetry and no online lookup unless you ask for one or turn it on. Licensed GP
 - **Safer playlists:** an imported playlist can no longer make Windows contact another computer. Files on
   other computers are skipped with a message, unless the playlist is on the same network share.
 - **Online subtitles** no longer need your own API key. Sign-in details saved by 0.1.0-alpha.1 are not reused.
-- **Fixed:** a command window opening beside the app; files opened in the first moments after launch not playing; a freeze when a sound device refused surround passthrough; stepping past the last frame ending the
+- **Fixed:** the screen turning off during a video; 4K stuttering on integrated graphics; the picture freezing when going
+  fullscreen; slow closing on laptops with two graphics chips; a command window opening beside the app; files opened in the first moments after launch not playing; a freeze when a sound device refused surround passthrough; stepping past the last frame ending the
   video; a warning about saved data from a newer version disappearing at startup; several small layout flaws.
 
 The [changelog](../CHANGELOG.md) has the full list.
@@ -63,7 +65,7 @@ The [changelog](../CHANGELOG.md) has the full list.
 | --- | --- | --- |
 | Codecs and containers | H.264, HEVC 8/10-bit, VP9, AV1, MPEG-2, MPEG-4 Part 2 in MP4, MKV, WebM, MOV, MPEG-TS/PS and AVI; 4K; MP3, FLAC, WAV, M4A/AAC, Ogg/Vorbis and Opus audio, Software and Auto decoding | [M5 matrix](../verification/m5/README.md) |
 | Subtitles | SRT, ASS, WebVTT, DVD bitmap, generated Blu-ray PGS, attached fonts | [M3 evidence](../verification/m3/README.md) |
-| Performance | Launch, seek, memory and 1080p budgets pass on the reference machine; 4K can drop frames (see Known limits) | [M5 evidence](../verification/m5/README.md) |
+| Performance | Launch, seek, memory and 1080p budgets pass on the reference machine; 4K played without dropped frames | [M5 evidence](../verification/m5/README.md) |
 | Everyday controls | Picture, sound, loop, chapters, shuffle, folders, shared window and shortcuts | [Feature evidence](../verification/everyday-features.md) |
 | Extras | Queue search and sorting, mini view, visuals, online lookups and four more interface languages | [Extras evidence](../verification/extras.md) |
 | Packaging | ZIP and installer checks, silent upgrade from an earlier build | [M6 evidence](../verification/m6/README.md) |
@@ -80,9 +82,7 @@ The [changelog](../CHANGELOG.md) has the full list.
   monitors with different scaling, Explorer drag-and-drop, the installer's interactive pages, and
   real Blu-ray PGS tracks (only a generated one is tested). See the
   [manual checklist](../verification/manual-checks-m2-m4.md).
-- **4K on Intel graphics:** hardware-decoded 4K dropped from 14% to more than half of the frames in some runs, most likely when another app
-  was using the graphics chip too. Software decoding usually dropped none, but dropped 12% once on battery with other programs busy.
-- **Closing** can take a few seconds to finish in the background after switching between several files.
+- **4K on Intel graphics** uses a little over half of the graphics chip, so it can still drop frames when another app needs most of it.
 - **Translations:** German, Spanish, French and Hindi were written by AI and not reviewed by native speakers.
 - **Network playlists:** files on other computers that a playlist lists must be opened by hand.
 - **Audio/video sync** is checked by the engine's own estimate, not with capture equipment.
@@ -97,8 +97,8 @@ Filled in at release from `SHA256SUMS.txt` produced by `scripts/package_windows.
 
 | File | SHA-256 |
 | --- | --- |
-| `Hushframe-0.1.0-alpha.2-x64.zip` | `418d57da1ab81fa1b3794aedd3f51af820c0fb6d04c0dee986dcff8b5319792e` (candidate) |
-| `Hushframe-0.1.0-alpha.2-x64-setup.exe` | `d1dd57d7998be42dd3f56220498743a1747ecd69a4770503a0f78fdaefedb17a` (candidate) |
+| `Hushframe-0.1.0-alpha.2-x64.zip` | `00f25aca3ab376bb1f9302d65ab6919e6a6f31f5c3e73a3a2c21f1b9b368d4e9` (candidate) |
+| `Hushframe-0.1.0-alpha.2-x64-setup.exe` | `345a2e945aa6c20014244d30efbd9acd33aadbc4871cfc6a37e9169120fd67f4` (candidate) |
 
 Third-party notices and license texts ship in the `licenses` folder. The playback engine's
 components and their sources are in [components.json](../packaging/native/components.json).
