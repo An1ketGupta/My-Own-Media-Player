@@ -150,6 +150,8 @@ Use recoverable file, decode, subtitle, audio-device, graphics, and persistence 
 
 Software fallback is allowed for unsupported hardware decode paths. Provide Auto and Software decoding settings. Record the actual active decoder and any fallback; do not label Auto as proof of hardware use. See the [mpv hardware decoding options](https://mpv.io/manual/stable/#options-hwdec).
 
+Color planes are enlarged with the bilinear filter (`cscale`). The engine's default filter runs at the video's full size and, in 4K, kept an integrated graphics chip about 92% busy, so frames dropped whenever anything else drew.
+
 Buffered/stalled media keeps transport responsive and exposes a loading indicator only after 300 milliseconds to avoid flicker. After 10 seconds without progress, offer Stop/Open another file; do not repeatedly restart the engine. Device loss pauses or reports unavailable audio and offers retry; it must not discard the queue or repeatedly open dialogs.
 
 ## Required behavior checks

@@ -199,6 +199,9 @@ fn initialize_handle(functions: Functions) -> Result<OwnedHandle, EngineError> {
         ("pause", c"pause", c"yes"),
         // adjust::Deinterlace::Auto: only frames the file marks as interlaced.
         ("deinterlace", c"deinterlace", c"auto"),
+        // The default enlarges color with a wide filter at the video's full size. In 4K that alone
+        // takes about 40% of an integrated graphics chip, and frames drop when anything else draws.
+        ("cscale", c"cscale", c"bilinear"),
     ];
     for (label, name, value) in options {
         // SAFETY: The live uninitialized handle has one owner. The strings are static C strings;
