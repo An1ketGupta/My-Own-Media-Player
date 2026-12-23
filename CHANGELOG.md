@@ -10,6 +10,7 @@ User-visible changes and significant repository milestones are recorded here. Pu
   saved OpenSubtitles account. If Hushframe is still open, Velour uses the same data and moves it at a later start.
   Setup offers to remove an installed Hushframe. A file type you set to open with Hushframe must be set again, and new
   snapshots go to a Velour folder in Pictures.
+- **A new icon:** a red curtain drawn aside from a play mark.
 - **A new look.** The picture fills the window with rounded corners, and the controls float over it: a capsule at
   the bottom, and small bars at the top for the menu, queue, mini view, fullscreen and window buttons. The six
   menus are behind one menu button; F10 and Alt+letter still work.

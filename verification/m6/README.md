@@ -109,6 +109,7 @@ development machine, on the release build before packaging (`velour.exe` SHA-256
 | Moving saved data, in unit tests with generated folders | Pass: both folders move once; an open database or log keeps everything in the old place until the next start; data saved by the old app afterwards is ignored |
 | Native suites: M1, M2, M3, M4, everyday features, effects, extras, privacy | Pass; extras ran on its own |
 | Setup removing the earlier app | Pass, with throwaway product names and dummy programs: it stays whole while its program runs, is removed on the next silent install, and its saved data stays |
+| New icon, on a development build | Pass: Windows reads the generated pictures from the program, setup, uninstaller and installed program (16 to 256 pixels), and the shortcut uses the program's icon; the window and taskbar pictures were compared by eye. The icon beside the clock uses the program's small sizes and was not looked at live |
 | Setting personal data aside in the package and upgrade scripts | Pass on generated folders ([test](../../scripts/test_verify_upgrade.py)) |
 
 **Not run:** a Velour installer or an ordinary start of Velour, because this machine holds the owner's Hushframe

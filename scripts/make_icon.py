@@ -1,35 +1,64 @@
-"""Generate the application-owned Velour icon (packaging/icon/velour.ico) from design tokens.
+"""Generate the application-owned Velour icon (packaging/icon/velour.ico): a curtain drawn aside from a play mark.
 
-Geometry only: a rounded panel tile, a quiet frame outline and an accent play mark. Requires Pillow.
-Run: python scripts/make_icon.py
+Geometry only, on a 256 x 256 grid. Small sizes use fewer folds and a larger play mark, so that both stay readable.
+Requires Pillow. Run: python scripts/make_icon.py
 """
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-PANEL = (0x1A, 0x1D, 0x24, 255)
-DIVIDER = (0x3A, 0x42, 0x52, 255)
-ACCENT = (0x80, 0xB7, 0xFF, 255)
-SIZES = [16, 24, 32, 48, 64, 128, 256]
+STAGE = (0x19, 0x0D, 0x12, 255)
+FOLD_DARK = (0x70, 0x16, 0x30, 255)
+FOLD = (0xB0, 0x2A, 0x50, 255)
+FOLD_LIGHT = (0xE0, 0x56, 0x7A, 255)
+PLAY = (0xFF, 0xEB, 0xC8, 255)
+SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
+
+# Outlines: a point starts or continues with a straight line; six or four numbers are the control
+# points and end of a cubic or quadratic curve.
+LARGE = [
+    (FOLD_DARK, [(0, 0), (204, 0), (194, 90, 132, 160, 52, 184), (66, 208, 70, 232, 70, 256), (0, 256)]),
+    (FOLD, [(64, 0), (134, 0), (130, 80, 100, 142, 52, 184), (54, 120, 66, 60, 64, 0)]),
+    (FOLD_LIGHT, [(134, 0), (204, 0), (194, 90, 132, 160, 52, 184), (100, 142, 130, 80, 134, 0)]),
+    (FOLD, [(52, 184), (66, 208, 70, 232, 70, 256), (42, 256), (42, 230, 44, 208, 52, 184)]),
+    (PLAY, [(144, 140), (144, 130, 153, 135), (215, 171), (223, 176, 215, 181), (153, 217), (144, 222, 144, 212)]),
+]
+SMALL = [
+    (FOLD, [(0, 0), (110, 0), (106, 70, 80, 130, 36, 160), (36, 256), (0, 256)]),
+    (FOLD_LIGHT, [(110, 0), (210, 0), (190, 80, 120, 146, 36, 160), (80, 130, 106, 70, 110, 0)]),
+    (PLAY, [(116, 112), (222, 172), (116, 232)]),
+]
+
+
+def outline(steps, unit, pieces=48):
+    points = []
+    for step in steps:
+        if len(step) == 2:
+            points.append(step)
+            continue
+        controls = [points[-1], *zip(step[::2], step[1::2])]
+        for i in range(1, pieces + 1):
+            t, curve = i / pieces, controls
+            while len(curve) > 1:  # de Casteljau
+                curve = [((1 - t) * a[0] + t * b[0], (1 - t) * a[1] + t * b[1]) for a, b in zip(curve, curve[1:])]
+            points.append(curve[0])
+    return [(x * unit, y * unit) for x, y in points]
 
 
 def draw(size, scale=8):
     canvas = size * scale
-    image = Image.new('RGBA', (canvas, canvas), (0, 0, 0, 0))
-    pen = ImageDraw.Draw(image)
     unit = canvas / 256
-    pen.rounded_rectangle([8 * unit, 8 * unit, 248 * unit, 248 * unit], radius=52 * unit, fill=PANEL)
-    # The "frame": a softly rounded screen outline, omitted at tiny sizes where it becomes noise.
-    if size >= 32:
-        pen.rounded_rectangle([44 * unit, 64 * unit, 212 * unit, 192 * unit], radius=18 * unit,
-                              outline=DIVIDER, width=max(1, round(10 * unit)))
-    # Play mark, optically centred (shifted right by a few units).
-    left, top, bottom, tip = 104, 88, 168, 168
-    if size < 32:
-        left, top, bottom, tip = 92, 68, 188, 188
-    pen.polygon([(left * unit, top * unit), (left * unit, bottom * unit), (tip * unit, (top + bottom) / 2 * unit)],
-                fill=ACCENT)
+    image = Image.new('RGBA', (canvas, canvas), STAGE)
+    pen = ImageDraw.Draw(image)
+    for color, steps in SMALL if size < 32 else LARGE:
+        pen.polygon(outline(steps, unit), fill=color)
+    tile = Image.new('L', (canvas, canvas), 0)
+    # Small tiles reach the edge: a margin of half a pixel would only blur it.
+    edge = 0 if size < 32 else 8
+    ImageDraw.Draw(tile).rounded_rectangle([edge * unit, edge * unit, (256 - edge) * unit - 1, (256 - edge) * unit - 1],
+                                           radius=52 * unit, fill=255)
+    image.putalpha(ImageChops.multiply(image.getchannel('A'), tile))
     return image.resize((size, size), Image.LANCZOS)
 
 

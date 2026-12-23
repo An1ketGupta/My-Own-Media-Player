@@ -25,6 +25,9 @@ pending US software trademark application. This was not a legal trademark search
 - Setup offers to remove an installed Hushframe, ticked by default and also in silent installs. It keeps saved data and
   leaves an open Hushframe untouched.
 - Snapshots already in Pictures\Hushframe stay there. They are the person's own pictures.
+- The icon is a curtain drawn aside from a play mark, in theatre red, chosen by the owner from five drawn options in three
+  color sets. It is still application-owned geometry from [make_icon.py](../../scripts/make_icon.py), with its own colors:
+  the interface keeps its blue accent. Sizes below 32 pixels have fewer folds and a larger play mark.
 
 ## Alternatives
 
