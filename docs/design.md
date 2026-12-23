@@ -32,13 +32,12 @@ This diagram defines information placement, not a pixel-perfect mockup.
 | Panel surface: bars, capsule, cards, menus | `#1B1E26` |
 | Raised control surface | `#2A303C` |
 | Divider, unfilled part of a bar | `#3A4150` |
-| Chosen entry | `#2B4A78` |
+| Chosen entry | `#7A2E4A` |
 | Meaningful control boundary | `#758298` |
 | Primary text | `#F2F4F8` |
 | Secondary text | `#B7BECC` |
-| Accent / focus | `#80B7FF`; symbols on it `#0D1626` |
-| Error text | `#FFB4AB` |
-| Warning text | `#FFD58A` |
+| Accent / focus | Rose `#FF8FA9`; symbols on it `#2A0D16` |
+| Error and warning text | Amber `#FFC46B`, so that it never looks like the accent |
 | Video letterbox | `#000000` |
 | Spacing | Multiples of 4; normal gaps 8/12/16/24 |
 | Radius | Bars and round buttons: half their height; video 18; cover 32; drop area and queue card 28; recent files 20; windows 18; menus 14; buttons 10 |

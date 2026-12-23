@@ -330,14 +330,14 @@ class Checks:
             pixels = range(width * (height // 10) * 4, width * (height * 6 // 10) * 4, 16)
             return sum(wanted(*rgba[i:i + 3]) for i in pixels) / len(pixels)
         red = lambda r, g, b: r > 200 and g < 60 and b < 60
-        blue = lambda r, g, b: b > 100 and b > r + 20
+        rose = lambda r, g, b: r > 100 and r > g + 30 and g > 60 and b > g  # the accent, not the red cover
         r, images, _ = self.run('visuals', [
             step(2.3, 'play_files', paths=files), record(4, 'cover'), capture(4.1, 'cover'), step(4.4, 'key', key='V'),
             record(5.6, 'bars'), capture(5.7, 'bars'), step(6, 'key', key='V'), capture(7.2, 'waves'), step(7.4, 'key', key='V'),
             capture(8.6, 'scope'), record(8.7, 'scope'), step(8.8, 'key', key='V'), record(10, 'off'), capture(10.1, 'off'),
             step(10.3, 'key', key='V'), step(10.6, 'key', key='PageDown'), record(12, 'tracks'), step(12.1, 'track', kind='audio', index=2),
             record(13.2, 'second-track'), record(18.5, 'video'), capture(18.6, 'video'), step(18.8, 'close')])
-        shares = {name: (round(share(images[name], red), 3), round(share(images[name], blue), 3)) for name in images if name != 'video'}
+        shares = {name: (round(share(images[name], red), 3), round(share(images[name], rose), 3)) for name in images if name != 'video'}
         self.summary['visual_pixels'] = shares
         assert not r['cover']['video'] and r['cover']['backdrop'] == 'Artwork' and shares['cover'][0] > .15, (r['cover'], shares)
         assert r['bars']['backdrop'] == 'Visual' and r['bars']['visual'] == 'bars'

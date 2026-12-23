@@ -294,12 +294,16 @@ impl Visual {
         let draw = match self {
             Self::Off => return format!("[aid{id}]anull[ao]"),
             Self::Bars => {
-                "showfreqs=s=1280x720:rate=30:mode=bar:ascale=sqrt:fscale=log:win_size=2048:averaging=3:colors=0x80B7FF|0x80B7FF"
+                "showfreqs=s=1280x720:rate=30:mode=bar:ascale=sqrt:fscale=log:win_size=2048:averaging=3:colors=0xFF8FA9|0xFF8FA9"
             }
             Self::Waves => {
-                "showwaves=s=1280x720:r=30:mode=cline:draw=full:scale=sqrt:colors=0x80B7FF|0x80B7FF"
+                "showwaves=s=1280x720:r=30:mode=cline:draw=full:scale=sqrt:colors=0xFF8FA9|0xFF8FA9"
             }
-            Self::Scope => "avectorscope=s=720x720:r=30:zoom=1.5:draw=line:rc=128:gc=183:bc=255",
+            // The scope adds up where lines cross, which turns any color white, so it draws in gray
+            // and is colored afterwards.
+            Self::Scope => {
+                "avectorscope=s=720x720:r=30:zoom=1.5:draw=line:rc=255:gc=255:bc=255:rf=10:gf=10:bf=10,lutrgb=g=val*143/255:b=val*169/255"
+            }
         };
         format!("[aid{id}]asplit[ao][sound];[sound]{draw},format=yuv420p[vo]")
     }

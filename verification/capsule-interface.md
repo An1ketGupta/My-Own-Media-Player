@@ -110,6 +110,17 @@ Five copies of a ten-minute film that Windows had not seen before got their pict
 second each; a card shows a symbol until then. Covers of MP3 files are shown too. Unit tests cover a missing file
 and that files on other computers are not asked for.
 
+## Rose accent (2026-12-24)
+
+The accent changed from blue to rose and errors to amber, on a release build with generated files.
+
+| Check | Result |
+| --- | --- |
+| Contrast, calculated | Rose on panels 7.7:1, on raised controls 6.1:1; symbols on rose 8.4:1; text on a chosen entry 8.2:1; amber on panels 10.6:1, on a chosen entry 5.8:1. Unit tests hold the minimums |
+| Home, video, queue, settings, equalizer, focus outline, disabled controls and a file that cannot be played | Looked at in captures: readable, and errors are easy to tell from the accent |
+| Visuals | Bars, waves and stereo scope are rose. The scope first washed out to white where lines cross, for which the visuals check failed; it is now colored after drawing, and the check passes |
+| Interface suite (`verify_m2.py`) | Pass on the second run. The first run stopped at the idle check: 89 redraws in 3 seconds, against 1 on the repeat with the same program. A mouse moving over the window would do this, but the run does not record that |
+
 ## Not covered
 
 - Moving, snapping and resizing with a real mouse or touch, and more than one monitor.

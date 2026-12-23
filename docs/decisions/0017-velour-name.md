@@ -26,8 +26,11 @@ pending US software trademark application. This was not a legal trademark search
   leaves an open Hushframe untouched.
 - Snapshots already in Pictures\Hushframe stay there. They are the person's own pictures.
 - The icon is a curtain drawn aside from a play mark, in theatre red, chosen by the owner from five drawn options in three
-  color sets. It is still application-owned geometry from [make_icon.py](../../scripts/make_icon.py), with its own colors:
-  the interface keeps its blue accent. Sizes below 32 pixels have fewer folds and a larger play mark.
+  color sets. It is still application-owned geometry from [make_icon.py](../../scripts/make_icon.py). Sizes below 32 pixels
+  have fewer folds and a larger play mark.
+- The interface accent is rose, a light tone of the curtain, instead of blue. The curtain's own red is too dark to read on
+  the panels (2.6:1; rose has 7.7:1). Errors are amber, because their earlier pale red would look like the accent. The
+  dark backgrounds are unchanged. Values are in [design](../design.md#design-tokens).
 
 ## Alternatives
 

@@ -16,14 +16,16 @@ pub const RAISED: Color32 = Color32::from_rgb(42, 48, 60);
 /// Unfilled part of a seek, volume or progress bar.
 pub const TRACK: Color32 = Color32::from_rgb(58, 65, 80);
 /// Chosen entries of lists and menus.
-pub const SELECTED: Color32 = Color32::from_rgb(43, 74, 120);
+pub const SELECTED: Color32 = Color32::from_rgb(122, 46, 74);
 pub const BOUNDARY: Color32 = Color32::from_rgb(117, 130, 152);
 /// Symbols on the accent color.
-pub const ON_ACCENT: Color32 = Color32::from_rgb(13, 22, 38);
+pub const ON_ACCENT: Color32 = Color32::from_rgb(42, 13, 22);
 pub const TEXT: Color32 = Color32::from_rgb(242, 244, 248);
 pub const SECONDARY: Color32 = Color32::from_rgb(183, 190, 204);
-pub const ACCENT: Color32 = Color32::from_rgb(128, 183, 255);
-pub const ERROR: Color32 = Color32::from_rgb(255, 180, 171);
+/// Rose, a light tone of the icon's curtain. `adjust::Visual` draws with the same color.
+pub const ACCENT: Color32 = Color32::from_rgb(255, 143, 169);
+/// Amber, because a red would look like the accent.
+pub const ERROR: Color32 = Color32::from_rgb(255, 196, 107);
 pub const ADDRESS_UNSUPPORTED: &str =
     "Velour plays files on this computer. Web addresses are not supported.";
 
