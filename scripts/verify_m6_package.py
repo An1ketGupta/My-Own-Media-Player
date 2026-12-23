@@ -124,6 +124,23 @@ def require_not_installed():
         assert not found and uninstall_entry(product) is None, f'{product} is installed; uninstall it first: {found}'
 
 
+def data_folders_are_redirected():
+    """True when Windows gives this process a private copy of the data folders.
+
+    Everything started from a packaged (MSIX) app gets one. A new folder then really lands in
+    Packages\\<app>\\LocalCache, which its resolved path shows.
+    """
+    for base in ('LOCALAPPDATA', 'APPDATA'):
+        probe = Path(os.environ[base]) / f'velour-check-{uuid.uuid4().hex[:8]}'
+        probe.mkdir()
+        try:
+            if 'localcache' in (part.lower() for part in Path(os.path.realpath(probe)).parts):
+                return True
+        finally:
+            probe.rmdir()
+    return False
+
+
 @contextmanager
 def person_state_aside(tag):
     """Rename the person's data folders for the duration of a check, then put them back.
@@ -131,6 +148,9 @@ def person_state_aside(tag):
     Whole folders, because the app itself renames the one with the earlier name. A folder in use
     cannot be renamed: then nothing has changed and the check does not start.
     """
+    if data_folders_are_redirected():
+        raise RuntimeError('Run this from an ordinary terminal. Inside a packaged app, Windows shows a private copy '
+                           'of the data folders, so the real ones cannot be protected. --skip-launch works anywhere.')
     folders = [Path(os.environ[base]) / name for base in ('LOCALAPPDATA', 'APPDATA') for name in (PRODUCT, EARLIER)]
     moved, ready = [], False
     try:
@@ -142,6 +162,11 @@ def person_state_aside(tag):
                 except OSError as error:
                     raise RuntimeError(f'{folder} is in use. Close the app and try again.') from error
                 moved.append((folder, aside))
+                # Started from a packaged app, this process sees that app's private copy laid over the
+                # real folder. Renaming then moves only the copy, and the check would use and delete the
+                # person's real data.
+                if folder.exists():
+                    raise RuntimeError(f'{folder} is still there after moving it aside. Run this from an ordinary terminal.')
         ready = True
         yield len(moved)
     finally:
