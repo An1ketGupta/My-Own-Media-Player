@@ -122,7 +122,7 @@ Drag the picture to move the window and resize it from its edges, down to 280 x 
 
 ## Icon next to the clock and taskbar buttons
 
-Settings has Show an icon next to the clock, off by default. Clicking the icon hides or shows the window; playback and the queue continue while it is hidden. Its menu has Show/Hide window, Play/Pause, Previous, Next and Close Hushframe, and its tooltip is the window title. The window can only be hidden while Windows shows the icon, and turning the setting off brings a hidden window back. Minimize and Close work as usual, and files opened from other apps show the window again.
+Settings has Show an icon next to the clock, off by default. Clicking the icon hides or shows the window; playback and the queue continue while it is hidden. Its menu has Show/Hide window, Play/Pause, Previous, Next and Close Velour, and its tooltip is the window title. The window can only be hidden while Windows shows the icon, and turning the setting off brings a hidden window back. Minimize and Close work as usual, and files opened from other apps show the window again.
 
 Pointing at the taskbar button shows Previous, Play/Pause and Next under the window preview. They are always available and are disabled when they would do nothing.
 

@@ -174,7 +174,7 @@ impl FoundationApp {
             let title = match &self.snapshot.state.media {
                 Some(_) if !self.snapshot.title.is_empty() => self.snapshot.title.clone(),
                 Some(path) => display_name(path),
-                None => "Hushframe".into(),
+                None => "Velour".into(),
             };
             let mut text =
                 egui::text::LayoutJob::simple_singleline(title, ui::strong(14.0), ui::TEXT);

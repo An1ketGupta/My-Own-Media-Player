@@ -98,6 +98,23 @@ check now fails without the warning. The published files were downloaded again w
 The installer and ZIP were deleted from the release on 2026-12-22, at the owner's request, because the engine contains
 zvbi ([ADR 0015](../../docs/decisions/0015-engine-without-zvbi.md)). The release page and checksums remain.
 
+## Renamed to Velour (2026-12-24)
+
+The product name changed after the candidates below ([ADR 0017](../../docs/decisions/0017-velour-name.md)). Checked on the
+development machine, on the release build before packaging (`velour.exe` SHA-256 `ecddc5d7…4dcb`):
+
+| Check | Result |
+| --- | --- |
+| Formatting, Clippy with warnings denied, 146 unit tests | Pass; 3 tests that use the internet were not run |
+| Moving saved data, in unit tests with generated folders | Pass: both folders move once; an open database or log keeps everything in the old place until the next start; data saved by the old app afterwards is ignored |
+| Native suites: M1, M2, M3, M4, everyday features, effects, extras, privacy | Pass; extras ran on its own |
+| Setup removing the earlier app | Pass, with throwaway product names and dummy programs: it stays whole while its program runs, is removed on the next silent install, and its saved data stays |
+| Setting personal data aside in the package and upgrade scripts | Pass on generated folders ([test](../../scripts/test_verify_upgrade.py)) |
+
+**Not run:** a Velour installer or an ordinary start of Velour, because this machine holds the owner's Hushframe
+installation and data. The real upgrade from a Hushframe installer, taking over a real saved OpenSubtitles account, and
+OpenSubtitles accepting the new client name are open.
+
 ## Next version, not published (0.1.0-alpha.2, 2026-12-23)
 
 Current release candidate: clean commit `f4eb6d9`, with the [new playback engine](../engine-0.42.0-dev.md) and

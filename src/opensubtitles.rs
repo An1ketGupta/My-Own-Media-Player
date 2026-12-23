@@ -12,13 +12,15 @@ use std::path::{Path, PathBuf};
 const HOST: &str = "api.opensubtitles.com";
 /// Accounts with a subscription are sent to this server after signing in.
 const VIP_HOST: &str = "vip-api.opensubtitles.com";
-const CREDENTIAL: &str = "Hushframe: OpenSubtitles.com";
+const CREDENTIAL: &str = "Velour: OpenSubtitles.com";
+/// Where an account was kept under the app's earlier name.
+const EARLIER_CREDENTIAL: &str = "Hushframe: OpenSubtitles.com";
 /// Where the credit the service asks for leads, and where people create an account.
 pub const WEBSITE: &str = "https://www.opensubtitles.com";
 /// The project's key, built in by build.rs. It names the app and is not a secret.
-const APP_KEY: Option<&str> = option_env!("HUSHFRAME_OPENSUBTITLES_KEY");
+const APP_KEY: Option<&str> = option_env!("VELOUR_OPENSUBTITLES_KEY");
 const KEY_REFUSED: &str =
-    "OpenSubtitles did not accept Hushframe. A newer version of Hushframe may fix this.";
+    "OpenSubtitles did not accept Velour. A newer version of Velour may fix this.";
 const SIGN_IN_REFUSED: &str =
     "OpenSubtitles did not accept your user name or password. Enter them again.";
 const LIMIT_REACHED: &str = "You reached today's download limit of your OpenSubtitles account.";
@@ -46,6 +48,17 @@ impl Account {
             !part.is_empty() && part.len() <= 512 && !part.chars().any(char::is_control)
         })
     }
+}
+
+/// The saved account. One kept under the app's earlier name is stored again under the current one.
+fn saved_credential() -> Option<Credential> {
+    read_credential(CREDENTIAL).or_else(|| {
+        let earlier = read_credential(EARLIER_CREDENTIAL)?;
+        if write_credential(CREDENTIAL, &earlier) {
+            remove_credential(EARLIER_CREDENTIAL);
+        }
+        Some(earlier)
+    })
 }
 
 /// One subtitle offered by the service.
@@ -91,7 +104,7 @@ impl Client {
     fn account(&mut self) -> Option<&Account> {
         // Developer checks never touch the person's saved account.
         if !self.loaded && self.access.local_port.is_none() {
-            self.account = read_credential(CREDENTIAL).and_then(|saved| {
+            self.account = saved_credential().and_then(|saved| {
                 let account = Account {
                     user: saved.user,
                     password: saved.secret,
@@ -118,8 +131,9 @@ impl Client {
         self.loaded = true;
         self.account = None;
         self.access.local_port.is_some()
-            || remove_credential(CREDENTIAL)
-            || read_credential(CREDENTIAL).is_none()
+            || [CREDENTIAL, EARLIER_CREDENTIAL]
+                .into_iter()
+                .all(|name| remove_credential(name) || read_credential(name).is_none())
     }
 
     fn request(&self, host: &str, path: &str, token: Option<&str>) -> WebRequest {
@@ -401,7 +415,7 @@ mod tests {
     #[ignore]
     fn live_subtitle_search_and_download() {
         assert!(APP_KEY.is_some(), "This build has no key");
-        let folder = std::env::temp_dir().join(format!("hushframe-subs-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("velour-subs-{}", std::process::id()));
         let mut client = Client::new(Access::default());
         client.loaded = true; // The person's saved account is not read.
         let found = client

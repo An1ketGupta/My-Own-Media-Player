@@ -1,7 +1,8 @@
 # ADR 0009: M6 release identity, license and Windows packaging
 
 Date: 2026-12-02. Status: Accepted; local package checks are recorded in
-[M6 evidence](../../verification/m6/README.md). A clean-machine run and code signing remain open.
+[M6 evidence](../../verification/m6/README.md). A clean-machine run and code signing remain open. The name was replaced by Velour on 2026-12-24
+([ADR 0017](0017-velour-name.md)).
 
 ## Context
 

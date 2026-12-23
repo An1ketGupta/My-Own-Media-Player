@@ -102,7 +102,7 @@ mod tests {
 
     #[test]
     fn secrets_are_stored_replaced_and_removed() {
-        let name = format!("Hushframe test {}", std::process::id());
+        let name = format!("Velour test {}", std::process::id());
         assert!(read(&name).is_none());
         for secret in ["key\npass é", "second"] {
             let wanted = Credential {

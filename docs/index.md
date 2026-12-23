@@ -39,7 +39,7 @@ If two documents appear to disagree, use the authority table to locate the relev
 
 | Decision | Current position | Resolve by |
 | --- | --- | --- |
-| Product name and release identity | Resolved: Hushframe, `hushframe.exe`, per-user `Hushframe` data directories ([ADR 0009](decisions/0009-m6-release-identity.md)) | Resolved M6 |
+| Product name and release identity | Resolved: Velour, `velour.exe`, per-user `Velour` data directories ([ADR 0009](decisions/0009-m6-release-identity.md), renamed in [ADR 0017](decisions/0017-velour-name.md)) | Resolved M6 |
 | Native libmpv source and exact versions | Resolved: 0.42.0-dev-gaf4a2cd74 LGPL build with a per-library source and license list ([ADR 0015](decisions/0015-engine-without-zvbi.md)) | Resolved after 0.1.0-alpha.1 |
 | Rust binding implementation | Isolated dynamic adapter and worker/render protocol verified locally; ADRs 0004/0005 | Resolved M0/M1 |
 | Exact Rust toolchain and minimum Rust version | Named 1.99.1 installed; locked direct/transitive build verified locally | Resolved M0 |

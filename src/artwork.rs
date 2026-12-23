@@ -185,7 +185,7 @@ mod tests {
 
     #[test]
     fn pictures_are_found_kept_and_cleared() {
-        let root = std::env::temp_dir().join(format!("hushframe-art-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("velour-art-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let song = root.join("song.flac");
         assert_eq!(folder_image(&song), None);

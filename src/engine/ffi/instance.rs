@@ -1,4 +1,4 @@
-//! Hand files to a Hushframe window that is already open, over a local named pipe.
+//! Hand files to a Velour window that is already open, over a local named pipe.
 //!
 //! The pipe accepts only local, same-user writers: remote clients are rejected, and the default
 //! security descriptor gives other accounts no write access. Messages are bounded and hold paths
@@ -11,7 +11,7 @@ use std::sync::{
 };
 use std::thread::{self, JoinHandle};
 
-const MAGIC: &[u8; 8] = b"HSFOPEN1";
+const MAGIC: &[u8; 8] = b"VLROPEN1";
 const MAX_MESSAGE: usize = 8 * 1024 * 1024;
 
 /// Pipe name for one set of saved data, so isolated test data never reaches the normal window.
@@ -19,7 +19,7 @@ pub fn instance_name(database: &Path) -> String {
     use sha2::{Digest, Sha256};
     let digest = Sha256::digest(database.as_os_str().as_encoded_bytes());
     let hex: String = digest[..16].iter().map(|b| format!("{b:02x}")).collect();
-    format!(r"\\.\pipe\hushframe-{hex}")
+    format!(r"\\.\pipe\velour-{hex}")
 }
 
 #[cfg(windows)]

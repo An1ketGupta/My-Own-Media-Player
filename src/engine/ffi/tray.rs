@@ -319,7 +319,7 @@ mod native {
     }
 
     pub fn run(shared: Arc<Shared>, emit: Box<dyn Fn(TrayEvent)>) {
-        let class = wide("HushframeTray");
+        let class = wide("VelourTray");
         // SAFETY: All handles are created, used and freed on this thread. String buffers outlive
         // the calls that read them. Registering the class again after an earlier icon fails
         // harmlessly because the class and its procedure are identical. A normal hidden window is

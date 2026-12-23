@@ -1022,7 +1022,7 @@ impl FoundationApp {
                 .show(ui, |ui| {
                     ui.colored_label(
                         ui::ERROR,
-                        tr("Another Hushframe window changed the saved queue. This window's queue is kept but no longer saved."),
+                        tr("Another Velour window changed the saved queue. This window's queue is kept but no longer saved."),
                     );
                     ui.horizontal_wrapped(|ui| {
                         if latest.is_some() && ui.button(tr("Load the other queue")).clicked() {

@@ -664,8 +664,8 @@ impl eframe::App for FoundationApp {
             .media
             .as_ref()
             .and_then(|path| path.file_name())
-            .map(|name| format!("{} — Hushframe", name.to_string_lossy()))
-            .unwrap_or_else(|| "Hushframe".into());
+            .map(|name| format!("{} — Velour", name.to_string_lossy()))
+            .unwrap_or_else(|| "Velour".into());
         if title != self.title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.title = title;

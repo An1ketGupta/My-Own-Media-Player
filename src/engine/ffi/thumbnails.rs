@@ -210,7 +210,7 @@ mod tests {
             let _ = sender.send(());
         })
         .unwrap();
-        let path = std::env::temp_dir().join("hushframe-no-such-file.mp4");
+        let path = std::env::temp_dir().join("velour-no-such-file.mp4");
         assert!(thumbnails.request(path.clone()));
         notified
             .recv_timeout(std::time::Duration::from_secs(20))

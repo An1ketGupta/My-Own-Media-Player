@@ -25,7 +25,7 @@ pub const SECONDARY: Color32 = Color32::from_rgb(183, 190, 204);
 pub const ACCENT: Color32 = Color32::from_rgb(128, 183, 255);
 pub const ERROR: Color32 = Color32::from_rgb(255, 180, 171);
 pub const ADDRESS_UNSUPPORTED: &str =
-    "Hushframe plays files on this computer. Web addresses are not supported.";
+    "Velour plays files on this computer. Web addresses are not supported.";
 
 /// Buttons in centered lines, wrapping between buttons. Returns the index of the clicked one.
 pub fn centered_buttons(ui: &mut egui::Ui, labels: &[&str]) -> Option<usize> {

@@ -32,7 +32,7 @@ jobs:
           curl -fsSL --proto '=https' --proto-redir '=https' -o "$name" "$UPSTREAM"
           echo "$(jq -r .archive_sha256 "$manifest")  $name" | sha256sum -c -
           cat > notes.md <<EOF
-          Files for building Hushframe. **This is not the app**; get that from the version releases.
+          Files for building Velour. **This is not the app**; get that from the version releases.
 
           Unchanged copy of mpv's own LGPL build of libmpv $(jq -r .version "$manifest") for Windows x64, kept
           here because upstream replaces its development builds.

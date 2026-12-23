@@ -135,10 +135,11 @@ Serde/TOML remain the agreed future persistence stack. Serde/JSON currently serv
 
 | Data | Windows location |
 | --- | --- |
-| Logs | %LOCALAPPDATA%\Hushframe\logs; implemented |
-| Preferences | %APPDATA%\Hushframe\settings.toml; implemented |
-| Database | %LOCALAPPDATA%\Hushframe\player.sqlite3; implemented |
+| Logs | %LOCALAPPDATA%\Velour\logs; implemented |
+| Preferences | %APPDATA%\Velour\settings.toml; implemented |
+| Database | %LOCALAPPDATA%\Velour\player.sqlite3; implemented |
 
+An ordinary start renames folders saved under the earlier name, Hushframe ([ADR 0017](decisions/0017-velour-name.md)).
 Directories come from OS APIs. Diagnostics queue capacity is 256, records are capped at 8 KiB,
 and a worker rotates five files capped at 2 MiB each. Overflow is counted; disk failure disables
 further file writes. Normal logs omit full paths and raw engine output. No user media is changed.

@@ -1,6 +1,6 @@
 # Contributing
 
-Hushframe is a working Windows media player in public preview. Published builds are on the [releases page](https://github.com/An1ketGupta/My-Own-Media-Player/releases), and the [roadmap](docs/roadmap.md) shows what is verified and what is still open. Start with the [README](README.md) and [product scope](docs/product.md).
+Velour is a working Windows media player in public preview. Published builds are on the [releases page](https://github.com/An1ketGupta/My-Own-Media-Player/releases), and the [roadmap](docs/roadmap.md) shows what is verified and what is still open. Start with the [README](README.md) and [product scope](docs/product.md).
 
 ## Project direction
 
@@ -8,7 +8,7 @@ Use Rust, egui/eframe with the OpenGL glow backend, and libmpv. The first releas
 
 ## License and external contributions
 
-Hushframe is licensed under the [GNU General Public License v3.0 or later](LICENSE), as decided in [ADR 0009](docs/decisions/0009-m6-release-identity.md). Contribute only work that you have the right to share under that license, and name the source and license of anything you did not write. New dependencies must be compatible with it; see [third-party](docs/third-party.md).
+Velour is licensed under the [GNU General Public License v3.0 or later](LICENSE), as decided in [ADR 0009](docs/decisions/0009-m6-release-identity.md). Contribute only work that you have the right to share under that license, and name the source and license of anything you did not write. New dependencies must be compatible with it; see [third-party](docs/third-party.md).
 
 ## Implementation workflow
 

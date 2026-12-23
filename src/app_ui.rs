@@ -1414,7 +1414,7 @@ impl FoundationApp {
                     ui.checkbox(&mut self.software, tr("Use software decoding")).on_hover_text(tr("Applies when you open or retry a file. Leave off for Auto."));
                 });
                 if self.library.forced_software {
-                    ui.colored_label(ui::SECONDARY, tr("Software decoding was requested when Hushframe started."));
+                    ui.colored_label(ui::SECONDARY, tr("Software decoding was requested when Velour started."));
                 }
                 ui.label(tr("Decoding changes apply on the next open."));
                 ui.menu_button(tr!("Speed: {}×",self.transport.speed), |ui| self.speed_menu(ui));
@@ -1502,7 +1502,7 @@ impl FoundationApp {
                 egui::ScrollArea::vertical()
                     .max_height(300.0)
                     .show(ui, |ui| {
-                        ui.label(format!("Hushframe {}", env!("CARGO_PKG_VERSION")));
+                        ui.label(format!("Velour {}", env!("CARGO_PKG_VERSION")));
                         ui.label(tr(&self.status));
                         ui.label(tr!("Decoder: {}", self.snapshot.decoder));
                         ui.label(tr!("Audio output: {}", self.snapshot.audio_output));

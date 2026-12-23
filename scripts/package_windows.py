@@ -1,9 +1,9 @@
 """Assemble the Windows x64 release bundle, portable ZIP and NSIS installer. Windows only.
 
 Output (under .build/package/<version>/):
-  Hushframe/                 the bundle described in docs/releasing.md
-  Hushframe-<v>-x64.zip      portable archive of that bundle
-  Hushframe-<v>-x64-setup.exe  per-user installer built from the same files (needs makensis)
+  Velour/                 the bundle described in docs/releasing.md
+  Velour-<v>-x64.zip      portable archive of that bundle
+  Velour-<v>-x64-setup.exe  per-user installer built from the same files (needs makensis)
   SHA256SUMS.txt             checksums of the distributed archive/installer
 
 The bundle contains only the release executable, the pinned engine DLL and its acquisition receipt,
@@ -23,7 +23,7 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
-PRODUCT = 'Hushframe'
+PRODUCT = 'Velour'
 TARGET = 'x86_64-pc-windows-msvc'
 LICENSE_NAMES = ('license', 'licence', 'copying', 'notice', 'unlicense', 'copyright', 'authors')
 MAKENSIS = [Path(os.environ.get('ProgramFiles(x86)', r'C:\Program Files (x86)')) / 'NSIS' / 'makensis.exe',
@@ -172,6 +172,7 @@ def main():
     parser.add_argument('--skip-build', action='store_true', help='package the existing release build')
     parser.add_argument('--no-installer', action='store_true')
     parser.add_argument('--allow-dirty', action='store_true', help='record and allow uncommitted changes')
+    parser.add_argument('--output', type=Path, help='folder to replace (default: .build/package/<version>)')
     args = parser.parse_args()
     assert os.name == 'nt', 'Windows packaging only'
 
@@ -183,15 +184,15 @@ def main():
     if not args.skip_build:
         subprocess.run(['cargo', 'build', '--release', '--locked'], check=True, cwd=ROOT)
 
-    output = ROOT / '.build' / 'package' / version
+    output = (args.output or ROOT / '.build' / 'package' / version).resolve()
     if output.exists():
         shutil.rmtree(output)
     bundle = output / PRODUCT
     (bundle / 'runtime' / 'mpv').mkdir(parents=True)
     (bundle / 'licenses' / 'rust').mkdir(parents=True)
 
-    executable = ROOT / 'target' / 'release' / 'hushframe.exe'
-    shutil.copy2(executable, bundle / 'hushframe.exe')
+    executable = ROOT / 'target' / 'release' / 'velour.exe'
+    shutil.copy2(executable, bundle / 'velour.exe')
 
     # Engine: only the receipt-listed files, verified against the receipt before copying.
     runtime = ROOT / 'runtime' / 'mpv'
@@ -208,7 +209,7 @@ def main():
 
     # Licenses: the project, the engine, the UI fonts and every shipped Rust crate.
     licenses = bundle / 'licenses'
-    shutil.copy2(ROOT / 'LICENSE', licenses / 'Hushframe-GPL-3.0-or-later.txt')
+    shutil.copy2(ROOT / 'LICENSE', licenses / 'Velour-GPL-3.0-or-later.txt')
     shutil.copy2(runtime / 'LICENSE.LGPL', licenses / 'mpv-libmpv-LGPL-3.0.txt')
     for font_notice in sorted((ROOT / 'packaging' / 'fonts').glob('*.txt')):
         shutil.copy2(font_notice, licenses / f'font-{font_notice.name}')
@@ -250,7 +251,7 @@ def main():
         'commit': commit, 'dirty': bool(status.strip()), 'dirty_paths': status.split('\n') if status.strip() else [],
         'rustc': run('rustc', '-V').strip(), 'cargo': run('cargo', '-V').strip(),
         'cargo_lock_sha256': sha256(ROOT / 'Cargo.lock'), 'profile': 'release',
-        'executable_sha256': sha256(bundle / 'hushframe.exe'), 'native_runtime': native,
+        'executable_sha256': sha256(bundle / 'velour.exe'), 'native_runtime': native,
         'rust_crates': len(crates), 'rust_crates_without_license_files': [c['name'] for c in missing],
         'license': 'GPL-3.0-or-later',
         # Builds without packaging/opensubtitles-key.txt leave online subtitles out.
@@ -261,7 +262,7 @@ def main():
 
     lines = [f'{PRODUCT} {version} third-party notices', '=' * 40, '',
              f'{PRODUCT} is free software under the GNU General Public License, version 3 or (at your option)',
-             'any later version. See licenses/Hushframe-GPL-3.0-or-later.txt.',
+             'any later version. See licenses/Velour-GPL-3.0-or-later.txt.',
              f'Corresponding source: https://github.com/An1ketGupta/My-Own-Media-Player/tree/{commit}', '',
              'Playback engine', '---------------',
              f'libmpv {mpv["version"]} ({receipt["library_relative_path"]}), unmodified upstream binary:',
@@ -303,8 +304,8 @@ def main():
         numeric = version.split('-')[0]
         subprocess.run([str(makensis), '/V2', '/INPUTCHARSET', 'UTF8', f'/DVERSION={version}',
                         f'/DVERSION_NUMERIC={numeric}.0', f'/DSOURCE_DIR={bundle}', f'/DOUTFILE={installer}',
-                        f'/DICON={ROOT / "packaging" / "icon" / "hushframe.ico"}',
-                        str(ROOT / 'packaging' / 'installer' / 'hushframe.nsi')], check=True)
+                        f'/DICON={ROOT / "packaging" / "icon" / "velour.ico"}',
+                        str(ROOT / 'packaging' / 'installer' / 'velour.nsi')], check=True)
         artifacts.append(installer)
 
     sums = ''.join(f'{sha256(a)}  {a.name}\n' for a in artifacts)

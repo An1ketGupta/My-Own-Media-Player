@@ -71,7 +71,10 @@ def sockets_of(pid):
 
 def session_log_lines(since):
     """Diagnostics lines written at or after `since` (UTC ISO prefix compare), all rotated files."""
-    directory = Path(os.environ['LOCALAPPDATA']) / 'Hushframe' / 'logs'
+    local = Path(os.environ['LOCALAPPDATA'])
+    # Developer runs log to the folder of the earlier name until an ordinary start has renamed it.
+    folder = local / 'Velour'
+    directory = (folder if folder.exists() or not (local / 'Hushframe').exists() else local / 'Hushframe') / 'logs'
     lines = []
     for path in sorted(directory.glob('player*.log')):
         for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
@@ -82,7 +85,7 @@ def session_log_lines(since):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/hushframe.exe')
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/velour.exe')
     parser.add_argument('--output-dir', type=Path)
     parser.add_argument('--ffmpeg', default='ffmpeg')
     args = parser.parse_args()
@@ -104,7 +107,7 @@ def main():
         '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:10\n#EXTINF:10.0,\n'
         f'{url}/segment0.ts\n#EXT-X-ENDLIST\n', encoding='ascii')
     (media / 'playlist disguised.mkv').write_text(f'#EXTM3U\n#EXTINF:5,Remote\n{url}/remote.mp4\n', encoding='ascii')
-    (media / 'remote.m3u8').write_text(f'#EXTM3U\n{url}/import.mp4\n\\\\localhost\\hushframe-none\\share.mp4\nnormal.mp4\n', encoding='utf-8')
+    (media / 'remote.m3u8').write_text(f'#EXTM3U\n{url}/import.mp4\n\\\\localhost\\velour-none\\share.mp4\nnormal.mp4\n', encoding='utf-8')
     (media / 'normal.srt').write_text('1\n00:00:00,000 --> 00:00:19,000\nLocal subtitle\n', encoding='utf-8')
     hashes = {p.name: sha256(p) for p in media.iterdir()}
     summary = {'binary_sha256': sha256(binary), 'listener_port': listener.port, 'fixtures': hashes,

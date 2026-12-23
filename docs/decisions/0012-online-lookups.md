@@ -20,7 +20,7 @@ requests, while ordinary playback must stay offline.
 - **One thread, one bounded queue.** `src/online.rs` turns answers into typed replies; the interface polls
   them. The thread is not joined at exit, so a slow service cannot hold the window open.
 - **What services learn:** the request itself, the computer's address and the client name
-  `Hushframe v<version>`. The [security document](../security-and-privacy.md#online-lookups) lists what
+  `Velour v<version>`. The [security document](../security-and-privacy.md#online-lookups) lists what
   each lookup sends.
 - **Subtitles use one key for the app and work without an account.** *(Changed 2026-12-22, see below.)* The
   service allows a few downloads a day without signing in; an account raises the limit. Windows Credential

@@ -31,7 +31,7 @@ pub enum EngineError {
     #[error("Playback failed: {0}")]
     Playback(String),
     #[error(
-        "The playback components are missing. Reinstall Hushframe, or extract the complete download again, then retry."
+        "The playback components are missing. Reinstall Velour, or extract the complete download again, then retry."
     )]
     RuntimeMissing,
     #[error("The playback component record is invalid: {0}.")]
@@ -39,7 +39,7 @@ pub enum EngineError {
     #[error("The playback components could not be read.")]
     RuntimeIo(#[source] std::io::Error),
     #[error(
-        "A playback component failed its integrity check. Reinstall Hushframe, or extract the complete download again."
+        "A playback component failed its integrity check. Reinstall Velour, or extract the complete download again."
     )]
     Integrity,
     #[error("This preview's playback components require Windows x64.")]

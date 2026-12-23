@@ -4,12 +4,12 @@ version = "0.1.0-alpha.2"
 edition = "2024"
 rust-version = "1.99.1"
 publish = false
-description = "Hushframe: a focused, offline local media player for Windows"
+description = "Velour: a focused, offline local media player for Windows"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/An1ketGupta/My-Own-Media-Player"
 
 [[bin]]
-name = "hushframe"
+name = "velour"
 path = "src/main.rs"
 
 [dependencies]

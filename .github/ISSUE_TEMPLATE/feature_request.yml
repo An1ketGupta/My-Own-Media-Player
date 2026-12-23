@@ -1,5 +1,5 @@
 name: Suggest an improvement
-description: Describe something you would like Hushframe to do
+description: Describe something you would like Velour to do
 labels: [enhancement]
 body:
   - type: textarea

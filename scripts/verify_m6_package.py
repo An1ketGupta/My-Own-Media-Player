@@ -6,12 +6,15 @@ Uses the artifacts from scripts/package_windows.py. Steps:
      must resolve beside the executable), then play generated media and an SRT through the probe.
   3. Missing and corrupted engine copies must fail with the product message, not crash.
   4. A future-schema database must be preserved byte-for-byte and reported.
-  5. A normal launch must write state only to %APPDATA%/%LOCALAPPDATA%\\Hushframe.
+  5. A normal launch must write state only to %APPDATA%/%LOCALAPPDATA%\\Velour.
   6. Installer: silent per-user install, launch check, reinstall over it (state kept), silent
      uninstall (files, shortcut and uninstall entry removed; user state kept).
+Steps 5 and 6 start the app normally, so the person's own data folders are renamed first and put back
+afterwards. That needs every window of the app closed. --skip-launch leaves those launches out.
 Results: .build/m6-package-*/summary.json. Standard library plus ffmpeg.
 """
 import argparse
+from contextlib import contextmanager, nullcontext
 import ctypes
 from ctypes import wintypes
 import hashlib
@@ -27,8 +30,9 @@ import winreg
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
-PRODUCT = 'Hushframe'
-UNINSTALL_KEY = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\Hushframe'
+PRODUCT = 'Velour'
+EARLIER = 'Hushframe'  # the app's name before 0.1.0-alpha.2
+UNINSTALL_KEY = 'Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\'
 user32 = ctypes.WinDLL('user32', use_last_error=True)
 
 
@@ -105,9 +109,62 @@ def tree(directory):
     return sorted(str(p.relative_to(directory)) for p in Path(directory).rglob('*'))
 
 
-def uninstall_entry():
+def programs_folder(product=PRODUCT):
+    return Path(os.environ['LOCALAPPDATA']) / 'Programs' / product
+
+
+def shortcut_path(product=PRODUCT):
+    return Path(os.environ['APPDATA']) / 'Microsoft' / 'Windows' / 'Start Menu' / 'Programs' / f'{product}.lnk'
+
+
+def require_not_installed():
+    """Setup would replace a real installation, or remove one that has the earlier name."""
+    for product in (PRODUCT, EARLIER):
+        found = [str(p) for p in (programs_folder(product), shortcut_path(product)) if p.exists()]
+        assert not found and uninstall_entry(product) is None, f'{product} is installed; uninstall it first: {found}'
+
+
+@contextmanager
+def person_state_aside(tag):
+    """Rename the person's data folders for the duration of a check, then put them back.
+
+    Whole folders, because the app itself renames the one with the earlier name. A folder in use
+    cannot be renamed: then nothing has changed and the check does not start.
+    """
+    folders = [Path(os.environ[base]) / name for base in ('LOCALAPPDATA', 'APPDATA') for name in (PRODUCT, EARLIER)]
+    moved, ready = [], False
     try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, UNINSTALL_KEY) as key:
+        for folder in folders:
+            if folder.exists():
+                aside = folder.with_name(f'{folder.name}.aside-{tag}')
+                try:
+                    folder.rename(aside)
+                except OSError as error:
+                    raise RuntimeError(f'{folder} is in use. Close the app and try again.') from error
+                moved.append((folder, aside))
+        ready = True
+        yield len(moved)
+    finally:
+        problems = []
+        if ready:  # every original is aside, so what is here now was made by the check
+            for folder in folders:
+                try:
+                    if folder.exists():
+                        shutil.rmtree(folder)
+                except OSError as error:
+                    problems.append(f'{folder}: {error}')
+        for folder, aside in moved:
+            try:
+                aside.rename(folder)
+            except OSError as error:
+                problems.append(f'{aside} belongs at {folder}: {error}')
+        if problems:
+            raise RuntimeError('Put your data back by hand. ' + '; '.join(problems))
+
+
+def uninstall_entry(product=PRODUCT):
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, UNINSTALL_KEY + product) as key:
             return {name: winreg.QueryValueEx(key, name)[0]
                     for name in ('DisplayName', 'DisplayVersion', 'InstallLocation', 'UninstallString')}
     except FileNotFoundError:
@@ -145,6 +202,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--package-dir', type=Path, help='.build/package/<version> (default: newest)')
     parser.add_argument('--skip-installer', action='store_true')
+    parser.add_argument('--skip-launch', action='store_true', help='leave out starts that use the per-user data folders')
     args = parser.parse_args()
     assert os.name == 'nt'
     package = args.package_dir or max((ROOT / '.build' / 'package').iterdir(), key=lambda p: p.stat().st_mtime)
@@ -157,99 +215,107 @@ def main():
                            'artifacts': {p.name: sha256(p) for p in package.iterdir() if p.is_file()},
                            'checks': checks,
                            'limits': ['Runs on the development machine, not a clean Windows install.',
-                                      'Visual DPI, fullscreen, dialogs and drop are not exercised here.']}
+                                      'Visual DPI, fullscreen, dialogs and drop are not exercised here.'],
+               'normal_launches': not args.skip_launch}
     elsewhere = output / 'unrelated cwd'
     elsewhere.mkdir()
+    if installer and not args.skip_installer:
+        require_not_installed()
+    aside = nullcontext() if args.skip_launch else person_state_aside(output.name)
     try:
-        # 1-2. Portable ZIP in an awkward path, no PATH help.
-        portable_root = output / 'Portable Ünïcode 日本 test'
-        with zipfile.ZipFile(archive) as handle:
-            handle.extractall(portable_root)
-        exe = portable_root / PRODUCT / 'hushframe.exe'
-        checks['zip_layout'] = tree(portable_root / PRODUCT)[:12]
-        assert not opens_console(exe), 'Starting the app would open a console window'
-        checks['no_console_window'] = True
-        checks['zip_check_engine'] = run([exe, '--check-engine'], elsewhere)
-        media = output / 'media ü 日本'
-        media.mkdir()
-        video = media / 'clip ü.mp4'
-        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i',
-                        'testsrc2=s=1280x720:r=30:d=12', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=12',
-                        '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', str(video)], check=True)
-        subtitle = media / 'clip ü.srt'
-        subtitle.write_text('1\n00:00:00,500 --> 00:00:10,000\nPackaged subtitle ü 日本\n', encoding='utf-8')
-        played = probe(exe, elsewhere, output / 'zip-play', [
-            dict(at=2.0, action='open_with', path=str(video), subtitles=[str(subtitle)], measure='frame', label='open'),
-            dict(at=6.0, action='record', name='playing'), dict(at=6.5, action='close')], data=output / 'zip-data')
-        record = (played['report'] or {}).get('records', [{}])[0]
-        checks['zip_playback'] = {'code': played['code'], 'phase': record.get('phase'), 'position': record.get('position'),
-                                  'decoder': record.get('decoder'), 'error': record.get('error'),
-                                  'subtitle_selected': [t['label'] for t in record.get('tracks', [])
-                                                        if t['kind'] == 'Subtitle' and t['selected']]}
-        # 3. Missing / corrupt engine.
-        broken = output / 'broken engine'
-        shutil.copytree(portable_root / PRODUCT, broken / 'missing')
-        shutil.rmtree(broken / 'missing' / 'runtime')
-        checks['missing_runtime'] = run([broken / 'missing' / 'hushframe.exe', '--check-engine'], elsewhere)
-        shutil.copytree(portable_root / PRODUCT, broken / 'corrupt')
-        dll = broken / 'corrupt' / 'runtime' / 'mpv' / 'libmpv-2.dll'
-        with open(dll, 'r+b') as handle:
-            handle.seek(4096)
-            handle.write(b'\0' * 64)
-        checks['corrupt_runtime'] = run([broken / 'corrupt' / 'hushframe.exe', '--check-engine'], elsewhere)
-        # 4. Future schema preserved.
-        future = output / 'future-data'
-        future.mkdir()
-        with sqlite3.connect(future / 'player.sqlite3') as connection:
-            connection.execute('PRAGMA user_version = 999')
-            connection.execute('CREATE TABLE newer_app (value TEXT)')
-        before = sha256(future / 'player.sqlite3')
-        result = probe(exe, elsewhere, output / 'future-play', [dict(at=3.0, action='record', name='state'),
-                                                                 dict(at=3.3, action='close')], data=future)
-        state = (result['report'] or {}).get('records', [{}])[0]
-        checks['future_schema'] = {'code': result['code'], 'unchanged': sha256(future / 'player.sqlite3') == before,
-                                   'warning': state.get('warning'), 'storage_started': state.get('storage_started')}
-        assert checks['future_schema']['unchanged'] and 'newer version' in (state.get('warning') or ''), checks['future_schema']
-        # 5. Normal launch writes only to per-user application data.
-        appdata = Path(os.environ['APPDATA']) / PRODUCT
-        localdata = Path(os.environ['LOCALAPPDATA']) / PRODUCT
-        existed = {'appdata': appdata.exists(), 'localappdata': localdata.exists()}
-        bundle_before = tree(portable_root / PRODUCT)
-        launch = normal_launch(exe, elsewhere)
-        checks['normal_launch'] = launch | {'appdata_existed_before': existed,
-                                            'localappdata_after': tree(localdata) if localdata.exists() else None,
-                                            'bundle_unchanged': tree(portable_root / PRODUCT) == bundle_before,
-                                            'cwd_unchanged': tree(elsewhere) == []}
-        # 6. Installer.
-        if installer and not args.skip_installer:
-            target = Path(os.environ['LOCALAPPDATA']) / 'Programs' / PRODUCT
-            shortcut = Path(os.environ['APPDATA']) / 'Microsoft' / 'Windows' / 'Start Menu' / 'Programs' / f'{PRODUCT}.lnk'
-            assert not target.exists(), f'{target} already exists; uninstall first'
-            assert uninstall_entry() is None and not shortcut.exists(), 'Existing Hushframe registration or shortcut'
-            checks['occupied_destination'] = check_occupied_destination(installer, output)
-            first = subprocess.run([str(installer), '/S'], timeout=300).returncode
-            installed = {'code': first, 'files': len(tree(target)) if target.exists() else 0,
-                         'shortcut': shortcut.exists(), 'entry': uninstall_entry()}
-            installed['check_engine'] = run([target / 'hushframe.exe', '--check-engine'], elsewhere)
-            installed['normal_launch'] = normal_launch(target / 'hushframe.exe', elsewhere)
-            state_files = {str(p): sha256(p) for p in list(localdata.rglob('player.sqlite3')) +
-                           list(appdata.rglob('settings.toml'))}
-            again = subprocess.run([str(installer), '/S'], timeout=300).returncode
-            installed['reinstall'] = {'code': again, 'state_preserved': all(
-                Path(p).exists() and sha256(p) == h for p, h in state_files.items()), 'state_files': len(state_files),
-                'check_engine': run([target / 'hushframe.exe', '--check-engine'], elsewhere)['code']}
-            uninstall = subprocess.run([str(target / 'Uninstall.exe'), '/S'], timeout=300).returncode
-            removed = wait_for_removal(target / 'hushframe.exe')
-            wait_for_removal(target)
-            installed['uninstall'] = {'code': uninstall, 'executable_removed': removed,
-                                      'directory_removed': not target.exists(),
-                                      'shortcut_removed': not shortcut.exists(), 'entry_removed': uninstall_entry() is None,
-                                      'user_state_kept': all(Path(p).exists() for p in state_files)}
-            checks['installer'] = installed
+        with aside:
+            check(package, archive, installer, args, output, elsewhere, checks)
         summary['status'] = 'completed'
     finally:
         (output / 'summary.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding='utf-8')
         print('Evidence: ' + str(output / 'summary.json'), flush=True)
+
+
+def check(package, archive, installer, args, output, elsewhere, checks):
+    launch_normally = (lambda *_: 'skipped') if args.skip_launch else normal_launch
+    # 1-2. Portable ZIP in an awkward path, no PATH help.
+    portable_root = output / 'Portable Ünïcode 日本 test'
+    with zipfile.ZipFile(archive) as handle:
+        handle.extractall(portable_root)
+    exe = portable_root / PRODUCT / 'velour.exe'
+    checks['zip_layout'] = tree(portable_root / PRODUCT)[:12]
+    assert not opens_console(exe), 'Starting the app would open a console window'
+    checks['no_console_window'] = True
+    checks['zip_check_engine'] = run([exe, '--check-engine'], elsewhere)
+    media = output / 'media ü 日本'
+    media.mkdir()
+    video = media / 'clip ü.mp4'
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i',
+                    'testsrc2=s=1280x720:r=30:d=12', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=12',
+                    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', str(video)], check=True)
+    subtitle = media / 'clip ü.srt'
+    subtitle.write_text('1\n00:00:00,500 --> 00:00:10,000\nPackaged subtitle ü 日本\n', encoding='utf-8')
+    played = probe(exe, elsewhere, output / 'zip-play', [
+        dict(at=2.0, action='open_with', path=str(video), subtitles=[str(subtitle)], measure='frame', label='open'),
+        dict(at=6.0, action='record', name='playing'), dict(at=6.5, action='close')], data=output / 'zip-data')
+    record = (played['report'] or {}).get('records', [{}])[0]
+    checks['zip_playback'] = {'code': played['code'], 'phase': record.get('phase'), 'position': record.get('position'),
+                              'decoder': record.get('decoder'), 'error': record.get('error'),
+                              'subtitle_selected': [t['label'] for t in record.get('tracks', [])
+                                                    if t['kind'] == 'Subtitle' and t['selected']]}
+    # 3. Missing / corrupt engine.
+    broken = output / 'broken engine'
+    shutil.copytree(portable_root / PRODUCT, broken / 'missing')
+    shutil.rmtree(broken / 'missing' / 'runtime')
+    checks['missing_runtime'] = run([broken / 'missing' / 'velour.exe', '--check-engine'], elsewhere)
+    shutil.copytree(portable_root / PRODUCT, broken / 'corrupt')
+    dll = broken / 'corrupt' / 'runtime' / 'mpv' / 'libmpv-2.dll'
+    with open(dll, 'r+b') as handle:
+        handle.seek(4096)
+        handle.write(b'\0' * 64)
+    checks['corrupt_runtime'] = run([broken / 'corrupt' / 'velour.exe', '--check-engine'], elsewhere)
+    # 4. Future schema preserved.
+    future = output / 'future-data'
+    future.mkdir()
+    with sqlite3.connect(future / 'player.sqlite3') as connection:
+        connection.execute('PRAGMA user_version = 999')
+        connection.execute('CREATE TABLE newer_app (value TEXT)')
+    before = sha256(future / 'player.sqlite3')
+    result = probe(exe, elsewhere, output / 'future-play', [dict(at=3.0, action='record', name='state'),
+                                                             dict(at=3.3, action='close')], data=future)
+    state = (result['report'] or {}).get('records', [{}])[0]
+    checks['future_schema'] = {'code': result['code'], 'unchanged': sha256(future / 'player.sqlite3') == before,
+                               'warning': state.get('warning'), 'storage_started': state.get('storage_started')}
+    assert checks['future_schema']['unchanged'] and 'newer version' in (state.get('warning') or ''), checks['future_schema']
+    # 5. Normal launch writes only to per-user application data.
+    appdata = Path(os.environ['APPDATA']) / PRODUCT
+    localdata = Path(os.environ['LOCALAPPDATA']) / PRODUCT
+    existed = {'appdata': appdata.exists(), 'localappdata': localdata.exists()}
+    bundle_before = tree(portable_root / PRODUCT)
+    if not args.skip_launch:
+        checks['normal_launch'] = normal_launch(exe, elsewhere) | {
+            'appdata_existed_before': existed,
+            'localappdata_after': tree(localdata) if localdata.exists() else None,
+            'bundle_unchanged': tree(portable_root / PRODUCT) == bundle_before,
+            'cwd_unchanged': tree(elsewhere) == []}
+    # 6. Installer.
+    if installer and not args.skip_installer:
+        target, shortcut = programs_folder(), shortcut_path()
+        checks['occupied_destination'] = check_occupied_destination(installer, output)
+        first = subprocess.run([str(installer), '/S'], timeout=300).returncode
+        installed = {'code': first, 'files': len(tree(target)) if target.exists() else 0,
+                     'shortcut': shortcut.exists(), 'entry': uninstall_entry()}
+        installed['check_engine'] = run([target / 'velour.exe', '--check-engine'], elsewhere)
+        installed['normal_launch'] = launch_normally(target / 'velour.exe', elsewhere)
+        state_files = {str(p): sha256(p) for p in list(localdata.rglob('player.sqlite3')) +
+                       list(appdata.rglob('settings.toml'))}
+        again = subprocess.run([str(installer), '/S'], timeout=300).returncode
+        installed['reinstall'] = {'code': again, 'state_preserved': all(
+            Path(p).exists() and sha256(p) == h for p, h in state_files.items()), 'state_files': len(state_files),
+            'check_engine': run([target / 'velour.exe', '--check-engine'], elsewhere)['code']}
+        uninstall = subprocess.run([str(target / 'Uninstall.exe'), '/S'], timeout=300).returncode
+        removed = wait_for_removal(target / 'velour.exe')
+        wait_for_removal(target)
+        installed['uninstall'] = {'code': uninstall, 'executable_removed': removed,
+                                  'directory_removed': not target.exists(),
+                                  'shortcut_removed': not shortcut.exists(), 'entry_removed': uninstall_entry() is None,
+                                  'user_state_kept': all(Path(p).exists() for p in state_files)}
+        checks['installer'] = installed
 
 
 if __name__ == '__main__':

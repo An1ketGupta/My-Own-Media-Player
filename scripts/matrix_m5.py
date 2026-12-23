@@ -172,7 +172,7 @@ def summarize(result, warm, end, cpus):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/hushframe.exe')
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/velour.exe')
     parser.add_argument('--ffmpeg', default='ffmpeg')
     parser.add_argument('--seconds', type=int, default=40, help='fixture length; play window is seconds-10')
     parser.add_argument('--only', action='append', help='substring filter on fixture names')

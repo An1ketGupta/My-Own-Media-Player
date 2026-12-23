@@ -35,7 +35,7 @@ jobs:
           # step error, check it, then clear LASTEXITCODE: GitHub ends pwsh steps with
           # `exit $LASTEXITCODE`, which would otherwise turn the expected failure into a red step.
           $ErrorActionPreference = 'Continue'
-          $output = & target/release/hushframe.exe --check-engine --runtime-dir "$env:RUNNER_TEMP\mediaplayer-missing-runtime" 2>&1 | Out-String
+          $output = & target/release/velour.exe --check-engine --runtime-dir "$env:RUNNER_TEMP\mediaplayer-missing-runtime" 2>&1 | Out-String
           $code = $LASTEXITCODE
           $ErrorActionPreference = 'Stop'
           if ($code -ne 1 -or $output -notmatch 'playback components are missing') {
@@ -49,5 +49,5 @@ jobs:
         shell: pwsh
         run: |
           # PowerShell waits for a windowed program only when its output is piped.
-          & target/release/hushframe.exe --check-engine --runtime-dir "$env:GITHUB_WORKSPACE\runtime\mpv" | Out-Host
+          & target/release/velour.exe --check-engine --runtime-dir "$env:GITHUB_WORKSPACE\runtime\mpv" | Out-Host
           if ($LASTEXITCODE -ne 0) { throw 'Native initialization failed; this is not a passing engine test.' }

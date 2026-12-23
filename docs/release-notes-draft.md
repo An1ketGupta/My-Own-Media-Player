@@ -1,4 +1,4 @@
-# Release notes draft: Hushframe 0.1.0-alpha.2 (second preview)
+# Release notes draft: Velour 0.1.0-alpha.2 (second preview)
 
 Status: **draft, not published.** Remove this section when publishing. Still to fill in or decide at release, following the
 [release procedure](releasing.md#release-procedure):
@@ -8,22 +8,27 @@ Status: **draft, not published.** Remove this section when publishing. Still to 
 - [x] Repeat the checks under "Verified on" with the release candidate ([results](../verification/m6/README.md#next-version-not-published-010-alpha2-2026-12-23)).
       A new build needs them again.
 - [x] Sign in to OpenSubtitles with a real account.
-- [x] Run the scripted install and upgrade on the current candidate ([results](../verification/m6/alpha2-install-checks-f4eb6d9.json)).
+- [ ] Run the scripted install and upgrade on the current candidate ([passed on the one before it](../verification/m6/alpha2-install-checks-f4eb6d9.json)).
+- [ ] Move and snap the window with a real mouse; no script can check this.
 - [ ] Run the 60-minute playback on the current candidate.
 - [ ] Install by hand on a clean PC, then update the clean-PC limit below.
 
 Everything below links to the evidence it rests on; do not add claims without evidence.
 
-## What Hushframe is
+## What Velour is
 
 A focused, offline media player for local video and audio files on Windows. No account, no
 telemetry and no online lookup unless you ask for one or turn it on. Licensed GPL-3.0-or-later ([ADR 0009](decisions/0009-m6-release-identity.md)).
 
 ## Changes since 0.1.0-alpha.1
 
+- **A new name:** Hushframe is now Velour. It takes over your settings, history and playlists when it first starts,
+  and setup offers to remove Hushframe. Choose Velour again for file types you had set to open with Hushframe.
 - **Please replace 0.1.0-alpha.1.** Its playback engine contains a component whose license cannot be
-  combined with Hushframe's. This version uses a different engine build. Teletext subtitles in TV recordings are no
+  combined with Velour's. This version uses a different engine build. Teletext subtitles in TV recordings are no
   longer available. Settings, history and playlists are kept when you upgrade.
+- **A new look:** the picture fills the window and the controls float over it. A home screen shows recent files with
+  pictures and how far you got, and the queue shows a picture for each file. The menus are behind one menu button.
 - **Safer playlists:** an imported playlist can no longer make Windows contact another computer. Files on
   other computers are skipped with a message, unless the playlist is on the same network share.
 - **Online subtitles** no longer need your own API key. Sign-in details saved by 0.1.0-alpha.1 are not reused.
@@ -67,6 +72,7 @@ The [changelog](../CHANGELOG.md) has the full list.
 | Subtitles | SRT, ASS, WebVTT, DVD bitmap, generated Blu-ray PGS, attached fonts | [M3 evidence](../verification/m3/README.md) |
 | Performance | Launch, seek, memory and 1080p budgets pass on the reference machine; 4K played without dropped frames | [M5 evidence](../verification/m5/README.md) |
 | Everyday controls | Picture, sound, loop, chapters, shuffle, folders, shared window and shortcuts | [Feature evidence](../verification/everyday-features.md) |
+| New look | Layouts in five languages, window sizes, fullscreen and maximize, 4K against the previous look | [Interface evidence](../verification/capsule-interface.md) |
 | Extras | Queue search and sorting, mini view, visuals, online lookups and four more interface languages | [Extras evidence](../verification/extras.md) |
 | Packaging | ZIP and installer checks, silent upgrade from an earlier build | [M6 evidence](../verification/m6/README.md) |
 | Platform | Windows 11 x64, one development machine (Intel UHD/NVIDIA RTX 4060 Laptop) | [M5 evidence](../verification/m5/README.md) |
@@ -82,13 +88,15 @@ The [changelog](../CHANGELOG.md) has the full list.
   monitors with different scaling, Explorer drag-and-drop, the installer's interactive pages, and
   real Blu-ray PGS tracks (only a generated one is tested). See the
   [manual checklist](../verification/manual-checks-m2-m4.md).
+- **Window frame:** the app draws its own. Windows 11 does not show its snap layouts when pointing at the maximize
+  button; Win+Z and Win+arrow keys do not depend on that button. Moving and snapping were not checked by script.
 - **4K on Intel graphics** uses a little over half of the graphics chip, so it can still drop frames when another app needs most of it.
 - **Translations:** German, Spanish, French and Hindi were written by AI and not reviewed by native speakers.
 - **Network playlists:** files on other computers that a playlist lists must be opened by hand.
 - **Audio/video sync** is checked by the engine's own estimate, not with capture equipment.
 - **Not included yet:** network streams, a media library, thumbnails on the seek bar, disc
   playback, automatic updates, and Linux/macOS builds ([roadmap](roadmap.md#deferred-backlog)).
-- Files opened from Explorer use the window that is already open. Starting Hushframe without a file
+- Files opened from Explorer use the window that is already open. Starting Velour without a file
   opens another window; the two windows share saved playlists safely.
 
 ## Download and verify
@@ -97,8 +105,8 @@ Filled in at release from `SHA256SUMS.txt` produced by `scripts/package_windows.
 
 | File | SHA-256 |
 | --- | --- |
-| `Hushframe-0.1.0-alpha.2-x64.zip` | `00f25aca3ab376bb1f9302d65ab6919e6a6f31f5c3e73a3a2c21f1b9b368d4e9` (candidate) |
-| `Hushframe-0.1.0-alpha.2-x64-setup.exe` | `345a2e945aa6c20014244d30efbd9acd33aadbc4871cfc6a37e9169120fd67f4` (candidate) |
+| `Velour-0.1.0-alpha.2-x64.zip` | to be filled in from the final package |
+| `Velour-0.1.0-alpha.2-x64-setup.exe` | to be filled in from the final package |
 
 Third-party notices and license texts ship in the `licenses` folder. The playback engine's
 components and their sources are in [components.json](../packaging/native/components.json).

@@ -208,7 +208,7 @@ mod tests {
 
     #[test]
     fn downloads_are_found_by_content_and_cleared() {
-        let root = std::env::temp_dir().join(format!("hushframe-subs-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("velour-subs-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let video = root.join("a.mkv");
         std::fs::write(&video, [1u8; 1000]).unwrap();

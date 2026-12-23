@@ -125,7 +125,7 @@ impl FoundationApp {
                 s.account = Some(user);
                 s.focus = true;
                 (!saved).then(|| {
-                    let text = tr("Windows could not store or remove the account. Your change lasts until you close Hushframe.");
+                    let text = tr("Windows could not store or remove the account. Your change lasts until you close Velour.");
                     (text.into(), true)
                 })
             }

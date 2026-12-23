@@ -214,7 +214,7 @@ impl FoundationApp {
         self.online.update = match result {
             Ok(Update::Available(version)) => {
                 self.online.newer = true;
-                let text = tr!("Hushframe {} is available.", version);
+                let text = tr!("Velour {} is available.", version);
                 if automatic {
                     self.notice = Some((
                         tr!("{} Open Settings to download it.", text),
@@ -234,7 +234,7 @@ impl FoundationApp {
         ui.heading(tr("Updates"));
         ui.checkbox(
             &mut self.online.check_updates,
-            tr("Check for updates when Hushframe starts"),
+            tr("Check for updates when Velour starts"),
         )
         .on_hover_text(tr(
             "At most once a day. Nothing is downloaded or installed.",
@@ -253,9 +253,7 @@ impl FoundationApp {
                 ui.colored_label(if *problem { ui::ERROR } else { ui::TEXT }, tr(text));
             }
         });
-        ui.label(tr(
-            "Checking asks GitHub for the list of Hushframe versions.",
-        ));
+        ui.label(tr("Checking asks GitHub for the list of Velour versions."));
     }
     /// Values for developer verification records.
     pub(super) fn online_record(&self) -> serde_json::Value {

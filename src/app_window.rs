@@ -239,7 +239,7 @@ impl FoundationApp {
         };
         let state = TrayState {
             tip: if self.title.is_empty() {
-                "Hushframe".into()
+                "Velour".into()
             } else {
                 self.title.clone()
             },
@@ -260,11 +260,7 @@ impl FoundationApp {
                     can_step,
                 ),
                 item(TrayEvent::Command(Command::Next), tr("Next"), can_step),
-                item(
-                    TrayEvent::Command(Command::Quit),
-                    tr("Close Hushframe"),
-                    true,
-                ),
+                item(TrayEvent::Command(Command::Quit), tr("Close Velour"), true),
             ],
         };
         match &self.window.tray {

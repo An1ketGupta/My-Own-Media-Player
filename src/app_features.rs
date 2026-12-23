@@ -395,9 +395,9 @@ impl FoundationApp {
             Feature::QuitAtEnd(quit) => {
                 self.features.quit_at_end = quit;
                 self.say(if quit {
-                    tr("Hushframe will close when the queue ends")
+                    tr("Velour will close when the queue ends")
                 } else {
-                    tr("Hushframe will stay open when the queue ends")
+                    tr("Velour will stay open when the queue ends")
                 });
             }
             Feature::SortQueue(by) => {
@@ -709,9 +709,9 @@ impl FoundationApp {
                     &mut self.features.global_shortcuts,
                     tr("Use media keys and global shortcuts"),
                 )
-                .on_hover_text(tr("Control Hushframe while another app is in front"));
+                .on_hover_text(tr("Control Velour while another app is in front"));
                 if self.features.global_shortcuts {
-                    ui.label(tr("The play, stop, next and previous keys on your keyboard or headset control Hushframe. You can also add your own."));
+                    ui.label(tr("The play, stop, next and previous keys on your keyboard or headset control Velour. You can also add your own."));
                     if !self.features.unavailable.is_empty() {
                         ui.colored_label(
                             ui::ERROR,

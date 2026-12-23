@@ -122,7 +122,7 @@ fn main() -> ExitCode {
 /// geometry as the executable's icon resource.
 fn window_icon() -> eframe::egui::IconData {
     eframe::egui::IconData {
-        rgba: include_bytes!("../packaging/icon/hushframe-64.rgba").to_vec(),
+        rgba: include_bytes!("../packaging/icon/velour-64.rgba").to_vec(),
         width: 64,
         height: 64,
     }
@@ -146,7 +146,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if options.help {
         engine::show_text(
             &format!(
-                "Hushframe {}\n\nUsage: hushframe [--runtime-dir ABSOLUTE_DIRECTORY] [--software] [--data-dir ABSOLUTE_DIRECTORY] [FILE...]\n\nSeveral files form the queue and the first one plays. One .m3u/.m3u8 file is imported as the queue. A folder adds the media files inside it. If a Hushframe window is already open, files open there unless that is turned off in Settings.\n--check-engine Verify native initialization without a window.\n--software Use software decoding for this run; default Auto.\n--data-dir Keep settings, history and playlists in this directory instead of the per-user locations.\n--verify-session OUTPUT.json Run the developer pause/seek/resize/replace/stop exercise with the supplied files.\n--verify-interface SCRIPT.json Run explicit developer interface captures/input checks.\n--online-test-server PORT With --verify-interface, send online lookups to this port on this computer instead of the internet.",
+                "Velour {}\n\nUsage: velour [--runtime-dir ABSOLUTE_DIRECTORY] [--software] [--data-dir ABSOLUTE_DIRECTORY] [FILE...]\n\nSeveral files form the queue and the first one plays. One .m3u/.m3u8 file is imported as the queue. A folder adds the media files inside it. If a Velour window is already open, files open there unless that is turned off in Settings.\n--check-engine Verify native initialization without a window.\n--software Use software decoding for this run; default Auto.\n--data-dir Keep settings, history and playlists in this directory instead of the per-user locations.\n--verify-session OUTPUT.json Run the developer pause/seek/resize/replace/stop exercise with the supplied files.\n--verify-interface SCRIPT.json Run explicit developer interface captures/input checks.\n--online-test-server PORT With --verify-interface, send online lookups to this port on this computer instead of the internet.",
                 env!("CARGO_PKG_VERSION")
             ),
             false,
@@ -154,7 +154,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     let runtime = platform::runtime_directory(options.runtime.as_deref())?;
-    let paths = AppPaths::resolve();
+    // Only an ordinary start moves data saved under the app's earlier name.
+    let ordinary = options.data_dir.is_none()
+        && options.verify.is_none()
+        && options.interface.is_none()
+        && !options.check_engine;
+    let paths = AppPaths::resolve(ordinary);
     // Developer verification never touches the person's saved state unless a directory is given.
     let locations = match (&options.data_dir, &paths) {
         (Some(dir), _) => Locations {
@@ -236,7 +241,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         let native = eframe::NativeOptions {
             renderer: eframe::Renderer::Glow,
             viewport: eframe::egui::ViewportBuilder::default()
-                .with_title("Hushframe")
+                .with_title("Velour")
                 .with_icon(window_icon())
                 .with_inner_size([1100.0, 700.0])
                 .with_min_inner_size(app::MIN_WINDOW_SIZE)
@@ -246,7 +251,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             ..Default::default()
         };
         eframe::run_native(
-            "Hushframe",
+            "Velour",
             native,
             Box::new(move |context| {
                 let _ = window.set(context.egui_ctx.clone());
@@ -277,7 +282,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             // Rare and intermittent on this machine: no matching OpenGL pixel format at startup.
             tracing::warn!("window_start_failed");
             Box::new(std::io::Error::other(format!(
-                "Hushframe could not open its window. Start it again; if this keeps happening, update the graphics driver.
+                "Velour could not open its window. Start it again; if this keeps happening, update the graphics driver.
 Details: {error}"
             ))) as Box<dyn std::error::Error>
         })

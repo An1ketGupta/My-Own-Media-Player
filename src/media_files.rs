@@ -177,7 +177,7 @@ mod tests {
 
     #[test]
     fn folders_expand_in_natural_order_and_files_are_kept() {
-        let root = std::env::temp_dir().join(format!("hushframe-scan-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("velour-scan-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("Season 2")).unwrap();
         for file in [

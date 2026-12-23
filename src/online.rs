@@ -16,7 +16,7 @@ const RELEASES: &str =
 /// Automatic update checks are at least this far apart.
 pub const UPDATE_INTERVAL: i64 = 24 * 60 * 60;
 const JSON_LIMIT: usize = 4 * 1024 * 1024;
-pub(crate) const UNEXPECTED: &str = "The service sent an answer Hushframe does not understand.";
+pub(crate) const UNEXPECTED: &str = "The service sent an answer Velour does not understand.";
 const BUSY: &str = "The service is busy or limits requests. Try again later.";
 const REFUSED: &str = "The service could not complete the request.";
 
@@ -530,7 +530,7 @@ mod tests {
     #[test]
     #[ignore]
     fn live_cover_search() {
-        let folder = std::env::temp_dir().join(format!("hushframe-live-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("velour-live-{}", std::process::id()));
         let query = ArtQuery::new("The Beatles", "Abbey Road", "").unwrap();
         let found = find_art(Access::default(), &query, &folder, true)
             .unwrap()

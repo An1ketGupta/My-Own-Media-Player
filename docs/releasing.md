@@ -4,15 +4,15 @@ Status: M6 implements local packaging. [package_windows.py](../scripts/package_w
 
 ## Outputs
 
-Produce an x64 portable ZIP first, then a per-user Windows installer. The installer is built with NSIS 3.13 using its zlib compressor (zlib/libpng-licensed stub; see [third-party](third-party.md)). It installs per user into `%LOCALAPPDATA%\Programs\Hushframe` without administrator rights, adds a Start menu shortcut (desktop shortcut optional) and never changes file associations. The installer script is [hushframe.nsi](../packaging/installer/hushframe.nsi). The ZIP and installed application must use the same tested executable and engine bundle.
+Produce an x64 portable ZIP first, then a per-user Windows installer. The installer is built with NSIS 3.13 using its zlib compressor (zlib/libpng-licensed stub; see [third-party](third-party.md)). It installs per user into `%LOCALAPPDATA%\Programs\Velour` without administrator rights, adds a Start menu shortcut (desktop shortcut optional) and never changes file associations. The installer script is [velour.nsi](../packaging/installer/velour.nsi). The ZIP and installed application must use the same tested executable and engine bundle.
 
 The ZIP is portable for distribution, but user state remains in the platform app-data directories. A fully self-contained portable-data mode is deferred. Linux/macOS packages have their own later acceptance gates.
 
-The installer accepts a new or empty directory for the first install. Reinstall or upgrade in the registered Hushframe directory. Setup checks the destination before replacing bundle files, including when invoked silently.
+The installer accepts a new or empty directory for the first install. Reinstall or upgrade in the registered Velour directory. Setup checks the destination before replacing bundle files, including when invoked silently. Where the app is installed under its earlier name, Hushframe, setup also offers to remove that installation ([ADR 0017](decisions/0017-velour-name.md)).
 
 ## Version and identity
 
-The first preview version is `0.1.0-alpha.1`; semantic versioning follows. It was [published](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1) on 2026-12-22 as a pre-release; its installer and ZIP were withdrawn the same day ([ADR 0015](decisions/0015-engine-without-zvbi.md)). [ADR 0009](decisions/0009-m6-release-identity.md) settles identity: product **Hushframe**, executable `hushframe.exe`, publisher text "Hushframe contributors", an application-owned icon and the GPL-3.0-or-later license. These are recorded in Cargo metadata, the executable's version resource, the installer and the notices. Release artifact URLs are assigned only when publishing is authorized.
+The first preview version is `0.1.0-alpha.1`; semantic versioning follows. It was [published](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1) on 2026-12-22 as a pre-release; its installer and ZIP were withdrawn the same day ([ADR 0015](decisions/0015-engine-without-zvbi.md)). [ADR 0009](decisions/0009-m6-release-identity.md) and [ADR 0017](decisions/0017-velour-name.md) settle identity: product **Velour**, executable `velour.exe`, publisher text "Velour contributors", an application-owned icon and the GPL-3.0-or-later license. These are recorded in Cargo metadata, the executable's version resource, the installer and the notices. Release artifact URLs are assigned only when publishing is authorized.
 
 ## Source and dependency provenance
 
@@ -23,8 +23,8 @@ Reproducible inputs are required; bit-for-bit reproducible binaries are an addit
 ## Bundle layout
 
 ```text
-Hushframe/
-  hushframe.exe
+Velour/
+  velour.exe
   runtime/mpv/libmpv-2.dll, acquisition.json
   licenses/<third-party license texts and notices>
   THIRD_PARTY_NOTICES.txt
@@ -46,8 +46,9 @@ The engine is copied only after each file matches its acquisition receipt. `lice
 8. Assemble release notes with actual features, known limits, verified codecs/platforms and evidence links, starting from the [draft](release-notes-draft.md). Update the changelog.
 9. Publish only through the authorized repository/release workflow. Creating these docs does not publish or upload anything.
 
-Run `python scripts/test_verify_upgrade.py` to verify that a failed test setup preserves state. The
-test injects a backup failure in generated data and checks that no installer starts.
+The package and upgrade checks start the app normally, so they rename your own data folders first and put them back
+afterwards. Close the app before running them. Run `python scripts/test_verify_upgrade.py` to verify this on generated
+data: a folder in use stops the check before any installer starts, and a failed check puts everything back.
 
 ## Clean-machine acceptance
 

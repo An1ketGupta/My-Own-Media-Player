@@ -1,7 +1,7 @@
 //! Embed the Windows icon and version resource. Other targets build without resources.
 
 fn main() {
-    println!("cargo:rerun-if-changed=packaging/icon/hushframe.ico");
+    println!("cargo:rerun-if-changed=packaging/icon/velour.ico");
     println!("cargo:rerun-if-changed=build.rs");
     // Watch the folder: a missing file listed here would rebuild the app every time.
     println!("cargo:rerun-if-changed=packaging");
@@ -11,15 +11,15 @@ fn main() {
         let version = env!("CARGO_PKG_VERSION");
         let mut resource = winresource::WindowsResource::new();
         resource
-            .set_icon("packaging/icon/hushframe.ico")
-            .set("ProductName", "Hushframe")
-            .set("FileDescription", "Hushframe media player")
-            .set("InternalName", "hushframe")
-            .set("OriginalFilename", "hushframe.exe")
-            .set("CompanyName", "Hushframe contributors")
+            .set_icon("packaging/icon/velour.ico")
+            .set("ProductName", "Velour")
+            .set("FileDescription", "Velour media player")
+            .set("InternalName", "velour")
+            .set("OriginalFilename", "velour.exe")
+            .set("CompanyName", "Velour contributors")
             .set(
                 "LegalCopyright",
-                "Copyright (C) 2026 Hushframe contributors. GPL-3.0-or-later.",
+                "Copyright (C) 2026 Velour contributors. GPL-3.0-or-later.",
             )
             .set("ProductVersion", version)
             .set("FileVersion", version);
@@ -39,5 +39,5 @@ fn subtitle_key() {
     if key.is_empty() || key.len() > 512 || !key.bytes().all(|b| b.is_ascii_graphic()) {
         panic!("packaging/opensubtitles-key.txt must hold one key and nothing else");
     }
-    println!("cargo:rustc-env=HUSHFRAME_OPENSUBTITLES_KEY={key}");
+    println!("cargo:rustc-env=VELOUR_OPENSUBTITLES_KEY={key}");
 }

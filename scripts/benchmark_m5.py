@@ -289,7 +289,7 @@ def large_queue(runner, video, entries):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/hushframe.exe')
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/velour.exe')
     parser.add_argument('--output-dir', type=Path)
     parser.add_argument('--ffmpeg', default='ffmpeg')
     parser.add_argument('--runs', type=int, default=20)

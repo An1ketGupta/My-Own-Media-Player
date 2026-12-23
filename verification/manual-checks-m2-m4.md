@@ -18,7 +18,7 @@ Start the player with this command (run from the repository folder). Use the sam
 every step unless a step says otherwise:
 
 ```powershell
-& .\target\release\hushframe.exe --runtime-dir "$PWD\runtime\mpv" --data-dir "$PWD\.build\manual\data"
+& .\target\release\velour.exe --runtime-dir "$PWD\runtime\mpv" --data-dir "$PWD\.build\manual\data"
 ```
 
 To start with a file, add its full path at the end, for example

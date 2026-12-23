@@ -241,7 +241,7 @@ class Checks:
         def watch(pid):
             started = time.monotonic()
             until = lambda at: time.sleep(max(0, started + at - time.monotonic()))
-            click = lambda event: post(own_window(pid, 'HushframeTray'), 0x8001, 0, event | 1 << 16)
+            click = lambda event: post(own_window(pid, 'VelourTray'), 0x8001, 0, event | 1 << 16)
             # The windowing library also keeps an invisible helper window.
             shown = lambda: any(name == 'Window Class' for name, _ in windows(pid).values())
             until(4)
@@ -254,7 +254,7 @@ class Checks:
             until(8.5)
             seen['menu'] = own_window(pid, '#32768') is not None
             for key in (0x28, 0x28, 0x0D):
-                post(own_window(pid, 'HushframeTray'), 0x100, key, 0)
+                post(own_window(pid, 'VelourTray'), 0x100, key, 0)
             until(10)
             click(0x400)
             until(10.8)
@@ -362,10 +362,10 @@ class Checks:
                 step(3.8, 'open_download_page'), step(3.9, 'automatic', updates=True), record(4.8, 'after'), step(5, 'close')],
                 extra=web.arguments)
             assert not r['start']['online']['started'], 'Nothing runs before a lookup is asked for'
-            assert r['checked']['online']['update'] == 'Hushframe 7.1.0 is available.' and r['checked']['online']['update_available']
+            assert r['checked']['online']['update'] == 'Velour 7.1.0 is available.' and r['checked']['online']['update_available']
             assert len(web.requests) == 1 and r['after']['warning'] is None, web.requests
             agent = web.requests[0][2]['User-Agent']
-            assert agent.startswith('Hushframe v') and 'Cookie' not in web.requests[0][2]
+            assert agent.startswith('Velour v') and 'Cookie' not in web.requests[0][2]
             # Checked moments ago, so the next start does not ask again.
             again, _, _ = self.run('updates', [record(3.5, 'start'), step(3.6, 'close')], extra=web.arguments)
             assert again['start']['online']['check_updates'] and len(web.requests) == 1, web.requests
@@ -374,7 +374,7 @@ class Checks:
             settings.write_text(text, encoding='utf-8')
             due, _, _ = self.run('updates', [record(2, 'start'), step(3, 'close')], extra=web.arguments)
             assert len(web.requests) == 2, web.requests
-            assert due['start']['notice'] == 'Hushframe 7.1.0 is available. Open Settings to download it.', due['start']
+            assert due['start']['notice'] == 'Velour 7.1.0 is available. Open Settings to download it.', due['start']
         # Nothing listens any more.
         off, _, _ = self.run('updates', [step(2.3, 'check_updates'), record(6, 'offline'), step(6.1, 'close')], extra=web.arguments)
         assert 'could not be reached' in off['offline']['online']['update'], off['offline']['online']
@@ -465,7 +465,7 @@ class Checks:
                 record(11.8, 'spent'), step(11.9, 'command', id='find_subtitles'), capture(12.5, 'shown'), step(12.9, 'close')], extra=web.arguments)
             panel = lambda name: r[name]['subtitle_search']
             assert panel('account')['open'] and panel('account')['account'] is None and panel('account')['text'] == 'Some Film 2001', panel('account')
-            assert 'did not accept Hushframe' in panel('refused')['message'], panel('refused')
+            assert 'did not accept Velour' in panel('refused')['message'], panel('refused')
             assert panel('found')['results'] == ['Exact cut', 'Popular', 'Spent'] and panel('found')['account'] is None, panel('found')
             assert panel('without-account')['message'] == 'Subtitles added. Downloads left today: 4.', panel('without-account')
             assert 'without an account' in panel('used-up')['message'] and panel('used-up')['signing_in'], panel('used-up')
@@ -518,7 +518,7 @@ class Checks:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/hushframe.exe')
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/velour.exe')
     parser.add_argument('--ffmpeg', default='ffmpeg')
     parser.add_argument('--only', help='comma-separated check names, for development')
     args = parser.parse_args()

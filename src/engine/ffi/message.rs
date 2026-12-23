@@ -1,5 +1,5 @@
 //! Text from the program outside its own window: startup errors and command-line answers.
-//! Hushframe is a windowed program, so Windows gives it no console and starting it opens none.
+//! Velour is a windowed program, so Windows gives it no console and starting it opens none.
 
 /// Show `text` where the person can see it: in redirected output, in the terminal that started
 /// the program, or in a message box. Only for text that ends the program.
@@ -46,7 +46,7 @@ pub fn show_text(text: &str, error: bool) {
             .chain(Some(0))
             .collect()
     };
-    let (body, title) = (wide(text), wide("Hushframe"));
+    let (body, title) = (wide(text), wide("Velour"));
     let icon = if error {
         MB_ICONERROR
     } else {
