@@ -1,4 +1,6 @@
-use super::{EngineError, EngineInfo, VideoSurface, ffi::playback::Backend, verify_runtime};
+use super::{
+    Drawing, EngineError, EngineInfo, VideoSurface, ffi::playback::Backend, verify_runtime,
+};
 use crate::{
     adjust::{self, Chapter, Decoded, LoopPoints, Picture, SubtitleStyle, Visual},
     artwork::{self, ArtQuery},
@@ -241,6 +243,21 @@ const PROPERTY_DEFAULTS: &[(&str, &str)] = &[
 ];
 /// Filter graph that draws visuals. While it is set, the engine ignores `aid`.
 const GRAPH: &str = "lavfi-complex";
+/// How large videos are scaled when Direct3D draws them, with the engine's own values for all others. Fine patterns get slightly rougher, and 4K takes a third less power.
+/// Unlike `gpu-dumb-mode`, this leaves sharpening and debanding working.
+const SCALING: [(&str, &str, &str); 6] = [
+    ("scale", "bilinear", "lanczos"),
+    ("dscale", "bilinear", "hermite"),
+    ("correct-downscaling", "no", "yes"),
+    ("linear-downscaling", "no", "yes"),
+    ("sigmoid-upscaling", "no", "yes"),
+    ("dither", "no", "fruit"),
+];
+/// Videos with more pixels, which means 4K and up, are drawn with Direct3D. Below this, OpenGL takes
+/// less power at full quality.
+const LARGE: f64 = 2560.0 * 1600.0;
+/// Longest wait for the window to change over. One that is not painted keeps its drawing method.
+const CHANGE_WAIT: Duration = Duration::from_millis(500);
 const OUTPUT: &str = "ao";
 const DEVICE_OUTPUT: &str = "wasapi";
 /// Accepts sound at once and plays none. It stands in while the first picture is prepared.
@@ -304,6 +321,7 @@ pub struct EngineWorker {
 impl EngineWorker {
     pub fn start(
         directory: PathBuf,
+        drawing: Drawing,
         repaint: impl Fn() + Send + Sync + 'static,
     ) -> Result<Self, EngineError> {
         let commands = Arc::new(Mutex::new(Queue {
@@ -353,6 +371,10 @@ impl EngineWorker {
             // Play pressed during a step: the engine would pause itself again when the step ends.
             let mut resume: Option<Generation> = None;
             let mut late: Option<LateSound> = None;
+            // Large videos are scaled the simple way.
+            let mut simple = false;
+            // Since when an opened file has been waiting for the window to change over.
+            let mut changing: Option<Instant> = None;
             // When several picture values change together, the engine's renderer can miss the last
             // one and keep showing the older value.
             let (mut redraw, mut nudge): (Option<Instant>, bool) = (None, false);
@@ -379,12 +401,14 @@ impl EngineWorker {
                         break;
                     }
                     match verify_runtime(&directory).and_then(|runtime| {
-                        Backend::open(&runtime, closing.clone(), notify.clone())
+                        Backend::open(&runtime, closing.clone(), notify.clone(), &drawing)
                     }) {
                         Ok(value) => {
                             let info = value.info();
                             let surface = value.surface.clone();
                             backend = Some(value);
+                            simple = false;
+                            changing = None;
                             publish(EngineStatus::Surface(surface));
                             publish(EngineStatus::Ready(info));
                         }
@@ -408,6 +432,13 @@ impl EngineWorker {
                 }
                 while let Some(event) = engine.event() {
                     match event.id {
+                        25 => {
+                            if engine.surface.ask(large_video(engine)) {
+                                changing = Some(Instant::now());
+                            } else {
+                                engine.go_on();
+                            }
+                        }
                         1 => {
                             closing.store(true, Ordering::Release);
                             notify();
@@ -592,6 +623,21 @@ impl EngineWorker {
                                         );
                                     }
                                     value.tracks = observed;
+                                    let large = engine.surface.direct()
+                                        && engine
+                                            .number(c"current-tracks/video/demux-w")
+                                            .zip(engine.number(c"current-tracks/video/demux-h"))
+                                            .is_some_and(|(w, h)| w * h > LARGE);
+                                    if large != simple {
+                                        simple = large;
+                                        for (name, small, usual) in SCALING {
+                                            let wanted = if large { small } else { usual };
+                                            follow.push(Action::new(
+                                                generation,
+                                                &["set", name, wanted],
+                                            ));
+                                        }
+                                    }
                                     follow.extend(sound_actions(&value, &applied));
                                     let (start, paused) = plan
                                         .take()
@@ -686,6 +732,13 @@ impl EngineWorker {
                 }
                 if closing.load(Ordering::Acquire) {
                     break;
+                }
+                if let Some(since) = changing
+                    && (engine.surface.answered()
+                        || since.elapsed() > CHANGE_WAIT && engine.surface.withdraw())
+                {
+                    changing = None;
+                    engine.go_on();
                 }
                 // Admit one intent only when previous async commands have replied. File loads
                 // themselves are serialized through FILE_LOADED/END_FILE, not reply timing alone.
@@ -1524,6 +1577,7 @@ impl EngineWorker {
                     || sound_due
                     || redraw.is_some()
                     || late.is_some()
+                    || changing.is_some()
                     || !actions.is_empty()
                 {
                     thread::park_timeout(Duration::from_millis(if playing { 25 } else { 10 }));
@@ -2354,6 +2408,24 @@ fn read_values(engine: &Backend) -> Vec<(&'static str, String)> {
         .collect()
 }
 
+/// Whether the opened file has a video of 4K or more. Asked before a track is chosen.
+fn large_video(engine: &Backend) -> bool {
+    let count = engine
+        .number(c"track-list/count")
+        .map_or(0, |count| (count.max(0.0) as usize).min(tracks::MAX_TRACKS));
+    let property = |index: usize, name: &str| {
+        CString::new(format!("track-list/{index}/{name}")).expect("ASCII property name")
+    };
+    (0..count).any(|index| {
+        // Cover pictures can be large too, and are drawn only once.
+        !engine.flag(&property(index, "albumart"))
+            && engine
+                .number(&property(index, "demux-w"))
+                .zip(engine.number(&property(index, "demux-h")))
+                .is_some_and(|(width, height)| width * height > LARGE)
+    })
+}
+
 /// Read the engine's track list on the worker. Property names are built from bounded indices.
 fn read_tracks(engine: &Backend) -> Vec<Track> {
     let count = engine
@@ -2785,7 +2857,7 @@ mod tests {
             "mediaplayer-missing-runtime-{}",
             std::process::id()
         ));
-        let worker = EngineWorker::start(runtime, || {}).unwrap();
+        let worker = EngineWorker::start(runtime, Drawing::default(), || {}).unwrap();
         let _ = worker.retry();
         let _ = worker.retry();
         worker.request_shutdown();

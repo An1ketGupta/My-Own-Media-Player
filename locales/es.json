@@ -644,5 +644,6 @@
   "{} semitones": "{} semitonos",
   "{}, {} decibels": "{}, {} decibelios",
   "{}. {}, couldn't play": "{}. {}, no se pudo reproducir",
-  "“{}” has no shortcut.": "«{}» no tiene atajo."
+  "“{}” has no shortcut.": "«{}» no tiene atajo.",
+  "Video output was interrupted. Open the video again.": "La salida de vídeo se interrumpió. Vuelve a abrir el vídeo."
 }

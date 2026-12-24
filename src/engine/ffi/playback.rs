@@ -1,4 +1,5 @@
 //! Native M1 boundary. All client calls are worker-only; render calls are GL-thread-only.
+use super::direct3d::{Bridge, Device};
 use super::*;
 use eframe::{
     egui,
@@ -8,7 +9,7 @@ use std::{
     ffi::CString,
     sync::{
         Arc, Mutex,
-        atomic::{AtomicBool, AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering},
     },
     thread::{self, Thread, ThreadId},
 };
@@ -19,8 +20,19 @@ pub struct FrameCapture {
     pub height: i32,
     pub rgba: Vec<u8>,
 }
+/// How the engine draws the video.
+#[derive(Clone, Debug, Default)]
+pub struct Drawing {
+    /// Draw large videos with Direct3D. OpenGL draws the others, and all of them when Direct3D
+    /// does not work here.
+    pub direct: bool,
+    /// Folder for compiled drawing programs, so that only the first start compiles them.
+    pub shaders: Option<std::path::PathBuf>,
+}
 type Notify = Arc<dyn Fn() + Send + Sync>;
 type Callback = Option<unsafe extern "C" fn(*mut c_void)>;
+type HookAdd = unsafe extern "C" fn(*mut MpvHandle, u64, *const c_char, c_int) -> c_int;
+type HookContinue = unsafe extern "C" fn(*mut MpvHandle, u64) -> c_int;
 type Command = unsafe extern "C" fn(*mut MpvHandle, u64, *const *const c_char) -> c_int;
 type Wait = unsafe extern "C" fn(*mut MpvHandle, f64) -> *const RawEvent;
 type Property = unsafe extern "C" fn(*mut MpvHandle, *const c_char, c_int, *mut c_void) -> c_int;
@@ -39,6 +51,11 @@ struct RawEvent {
     error: c_int,
     request: u64,
     data: *mut c_void,
+}
+#[repr(C)]
+struct Hook {
+    name: *const c_char,
+    id: u64,
 }
 #[repr(C)]
 struct EndFile {
@@ -74,6 +91,8 @@ struct Api {
     notify: RenderNotify,
     update: Update,
     destroy: RenderFree,
+    hook_add: HookAdd,
+    hook_continue: HookContinue,
 }
 
 impl Api {
@@ -96,6 +115,8 @@ impl Api {
             notify: get!("mpv_render_context_set_update_callback", RenderNotify),
             update: get!("mpv_render_context_update", Update),
             destroy: get!("mpv_render_context_free", RenderFree),
+            hook_add: get!("mpv_hook_add", HookAdd),
+            hook_continue: get!("mpv_hook_continue", HookContinue),
         })
     }
 }
@@ -125,18 +146,51 @@ unsafe extern "C" fn resolve_gl(data: *mut c_void, name: *const c_char) -> *mut 
         .unwrap_or(std::ptr::null_mut())
 }
 
+/// MPV_RENDER_PARAM_D3D11_INIT_PARAMS, mpv_d3d11_init_params.
+const DIRECT3D_INIT: c_int = 21;
+#[repr(C)]
+struct Direct3dInit {
+    device: *mut c_void,
+}
+/// MPV_RENDER_PARAM_D3D11_FBO, mpv_d3d11_fbo.
+const DIRECT3D_TARGET: c_int = 22;
+#[repr(C)]
+struct Direct3dTarget {
+    texture: *mut c_void,
+}
+/// MPV_RENDER_PARAM_RENDERER, new in client API 2.7. The engine now prefers "gpu-next"; the effects
+/// were built and checked with "gpu".
+const RENDERER: c_int = 23;
+
+/// Shown until a video is opened again.
+pub const INTERRUPTED: &str = "Video output was interrupted. Open the video again.";
+
+/// Values of `VideoSurface::asked`. The worker asks, the UI thread answers when it next paints.
+const NOTHING: u8 = 0;
+const OPENGL: u8 = 1;
+const DIRECT3D: u8 = 2;
+const CHANGING: u8 = 3;
+
 struct Graphics {
     owner: ThreadId,
     context: NonNull<RenderContext>,
+    /// Present when the engine draws with Direct3D.
+    bridge: Option<Bridge>,
     fbo: glow::Framebuffer,
     texture: glow::Texture,
     size: [i32; 2],
-    _resolver: Box<GlResolver>,
+    /// Called by an OpenGL render context for its whole life.
+    _resolver: Option<Box<GlResolver>>,
 }
 pub struct VideoSurface {
     core: NonNull<MpvHandle>,
     api: Api,
     graphics: Mutex<Option<Graphics>>,
+    /// Direct3D draws, instead of OpenGL.
+    direct: AtomicBool,
+    /// Direct3D failed on this computer and is not tried again.
+    refused: AtomicBool,
+    asked: AtomicU8,
     wake: Box<Wake>,
     closing: Arc<AtomicBool>,
     closed: AtomicBool,
@@ -182,6 +236,34 @@ impl VideoSurface {
     /// Submission time of the latest render that drew a new video frame.
     pub fn last_new_frame(&self) -> Option<std::time::Instant> {
         self.last_new_frame.lock().ok().and_then(|last| *last)
+    }
+    /// Ask the UI thread to draw the next video with Direct3D or with OpenGL. Only while no video
+    /// is attached. Returns whether there is anything to wait for.
+    pub(crate) fn ask(&self, direct: bool) -> bool {
+        let direct = direct && !self.refused.load(Ordering::Acquire);
+        if !self.ready() || direct == self.direct() {
+            return false;
+        }
+        let wanted = if direct { DIRECT3D } else { OPENGL };
+        self.asked.store(wanted, Ordering::Release);
+        (self.wake.repaint)();
+        true
+    }
+    pub(crate) fn answered(&self) -> bool {
+        self.asked.load(Ordering::Acquire) == NOTHING
+    }
+    /// Take the question back, for a window that is not painted. False while the UI thread is
+    /// already changing over.
+    pub(crate) fn withdraw(&self) -> bool {
+        self.asked
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |asked| {
+                (asked != CHANGING).then_some(NOTHING)
+            })
+            .is_ok()
+    }
+    /// The engine draws with Direct3D.
+    pub fn direct(&self) -> bool {
+        self.direct.load(Ordering::Acquire)
     }
     pub fn ready(&self) -> bool {
         self.initialized.load(Ordering::Acquire)
@@ -257,87 +339,67 @@ impl VideoSurface {
             let mut old_scissor = [0; 4];
             gl.get_parameter_i32_slice(glow::SCISSOR_BOX, &mut old_scissor);
             let result = (|| -> Result<(), String> {
-                if slot.is_none() {
-                    let mut context = std::ptr::null_mut();
-                    let retained_resolver = Box::new(resolver.clone());
-                    let mut init = GlInit {
-                        resolve: resolve_gl,
-                        context: (&*retained_resolver as *const GlResolver).cast_mut().cast(),
-                    };
-                    let mut params = [
-                        RenderParam {
-                            kind: 1,
-                            data: c"opengl".as_ptr().cast_mut().cast(),
-                        },
-                        RenderParam {
-                            kind: 2,
-                            data: (&mut init as *mut GlInit).cast(),
-                        },
-                        // MPV_RENDER_PARAM_RENDERER, new in client API 2.7. The engine now
-                        // prefers "gpu-next"; the effects were built and checked with "gpu".
-                        RenderParam {
-                            kind: 23,
-                            data: c"gpu".as_ptr().cast_mut().cast(),
-                        },
-                        RenderParam {
-                            kind: 0,
-                            data: std::ptr::null_mut(),
-                        },
-                    ];
-                    let code =
-                        (self.api.create)(&mut context, self.core.as_ptr(), params.as_mut_ptr());
-                    if code < 0 {
-                        return Err(format!("Video output could not start (code {code})."));
+                let asked = self
+                    .asked
+                    .try_update(Ordering::AcqRel, Ordering::Acquire, |asked| {
+                        (asked != NOTHING).then_some(CHANGING)
+                    })
+                    .ok();
+                if asked.is_some() || slot.is_none() {
+                    if let Some(graphics) = slot.take() {
+                        if graphics.owner != thread::current().id() {
+                            *slot = Some(graphics);
+                            return Err("Wrong graphics thread".into());
+                        }
+                        self.release(gl, graphics);
                     }
-                    let context =
-                        NonNull::new(context).ok_or("Video output returned no context")?;
-                    let fbo = match gl.create_framebuffer() {
-                        Ok(value) => value,
-                        Err(error) => {
-                            (self.api.destroy)(context.as_ptr());
-                            return Err(error);
+                    let started = self.start(gl, resolver, size, asked == Some(DIRECT3D));
+                    if let Ok(graphics) = &started {
+                        self.direct
+                            .store(graphics.bridge.is_some(), Ordering::Release);
+                        // A new start also ends an interruption.
+                        if let Ok(mut error) = self.error.lock() {
+                            *error = None;
                         }
-                    };
-                    let texture = match gl.create_texture() {
-                        Ok(value) => value,
-                        Err(error) => {
-                            gl.delete_framebuffer(fbo);
-                            (self.api.destroy)(context.as_ptr());
-                            return Err(error);
-                        }
-                    };
-                    *slot = Some(Graphics {
-                        owner: thread::current().id(),
-                        context,
-                        fbo,
-                        texture,
-                        size: [0, 0],
-                        _resolver: retained_resolver,
-                    });
-                    (self.api.notify)(
-                        context.as_ptr(),
-                        Some(frame_wake),
-                        (&*self.wake as *const Wake).cast_mut().cast(),
-                    );
+                    }
+                    if asked.is_some() {
+                        self.asked.store(NOTHING, Ordering::Release);
+                        self.wake.worker.unpark();
+                    }
+                    *slot = Some(started?);
                 }
                 let graphics = slot.as_mut().ok_or("Video output missing")?;
                 if graphics.owner != thread::current().id() {
                     return Err("Wrong graphics thread".into());
                 }
-                gl.bind_framebuffer(glow::FRAMEBUFFER, Some(graphics.fbo));
-                if graphics.size != size {
+                let resized = graphics.size != size;
+                // A shared texture belongs to the engine now. Lending it only to look at it would
+                // make both sides wait for each other twice per frame.
+                if resized || graphics.bridge.is_none() {
+                    gl.bind_framebuffer(glow::FRAMEBUFFER, Some(graphics.fbo));
+                }
+                if resized {
+                    // Nothing valid is attached if a step below fails.
+                    graphics.size = [0, 0];
                     gl.bind_texture(glow::TEXTURE_2D, Some(graphics.texture));
-                    gl.tex_image_2d(
-                        glow::TEXTURE_2D,
-                        0,
-                        glow::RGBA8 as i32,
-                        size[0],
-                        size[1],
-                        0,
-                        glow::RGBA,
-                        glow::UNSIGNED_BYTE,
-                        glow::PixelUnpackData::Slice(None),
-                    );
+                    if let Some(bridge) = &mut graphics.bridge {
+                        bridge
+                            .resize(graphics.texture, size)
+                            .and_then(|()| bridge.lock())
+                            .map_err(|step| self.sharing_failed(step))?;
+                    } else {
+                        gl.tex_image_2d(
+                            glow::TEXTURE_2D,
+                            0,
+                            glow::RGBA8 as i32,
+                            size[0],
+                            size[1],
+                            0,
+                            glow::RGBA,
+                            glow::UNSIGNED_BYTE,
+                            glow::PixelUnpackData::Slice(None),
+                        );
+                    }
                     gl.tex_parameter_i32(
                         glow::TEXTURE_2D,
                         glow::TEXTURE_MIN_FILTER,
@@ -357,7 +419,9 @@ impl VideoSurface {
                     );
                     graphics.size = size;
                 }
-                if gl.check_framebuffer_status(glow::FRAMEBUFFER) != glow::FRAMEBUFFER_COMPLETE {
+                if (resized || graphics.bridge.is_none())
+                    && gl.check_framebuffer_status(glow::FRAMEBUFFER) != glow::FRAMEBUFFER_COMPLETE
+                {
                     return Err("The video framebuffer is incomplete.".into());
                 }
                 gl.disable(glow::SCISSOR_TEST);
@@ -369,10 +433,26 @@ impl VideoSurface {
                     format: glow::RGBA8 as i32,
                 };
                 let mut flip = 1_i32;
+                let mut target = Direct3dTarget {
+                    texture: std::ptr::null_mut(),
+                };
+                if let Some(bridge) = &mut graphics.bridge {
+                    // OpenGL gives the texture back while the engine draws into it.
+                    gl.bind_framebuffer(glow::FRAMEBUFFER, None);
+                    bridge.unlock();
+                    target.texture = bridge.target().ok_or("Video output has no texture")?;
+                }
                 let mut params = [
-                    RenderParam {
-                        kind: 3,
-                        data: (&mut fbo as *mut Fbo).cast(),
+                    if graphics.bridge.is_some() {
+                        RenderParam {
+                            kind: DIRECT3D_TARGET,
+                            data: (&mut target as *mut Direct3dTarget).cast(),
+                        }
+                    } else {
+                        RenderParam {
+                            kind: 3,
+                            data: (&mut fbo as *mut Fbo).cast(),
+                        }
                     },
                     RenderParam {
                         kind: 4,
@@ -385,6 +465,9 @@ impl VideoSurface {
                 ];
                 let flags = (self.api.update)(graphics.context.as_ptr());
                 let code = (self.api.render)(graphics.context.as_ptr(), params.as_mut_ptr());
+                if let Some(bridge) = &mut graphics.bridge {
+                    bridge.lock().map_err(|step| self.sharing_failed(step))?;
+                }
                 gl.bind_framebuffer(glow::READ_FRAMEBUFFER, Some(graphics.fbo));
                 if self.capture_requested.swap(false, Ordering::AcqRel) {
                     let mut rgba = vec![0; (size[0] as usize) * (size[1] as usize) * 4];
@@ -438,6 +521,10 @@ impl VideoSurface {
             })();
             gl.bind_framebuffer(glow::DRAW_FRAMEBUFFER, draw);
             gl.bind_framebuffer(glow::READ_FRAMEBUFFER, read);
+            // OpenGL no longer uses the shared texture, also after an error.
+            if let Some(bridge) = slot.as_mut().and_then(|graphics| graphics.bridge.as_mut()) {
+                bridge.unlock();
+            }
             gl.use_program(program);
             gl.bind_vertex_array(vao);
             gl.bind_buffer(glow::ARRAY_BUFFER, buffer);
@@ -489,7 +576,229 @@ impl VideoSurface {
         self.frames.fetch_add(1, Ordering::Relaxed);
         Ok(())
     }
-    /// eframe calls App::on_exit with the correct current GL context. Never free GPU objects in Drop.
+    /// # Safety
+    /// The window's OpenGL context is current, the caller holds the graphics lock and the engine
+    /// has no other render context.
+    unsafe fn start(
+        &self,
+        gl: &glow::Context,
+        resolver: &GlResolver,
+        size: [i32; 2],
+        direct: bool,
+    ) -> Result<Graphics, String> {
+        // SAFETY: Passed on from the caller. The wake box outlives the render context.
+        unsafe {
+            let graphics = match direct {
+                true => self.start_direct(gl, resolver, size),
+                false => None,
+            };
+            let graphics = match graphics {
+                Some(graphics) => graphics,
+                None => {
+                    self.refused.fetch_or(direct, Ordering::AcqRel);
+                    self.start_opengl(gl, resolver)?
+                }
+            };
+            (self.api.notify)(
+                graphics.context.as_ptr(),
+                Some(frame_wake),
+                (&*self.wake as *const Wake).cast_mut().cast(),
+            );
+            Ok(graphics)
+        }
+    }
+    /// The driver took the shared texture away, for example because it restarted. The next file is
+    /// drawn with OpenGL.
+    fn sharing_failed(&self, step: &'static str) -> String {
+        tracing::warn!(step, "video_sharing_failed");
+        self.refused.store(true, Ordering::Release);
+        INTERRUPTED.into()
+    }
+    /// Frees the render context first; the engine lets go of any video that still uses it.
+    ///
+    /// # Safety
+    /// The window's OpenGL context is current on the thread that created `graphics`.
+    unsafe fn release(&self, gl: &glow::Context, graphics: Graphics) {
+        // SAFETY: Unique current-context owner; core/library are retained by the worker until
+        // `closed`. Native callback userdata remains alive through core Drop.
+        unsafe {
+            (self.api.notify)(graphics.context.as_ptr(), None, std::ptr::null_mut());
+            (self.api.destroy)(graphics.context.as_ptr());
+            gl.delete_framebuffer(graphics.fbo);
+            // Ends the sharing while the OpenGL context is current.
+            drop(graphics.bridge);
+            gl.delete_texture(graphics.texture);
+        }
+    }
+    /// A Direct3D device and the engine's render context on it.
+    fn direct_context(&self) -> Result<(NonNull<RenderContext>, Device), &'static str> {
+        let device = Device::create()?;
+        let mut init = Direct3dInit {
+            device: device.as_ptr(),
+        };
+        let mut params = [
+            RenderParam {
+                kind: 1,
+                data: c"d3d11".as_ptr().cast_mut().cast(),
+            },
+            RenderParam {
+                kind: DIRECT3D_INIT,
+                data: (&mut init as *mut Direct3dInit).cast(),
+            },
+            RenderParam {
+                kind: RENDERER,
+                data: c"gpu".as_ptr().cast_mut().cast(),
+            },
+            RenderParam {
+                kind: 0,
+                data: std::ptr::null_mut(),
+            },
+        ];
+        let mut context = std::ptr::null_mut();
+        // SAFETY: Live core; the engine refuses a second render context. Parameters outlive the
+        // call, and the engine takes its own reference to the device.
+        let code =
+            unsafe { (self.api.create)(&mut context, self.core.as_ptr(), params.as_mut_ptr()) };
+        match NonNull::new(context) {
+            Some(context) if code >= 0 => Ok((context, device)),
+            _ => Err("render_context"),
+        }
+    }
+    /// Connect Direct3D to this window and try the whole path once. `None` means that OpenGL has
+    /// to draw alone.
+    ///
+    /// # Safety
+    /// The window's OpenGL context is current and the caller holds the graphics lock.
+    unsafe fn start_direct(
+        &self,
+        gl: &glow::Context,
+        resolver: &GlResolver,
+        size: [i32; 2],
+    ) -> Option<Graphics> {
+        let (context, device) = self
+            .direct_context()
+            .map_err(|reason| tracing::info!(reason, "video_output_opengl_fallback"))
+            .ok()?;
+        // SAFETY: Objects are created, used and deleted here with the context current. A failure
+        // frees all of them, then the unused render context, whose core is alive.
+        unsafe {
+            let texture = gl.create_texture().ok();
+            let fbo = gl.create_framebuffer().ok();
+            let connected = (|| {
+                let (texture, fbo) = texture.zip(fbo).ok_or("objects")?;
+                let mut bridge = Bridge::open(resolver, device)?;
+                gl.bind_texture(glow::TEXTURE_2D, Some(texture));
+                gl.bind_framebuffer(glow::FRAMEBUFFER, Some(fbo));
+                bridge.resize(texture, size)?;
+                bridge.lock()?;
+                gl.framebuffer_texture_2d(
+                    glow::FRAMEBUFFER,
+                    glow::COLOR_ATTACHMENT0,
+                    glow::TEXTURE_2D,
+                    Some(texture),
+                    0,
+                );
+                let status = gl.check_framebuffer_status(glow::FRAMEBUFFER);
+                gl.bind_framebuffer(glow::FRAMEBUFFER, None);
+                bridge.unlock();
+                if status != glow::FRAMEBUFFER_COMPLETE {
+                    return Err("framebuffer");
+                }
+                Ok((texture, fbo, bridge))
+            })();
+            match connected {
+                Ok((texture, fbo, bridge)) => {
+                    tracing::info!("video_output_direct3d");
+                    Some(Graphics {
+                        owner: thread::current().id(),
+                        context,
+                        bridge: Some(bridge),
+                        fbo,
+                        texture,
+                        size: [0, 0],
+                        _resolver: None,
+                    })
+                }
+                Err(reason) => {
+                    tracing::info!(reason, "video_output_opengl_fallback");
+                    gl.bind_framebuffer(glow::FRAMEBUFFER, None);
+                    if let Some(fbo) = fbo {
+                        gl.delete_framebuffer(fbo);
+                    }
+                    if let Some(texture) = texture {
+                        gl.delete_texture(texture);
+                    }
+                    (self.api.destroy)(context.as_ptr());
+                    None
+                }
+            }
+        }
+    }
+    /// # Safety
+    /// The window's OpenGL context is current and the caller holds the graphics lock.
+    unsafe fn start_opengl(
+        &self,
+        gl: &glow::Context,
+        resolver: &GlResolver,
+    ) -> Result<Graphics, String> {
+        let mut context = std::ptr::null_mut();
+        let retained_resolver = Box::new(resolver.clone());
+        let mut init = GlInit {
+            resolve: resolve_gl,
+            context: (&*retained_resolver as *const GlResolver).cast_mut().cast(),
+        };
+        let mut params = [
+            RenderParam {
+                kind: 1,
+                data: c"opengl".as_ptr().cast_mut().cast(),
+            },
+            RenderParam {
+                kind: 2,
+                data: (&mut init as *mut GlInit).cast(),
+            },
+            RenderParam {
+                kind: RENDERER,
+                data: c"gpu".as_ptr().cast_mut().cast(),
+            },
+            RenderParam {
+                kind: 0,
+                data: std::ptr::null_mut(),
+            },
+        ];
+        // SAFETY: Live core without another render context, parameters and strings that outlive
+        // the call, and a boxed resolver that Graphics keeps for the context's lifetime.
+        unsafe {
+            let code = (self.api.create)(&mut context, self.core.as_ptr(), params.as_mut_ptr());
+            if code < 0 {
+                return Err(format!("Video output could not start (code {code})."));
+            }
+            let context = NonNull::new(context).ok_or("Video output returned no context")?;
+            let fbo = match gl.create_framebuffer() {
+                Ok(value) => value,
+                Err(error) => {
+                    (self.api.destroy)(context.as_ptr());
+                    return Err(error);
+                }
+            };
+            let texture = match gl.create_texture() {
+                Ok(value) => value,
+                Err(error) => {
+                    gl.delete_framebuffer(fbo);
+                    (self.api.destroy)(context.as_ptr());
+                    return Err(error);
+                }
+            };
+            Ok(Graphics {
+                owner: thread::current().id(),
+                context,
+                bridge: None,
+                fbo,
+                texture,
+                size: [0, 0],
+                _resolver: Some(retained_resolver),
+            })
+        }
+    }
     /// Answer the engine while nothing is painted any more: it waits for its frames to be taken
     /// before it goes on to the next request, such as a snapshot. Draws nothing.
     pub fn serve(&self, _current: &glow::Context) {
@@ -520,6 +829,7 @@ impl VideoSurface {
             }
         }
     }
+    /// eframe calls App::on_exit with the correct current GL context. Never free GPU objects in Drop.
     pub fn close(&self, gl: &glow::Context) {
         let Ok(mut slot) = self.graphics.lock() else {
             return;
@@ -530,19 +840,40 @@ impl VideoSurface {
             return;
         }
         if let Some(graphics) = slot.take() {
-            // SAFETY: Unique current-context owner; core/library are retained by worker until
-            // closed is released below. Native callback userdata remains alive through core Drop.
-            unsafe {
-                (self.api.notify)(graphics.context.as_ptr(), None, std::ptr::null_mut());
-                (self.api.destroy)(graphics.context.as_ptr());
-                gl.delete_framebuffer(graphics.fbo);
-                gl.delete_texture(graphics.texture);
-            }
+            // SAFETY: Owner thread, checked above, with its GL context current in on_exit.
+            unsafe { self.release(gl, graphics) };
         }
         self.closed.store(true, Ordering::Release);
         self.wake.worker.unpark();
     }
 }
+
+/// The engine never deletes compiled programs, and an engine update makes the old ones useless.
+fn limit_shaders(folder: &std::path::Path) {
+    const MOST: usize = 400;
+    let Ok(entries) = std::fs::read_dir(folder) else {
+        return;
+    };
+    let files: Vec<_> = entries
+        .flatten()
+        .filter(|entry| {
+            // Named by the engine: a SHA-256 in hexadecimal. Anything else is left alone.
+            let name = entry.file_name();
+            name.len() == 64
+                && name
+                    .to_string_lossy()
+                    .bytes()
+                    .all(|b| b.is_ascii_hexdigit())
+        })
+        .collect();
+    if files.len() > MOST {
+        for file in files {
+            let _ = std::fs::remove_file(file.path());
+        }
+    }
+}
+/// Runs when a file's tracks are known and before the first of them is decoded.
+const OPENED: &CStr = c"on_preloaded";
 
 pub(crate) struct NativeEvent {
     pub id: i32,
@@ -557,15 +888,30 @@ pub(crate) struct Backend {
     wake: Box<Wake>,
     api: Api,
     shutdown_started: std::cell::Cell<bool>,
+    /// The engine waits here, with a file opened and nothing decoding yet.
+    hook: std::cell::Cell<Option<u64>>,
 }
 impl Backend {
     pub fn open(
         runtime: &VerifiedRuntime,
         closing: Arc<AtomicBool>,
         repaint: Notify,
+        drawing: &Drawing,
     ) -> Result<Self, EngineError> {
-        let core = Core::open(runtime)?;
+        if let Some(folder) = &drawing.shaders {
+            limit_shaders(folder);
+        }
+        let core = Core::open(runtime, drawing.shaders.as_deref())?;
         let api = Api::load(&core._library)?;
+        if drawing.direct {
+            // SAFETY: Live core on its owner thread; the engine copies the static name. The hook
+            // ends with the core.
+            let code =
+                unsafe { (api.hook_add)(core._handle.pointer.as_ptr(), 0, OPENED.as_ptr(), 0) };
+            if code < 0 {
+                tracing::warn!(code, "opened_hook_refused");
+            }
+        }
         let wake = Box::new(Wake {
             worker: thread::current(),
             repaint: repaint.clone(),
@@ -574,6 +920,9 @@ impl Backend {
             core: core._handle.pointer,
             api,
             graphics: Mutex::new(None),
+            direct: AtomicBool::new(false),
+            refused: AtomicBool::new(false),
+            asked: AtomicU8::new(NOTHING),
             wake: Box::new(Wake {
                 worker: thread::current(),
                 repaint,
@@ -603,6 +952,7 @@ impl Backend {
             wake,
             api,
             shutdown_started: std::cell::Cell::new(false),
+            hook: std::cell::Cell::new(None),
         })
     }
     pub fn info(&self) -> EngineInfo {
@@ -637,6 +987,11 @@ impl Backend {
         if raw.id == 0 {
             return None;
         }
+        if raw.id == 25 && !raw.data.is_null() {
+            // SAFETY: HOOK carries the pinned header structure, copied before next wait.
+            self.hook
+                .set(Some(unsafe { (*raw.data.cast::<Hook>()).id }));
+        }
         let reason = if raw.id == 7 && !raw.data.is_null() {
             // SAFETY: END_FILE data is a pinned-header mpv_event_end_file, valid until next wait.
             Some(unsafe { (*raw.data.cast::<EndFile>()).reason })
@@ -659,6 +1014,13 @@ impl Backend {
             reason,
             entry,
         })
+    }
+    /// Let the engine go on with the file it opened.
+    pub fn go_on(&self) {
+        if let Some(id) = self.hook.take() {
+            // SAFETY: Live worker-owned core. The id came from its event and is used once.
+            unsafe { (self.api.hook_continue)(self.core._handle.pointer.as_ptr(), id) };
+        }
     }
     pub fn number(&self, name: &CStr) -> Option<f64> {
         let mut value = 0.0_f64;
@@ -706,6 +1068,8 @@ impl Backend {
         while !self.surface.closed.load(Ordering::Acquire) {
             self.surface.discard_uninitialized();
             while self.event().is_some() {}
+            // The engine would wait for this answer before it stops.
+            self.go_on();
             thread::park_timeout(std::time::Duration::from_millis(10));
         }
     }

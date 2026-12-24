@@ -12,7 +12,7 @@ pub use ffi::exit::end_process;
 pub use ffi::hotkeys::{GlobalHotkeys, HotkeyEvent};
 pub use ffi::instance::{InstanceServer, instance_name, send_to_instance};
 pub use ffi::message::show_text;
-pub use ffi::playback::{GlResolver, VideoSurface};
+pub use ffi::playback::{Drawing, GlResolver, INTERRUPTED, VideoSurface};
 pub use ffi::taskbar::{Taskbar, TaskbarState};
 pub use ffi::thumbnails::{Thumbnail, Thumbnails};
 pub use ffi::tray::{Tray, TrayEvent, TrayItem, TrayState};
@@ -98,6 +98,6 @@ pub struct EngineInfo {
 /// The core is dropped on this calling thread before the function returns.
 pub fn check_engine(directory: &Path) -> Result<EngineInfo, EngineError> {
     let runtime = verify_runtime(directory)?;
-    let engine = ffi::Core::open(&runtime)?;
+    let engine = ffi::Core::open(&runtime, None)?;
     Ok(engine.info().clone())
 }

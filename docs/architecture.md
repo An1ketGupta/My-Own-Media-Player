@@ -15,7 +15,7 @@ flowchart LR
     Controller --> Worker[Engine worker]
     Worker --> MPV[libmpv core]
     MPV --> Audio[Audio device]
-    MPV --> Render[libmpv OpenGL renderer]
+    MPV --> Render[libmpv renderer: OpenGL, or Direct3D for 4K]
     Render --> Surface[eframe glow paint callback]
     Worker --> Events[Owned event messages]
     Events --> Controller
@@ -35,6 +35,7 @@ flowchart LR
 | `controller/` | State reduction, commands, queue policy and load sequencing |
 | `engine/` | Safe libmpv adapter, native loading, commands and event translation |
 | `engine/ffi.rs`, `engine/ffi/playback.rs` | Implemented isolated unsafe bindings, client events, OpenGL bridge and native lifetimes |
+| `engine/ffi/direct3d.rs` | Direct3D device and the texture it shares with OpenGL, for 4K files |
 | `render/` | Possible future extraction; current-context rendering/cleanup currently stays inside the engine FFI boundary |
 | `storage/` | SQLite repository, migration runner and TOML persistence |
 | `media/` | Native path identity, track models and local playlist parsing |
@@ -81,6 +82,8 @@ Initial command capacity is 128. Coalesce pending seek/volume changes by generat
 Use eframe's `glow` backend explicitly. Create libmpv's OpenGL render context with eframe's current context and function resolver, then draw the video through an egui custom paint callback before transport overlays. See the [eframe documentation](https://docs.rs/eframe/latest/eframe/) and [callback API](https://docs.rs/egui_glow/latest/egui_glow/painter/struct.CallbackFn.html).
 
 The render bridge translates logical viewport coordinates to framebuffer pixels, respects clipping, preserves letterboxing, handles framebuffer orientation, and restores shared GL state. It must not assume framebuffer zero, unit pixel scale, or an always-visible window. Render updates request repaint; paused/empty windows repaint only for actual state, input, or bounded timers. Audio-only progress can refresh at 4 Hz while visible.
+
+For a 4K file the render context is a Direct3D one, and its picture reaches OpenGL as a shared texture. The worker asks for the change between opening a file and choosing its tracks; the UI thread makes it. See [ADR 0020](decisions/0020-direct3d-for-4k.md).
 
 Rendering owns no file selection, queue logic, or persistence. Avoid CPU RGBA frame readback as the playback pipeline. Hardware decoding and rendering are separate capabilities: OpenGL rendering does not prove a zero-copy decoder path or hardware decoding. Confirm the active mode through engine diagnostics.
 

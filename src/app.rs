@@ -5,7 +5,10 @@ use media_player::interaction::{self, TransportSettings};
 use media_player::tr;
 use media_player::{
     controller::Phase,
-    engine::{EngineStatus, EngineWorker, GlResolver, PlaybackSnapshot, VideoSurface},
+    engine::{
+        Drawing, EngineStatus, EngineWorker, GlResolver, INTERRUPTED, PlaybackSnapshot,
+        VideoSurface,
+    },
     persistence::{Locations, Persistence},
     platform::AppPaths,
     tracks::TrackPreferences,
@@ -153,11 +156,20 @@ impl Started {
     /// collects what arrived until then.
     pub fn begin(
         runtime: PathBuf,
+        direct: bool,
         locations: Locations,
         first: Option<PathBuf>,
         wake: impl Fn() + Clone + Send + Sync + 'static,
     ) -> Result<Self, std::io::Error> {
-        let worker = EngineWorker::start(runtime, wake.clone()).map_err(std::io::Error::other)?;
+        let worker = EngineWorker::start(
+            runtime,
+            Drawing {
+                direct,
+                shaders: locations.shaders(),
+            },
+            wake.clone(),
+        )
+        .map_err(std::io::Error::other)?;
         // Storage problems never block playback: without a worker the app runs in memory.
         let persistence = Persistence::start(locations, wake)
             .map_err(|_| tracing::warn!("storage_worker_start_failed"))
@@ -595,6 +607,8 @@ impl eframe::App for FoundationApp {
         if let Some(surface) = &self.surface {
             if let Some(error) = surface.error() {
                 self.warning = Some(error);
+            } else if self.warning.as_deref() == Some(INTERRUPTED) {
+                self.warning = None;
             }
             // Startup files wait for saved settings so the first open uses them.
             // The engine holds a file back until its graphics are ready.

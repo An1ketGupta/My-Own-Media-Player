@@ -644,5 +644,6 @@
   "{} semitones": "{} Halbtöne",
   "{}, {} decibels": "{}, {} Dezibel",
   "{}. {}, couldn't play": "{}. {}, nicht abspielbar",
-  "“{}” has no shortcut.": "„{}“ hat kein Tastenkürzel."
+  "“{}” has no shortcut.": "„{}“ hat kein Tastenkürzel.",
+  "Video output was interrupted. Open the video again.": "Die Videoausgabe wurde unterbrochen. Öffne das Video erneut."
 }

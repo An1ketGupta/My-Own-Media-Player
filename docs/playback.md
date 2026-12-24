@@ -155,7 +155,9 @@ Color planes are enlarged with the bilinear filter (`cscale`). The engine's defa
 
 While a video plays, Windows is asked to keep the screen and the computer on; for sound alone, only the computer. The request ends when playback pauses, stops or ends.
 
-Decoded frames are not shared directly with the graphics card (`gpu-hwdec-interop=no`); hardware decoders copy them through main memory. Otherwise the engine loads every sharing method at startup, including NVIDIA's, which wakes the second graphics chip of a laptop and makes the process wait for it when closing.
+Videos with more than 2560×1600 pixels are drawn with Direct3D, and their decoded frames stay on the graphics chip. All others are drawn with OpenGL, and hardware decoders copy their frames through main memory. If Direct3D does not work, or with `--opengl`, OpenGL draws everything. See [ADR 0020](decisions/0020-direct3d-for-4k.md).
+
+Only the Direct3D sharing method is allowed (`gpu-hwdec-interop=d3d11va`). Otherwise the engine loads every method at startup, including NVIDIA's, which wakes the second graphics chip of a laptop and makes the process wait for it when closing.
 
 Buffered/stalled media keeps transport responsive and exposes a loading indicator only after 300 milliseconds to avoid flicker. After 10 seconds without progress, offer Stop/Open another file; do not repeatedly restart the engine. Device loss pauses or reports unavailable audio and offers retry; it must not discard the queue or repeatedly open dialogs.
 

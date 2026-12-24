@@ -26,6 +26,7 @@ struct Options {
     help: bool,
     files: Vec<PathBuf>,
     software: bool,
+    opengl: bool,
     verify: Option<PathBuf>,
     close_after_ms: Option<u64>,
     interface: Option<app::InterfaceProbe>,
@@ -71,6 +72,8 @@ fn options() -> Result<Options, String> {
             result.check_engine = true;
         } else if argument == "--software" {
             result.software = true;
+        } else if argument == "--opengl" {
+            result.opengl = true;
         } else if argument == "--verify-session" {
             result.verify = Some(
                 arguments
@@ -146,7 +149,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if options.help {
         engine::show_text(
             &format!(
-                "Velour {}\n\nUsage: velour [--runtime-dir ABSOLUTE_DIRECTORY] [--software] [--data-dir ABSOLUTE_DIRECTORY] [FILE...]\n\nSeveral files form the queue and the first one plays. One .m3u/.m3u8 file is imported as the queue. A folder adds the media files inside it. If a Velour window is already open, files open there unless that is turned off in Settings.\n--check-engine Verify native initialization without a window.\n--software Use software decoding for this run; default Auto.\n--data-dir Keep settings, history and playlists in this directory instead of the per-user locations.\n--verify-session OUTPUT.json Run the developer pause/seek/resize/replace/stop exercise with the supplied files.\n--verify-interface SCRIPT.json Run explicit developer interface captures/input checks.\n--online-test-server PORT With --verify-interface, send online lookups to this port on this computer instead of the internet.",
+                "Velour {}\n\nUsage: velour [--runtime-dir ABSOLUTE_DIRECTORY] [--software] [--opengl] [--data-dir ABSOLUTE_DIRECTORY] [FILE...]\n\nSeveral files form the queue and the first one plays. One .m3u/.m3u8 file is imported as the queue. A folder adds the media files inside it. If a Velour window is already open, files open there unless that is turned off in Settings.\n--check-engine Verify native initialization without a window.\n--software Use software decoding for this run; default Auto.\n--opengl Draw video without Direct3D for this run. Use it if the picture is wrong or missing.\n--data-dir Keep settings, history and playlists in this directory instead of the per-user locations.\n--verify-session OUTPUT.json Run the developer pause/seek/resize/replace/stop exercise with the supplied files.\n--verify-interface SCRIPT.json Run explicit developer interface captures/input checks.\n--online-test-server PORT With --verify-interface, send online lookups to this port on this computer instead of the internet.",
                 env!("CARGO_PKG_VERSION")
             ),
             false,
@@ -190,6 +193,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             let name = engine::instance_name(database);
             let reuse = !options.files.is_empty()
                 && !options.software
+                && !options.opengl
                 && !isolated
                 && locations
                     .preferences
@@ -242,6 +246,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         let ready = window.clone();
         let started = app::Started::begin(
             runtime.clone(),
+            !options.opengl,
             locations.clone(),
             options.files.first().cloned(),
             move || {

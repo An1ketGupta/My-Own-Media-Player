@@ -1,0 +1,122 @@
+{
+ "schema_version": 1,
+ "status": "passed",
+ "checks": {
+  "small.mp4": {
+   "mean": 0.0,
+   "median_block": 0.0,
+   "brightness": [
+    127.4,
+    127.4
+   ]
+  },
+  "ten.mkv": {
+   "mean": 0.0,
+   "median_block": 0.0,
+   "brightness": [
+    127.3,
+    127.3
+   ]
+  },
+  "large.mp4": {
+   "mean": 0.68,
+   "median_block": 0.09,
+   "brightness": [
+    127.1,
+    127.4
+   ]
+  },
+  "hdr.mkv": {
+   "mean": 2.66,
+   "median_block": 0.02,
+   "brightness": [
+    137.6,
+    137.6
+   ]
+  },
+  "files_in_a_row": 8,
+  "4k_colors": {
+   "mean": 0.64,
+   "median_block": 0.12,
+   "brightness": [
+    154.3,
+    154.4
+   ]
+  },
+  "4k_turned": {
+   "mean": 0.24,
+   "median_block": 0.0,
+   "brightness": [
+    42.6,
+    42.7
+   ]
+  },
+  "4k_mirrored": {
+   "mean": 0.68,
+   "median_block": 0.09,
+   "brightness": [
+    127.2,
+    127.5
+   ]
+  },
+  "4k_sharp": {
+   "mean": 1.24,
+   "median_block": 0.09,
+   "brightness": [
+    127.1,
+    127.6
+   ]
+  },
+  "4k_smooth": {
+   "mean": 0.68,
+   "median_block": 0.08,
+   "brightness": [
+    127.1,
+    127.4
+   ]
+  },
+  "4k_words": {
+   "mean": 0.68,
+   "median_block": 0.09,
+   "brightness": [
+    127.1,
+    127.4
+   ]
+  },
+  "window_sizes": {
+   "start": [
+    1375,
+    875
+   ],
+   "smaller": [
+    875,
+    625
+   ],
+   "larger": [
+    1500,
+    950
+   ],
+   "full": [
+    1920,
+    1081
+   ],
+   "left": [
+    1500,
+    950
+   ],
+   "mini": [
+    500,
+    281
+   ],
+   "normal": [
+    1500,
+    950
+   ]
+  },
+  "minimized": {
+   "position": 2.3,
+   "decoder": "d3d11va"
+  },
+  "closes": 30
+ }
+}

@@ -30,6 +30,10 @@ impl Locations {
     pub fn artwork(&self) -> Option<PathBuf> {
         Some(self.database.as_deref()?.with_file_name("Artwork"))
     }
+    /// Folder for the engine's compiled drawing programs. It can be deleted at any time.
+    pub fn shaders(&self) -> Option<PathBuf> {
+        Some(self.database.as_deref()?.with_file_name("Shaders"))
+    }
     /// Folder for subtitles found online.
     pub fn subtitles(&self) -> Option<PathBuf> {
         Some(self.database.as_deref()?.with_file_name("Subtitles"))

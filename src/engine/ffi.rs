@@ -1,7 +1,7 @@
 //! Audited subset of mpv client.h/render.h at the pinned revision (client API 2.7). The corresponding header URLs are
 //! pinned in packaging/mpv-runtime.json. No render context or native callback exists in M0.
 use std::{
-    ffi::{CStr, c_char, c_int, c_ulong, c_void},
+    ffi::{CStr, CString, c_char, c_int, c_ulong, c_void},
     marker::PhantomData,
     path::Path,
     ptr::NonNull,
@@ -16,6 +16,7 @@ use super::{EngineError, EngineInfo, VerifiedRuntime};
 mod com;
 pub(super) mod credentials;
 pub(super) mod dialog;
+mod direct3d;
 pub(super) mod display;
 pub(super) mod exit;
 pub(super) mod hotkeys;
@@ -84,7 +85,8 @@ pub(super) struct Core {
 }
 
 impl Core {
-    pub fn open(runtime: &VerifiedRuntime) -> Result<Self, EngineError> {
+    /// `shaders` is a folder where the engine keeps the drawing programs it has compiled.
+    pub fn open(runtime: &VerifiedRuntime, shaders: Option<&Path>) -> Result<Self, EngineError> {
         let library = load_library(&runtime.library)?;
         // SAFETY: Signatures use the pinned C headers and platform C integer widths. The library
         // is an explicitly verified private artifact and stays alive for every symbol call.
@@ -122,7 +124,8 @@ impl Core {
             (version(), functions, get_string, free)
         };
         let (api_major, api_minor) = compatible_api(version)?;
-        let handle = initialize_handle(functions)?;
+        let shaders = shaders.and_then(|folder| CString::new(folder.to_str()?).ok());
+        let handle = initialize_handle(functions, shaders.as_deref())?;
         // SAFETY: The initialized core is live, called only by its owning thread. The property
         // name is a static NUL-terminated string. mpv allocates the returned string for the caller.
         let raw_version = unsafe { get_string(handle.pointer.as_ptr(), c"mpv-version".as_ptr()) };
@@ -166,7 +169,10 @@ fn compatible_api(version: c_ulong) -> Result<(u64, u64), EngineError> {
     Ok((major, minor))
 }
 
-fn initialize_handle(functions: Functions) -> Result<OwnedHandle, EngineError> {
+fn initialize_handle(
+    functions: Functions,
+    shaders: Option<&CStr>,
+) -> Result<OwnedHandle, EngineError> {
     // SAFETY: Functions come from the retained pinned library (or controlled unit-test stubs).
     // No process locale changes are made; Rust starts with LC_NUMERIC=C as required by libmpv.
     let pointer = NonNull::new(unsafe { (functions.create)() }).ok_or(EngineError::Create)?;
@@ -206,8 +212,13 @@ fn initialize_handle(functions: Functions) -> Result<OwnedHandle, EngineError> {
         ("cscale", c"cscale", c"bilinear"),
         // By default every way to share decoded frames with the graphics card is loaded at startup.
         // On laptops with two chips that wakes the NVIDIA one, and closing then waits about two
-        // seconds for it. Hardware decoding copies frames through main memory instead.
-        ("gpu-hwdec-interop", c"gpu-hwdec-interop", c"no"),
+        // seconds for it. This one works when the engine draws with Direct3D. With OpenGL it does
+        // nothing, and hardware decoding copies frames through main memory.
+        ("gpu-hwdec-interop", c"gpu-hwdec-interop", c"d3d11va"),
+        ("d3d11va-zero-copy", c"d3d11va-zero-copy", c"yes"),
+        // With Direct3D the engine would measure the brightest point of every HDR frame and darken
+        // the picture to fit it. Use the brightness the file states, as with OpenGL.
+        ("hdr-compute-peak", c"hdr-compute-peak", c"no"),
     ];
     for (label, name, value) in options {
         // SAFETY: The live uninitialized handle has one owner. The strings are static C strings;
@@ -219,6 +230,19 @@ fn initialize_handle(functions: Functions) -> Result<OwnedHandle, EngineError> {
                 option: label,
                 code,
             });
+        }
+    }
+    if let Some(folder) = shaders {
+        // SAFETY: As above; the engine copies the string. Without it every start compiles again.
+        let code = unsafe {
+            (functions.set_option)(
+                pointer.as_ptr(),
+                c"gpu-shader-cache-dir".as_ptr(),
+                folder.as_ptr(),
+            )
+        };
+        if code < 0 {
+            tracing::warn!(code, "shader_folder_refused");
         }
     }
     // SAFETY: All options are set, the handle is live and uniquely used on this thread. No media
@@ -307,7 +331,7 @@ mod tests {
                 fail_init: !fail_option,
                 ..Mock::default()
             });
-            assert!(initialize_handle(functions()).is_err());
+            assert!(initialize_handle(functions(), None).is_err());
             MOCK.with_borrow(|mock| assert_eq!(mock.destroyed, 1));
         }
     }
@@ -315,7 +339,7 @@ mod tests {
     #[test]
     fn successful_core_uses_app_owned_configuration_and_destroys_once() {
         MOCK.set(Mock::default());
-        let handle = initialize_handle(functions()).unwrap();
+        let handle = initialize_handle(functions(), None).unwrap();
         MOCK.with_borrow(|mock| {
             assert_eq!(mock.destroyed, 0);
             assert!(mock.options.iter().any(|value| value == "config"));

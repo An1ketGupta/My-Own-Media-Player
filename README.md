@@ -72,7 +72,7 @@ $runtimeDir = (Resolve-Path .\runtime\mpv).Path
 cargo run --release --locked -- --runtime-dir $runtimeDir "C:\Media\video.mp4"
 ```
 
-The executable is `target\release\velour.exe`. Omit the file to open an empty player. Use Open file / Ctrl+O, File > Open path, or drop files onto the window; several files form a queue. Add `--software` to force software decoding; Auto is the default. `--check-engine` checks native initialization/destruction without a window. `--data-dir` keeps settings, history and playlists in a chosen directory.
+The executable is `target\release\velour.exe`. Omit the file to open an empty player. Use Open file / Ctrl+O, File > Open path, or drop files onto the window; several files form a queue. Add `--software` to force software decoding; Auto is the default. Add `--opengl` if 4K videos show a wrong picture. `--check-engine` checks native initialization/destruction without a window. `--data-dir` keeps settings, history and playlists in a chosen directory.
 
 To build the portable ZIP and the per-user installer (NSIS 3.13 required), run `python scripts/package_windows.py`; see [releasing](docs/releasing.md).
 

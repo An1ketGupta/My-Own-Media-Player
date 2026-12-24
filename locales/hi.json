@@ -644,5 +644,6 @@
   "{} semitones": "{} सेमीटोन",
   "{}, {} decibels": "{}, {} डेसिबल",
   "{}. {}, couldn't play": "{}. {}, नहीं चल सका",
-  "“{}” has no shortcut.": "“{}” का कोई शॉर्टकट नहीं है।"
+  "“{}” has no shortcut.": "“{}” का कोई शॉर्टकट नहीं है।",
+  "Video output was interrupted. Open the video again.": "वीडियो आउटपुट रुक गया। वीडियो फिर से खोलें।"
 }

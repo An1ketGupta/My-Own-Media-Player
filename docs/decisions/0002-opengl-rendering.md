@@ -1,6 +1,6 @@
 # ADR 0002: Compose video through the OpenGL render API
 
-Date: 2026-12-01. Updated: 2026-12-02. Status: Accepted; local M1 software/Auto render prototype passed. [ADR 0005](0005-m1-playback-lifecycle.md) records the concrete lifecycle and [M1 evidence](../../verification/m1/README.md) records results. Full DPI/context-loss and release performance checks below remain M2/M5 work.
+Date: 2026-12-01. Updated: 2026-12-02. Status: Accepted; local M1 software/Auto render prototype passed. [ADR 0005](0005-m1-playback-lifecycle.md) records the concrete lifecycle and [M1 evidence](../../verification/m1/README.md) records results. Full DPI/context-loss and release performance checks below remain M2/M5 work. 4K files are drawn with Direct3D since [ADR 0020](0020-direct3d-for-4k.md).
 
 ## Context
 
