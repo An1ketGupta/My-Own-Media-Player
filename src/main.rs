@@ -239,6 +239,17 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     } else {
+        let ready = window.clone();
+        let started = app::Started::begin(
+            runtime.clone(),
+            locations.clone(),
+            options.files.first().cloned(),
+            move || {
+                if let Some(window) = ready.get() {
+                    window.request_repaint();
+                }
+            },
+        )?;
         let guard = log_guard.clone();
         let finish = Box::new(move || {
             end_log(&guard);
@@ -281,6 +292,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     server,
                     snapshots,
                     access,
+                    started,
                     finish,
                 )?))
             }),

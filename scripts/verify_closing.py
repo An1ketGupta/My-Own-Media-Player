@@ -107,7 +107,7 @@ def main():
     assert saved(data)['queue'] == state['queue']
     settings = (data / 'settings.toml').read_text(encoding='utf-8')
     assert 'volume = 0.0' in settings and 'snapshot = "F9"' in settings, settings
-    # Closing right after asking for snapshots leaves only whole pictures.
+    # Closing right after asking for snapshots still saves each of them, whole.
     pictures = data / 'Snapshots'
     for _ in range(4):
         keep('snapshot', session(args.program, data, 2.0, video, snapshots=2))
@@ -116,7 +116,7 @@ def main():
         with Image.open(file) as picture:
             picture.load()
     checks['whole_snapshots'] = len(files)
-    assert len(files) >= 4, f'Only {len(files)} snapshots were taken; was the computer in use?'
+    assert len(files) == 8, f'Only {len(files)} of 8 snapshots were saved; was the computer in use?'
     # Any moment: before the engine is ready, while loading, and during playback.
     for index in range(args.repeats):
         keep('any moment', session(args.program, data, (0.0, 0.1, 0.25, 0.45, 0.7, 1.2)[index % 6], video))

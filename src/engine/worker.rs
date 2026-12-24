@@ -235,15 +235,55 @@ const PROPERTY_DEFAULTS: &[(&str, &str)] = &[
     ("sub-color", "#FFFFFFFF"),
     ("sub-codepage", "auto"),
     ("audio-device", "auto"),
+    // The same as at startup: only Windows' own output.
+    (OUTPUT, DEVICE_OUTPUT),
     (GRAPH, ""),
 ];
 /// Filter graph that draws visuals. While it is set, the engine ignores `aid`.
 const GRAPH: &str = "lavfi-complex";
+const OUTPUT: &str = "ao";
+const DEVICE_OUTPUT: &str = "wasapi";
+/// Accepts sound at once and plays none. It stands in while the first picture is prepared.
+const NO_OUTPUT: &str = "null";
+/// Starting the sound device takes about a third of a second, and the engine shows no picture
+/// before its sound output is ready. A file is therefore opened with a stand-in output. The device
+/// starts when the picture is up, and playback begins once the device is ready.
+#[derive(Clone, Copy)]
+struct LateSound {
+    generation: Generation,
+    /// Playback is meant to run; it only waits for the device.
+    play: bool,
+    stage: Stage,
+    since: Instant,
+}
+#[derive(Clone, Copy)]
+enum Stage {
+    Loading,
+    /// Waiting for the first picture, which has been shown when true.
+    Picture(bool),
+    Device,
+    Starting,
+}
+/// A picture or a device that takes longer no longer holds playback back.
+const PICTURE_WAIT: Duration = Duration::from_secs(1);
+const DEVICE_WAIT: Duration = Duration::from_secs(3);
 const ARTWORK_FAILED: &str = "The cover picture could not be shown.";
 const VISUAL_FAILED: &str = "The visuals could not be shown for this file.";
 const TRACK_FAILED: &str = "That track could not be selected. Choose another track.";
 const SNAPSHOT: &str = "screenshot-to-file";
 /// One snapshot was written or given up.
+/// Lock state that the engine thread holds only for moments. Gives up after a few milliseconds, so
+/// that painting never stands still.
+fn briefly<T>(state: &Mutex<T>) -> Option<std::sync::MutexGuard<'_, T>> {
+    for _ in 0..5 {
+        match state.try_lock() {
+            Ok(guard) => return Some(guard),
+            Err(std::sync::TryLockError::Poisoned(_)) => return None,
+            Err(std::sync::TryLockError::WouldBlock) => thread::sleep(Duration::from_millis(1)),
+        }
+    }
+    None
+}
 fn settle(snapshots: &AtomicUsize) {
     let _ = snapshots.try_update(Ordering::AcqRel, Ordering::Acquire, |n| n.checked_sub(1));
 }
@@ -312,6 +352,7 @@ impl EngineWorker {
             let mut stepping: Option<Instant> = None;
             // Play pressed during a step: the engine would pause itself again when the step ends.
             let mut resume: Option<Generation> = None;
+            let mut late: Option<LateSound> = None;
             // When several picture values change together, the engine's renderer can miss the last
             // one and keep showing the older value.
             let (mut redraw, mut nudge): (Option<Instant>, bool) = (None, false);
@@ -360,6 +401,7 @@ impl EngineWorker {
                     continue;
                 };
                 if stop.swap(false, Ordering::AcqRel) {
+                    late = None;
                     actions.clear();
                     loading = None;
                     let _ = engine.command(u64::MAX - 1, &["stop".into()]);
@@ -579,7 +621,13 @@ impl EngineWorker {
                                         ));
                                         value.resumed = Some((generation, seconds));
                                     }
-                                    if !paused {
+                                    if let Some(late) =
+                                        late.as_mut().filter(|l| l.generation == generation)
+                                    {
+                                        late.play = !paused;
+                                        late.stage = Stage::Picture(false);
+                                        late.since = Instant::now();
+                                    } else if !paused {
                                         follow
                                             .push(Action::new(generation, &["set", "pause", "no"]));
                                     }
@@ -610,7 +658,17 @@ impl EngineWorker {
                                 }
                             }
                         }
+                        // PLAYBACK_RESTART: the first picture is up.
+                        21 => {
+                            if let Some(late) = late.as_mut()
+                                && native_generation == Some(late.generation)
+                                && let Stage::Picture(shown) = &mut late.stage
+                            {
+                                *shown = true;
+                            }
+                        }
                         24 => {
+                            late = None;
                             loading = None;
                             actions.clear();
                             in_flight = None;
@@ -633,8 +691,11 @@ impl EngineWorker {
                 // themselves are serialized through FILE_LOADED/END_FILE, not reply timing alone.
                 if in_flight.is_none() && actions.is_empty() {
                     let command = if let Ok(mut commands) = queue.lock() {
-                        if matches!(commands.items.front(), Some(Command::Open { .. }))
-                            && (loading.is_some() || !engine.surface.ready())
+                        let open = matches!(commands.items.front(), Some(Command::Open { .. }));
+                        // Only another file may interrupt the short wait for the sound device.
+                        // Anything else would be undone when playback begins.
+                        if open && (loading.is_some() || !engine.surface.ready())
+                            || !open && late.is_some()
                         {
                             None
                         } else {
@@ -669,9 +730,25 @@ impl EngineWorker {
                                     silent = None;
                                     // A saved device can be unplugged; opening it would be silent.
                                     let device = available_device(engine, &device);
+                                    // An open device goes on to the next file. Encoded sound is
+                                    // agreed with the device itself.
+                                    let passthrough = view
+                                        .lock()
+                                        .is_ok_and(|v| v.sound.passthrough != Default::default());
+                                    let wait = !passthrough
+                                        && engine
+                                            .text(c"current-ao")
+                                            .is_none_or(|ao| ao.is_empty() || ao == NO_OUTPUT);
+                                    late = wait.then(|| LateSound {
+                                        generation,
+                                        play: false,
+                                        stage: Stage::Loading,
+                                        since: Instant::now(),
+                                    });
                                     for (name, default) in PROPERTY_DEFAULTS {
                                         let wanted = match *name {
                                             "audio-device" => device.clone(),
+                                            OUTPUT if wait => NO_OUTPUT.to_owned(),
                                             name => sound
                                                 .iter()
                                                 .find(|(key, _)| *key == name)
@@ -1178,6 +1255,52 @@ impl EngineWorker {
                         fail(generation, PLAYBACK_FAILED.into());
                     }
                 }
+                if let Some(wait) = late.as_mut()
+                    && in_flight.is_none()
+                    && actions.is_empty()
+                {
+                    let generation = wait.generation;
+                    let current = view.lock().is_ok_and(|v| {
+                        v.state.generation == generation && v.state.phase == Phase::Ready
+                    });
+                    let waited = wait.since.elapsed();
+                    let next = match wait.stage {
+                        // Without a load on its way the file failed or was replaced.
+                        Stage::Loading => loading.is_some().then_some(Stage::Loading),
+                        _ if !current => None,
+                        Stage::Picture(shown) => {
+                            let video = engine.number(c"current-tracks/video/id").is_some();
+                            if shown || !video || waited >= PICTURE_WAIT {
+                                actions.push_back(Action::new(
+                                    generation,
+                                    &["set", OUTPUT, DEVICE_OUTPUT],
+                                ));
+                                wait.since = Instant::now();
+                                Some(Stage::Device)
+                            } else {
+                                Some(wait.stage)
+                            }
+                        }
+                        Stage::Device => {
+                            let ready = engine.text(c"current-ao").as_deref()
+                                == Some(DEVICE_OUTPUT)
+                                || engine.number(c"current-tracks/audio/id").is_none();
+                            if !ready && waited < DEVICE_WAIT {
+                                Some(Stage::Device)
+                            } else if wait.play {
+                                actions.push_back(Action::new(generation, &["set", "pause", "no"]));
+                                Some(Stage::Starting)
+                            } else {
+                                None
+                            }
+                        }
+                        Stage::Starting => None,
+                    };
+                    match next {
+                        Some(stage) => wait.stage = stage,
+                        None => late = None,
+                    }
+                }
                 if let Some(generation) = resume
                     && in_flight.is_none()
                     && actions.is_empty()
@@ -1232,7 +1355,9 @@ impl EngineWorker {
                             let position = engine.number(c"time-pos");
                             // The engine unpauses itself briefly to show a step. Reporting that
                             // would turn a Play press into Pause.
-                            let paused = stepping.is_some() || engine.flag(c"pause");
+                            // Waiting for the sound device is not a pause either.
+                            let starting = late.is_some_and(|wait| wait.play);
+                            let paused = stepping.is_some() || !starting && engine.flag(c"pause");
                             let decoder =
                                 engine.text(c"hwdec-current").unwrap_or_else(|| "no".into());
                             let graph = applied.get(GRAPH).is_some_and(|g| g.contains("[vo]"));
@@ -1286,7 +1411,12 @@ impl EngineWorker {
                                 value.decoder = decoder;
                                 value.has_video = has_video;
                                 value.backdrop = backdrop;
-                                value.audio_output = audio_output;
+                                // The stand-in is no output a person could hear.
+                                value.audio_output = if audio_output == NO_OUTPUT {
+                                    String::new()
+                                } else {
+                                    audio_output
+                                };
                                 value.confirmed_transport = confirmed_transport;
                                 value.subtitle_delay = tracks::clamp_delay(delay);
                                 value.frame_counters = frame_counters;
@@ -1393,6 +1523,7 @@ impl EngineWorker {
                     || resume.is_some()
                     || sound_due
                     || redraw.is_some()
+                    || late.is_some()
                     || !actions.is_empty()
                 {
                     thread::park_timeout(Duration::from_millis(if playing { 25 } else { 10 }));
@@ -1465,9 +1596,7 @@ impl EngineWorker {
         if self.shutdown.load(Ordering::Acquire) {
             return None;
         }
-        let Ok(mut queue) = self.commands.try_lock() else {
-            return None;
-        };
+        let mut queue = briefly(&self.commands)?;
         if queue
             .items
             .iter()
@@ -1477,9 +1606,7 @@ impl EngineWorker {
         {
             return None;
         }
-        let Ok(mut value) = self.snapshot.try_lock() else {
-            return None;
-        };
+        let mut value = briefly(&self.snapshot)?;
         let generation = value.state.open(path.clone())?;
         queue
             .items
@@ -1802,7 +1929,7 @@ impl EngineWorker {
         self.shutdown.store(true, Ordering::Release);
         self.wake();
     }
-    /// A snapshot may still be on its way to disk. A lost reply only makes closing slower.
+    /// A snapshot may still be on its way to disk. Closing waits for it, but not for long.
     pub fn writes_snapshot(&self) -> bool {
         self.snapshots.load(Ordering::Acquire) > 0
     }
@@ -2289,6 +2416,32 @@ mod tests {
             snapshots: Arc::new(AtomicUsize::new(0)),
             thread: None,
         }
+    }
+
+    #[test]
+    fn an_open_waits_briefly_for_the_busy_engine_thread() {
+        let worker = isolated_worker();
+        let request = || OpenRequest {
+            path: "A.mp4".into(),
+            ..OpenRequest::default()
+        };
+        let held = worker.snapshot.lock().unwrap();
+        // Held for long: refused without a change, so the caller can try again.
+        assert!(worker.open_item(request()).is_none());
+        assert!(worker.commands.lock().unwrap().items.is_empty());
+        drop(held);
+        // Held for a moment: the open waits for it.
+        let snapshot = worker.snapshot.clone();
+        let (locked, wait) = mpsc::channel();
+        let busy = thread::spawn(move || {
+            let _held = snapshot.lock().unwrap();
+            locked.send(()).unwrap();
+            thread::sleep(Duration::from_millis(1));
+        });
+        wait.recv().unwrap();
+        assert!(worker.open_item(request()).is_some());
+        busy.join().unwrap();
+        assert_eq!(worker.commands.lock().unwrap().items.len(), 1);
     }
 
     #[test]

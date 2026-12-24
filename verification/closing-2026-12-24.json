@@ -2,64 +2,99 @@
   "status": "completed",
   "checks": {
     "place": {
-      "position_ms": 12000,
-      "saved_before_close_request_seconds": -0.01
+      "position_ms": 12400,
+      "saved_before_close_request_seconds": -0.03
     },
-    "resumed_position_ms": 14033,
-    "whole_snapshots": 7,
+    "resumed_position_ms": 14767,
+    "whole_snapshots": 8,
     "close_seconds": {
       "playing": [
-        0.161,
-        0.171
+        0.134,
+        0.101
       ],
-      "median": 0.135,
-      "slowest": 0.431,
+      "median": 0.089,
+      "slowest": 0.145,
       "snapshot": [
-        0.508,
-        0.714,
-        0.533,
-        0.719
+        0.178,
+        0.091,
+        0.152,
+        0.112
       ]
     }
   },
   "sessions": [
     {
-      "close_seconds": 0.161,
+      "close_seconds": 0.134,
       "code": 0,
       "kind": "playing"
     },
     {
-      "close_seconds": 0.171,
+      "close_seconds": 0.101,
       "code": 0,
       "kind": "resumed"
     },
     {
-      "close_seconds": 0.096,
+      "close_seconds": 0.045,
       "code": 0,
       "kind": "no file"
     },
     {
-      "close_seconds": 0.508,
+      "close_seconds": 0.178,
       "code": 0,
       "kind": "snapshot"
     },
     {
-      "close_seconds": 0.714,
+      "close_seconds": 0.091,
       "code": 0,
       "kind": "snapshot"
     },
     {
-      "close_seconds": 0.533,
+      "close_seconds": 0.152,
       "code": 0,
       "kind": "snapshot"
     },
     {
-      "close_seconds": 0.719,
+      "close_seconds": 0.112,
       "code": 0,
       "kind": "snapshot"
     },
     {
-      "close_seconds": 0.141,
+      "close_seconds": 0.084,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.068,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.065,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.073,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.112,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.11,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.121,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.089,
       "code": 0,
       "kind": "any moment"
     },
@@ -69,37 +104,42 @@
       "kind": "any moment"
     },
     {
-      "close_seconds": 0.1,
+      "close_seconds": 0.075,
       "code": 0,
       "kind": "any moment"
     },
     {
-      "close_seconds": 0.136,
+      "close_seconds": 0.091,
       "code": 0,
       "kind": "any moment"
     },
     {
-      "close_seconds": 0.137,
+      "close_seconds": 0.135,
       "code": 0,
       "kind": "any moment"
     },
     {
-      "close_seconds": 0.165,
+      "close_seconds": 0.096,
       "code": 0,
       "kind": "any moment"
     },
     {
-      "close_seconds": 0.13,
+      "close_seconds": 0.079,
       "code": 0,
       "kind": "any moment"
     },
     {
-      "close_seconds": 0.056,
+      "close_seconds": 0.066,
       "code": 0,
       "kind": "any moment"
     },
     {
-      "close_seconds": 0.111,
+      "close_seconds": 0.081,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.114,
       "code": 0,
       "kind": "any moment"
     },
@@ -109,52 +149,12 @@
       "kind": "any moment"
     },
     {
-      "close_seconds": 0.431,
+      "close_seconds": 0.145,
       "code": 0,
       "kind": "any moment"
     },
     {
-      "close_seconds": 0.176,
-      "code": 0,
-      "kind": "any moment"
-    },
-    {
-      "close_seconds": 0.119,
-      "code": 0,
-      "kind": "any moment"
-    },
-    {
-      "close_seconds": 0.053,
-      "code": 0,
-      "kind": "any moment"
-    },
-    {
-      "close_seconds": 0.109,
-      "code": 0,
-      "kind": "any moment"
-    },
-    {
-      "close_seconds": 0.147,
-      "code": 0,
-      "kind": "any moment"
-    },
-    {
-      "close_seconds": 0.135,
-      "code": 0,
-      "kind": "any moment"
-    },
-    {
-      "close_seconds": 0.161,
-      "code": 0,
-      "kind": "any moment"
-    },
-    {
-      "close_seconds": 0.135,
-      "code": 0,
-      "kind": "any moment"
-    },
-    {
-      "close_seconds": 0.07,
+      "close_seconds": 0.068,
       "code": 0,
       "kind": "any moment"
     }

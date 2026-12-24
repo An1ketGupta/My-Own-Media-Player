@@ -23,6 +23,7 @@ Decision records capture context, alternatives, the selected direction and conse
 | [0016: Capsule interface, own window frame and Windows thumbnails](0016-capsule-interface.md) | Accepted | 2026-12-23 |
 | [0017: The product is called Velour](0017-velour-name.md) | Accepted; silent upgrade from Hushframe passed, real account takeover open | 2026-12-24 |
 | [0018: End the process once everything is saved](0018-closing-without-teardown.md) | Accepted; closing checks passed | 2026-12-24 |
+| [0019: Prepare playback before the window](0019-faster-opening.md) | Accepted; behaviour checks passed | 2026-12-24 |
 
 Accepted means a selected direction, not a benchmark result or a completed implementation.
 

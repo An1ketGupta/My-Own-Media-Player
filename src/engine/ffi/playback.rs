@@ -30,6 +30,8 @@ type RenderNotify = unsafe extern "C" fn(*mut RenderContext, Callback, *mut c_vo
 type Update = unsafe extern "C" fn(*mut RenderContext) -> u64;
 /// MPV_RENDER_UPDATE_FRAME from the pinned render.h: a new video frame must be rendered.
 const UPDATE_FRAME: u64 = 1;
+/// MPV_RENDER_PARAM_SKIP_RENDERING from the pinned render.h: a frame counts as shown undrawn.
+const SKIP_RENDERING: c_int = 13;
 
 #[repr(C)]
 struct RawEvent {
@@ -488,6 +490,36 @@ impl VideoSurface {
         Ok(())
     }
     /// eframe calls App::on_exit with the correct current GL context. Never free GPU objects in Drop.
+    /// Answer the engine while nothing is painted any more: it waits for its frames to be taken
+    /// before it goes on to the next request, such as a snapshot. Draws nothing.
+    pub fn serve(&self, _current: &glow::Context) {
+        let Ok(slot) = self.graphics.lock() else {
+            return;
+        };
+        if let Some(graphics) = slot.as_ref()
+            && graphics.owner == thread::current().id()
+        {
+            let mut skip = 1_i32;
+            let mut params = [
+                RenderParam {
+                    kind: SKIP_RENDERING,
+                    data: (&mut skip as *mut i32).cast(),
+                },
+                RenderParam {
+                    kind: 0,
+                    data: std::ptr::null_mut(),
+                },
+            ];
+            // SAFETY: Owner thread with its GL context current, which the argument stands for. The
+            // context lives until close() takes it under this lock. The parameters outlive the
+            // calls, and a skipped render needs no target.
+            unsafe {
+                if (self.api.update)(graphics.context.as_ptr()) & UPDATE_FRAME != 0 {
+                    (self.api.render)(graphics.context.as_ptr(), params.as_mut_ptr());
+                }
+            }
+        }
+    }
     pub fn close(&self, gl: &glow::Context) {
         let Ok(mut slot) = self.graphics.lock() else {
             return;

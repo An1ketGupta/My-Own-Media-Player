@@ -20,8 +20,8 @@ When the window closes in an ordinary run:
 5. End the process with `TerminateProcess` on itself. No library exit code runs, so no engine or driver thread can meet
    half-released state.
 
-The engine writes snapshots to disk itself. While one may still be unwritten, closing uses the step-by-step teardown of
-ADR 0005. A lost reply only makes closing slower.
+The engine writes snapshots to disk itself. While one may still be unwritten, closing waits for up to two seconds before
+step 2. If a reply is still missing then, closing uses the step-by-step teardown of ADR 0005.
 
 Developer checks (`--verify-session`, `--verify-interface`) always use the step-by-step teardown, so the ownership order
 stays tested, and a new engine can still be restarted inside one process.
@@ -45,7 +45,9 @@ stays tested, and a new engine can still be restarted inside one process.
 
 [verify_closing.py](../../scripts/verify_closing.py) closes the real program: during playback, right after snapshot requests,
 and at moments from before the engine is ready to normal playback. On 2026-12-24 all 27 closes ended by themselves. The place
-in the file was saved at the moment of closing, the queue was kept, the database was intact and every snapshot was a whole
-picture. Closing during playback took 0.16 and 0.17 s, and the median of all closes without snapshots was 0.14 s
-([data](../../verification/closing-2026-12-24.json)). One of eight snapshots asked for within a quarter of a second of closing
-was not taken. The step-by-step teardown also drops requests the engine has not started on.
+in the file was saved at the moment of closing, the queue was kept, the database was intact, and all eight snapshots asked for
+within a quarter of a second of closing were saved whole. The slowest close took 0.18 s
+([data](../../verification/closing-2026-12-24.json)).
+
+The first version closed step by step while a snapshot was unwritten, which dropped requests the engine had not started on.
+Waiting for them needs the engine worker, and somebody to take the engine's frames while nothing is painted.

@@ -1,0 +1,33 @@
+{
+  "status": "completed",
+  "sessions": 38,
+  "checks": {
+    "place": {
+      "closed_at": 22.633333333333333,
+      "resumed_at": 23.167,
+      "moved_to": 45.43333333333333,
+      "reopened_at": 45.7
+    },
+    "without_sound": true,
+    "only_sound": true,
+    "launches_that_played": 18,
+    "during_the_wait": {
+      "pause": [
+        0.1,
+        0.3,
+        0.4
+      ],
+      "mute": [
+        0.3
+      ],
+      "seek": [
+        0.1,
+        0.3
+      ],
+      "replace": [
+        0.1,
+        0.3
+      ]
+    }
+  }
+}

@@ -14,6 +14,10 @@ use media_player::tracks;
 const PREFERENCE_SAVE_INTERVAL: Duration = Duration::from_millis(750);
 /// A resume lookup that takes longer than this opens from the start instead of waiting.
 const PREPARE_TIMEOUT: Duration = Duration::from_millis(1500);
+/// How long an open is tried again while the engine thread is busy.
+const OPEN_PATIENCE: Duration = Duration::from_secs(1);
+/// Lookup token of the file named at launch, sent before the window exists. Opens count from one.
+pub(super) const EARLY_LOOKUP: u64 = 0;
 /// Shown both as a notice and beside the Settings button that caused it.
 pub(super) const HISTORY_CLEARED: &str = "History cleared.";
 
@@ -39,6 +43,11 @@ pub(super) struct Library {
     pub loaded: Option<Generation>,
     pub finished: Option<Generation>,
     pub preparing: Option<Preparing>,
+    /// An open the engine could not take yet, and when it was first tried.
+    pub launching: Option<(Preparing, Option<Stored>, Instant)>,
+    /// The file named at launch and, once it has arrived, the answer to its early lookup.
+    /// Only the first open may use it: a later one needs the place saved since.
+    pub early: Option<(PathBuf, Option<Option<Stored>>)>,
     /// Arguments of `open_active` asked for while the engine was still starting.
     pub waiting: Option<(Vec<PathBuf>, bool, bool)>,
     pub token: u64,
@@ -169,6 +178,14 @@ impl FoundationApp {
                     self.library
                         .queue
                         .restore(snapshot.entries, snapshot.active, snapshot.repeat);
+                }
+            }
+            Reply::Prepared {
+                token: EARLY_LOOKUP,
+                start,
+            } => {
+                if let Some((_, answer)) = &mut self.library.early {
+                    *answer = Some(start);
                 }
             }
             Reply::Prepared { token, start } => {
@@ -442,11 +459,20 @@ impl FoundationApp {
             paused,
             since: Instant::now(),
         };
+        // A newer open replaces one that is still tried.
+        self.library.launching = None;
+        let early = self.library.early.take();
         let lookup = resume
             && self.library.history_enabled
             && self.library.resume_video
             && self.library.persistence.is_some();
         if lookup
+            && let Some((path, Some(start))) = early
+            && path == preparing.path
+        {
+            self.library.preparing = None;
+            self.launch(preparing, start);
+        } else if lookup
             && self.library_request(Request::Prepare {
                 token: preparing.token,
                 path: preparing.path.clone(),
@@ -460,13 +486,27 @@ impl FoundationApp {
     }
 
     fn launch(&mut self, preparing: Preparing, start: Option<Stored>) {
+        self.try_launch(preparing, start, Instant::now());
+    }
+
+    /// Hand over an open that found the engine thread busy in an earlier frame.
+    pub(super) fn launch_again(&mut self, ctx: &egui::Context) {
+        if let Some((preparing, start, since)) = self.library.launching.take() {
+            self.try_launch(preparing, start, since);
+        }
+        if self.library.launching.is_some() {
+            ctx.request_repaint_after(Duration::from_millis(5));
+        }
+    }
+
+    fn try_launch(&mut self, preparing: Preparing, start: Option<Stored>, since: Instant) {
         let Some(worker) = &self.worker else {
             return;
         };
         let request = OpenRequest {
-            path: preparing.path,
+            path: preparing.path.clone(),
             software: self.software,
-            subtitles: preparing.subtitles,
+            subtitles: preparing.subtitles.clone(),
             start,
             paused: preparing.paused,
         };
@@ -479,6 +519,10 @@ impl FoundationApp {
                     self.opened_seconds
                         .push(self.started.elapsed().as_secs_f64());
                 }
+            }
+            // Dropping the request would leave a chosen file unopened.
+            None if since.elapsed() < OPEN_PATIENCE => {
+                self.library.launching = Some((preparing, start, since));
             }
             None => self.warning = Some(tr("Playback is busy. Try again.").into()),
         }
@@ -690,6 +734,7 @@ impl FoundationApp {
     }
 
     pub(super) fn stop_playback(&mut self) {
+        self.library.launching = None;
         self.library.preparing = None;
         self.library.waiting = None;
         if let Some(worker) = &self.worker {

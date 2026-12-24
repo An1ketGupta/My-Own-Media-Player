@@ -52,6 +52,7 @@ The table is authoritative; the diagram omits some transitions for readability.
 - Files opened from another app go to the window that is already open and bring it to the front. Files that arrive within 1.5 seconds of each other are one request and share the queue, because Explorer starts one process per selected file. Settings can turn this off; `--software` always opens its own window.
 - Validate local path type and length before dispatch. File extensions help route subtitles/playlists, but the engine determines whether a media file is decodable.
 - A newer open supersedes an older request. Serialize native loads, ignore obsolete state, and preserve each outgoing file's last valid progress snapshot before replacement.
+- The first picture appears before the sound device is ready. Picture and sound then start together ([ADR 0019](decisions/0019-faster-opening.md)).
 - Initial playback is automatic after loading, except when a paused queue selection explicitly requests pause. Never resume the old item because a late event arrived.
 
 Use typed/native command arguments; never interpolate a path into a command string interpreted by a shell. Reject network URLs and non-file playlist schemes in the first-release UI: a web address typed into Open path, dropped or passed by another launch is not queued, and a message says that web addresses are not supported. This UI restriction is not a native decoder sandbox; see [security and privacy](security-and-privacy.md).

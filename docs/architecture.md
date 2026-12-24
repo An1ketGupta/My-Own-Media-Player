@@ -93,7 +93,9 @@ Use the current-context and destruction contracts in the pinned [render header](
 3. Resolve an approved libmpv library path, retain the loaded library for all handles' lifetimes, check the client API, and create the core.
 4. Apply explicit app defaults before engine initialization, including no external user config/scripts and app-owned input/OSD policy.
 5. Start client event handling and observers. In a current eframe GL context, create the render context and notification bridge.
-6. Signal readiness. Only then dispatch queued startup file arguments and begin playback.
+6. Signal readiness. Only then load startup file arguments and begin playback.
+
+Steps 2 to 4 run on their workers while the window is being created, and the saved place of a file named at launch is looked up at the same time. The sound device starts after the first picture. See [ADR 0019](decisions/0019-faster-opening.md).
 
 M0 selects a small libloading-based adapter and the upstream libmpv-2.dll artifact in [ADR 0004](decisions/0004-m0-runtime-adapter.md). Its core remains explicitly non-Send/non-Sync and worker-owned. M1's internal shared surface references that retained core under the teardown protocol in [ADR 0005](decisions/0005-m1-playback-lifecycle.md). The callback creates the renderer before startup media is dispatched. Serialized asynchronous commands and native playlist-entry IDs map file events to generations; confirmed position/pause/decoder/audio properties are sampled on the worker at 4 Hz during playback. Stop and shutdown have independent atomic latches. The UI reads owned Rust snapshots.
 

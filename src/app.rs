@@ -140,6 +140,44 @@ pub struct FoundationApp {
     /// Writes the last log lines and ends the process. Developer checks close step by step.
     finish: Option<Box<dyn FnOnce()>>,
 }
+/// The longest closing waits for snapshots that are not on disk yet.
+const SNAPSHOT_WAIT: Duration = Duration::from_secs(2);
+/// Engine and storage at work before the window exists. Both take about as long as the window.
+pub struct Started {
+    worker: EngineWorker,
+    persistence: Option<Persistence>,
+    first: Option<PathBuf>,
+}
+impl Started {
+    /// `wake` asks for a frame. Before the window exists there is none to ask for: the first frame
+    /// collects what arrived until then.
+    pub fn begin(
+        runtime: PathBuf,
+        locations: Locations,
+        first: Option<PathBuf>,
+        wake: impl Fn() + Clone + Send + Sync + 'static,
+    ) -> Result<Self, std::io::Error> {
+        let worker = EngineWorker::start(runtime, wake.clone()).map_err(std::io::Error::other)?;
+        // Storage problems never block playback: without a worker the app runs in memory.
+        let persistence = Persistence::start(locations, wake)
+            .map_err(|_| tracing::warn!("storage_worker_start_failed"))
+            .ok();
+        // The saved place of the file named at launch, so that the first frame can open it.
+        let first = first.filter(|path| {
+            persistence.as_ref().is_some_and(|storage| {
+                storage.send(Request::Prepare {
+                    token: EARLY_LOOKUP,
+                    path: path.clone(),
+                })
+            })
+        });
+        Ok(Self {
+            worker,
+            persistence,
+            first,
+        })
+    }
+}
 impl FoundationApp {
     /// Move keyboard focus to the menu button or a part of the menu, once it is on screen.
     fn menu_steps(&mut self, ctx: &egui::Context) {
@@ -236,6 +274,7 @@ impl FoundationApp {
         server: Option<media_player::engine::InstanceServer>,
         snapshots: Option<PathBuf>,
         access: Option<media_player::online::Access>,
+        started: Started,
         finish: Box<dyn FnOnce()>,
     ) -> Result<Self, std::io::Error> {
         ui::configure(&context.egui_ctx);
@@ -243,17 +282,14 @@ impl FoundationApp {
             .get_proc_address
             .clone()
             .ok_or_else(|| std::io::Error::other("OpenGL resolver unavailable"))?;
-        let repaint = context.egui_ctx.clone();
-        let worker = EngineWorker::start(runtime.clone(), move || repaint.request_repaint())
-            .map_err(std::io::Error::other)?;
-        let repaint = context.egui_ctx.clone();
+        let Started {
+            worker,
+            persistence,
+            first,
+        } = started;
         let art_folder = locations.artwork();
         let subtitle_folder = locations.subtitles();
         worker.set_folders(art_folder.clone(), subtitle_folder.clone());
-        // Storage problems never block playback: without a worker the app runs in memory.
-        let persistence = Persistence::start(locations, move || repaint.request_repaint())
-            .map_err(|_| tracing::warn!("storage_worker_start_failed"))
-            .ok();
         let ordinary = verify.is_none() && probe.is_none();
         let startup = if verify.is_some() {
             files.first().cloned().map(|path| vec![path])
@@ -331,6 +367,7 @@ impl FoundationApp {
                 history_enabled: true,
                 resume_video: true,
                 forced_software: software,
+                early: first.map(|path| (path, None)),
                 ..Library::default()
             },
             features: Features::new(server, snapshots),
@@ -553,12 +590,15 @@ impl eframe::App for FoundationApp {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
         }
+        // Settings and the saved place first: a file named at launch can then open in this frame.
+        self.storage_tick(ctx);
         if let Some(surface) = &self.surface {
             if let Some(error) = surface.error() {
                 self.warning = Some(error);
             }
             // Startup files wait for saved settings so the first open uses them.
-            if surface.ready()
+            // The engine holds a file back until its graphics are ready.
+            if (surface.ready() || self.verify.is_none() && surface.error().is_none())
                 && self.library.started
                 && let Some(paths) = self.startup.take()
             {
@@ -579,7 +619,7 @@ impl eframe::App for FoundationApp {
         {
             self.open_active(subtitles, paused, resume);
         }
-        self.storage_tick(ctx);
+        self.launch_again(ctx);
         self.online_tick(ctx);
         self.pictures_tick(ctx);
         self.queue_tick(ctx);
@@ -704,7 +744,10 @@ impl eframe::App for FoundationApp {
             }
             if let Some(worker) = &self.worker {
                 self.close_started.get_or_insert(Instant::now());
-                worker.request_shutdown();
+                // An ordinary close still needs the worker in on_exit, to finish snapshots.
+                if self.finish.is_none() {
+                    worker.request_shutdown();
+                }
             }
         }
     }
@@ -713,6 +756,9 @@ impl eframe::App for FoundationApp {
         self.draw_ui(root);
         let ctx = root.ctx().clone();
         self.menu_steps(&ctx);
+        if self.library.launching.is_some() {
+            ctx.request_repaint();
+        }
         paint_focus_ring(&ctx);
         if let Some(mut probe) = self.probe.take() {
             probe.painted(self);
@@ -724,12 +770,22 @@ impl eframe::App for FoundationApp {
             self.close_flushed = true;
             self.flush_on_close();
         }
-        // The engine writes snapshots itself, so let it finish and close step by step.
-        let writing = self
-            .worker
-            .as_ref()
-            .is_some_and(EngineWorker::writes_snapshot);
-        if !writing && let Some(finish) = self.finish.take() {
+        // The engine writes snapshots itself. Step by step, closing would drop those not yet begun.
+        let writing = || {
+            self.worker
+                .as_ref()
+                .is_some_and(EngineWorker::writes_snapshot)
+        };
+        let since = Instant::now();
+        while self.finish.is_some() && writing() && since.elapsed() < SNAPSHOT_WAIT {
+            if let (Some(surface), Some(gl)) = (&self.surface, gl) {
+                surface.serve(gl);
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        if !writing()
+            && let Some(finish) = self.finish.take()
+        {
             self.window.remove_tray();
             // Returns once every queued save is on disk.
             self.library.persistence.take();
@@ -830,7 +886,8 @@ mod view;
 
 #[path = "app_queue.rs"]
 mod library;
-use library::Library;
+use library::{EARLY_LOOKUP, Library};
+use media_player::persistence::Request;
 
 #[path = "app_features.rs"]
 mod features;
