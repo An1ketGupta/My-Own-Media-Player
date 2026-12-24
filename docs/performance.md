@@ -57,6 +57,8 @@ Record the VLC version and settings and test the same fixtures, display, output 
 
 Measure startup, first frame, seek latency, working/private memory, CPU/GPU use, dropped frames and, when appropriate tools are available, energy. GPU utilization is not a battery-life measurement. Claim a win only for the measured scenario; retain regressions in the report.
 
+The [first comparison](../benchmarks/results/2026-12-24-vlc-comparison/README.md) on 2026-12-24 found VLC lighter on memory and 3D graphics use and quicker to a first picture.
+
 ## Reports and decisions
 
 Report location: `benchmarks/results/<date>-<build>/`, containing raw samples, environment details, settings and a human-readable interpretation. [The M1 directory](../benchmarks/results/2026-12-02-m1/README.md) contains the first measurements. Avoid committing private media paths or copyrighted fixture content.
