@@ -68,8 +68,6 @@ def main():
     images = [draw(size) for size in SIZES]
     images[-1].save(output / 'velour.ico', sizes=[(s, s) for s in SIZES], append_images=images[:-1])
     images[-1].save(output / 'velour-256.png')
-    # Raw 64x64 RGBA for the window icon (include_bytes! in src/main.rs).
-    (output / 'velour-64.rgba').write_bytes(draw(64).tobytes())
     print(output / 'velour.ico')
 
 
