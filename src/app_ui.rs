@@ -836,18 +836,14 @@ impl FoundationApp {
                     };
                     ui.painter().rect_filled(stage, stage_radius, color);
                 }
-                if let Some(surface) = &self.surface {
-                    ui.painter().add(egui::PaintCallback {
-                        rect: picture,
-                        callback: Arc::new(surface.callback(self.resolver.clone())),
-                    });
+                let shown = playable && (self.snapshot.has_video || backdrop);
+                self.video_area = shown.then_some(picture);
+                self.video_corners = (shown && film).then_some(stage_radius);
+                if shown {
+                    // The video lies below the interface and shows through here.
+                    ui.painter().add(egui::Shape::Clear(picture));
                 }
-                if !playable || !self.snapshot.has_video && !backdrop {
-                    // Covers whatever the video surface still shows.
-                    let color = if home { ui::BACKGROUND } else { ui::STAGE };
-                    ui.painter().rect_filled(stage, 0.0, color);
-                    ui::cover_corners(ui.painter(), stage, stage_radius, ui::BACKGROUND);
-                } else if framed {
+                if shown && framed {
                     let (radius, around) = if film {
                         (stage_radius, ui::BACKGROUND)
                     } else {

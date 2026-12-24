@@ -1,4 +1,4 @@
-use eframe::egui::{self, Color32, Pos2, Stroke, Vec2};
+use egui::{self, Color32, Pos2, Stroke, Vec2};
 use media_player::adjust::{Picture, Ratio, Visual};
 use media_player::effects::FileSound;
 use media_player::i18n::tr;

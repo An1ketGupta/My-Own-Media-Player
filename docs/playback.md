@@ -155,7 +155,7 @@ Color planes are enlarged with the bilinear filter (`cscale`). The engine's defa
 
 While a video plays, Windows is asked to keep the screen and the computer on; for sound alone, only the computer. The request ends when playback pauses, stops or ends.
 
-Videos with more than 2560×1600 pixels are drawn with Direct3D, and their decoded frames stay on the graphics chip. All others are drawn with OpenGL, and hardware decoders copy their frames through main memory. If Direct3D does not work, or with `--opengl`, OpenGL draws everything. See [ADR 0020](decisions/0020-direct3d-for-4k.md).
+Decoded frames stay on the graphics chip. H.264 frames are drawn without a copy; other codecs are copied once there. Mirroring and noise reduction need frames in main memory. Videos of more than 1280×720 pixels are scaled with a simple filter, smaller ones with full quality. See [ADR 0021](decisions/0021-one-direct3d-window.md).
 
 Only the Direct3D sharing method is allowed (`gpu-hwdec-interop=d3d11va`). Otherwise the engine loads every method at startup, including NVIDIA's, which wakes the second graphics chip of a laptop and makes the process wait for it when closing.
 

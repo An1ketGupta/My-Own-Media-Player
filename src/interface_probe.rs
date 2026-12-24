@@ -1,7 +1,6 @@
 //! Explicit developer-only interface exercises. Normal sessions schedule no probe timers/readback.
 use super::FoundationApp;
 use crate::ui::Action;
-use eframe::egui;
 use media_player::adjust;
 use media_player::effects;
 use media_player::persistence::BookmarkChange;

@@ -35,10 +35,10 @@ Use [FFmpeg's format/codec documentation](https://ffmpeg.org/general.html) as an
 ## Hardware decoding and rendering
 
 - Default policy is Auto with software fallback; Software is a user-selectable troubleshooting mode.
-- First validate software decode and OpenGL composition, then Auto mode on Intel, AMD and NVIDIA machines where available.
+- First validate software decode and composition, then Auto mode on Intel, AMD and NVIDIA machines where available.
 - Record active decoder, interop mode, GPU/driver, engine build, source format/profile, bit depth and output dimensions.
 - A hardware decoder may copy surfaces through system memory. Do not call that path zero-copy.
-- The eframe OpenGL context must interoperate with the selected engine path; availability of D3D11 video decode alone does not establish that.
+- The engine decodes and draws on the window's Direct3D 11 device. Without a hardware driver, Windows' software device (WARP) is used.
 - Heavy codecs may use software decoding on hardware without the right fixed-function decoder. Document the resulting playback/performance limits.
 
 Follow the selected engine version's [hardware decoding documentation](https://mpv.io/manual/stable/#options-hwdec); do not force an unsafe backend globally to make one fixture pass.

@@ -16,11 +16,11 @@ use super::{EngineError, EngineInfo, VerifiedRuntime};
 mod com;
 pub(super) mod credentials;
 pub(super) mod dialog;
-mod direct3d;
 pub(super) mod display;
 pub(super) mod exit;
 pub(super) mod hotkeys;
 pub(super) mod instance;
+pub(super) mod layers;
 pub(super) mod message;
 pub(super) mod playback;
 pub(super) mod taskbar;
@@ -114,7 +114,7 @@ impl Core {
             let free = *library
                 .get::<Free>(b"mpv_free\0")
                 .map_err(|_| EngineError::MissingSymbol("mpv_free"))?;
-            // Check render entry points now; do not call them without M1's current GL context.
+            // Check render entry points now. They are called once the window has a device.
             let _ = library
                 .get::<RenderCreate>(b"mpv_render_context_create\0")
                 .map_err(|_| EngineError::MissingSymbol("mpv_render_context_create"))?;
@@ -212,12 +212,21 @@ fn initialize_handle(
         ("cscale", c"cscale", c"bilinear"),
         // By default every way to share decoded frames with the graphics card is loaded at startup.
         // On laptops with two chips that wakes the NVIDIA one, and closing then waits about two
-        // seconds for it. This one works when the engine draws with Direct3D. With OpenGL it does
-        // nothing, and hardware decoding copies frames through main memory.
+        // seconds for it. Only this one is used: the engine draws with Direct3D.
         ("gpu-hwdec-interop", c"gpu-hwdec-interop", c"d3d11va"),
+        // `worker::COPYLESS` explains these. Most files have H.264 video.
         ("d3d11va-zero-copy", c"d3d11va-zero-copy", c"yes"),
-        // With Direct3D the engine would measure the brightest point of every HDR frame and darken
-        // the picture to fit it. Use the brightness the file states, as with OpenGL.
+        ("vd-lavc-o", c"vd-lavc-o", c"apply_cropping=0"),
+        // Every frame that a decoder could need at once is reserved, 3 MB each in 1080p. The engine
+        // adds one for each thread, although the chip does the work, and six to spare. With three to
+        // spare, jumps in videos that refer to 16 frames sometimes ran out; four were enough.
+        ("hwdec-threads", c"hwdec-threads", c"1"),
+        ("hwdec-extra-frames", c"hwdec-extra-frames", c"5"),
+        // The engine would draw each frame up to 50 ms early, and the window could do nothing else until
+        // the frame is due. This way its own thread waits.
+        ("video-timing-offset", c"video-timing-offset", c"0"),
+        // The engine would measure the brightest point of every HDR frame and darken the picture to
+        // fit it. Use the brightness the file states.
         ("hdr-compute-peak", c"hdr-compute-peak", c"no"),
     ];
     for (label, name, value) in options {

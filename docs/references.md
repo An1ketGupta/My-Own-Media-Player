@@ -17,7 +17,6 @@ lives in [the runtime manifest](../packaging/mpv-runtime.json). Selection is not
 | [mpv stable manual](https://mpv.io/manual/stable/) | Commands, properties, options and hardware decoding |
 | [mpv client header](https://github.com/mpv-player/mpv/blob/master/include/mpv/client.h) | Client API, callbacks, async command replies and event data lifetimes |
 | [mpv render header](https://github.com/mpv-player/mpv/blob/master/include/mpv/render.h) | Render API ownership, current-context and teardown contracts |
-| [mpv OpenGL render header](https://github.com/mpv-player/mpv/blob/master/include/mpv/render_gl.h) | OpenGL integration and shared state |
 | [libmpv embedding examples and guidance](https://github.com/mpv-player/mpv-examples/blob/master/libmpv/README.md) | Embedding approaches and tradeoffs; check old examples for deprecated APIs |
 | [FFmpeg format/codec documentation](https://ffmpeg.org/general.html) | Upstream format and codec capability reference |
 
@@ -25,10 +24,10 @@ lives in [the runtime manifest](../packaging/mpv-runtime.json). Selection is not
 
 | Source | Use |
 | --- | --- |
-| [eframe](https://docs.rs/eframe/latest/eframe/) | Native app setup, render backend selection and accessibility features |
-| [eframe application lifecycle](https://docs.rs/eframe/latest/eframe/trait.App.html) | Lifecycle and graphics teardown integration; version-check actual hooks |
+| [egui-winit](https://docs.rs/egui-winit/latest/egui_winit/) | Window input, output and accessibility for egui |
+| [winit](https://docs.rs/winit/latest/winit/) | Window and event loop |
+| [DirectComposition](https://learn.microsoft.com/windows/win32/directcomp/directcomposition-portal) | The window's layers |
 | [egui context](https://docs.rs/egui/latest/egui/struct.Context.html) | Repaint scheduling, input and UI context |
-| [egui_glow callback](https://docs.rs/egui_glow/latest/egui_glow/painter/struct.CallbackFn.html) | OpenGL custom rendering callback |
 | [Cargo manifests and lockfiles](https://doc.rust-lang.org/cargo/guide/cargo-toml-vs-cargo-lock.html) | Dependency resolution and repeatable inputs |
 
 ## Persistence and distribution

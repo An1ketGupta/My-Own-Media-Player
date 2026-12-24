@@ -1,6 +1,6 @@
 # ADR 0020: Draw 4K with Direct3D
 
-Date: 2026-12-24. Status: Accepted; drawing checks passed. Adds a second way of drawing to
+Date: 2026-12-24. Status: Superseded by [ADR 0021](0021-one-direct3d-window.md) on 2026-12-25. Added a second way of drawing to
 [ADR 0002](0002-opengl-rendering.md), which stays in use for every smaller video.
 
 ## Context

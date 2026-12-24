@@ -539,7 +539,6 @@
   "The snapshot could not be saved. Check that your Pictures folder is writable.": "No se pudo guardar la captura. Comprueba que se pueda escribir en tu carpeta Imágenes.",
   "The sound device does not accept surround passthrough. Playing decoded sound instead.": "El dispositivo de sonido no acepta el paso directo de sonido envolvente. Se reproduce sonido decodificado.",
   "The subtitles could not be saved.": "No se pudieron guardar los subtítulos.",
-  "The video framebuffer is incomplete.": "La salida de vídeo está incompleta.",
   "The visuals could not be shown for this file.": "No se pudo mostrar la visualización de este archivo.",
   "The web page could not be opened.": "No se pudo abrir la página web.",
   "This file already has 200 bookmarks. Delete one to add another.": "Este archivo ya tiene 200 marcadores. Elimine uno para añadir otro.",

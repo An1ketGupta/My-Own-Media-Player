@@ -1,14 +1,11 @@
+use crate::host::{Created, Program};
 use crate::ui::{self, Action, Icon};
-use eframe::egui;
 use media_player::i18n::tr;
 use media_player::interaction::{self, TransportSettings};
 use media_player::tr;
 use media_player::{
     controller::Phase,
-    engine::{
-        Drawing, EngineStatus, EngineWorker, GlResolver, INTERRUPTED, PlaybackSnapshot,
-        VideoSurface,
-    },
+    engine::{EngineStatus, EngineWorker, INTERRUPTED, PlaybackSnapshot, VideoSurface},
     persistence::{Locations, Persistence},
     platform::AppPaths,
     tracks::TrackPreferences,
@@ -57,7 +54,10 @@ pub const MIN_WINDOW_SIZE: [f32; 2] = [640.0, 400.0];
 pub struct FoundationApp {
     worker: Option<EngineWorker>,
     surface: Option<Arc<VideoSurface>>,
-    resolver: GlResolver,
+    /// Where the last picture of the interface left room for the video, in points.
+    video_area: Option<egui::Rect>,
+    /// Radius of the corners of a film.
+    video_corners: Option<f32>,
     snapshot: PlaybackSnapshot,
     status: String,
     path: String,
@@ -152,24 +152,17 @@ pub struct Started {
     first: Option<PathBuf>,
 }
 impl Started {
-    /// `wake` asks for a frame. Before the window exists there is none to ask for: the first frame
+    /// `wake` asks for a picture of the interface, and `frame` says that a video frame is due. Before the window exists there is none to ask for: the first frame
     /// collects what arrived until then.
     pub fn begin(
         runtime: PathBuf,
-        direct: bool,
         locations: Locations,
         first: Option<PathBuf>,
         wake: impl Fn() + Clone + Send + Sync + 'static,
+        frame: impl Fn() + Send + Sync + 'static,
     ) -> Result<Self, std::io::Error> {
-        let worker = EngineWorker::start(
-            runtime,
-            Drawing {
-                direct,
-                shaders: locations.shaders(),
-            },
-            wake.clone(),
-        )
-        .map_err(std::io::Error::other)?;
+        let worker = EngineWorker::start(runtime, locations.shaders(), wake.clone(), frame)
+            .map_err(std::io::Error::other)?;
         // Storage problems never block playback: without a worker the app runs in memory.
         let persistence = Persistence::start(locations, wake)
             .map_err(|_| tracing::warn!("storage_worker_start_failed"))
@@ -273,7 +266,7 @@ impl FoundationApp {
     }
     #[allow(clippy::too_many_arguments)]
     pub fn new(
-        context: &eframe::CreationContext<'_>,
+        window: &Created,
         runtime: PathBuf,
         paths: Option<AppPaths>,
         warning: Option<String>,
@@ -289,11 +282,7 @@ impl FoundationApp {
         started: Started,
         finish: Box<dyn FnOnce()>,
     ) -> Result<Self, std::io::Error> {
-        ui::configure(&context.egui_ctx);
-        let resolver = context
-            .get_proc_address
-            .clone()
-            .ok_or_else(|| std::io::Error::other("OpenGL resolver unavailable"))?;
+        ui::configure(&window.ctx);
         let Started {
             worker,
             persistence,
@@ -311,7 +300,8 @@ impl FoundationApp {
         Ok(Self {
             worker: Some(worker),
             surface: None,
-            resolver,
+            video_area: None,
+            video_corners: None,
             snapshot: PlaybackSnapshot::default(),
             status: tr("Checking playback components...").into(),
             path: String::new(),
@@ -383,7 +373,7 @@ impl FoundationApp {
                 ..Library::default()
             },
             features: Features::new(server, snapshots),
-            window: WindowState::new(context),
+            window: WindowState::new(window),
             online: OnlineState::new(access, art_folder),
             subtitle_search: SubtitleSearch::new(subtitle_folder),
             effects: Effects::default(),
@@ -514,8 +504,17 @@ impl FoundationApp {
         }
     }
 }
-impl eframe::App for FoundationApp {
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, input: &mut egui::RawInput) {
+impl Program for FoundationApp {
+    fn video(&self) -> Option<(&Arc<VideoSurface>, Option<egui::Rect>)> {
+        Some((self.surface.as_ref()?, self.video_area))
+    }
+    fn surroundings(&self) -> Option<(egui::Color32, f32)> {
+        self.video_corners.map(|radius| (ui::BACKGROUND, radius))
+    }
+    fn graphics_lost(&mut self) {
+        self.pictures = Pictures::default();
+    }
+    fn raw_input_hook(&mut self, input: &mut egui::RawInput) {
         if let Some(probe) = &mut self.probe {
             input.events.append(&mut probe.input);
         }
@@ -563,7 +562,7 @@ impl eframe::App for FoundationApp {
             self.menu_access = access;
         }
     }
-    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn logic(&mut self, ctx: &egui::Context) {
         if let Some(worker) = &self.worker {
             while let Some(status) = worker.try_status() {
                 match status {
@@ -765,7 +764,7 @@ impl eframe::App for FoundationApp {
             }
         }
     }
-    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, root: &mut egui::Ui) {
         self.ui_frames += 1;
         self.draw_ui(root);
         let ctx = root.ctx().clone();
@@ -779,7 +778,7 @@ impl eframe::App for FoundationApp {
             self.probe = Some(probe);
         }
     }
-    fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
+    fn on_exit(&mut self) {
         if !self.close_flushed {
             self.close_flushed = true;
             self.flush_on_close();
@@ -792,8 +791,8 @@ impl eframe::App for FoundationApp {
         };
         let since = Instant::now();
         while self.finish.is_some() && writing() && since.elapsed() < SNAPSHOT_WAIT {
-            if let (Some(surface), Some(gl)) = (&self.surface, gl) {
-                surface.serve(gl);
+            if let Some(surface) = &self.surface {
+                surface.serve();
             }
             std::thread::sleep(Duration::from_millis(5));
         }
@@ -808,14 +807,14 @@ impl eframe::App for FoundationApp {
         if let Some(worker) = &self.worker {
             worker.request_shutdown();
         }
-        if let (Some(surface), Some(gl)) = (&self.surface, gl) {
-            surface.close(gl);
+        if let Some(surface) = &self.surface {
+            surface.close();
         }
     }
 }
 impl Drop for FoundationApp {
     fn drop(&mut self) {
-        // on_exit has freed the current-context renderer. Join and report I/O happen outside painting.
+        // on_exit has freed the engine's render context. Join and report I/O happen outside painting.
         self.worker.take();
         self.picker.take();
         // Drains queued saves (bounded, small) and joins the storage thread after painting ended.

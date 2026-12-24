@@ -76,7 +76,7 @@ do not silently accumulate a backlog or claim synchronization.
 
 - Rust 1.99.1 MSVC toolchain, rustfmt and Clippy, as pinned in rust-toolchain.toml.
 - Microsoft C++ Build Tools with Desktop development with C++, x64 compiler/linker and Windows SDK.
-- OpenGL-capable Windows graphics driver; network access for first dependency/runtime acquisition.
+- Direct3D 11 graphics driver; network access for first dependency/runtime acquisition.
 
 The development machine now has the exact Rust toolchain, Build Tools 2022 17.14.45, MSVC 14.44
 and SDK 10.0.26100.0. Cargo.lock is generated and retained. Compiler/linker and full baseline passed.
@@ -102,7 +102,7 @@ The app never downloads the playback engine. Its optional online lookups are des
 development uses the absolute override above. Loading is scoped to the DLL directory and System32.
 The GUI shows setup/readiness/error and offers retry. --check-engine runs the same native verification,
 initialization and destruction without a window. The app is a windowed program: in PowerShell, pipe a direct call to `Out-Host` to wait for its text and exit code. Pass one local file argument to autoplay, add
---software to force software decoding or --opengl to draw 4K without Direct3D, use Open file / Ctrl+O, File > Open path, or drop one file.
+--software to force software decoding, use Open file / Ctrl+O, File > Open path, or drop one file.
 Several startup/dropped media files form the queue and the first plays; one `.m3u`/`.m3u8` imports. Subtitle files dropped with media attach to the first item, or to a playing item. Ctrl+Shift+O loads one. Settings, history, the queue and saved playlists persist in the per-user locations; `--data-dir ABSOLUTE_DIRECTORY` keeps them elsewhere, and developer verification modes use memory unless it is given.
 The native picker runs on an owned thread; closing the app cancels and joins it.
 
@@ -129,8 +129,8 @@ for its status. Hardware/media/performance checks remain separate.
 ## Source and state
 
 One Cargo application package contains the setup UI, platform paths, bounded diagnostics, isolated
-engine FFI/worker/render bridge, controller and M2 interface/input policy. eframe/egui/glow 0.38.0 is resolved with default
-graphics features disabled; the Windows normal graph does not activate wgpu. SQLite/rusqlite and
+engine FFI/worker/render bridge, controller and M2 interface/input policy. egui and egui-winit 0.38.0 with winit are resolved; drawing uses
+the `windows` crate directly. `scripts/build_shaders.py` compiles the two small shaders after a change (Windows SDK). SQLite/rusqlite and
 Serde/TOML remain the agreed future persistence stack. Serde/JSON currently serves runtime records.
 
 | Data | Windows location |
@@ -155,9 +155,9 @@ python scripts/verify_m3.py --output-dir .build/m3-evidence
 python scripts/verify_m4.py --output-dir .build/m4-evidence
 ```
 
-Outputs must be new directories. The M2 runner uses stdlib Python, real libmpv/OpenGL and explicit
+Outputs must be new directories. The M2 runner uses stdlib Python, real libmpv and explicit
 `--verify-interface SCRIPT.json` developer mode. It injects egui input events, captures only the
-application framebuffer, verifies transport/fullscreen/panel behavior and idle frame counts, and
+application picture, verifies transport/fullscreen/panel behavior and idle frame counts, and
 uses process-scoped Win32 automation for native picker selection/cancel. Zoom factors exercise
 layout; they do not certify monitor transitions or Windows screen-reader output. Captures and raw
 RGBA remain in `.build`; retained evidence lives under `verification/m2`. Probe timers/readback are

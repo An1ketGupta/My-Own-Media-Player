@@ -198,7 +198,7 @@ Do not intercept character/arrow shortcuts while a text field, slider, menu, or 
 
 ## Accessibility and motion
 
-Enable eframe's supported accessibility integration and verify actual Windows screen-reader output. Keyboard access, focus order, readable labels, and high-DPI layout require manual checks. Use state text or icons alongside color. Avoid flashing, large backdrop blurs, live background video in menus, and endless idle animations. Reduced motion disables fades and loading rotation while keeping a static loading label.
+Enable egui's accessibility integration and verify actual Windows screen-reader output. Keyboard access, focus order, readable labels, and high-DPI layout require manual checks. Use state text or icons alongside color. Avoid flashing, large backdrop blurs, live background video in menus, and endless idle animations. Reduced motion disables fades and loading rotation while keeping a static loading label.
 
 ## Verification
 

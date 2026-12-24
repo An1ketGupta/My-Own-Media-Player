@@ -7,7 +7,7 @@ Decision records capture context, alternatives, the selected direction and conse
 | Record | Status | Date |
 | --- | --- | --- |
 | [0001: Native Rust stack](0001-native-rust-stack.md) | Accepted direction | 2026-12-01 |
-| [0002: OpenGL composition](0002-opengl-rendering.md) | Accepted; M1 local prototype passed, broad DPI/GPU gates pending | 2026-12-01 |
+| [0002: OpenGL composition](0002-opengl-rendering.md) | OpenGL parts superseded by 0021 | 2026-12-01 |
 | [0003: Local persistence](0003-local-persistence.md) | Accepted; storage, migration and recovery checks passed | 2026-12-01 |
 | [0004: M0 runtime adapter](0004-m0-runtime-adapter.md) | Accepted; local M0 build/native checks passed | 2026-12-01 |
 | [0005: M1 playback lifecycle](0005-m1-playback-lifecycle.md) | Accepted; local playback/render/shutdown checks passed | 2026-12-02 |
@@ -24,7 +24,8 @@ Decision records capture context, alternatives, the selected direction and conse
 | [0017: The product is called Velour](0017-velour-name.md) | Accepted; silent upgrade from Hushframe passed, real account takeover open | 2026-12-24 |
 | [0018: End the process once everything is saved](0018-closing-without-teardown.md) | Accepted; closing checks passed | 2026-12-24 |
 | [0019: Prepare playback before the window](0019-faster-opening.md) | Accepted; behaviour checks passed | 2026-12-24 |
-| [0020: Draw 4K with Direct3D](0020-direct3d-for-4k.md) | Accepted; drawing checks passed, one graphics chip tested | 2026-12-24 |
+| [0020: Draw 4K with Direct3D](0020-direct3d-for-4k.md) | Superseded by 0021 | 2026-12-24 |
+| [0021: Draw the whole window with Direct3D](0021-one-direct3d-window.md) | Accepted; local checks passed, one graphics chip tested | 2026-12-25 |
 
 Accepted means a selected direction, not a benchmark result or a completed implementation.
 

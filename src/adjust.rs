@@ -107,6 +107,10 @@ impl Deinterlace {
 pub struct Decoded {
     pub width: u32,
     pub height: u32,
+    /// With the rows and columns that the decoder adds and nobody sees.
+    pub whole: (u32, u32),
+    /// Where the picture starts in the whole.
+    pub origin: (u32, u32),
     pub pixel_aspect: f64,
     /// The file's own clockwise rotation in degrees.
     pub rotation: u32,
@@ -128,7 +132,9 @@ impl Picture {
         let crop = self
             .crop
             .and_then(|ratio| crop_rectangle(video.width, video.height, pixel_aspect, seen(ratio)))
-            .map_or(String::new(), |(w, h, x, y)| format!("{w}x{h}+{x}+{y}"));
+            .map_or(String::new(), |(w, h, x, y)| {
+                format!("{w}x{h}+{}+{}", x + video.origin.0, y + video.origin.1)
+            });
         let (mirror, upside_down) = if sideways {
             (self.flip_vertical, self.flip_horizontal)
         } else {
@@ -151,7 +157,16 @@ impl Picture {
         vec![
             (
                 "video-aspect-override",
-                aspect.map_or("no".to_owned(), |(w, h)| format!("{w}:{h}")),
+                match aspect {
+                    None => "no".to_owned(),
+                    // The engine gives the shape to all that the decoder made.
+                    Some((w, h)) if video.whole != (video.width, video.height) => format!(
+                        "{:.6}",
+                        f64::from(w) * f64::from(video.whole.0) * f64::from(video.height)
+                            / (f64::from(h) * f64::from(video.whole.1) * f64::from(video.width))
+                    ),
+                    Some((w, h)) => format!("{w}:{h}"),
+                },
             ),
             ("video-crop", crop),
             ("video-zoom", format!("{:.4}", self.zoom.log2())),
@@ -470,6 +485,8 @@ mod tests {
         let video = Decoded {
             width: 1920,
             height: 1080,
+            whole: (1920, 1080),
+            origin: (0, 0),
             pixel_aspect: 1.0,
             rotation: 0,
         };
@@ -501,6 +518,16 @@ mod tests {
         assert_eq!(value(&picture, phone, "video-rotate"), "0");
         assert_eq!(value(&picture, phone, "vf"), "lavfi=[vflip]");
         assert_eq!(value(&picture, phone, "video-aspect-override"), "3:4");
+        // Rows that the decoder adds share the shape, so that the picture alone has 3:4.
+        let padded = Decoded {
+            whole: (1920, 1088),
+            origin: (0, 2),
+            ..video
+        };
+        picture.turns = 1;
+        picture.crop = Some((1, 1));
+        assert_eq!(value(&picture, padded, "video-aspect-override"), "0.744485");
+        assert_eq!(value(&picture, padded, "video-crop"), "1920x810+0+136");
     }
 
     #[test]

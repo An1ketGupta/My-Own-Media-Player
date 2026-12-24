@@ -12,7 +12,7 @@ warning the first time you run it.
 Requirements
 ------------
 - Windows 11 x64 (Windows 10 x64 may work but is not tested).
-- A graphics driver with OpenGL 3.x support.
+- A graphics driver with Direct3D 11 support.
 - Nothing else to install: the playback engine is included in the runtime folder.
 
 Getting started

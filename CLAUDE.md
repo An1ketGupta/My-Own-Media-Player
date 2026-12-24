@@ -8,7 +8,7 @@ Read [product](docs/product.md), [architecture](docs/architecture.md), and the r
 
 ## Agreed constraints
 
-- Use Rust with egui/eframe, the `glow` OpenGL backend, and libmpv.
+- Use Rust with egui on winit, Direct3D 11 with DirectComposition, and libmpv ([ADR 0021](docs/decisions/0021-one-direct3d-window.md)).
 - Use SQLite/rusqlite for application state, Serde/TOML for preferences, and tracing for local diagnostics.
 - Target Windows first. Keep domain logic and storage portable for future Linux/macOS support.
 - Build local playback, subtitles, playlists, and resume before adding other product areas.
@@ -19,7 +19,7 @@ Read [product](docs/product.md), [architecture](docs/architecture.md), and the r
 
 - Isolate unsafe FFI, raw pointers, native handles, and dynamic loading in the engine adapter.
 - Document each unsafe operation's validity, ownership, lifetime, and threading assumptions.
-- Own graphics resources on the thread with the correct current OpenGL context. Follow the pinned libmpv headers' lifecycle requirements.
+- Own graphics resources on the window's thread, which alone uses the shared Direct3D device's drawing context. Follow the pinned libmpv headers' lifecycle requirements.
 - Keep blocking I/O, database operations, and synchronous engine calls outside UI painting.
 - A native callback may signal work; it must not block, unwind into C, render, or perform reentrant engine work.
 - Keep command queues bounded, coalesce obsolete seeks and progress updates, and preserve important lifecycle/error events.

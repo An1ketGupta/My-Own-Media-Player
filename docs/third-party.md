@@ -7,7 +7,9 @@ Status: Cargo.lock is resolved and the pinned native archive is acquired/initial
 | Component | Purpose | Version / provenance state |
 | --- | --- | --- |
 | Rust toolchain and standard library | Build and application runtime foundations | Named 1.99.1 MSVC toolchain installed; local baseline and release build passed |
-| egui / eframe / egui_glow | Native UI, window lifecycle and OpenGL composition | eframe =0.38.0 with glow; matching 0.38.0 family resolved in Cargo.lock |
+| egui / egui-winit / egui_system_font_provider | Native UI, its window input and fonts | =0.38.0; resolved in Cargo.lock |
+| winit | Window and event loop | =0.30.13 |
+| windows | Direct3D 11, DXGI and DirectComposition bindings | =0.62.2 |
 | libmpv | Playback core and render API | Upstream 0.42.0-dev-gaf4a2cd74 x64 LGPL build, pinned by checksum in the runtime manifest ([ADR 0015](decisions/0015-engine-without-zvbi.md)) |
 | Rust libmpv adapter/bindings | Client/render FFI | Small application-owned dynamic adapter; libloading =0.9.0; see ADR 0004 |
 | FFmpeg libraries | Container and codec implementation used by the engine | Revisions in [components.json](../packaging/native/components.json); options in the package's notices |

@@ -27,7 +27,7 @@ Repository-level guides: [README](../README.md), [contributing](../CONTRIBUTING.
 
 ## Status vocabulary
 
-- **Agreed:** explicitly selected in the project discussion: Windows first, Rust, egui/eframe, libmpv, open-source distribution, local playback/subtitles/playlists/resume, and design delegated to implementation.
+- **Agreed:** explicitly selected in the project discussion: Windows first, Rust, egui, libmpv, open-source distribution, local playback/subtitles/playlists/resume, and design delegated to implementation.
 - **Implementation default:** a documented engineering choice that may change with evidence: SQLite, TOML, initial Windows x64 validation, UI dimensions, and queue limits.
 - **Target:** desired behavior or measurable budget; not an achieved result.
 - **Verified:** a claim backed by a recorded build, fixture, environment, and result. The M0/M1 evidence records define the current verified subset.

@@ -1,6 +1,6 @@
 # Velour
 
-An open-source desktop media player built with Rust, egui/eframe, and libmpv. The product focuses on dependable local playback, a restrained interface, and measured resource usage.
+An open-source desktop media player built with Rust, egui, and libmpv. The product focuses on dependable local playback, a restrained interface, and measured resource usage.
 
 Project repository: [An1ketGupta/My-Own-Media-Player](https://github.com/An1ketGupta/My-Own-Media-Player). Follow the [incremental delivery workflow](docs/development.md#repository-and-incremental-delivery) to commit and push each coherent, checked change as work progresses.
 
@@ -40,8 +40,8 @@ Compatibility means a documented, tested set of containers, codecs, and subtitle
 | Area | Selection |
 | --- | --- |
 | Application | Rust, stable toolchain pinned during scaffolding |
-| Native UI | egui + eframe |
-| Graphics | eframe's OpenGL `glow` backend and libmpv's render API |
+| Native UI | egui with winit |
+| Graphics | Direct3D 11, DirectComposition and libmpv's render API |
 | Playback | libmpv with its FFmpeg-based decoding stack |
 | Persistent state | SQLite through rusqlite |
 | Preferences | Serde + TOML |
@@ -72,11 +72,11 @@ $runtimeDir = (Resolve-Path .\runtime\mpv).Path
 cargo run --release --locked -- --runtime-dir $runtimeDir "C:\Media\video.mp4"
 ```
 
-The executable is `target\release\velour.exe`. Omit the file to open an empty player. Use Open file / Ctrl+O, File > Open path, or drop files onto the window; several files form a queue. Add `--software` to force software decoding; Auto is the default. Add `--opengl` if 4K videos show a wrong picture. `--check-engine` checks native initialization/destruction without a window. `--data-dir` keeps settings, history and playlists in a chosen directory.
+The executable is `target\release\velour.exe`. Omit the file to open an empty player. Use Open file / Ctrl+O, File > Open path, or drop files onto the window; several files form a queue. Add `--software` to force software decoding; Auto is the default. `--check-engine` checks native initialization/destruction without a window. `--data-dir` keeps settings, history and playlists in a chosen directory.
 
 To build the portable ZIP and the per-user installer (NSIS 3.13 required), run `python scripts/package_windows.py`; see [releasing](docs/releasing.md).
 
-Windows build prerequisites are the Rust MSVC toolchain, Visual Studio C++ Build Tools and Windows SDK, a working OpenGL driver, and an architecture-matched libmpv runtime. No cloud service or database server is required.
+Windows build prerequisites are the Rust MSVC toolchain, Visual Studio C++ Build Tools and Windows SDK, a Direct3D 11 graphics driver, and an architecture-matched libmpv runtime. No cloud service or database server is required.
 
 ## Releases and license
 

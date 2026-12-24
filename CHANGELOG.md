@@ -7,8 +7,10 @@ User-visible changes and significant repository milestones are recorded here. Pu
 ### Changed
 
 - **Opens faster.** The first picture of a video appears about a third sooner, while the sound device is still starting.
-- **4K takes less power and memory.** Its pictures now stay on the graphics chip. Very fine detail in 4K can look slightly
-  rougher. If a 4K video shows a wrong picture, start the app with `--opengl`.
+- **Video takes much less memory, graphics work and power.** The whole window is now drawn with Direct3D, and H.264 frames go
+  from the decoder to the screen without a copy. Very fine detail above 720p can look slightly rougher in a window
+  smaller than the video. The `--opengl` option is gone.
+- **Controls react at once while a video plays.** They used to wait for the next video frame.
 - **Closes about three times as fast.** Your place, queue and settings are saved first, then the app ends at once.
 - **The app is now called Velour.** It was Hushframe. The first start takes over your settings, history, playlists and
   saved OpenSubtitles account. If Hushframe is still open, Velour uses the same data and moves it at a later start.

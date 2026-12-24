@@ -1,6 +1,6 @@
 # ADR 0001: Native Rust application with egui and libmpv
 
-Date: 2026-12-01. Status: Accepted; implemented, with performance measured on one machine ([M5 evidence](../../verification/m5/README.md)).
+Date: 2026-12-01. Status: Accepted; implemented, with performance measured on one machine ([M5 evidence](../../verification/m5/README.md)). eframe was replaced in [ADR 0021](0021-one-direct3d-window.md).
 
 ## Context
 

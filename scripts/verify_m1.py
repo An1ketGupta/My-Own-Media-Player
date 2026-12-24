@@ -45,8 +45,8 @@ def export_capture(report, path):
     def rgb(x, y):
         start = (y * width + x) * 4
         return list(pixels[start:start + 3])
-    corners = [rgb(x0+inset_x, y1-inset_y), rgb(x1-inset_x, y1-inset_y),
-               rgb(x0+inset_x, y0+inset_y), rgb(x1-inset_x, y0+inset_y)]
+    corners = [rgb(x0+inset_x, y0+inset_y), rgb(x1-inset_x, y0+inset_y),
+               rgb(x0+inset_x, y1-inset_y), rgb(x1-inset_x, y1-inset_y)]
     red, green, blue, white = corners
     assert red[0] > 150 and max(red[1:]) < 90, ('Top-left orientation', red)
     assert green[1] > 60 and green[0] < 60 and green[2] < 60, ('Top-right orientation', green)
@@ -54,13 +54,12 @@ def export_capture(report, path):
     assert min(white) > 180, ('Bottom-right orientation', white)
     def chunk(kind, data):
         return struct.pack('!I', len(data)) + kind + data + struct.pack('!I', zlib.crc32(kind + data) & 0xffffffff)
-    # OpenGL rows start at the bottom. PNG rows start at the top. This is export only;
-    # normal playback uses the GPU framebuffer/blit path without CPU readback.
-    rows = b''.join(b'\0' + pixels[y*width*4:(y+1)*width*4] for y in reversed(range(height)))
+    # This is export only; normal playback never reads the picture back from the graphics card.
+    rows = b''.join(b'\0' + pixels[y*width*4:(y+1)*width*4] for y in range(height))
     png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('!2I5B', width, height, 8, 6, 0, 0, 0))
     png += chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b'')
     path.with_suffix('.png').write_bytes(png)
-    return {'framebuffer': [width, height], 'content_bounds_gl': [x0,y0,x1,y1],
+    return {'framebuffer': [width, height], 'content_bounds': [x0,y0,x1,y1],
             'content_aspect': ratio, 'corner_rgb': corners, 'nonblack_pixels': len(colored)}
 
 

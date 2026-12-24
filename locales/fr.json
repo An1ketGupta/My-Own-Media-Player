@@ -539,7 +539,6 @@
   "The snapshot could not be saved. Check that your Pictures folder is writable.": "La capture n’a pas pu être enregistrée. Vérifiez que votre dossier Images est accessible en écriture.",
   "The sound device does not accept surround passthrough. Playing decoded sound instead.": "Le périphérique audio n’accepte pas la transmission directe du surround. Le son décodé est utilisé à la place.",
   "The subtitles could not be saved.": "Les sous-titres n’ont pas pu être enregistrés.",
-  "The video framebuffer is incomplete.": "La sortie vidéo est incomplète.",
   "The visuals could not be shown for this file.": "La visualisation n’a pas pu être affichée pour ce fichier.",
   "The web page could not be opened.": "La page web n’a pas pu être ouverte.",
   "This file already has 200 bookmarks. Delete one to add another.": "Ce fichier a déjà 200 signets. Supprimez-en un pour en ajouter un autre.",

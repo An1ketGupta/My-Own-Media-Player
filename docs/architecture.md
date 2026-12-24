@@ -1,12 +1,12 @@
 # Architecture
 
-Status: M0/M1 build, native playback and OpenGL lifecycle checks passed locally. The worker, generation-aware reducer and render bridge are implemented; the M2 core product UI, M3 tracks and M4 storage worker, queue and resume are implemented ([ADR 0008](decisions/0008-m4-queue-persistence.md)). Native interface checks and remaining desktop acceptance are recorded in [M2 evidence](../verification/m2/README.md). See [M1 evidence](../verification/m1/README.md) and [ADR 0005](decisions/0005-m1-playback-lifecycle.md).
+Status: M0/M1 build, native playback and rendering lifecycle checks passed locally. The worker, generation-aware reducer and render bridge are implemented; the M2 core product UI, M3 tracks and M4 storage worker, queue and resume are implemented ([ADR 0008](decisions/0008-m4-queue-persistence.md)). Native interface checks and remaining desktop acceptance are recorded in [M2 evidence](../verification/m2/README.md). See [M1 evidence](../verification/m1/README.md) and [ADR 0005](decisions/0005-m1-playback-lifecycle.md).
 
 ## System boundary
 
-One native Rust process owns a window, a single libmpv core, an OpenGL render context, a player controller, and a local storage worker. libmpv handles decoding, audio output, media timing, video presentation content, and subtitle composition. The application handles UI, queue policy, preferences, history, file selection, packaging, and user-visible errors.
+One native Rust process owns a window, a single libmpv core, a Direct3D device shared by the interface and the video, a player controller, and a local storage worker. libmpv handles decoding, audio output, media timing, video presentation content, and subtitle composition. The application handles UI, queue policy, preferences, history, file selection, packaging, and user-visible errors.
 
-Use [ADR 0001](decisions/0001-native-rust-stack.md), [ADR 0002](decisions/0002-opengl-rendering.md), and [ADR 0003](decisions/0003-local-persistence.md) for rationale.
+Use [ADR 0001](decisions/0001-native-rust-stack.md), [ADR 0021](decisions/0021-one-direct3d-window.md), and [ADR 0003](decisions/0003-local-persistence.md) for rationale.
 
 ```mermaid
 flowchart LR
@@ -15,8 +15,8 @@ flowchart LR
     Controller --> Worker[Engine worker]
     Worker --> MPV[libmpv core]
     MPV --> Audio[Audio device]
-    MPV --> Render[libmpv renderer: OpenGL, or Direct3D for 4K]
-    Render --> Surface[eframe glow paint callback]
+    MPV --> Render[libmpv renderer: Direct3D]
+    Render --> Surface[Video layer below the interface]
     Worker --> Events[Owned event messages]
     Events --> Controller
     Controller --> Storage[Storage worker]
@@ -30,13 +30,14 @@ flowchart LR
 | Path under `src/` | Responsibility |
 | --- | --- |
 | `main.rs` | Startup, platform initialization and top-level error handling |
-| `app.rs` | eframe integration, input dispatch and repaint coordination |
+| `host.rs` | Window, event loop, repaint timing and drawing order |
+| `app.rs` | Application logic, input dispatch and repaint coordination |
 | `ui/` | Layout, controls, accessibility labels and visual tokens |
 | `controller/` | State reduction, commands, queue policy and load sequencing |
 | `engine/` | Safe libmpv adapter, native loading, commands and event translation |
-| `engine/ffi.rs`, `engine/ffi/playback.rs` | Implemented isolated unsafe bindings, client events, OpenGL bridge and native lifetimes |
-| `engine/ffi/direct3d.rs` | Direct3D device and the texture it shares with OpenGL, for 4K files |
-| `render/` | Possible future extraction; current-context rendering/cleanup currently stays inside the engine FFI boundary |
+| `engine/ffi.rs`, `engine/ffi/playback.rs` | Implemented isolated unsafe bindings, client events, engine drawing and native lifetimes |
+| `engine/ffi/layers.rs` | Direct3D device, the window's three layers and the painter of the interface |
+| `render/` | Possible future extraction; rendering and its cleanup currently stay inside the engine FFI boundary |
 | `storage/` | SQLite repository, migration runner and TOML persistence |
 | `media/` | Native path identity, track models and local playlist parsing |
 | `tracks.rs` | Implemented M3 track labels, selection policy, delay clamping and bounded sidecar matching; may move under `media/` |
@@ -58,8 +59,8 @@ Use one Cargo application package. M0's library target shares testable foundatio
 
 | Owner | Work | Restrictions |
 | --- | --- | --- |
-| UI / OpenGL thread | egui state, pure controller reduction, painting and graphics resource lifecycle | No blocking engine, database or filesystem work |
-| Engine worker | Own normal libmpv client interaction, consume commands, drain events, publish snapshots | No OpenGL render calls |
+| UI / drawing thread | egui state, pure controller reduction, painting and graphics resource lifecycle | No blocking engine, database or filesystem work |
+| Engine worker | Own normal libmpv client interaction, consume commands, drain events, publish snapshots | No render calls |
 | Storage worker | One SQLite connection, migrations, history, playlist and preference writes | No UI or render access |
 | Native callbacks | Signal engine wake or request a UI repaint through a lifetime-safe notification bridge | No reentrant engine calls, waits, rendering, allocations with unbounded work, or unwinding into C |
 
@@ -79,15 +80,15 @@ Initial command capacity is 128. Coalesce pending seek/volume changes by generat
 
 ## Rendering integration
 
-Use eframe's `glow` backend explicitly. Create libmpv's OpenGL render context with eframe's current context and function resolver, then draw the video through an egui custom paint callback before transport overlays. See the [eframe documentation](https://docs.rs/eframe/latest/eframe/) and [callback API](https://docs.rs/egui_glow/latest/egui_glow/painter/struct.CallbackFn.html).
+One Direct3D 11 device serves the interface, the engine's renderer and the decoder. Windows composes three layers from bottom to top: a plain color, the video, and the interface with a hole where the video shows. The interface leaves the hole with `Shape::Clear` and tells `host.rs` where the video goes. See [ADR 0021](decisions/0021-one-direct3d-window.md).
 
-The render bridge translates logical viewport coordinates to framebuffer pixels, respects clipping, preserves letterboxing, handles framebuffer orientation, and restores shared GL state. It must not assume framebuffer zero, unit pixel scale, or an always-visible window. Render updates request repaint; paused/empty windows repaint only for actual state, input, or bounded timers. Audio-only progress can refresh at 4 Hz while visible.
+Drawing translates logical coordinates to pixels, respects clipping and preserves letterboxing. It must not assume unit pixel scale or an always-visible window. A new video frame draws only the video layer; the interface is painted again only when it changed. Paused/empty windows repaint only for actual state, input, or bounded timers. Audio-only progress can refresh at 4 Hz while visible.
 
-For a 4K file the render context is a Direct3D one, and its picture reaches OpenGL as a shared texture. The worker asks for the change between opening a file and choosing its tracks; the UI thread makes it. See [ADR 0020](decisions/0020-direct3d-for-4k.md).
+The engine reads some drawing settings only when its render context starts. The worker sets them while the engine waits with an opened file, and asks the UI thread to start the context again when they changed. After a graphics driver restart the window gets a new device, and the video must be opened again.
 
-Rendering owns no file selection, queue logic, or persistence. Avoid CPU RGBA frame readback as the playback pipeline. Hardware decoding and rendering are separate capabilities: OpenGL rendering does not prove a zero-copy decoder path or hardware decoding. Confirm the active mode through engine diagnostics.
+Rendering owns no file selection, queue logic, or persistence. Avoid CPU RGBA frame readback as the playback pipeline. Hardware decoding and rendering are separate capabilities: Direct3D rendering does not prove a zero-copy decoder path or hardware decoding. Confirm the active mode through engine diagnostics.
 
-Use the current-context and destruction contracts in the pinned [render header](https://github.com/mpv-player/mpv/blob/master/include/mpv/render.h) and [OpenGL header](https://github.com/mpv-player/mpv/blob/master/include/mpv/render_gl.h). Detailed prototype acceptance is in [ADR 0002](decisions/0002-opengl-rendering.md).
+Use the threading and destruction contracts in the pinned [render header](https://github.com/mpv-player/mpv/blob/master/include/mpv/render.h).
 
 ## Initialization
 
@@ -95,18 +96,18 @@ Use the current-context and destruction contracts in the pinned [render header](
 2. Open storage, enable foreign keys, migrate supported schema versions, or enter temporary history-disabled mode on failure.
 3. Resolve an approved libmpv library path, retain the loaded library for all handles' lifetimes, check the client API, and create the core.
 4. Apply explicit app defaults before engine initialization, including no external user config/scripts and app-owned input/OSD policy.
-5. Start client event handling and observers. In a current eframe GL context, create the render context and notification bridge.
+5. Start client event handling and observers. On the window's thread, create the render context and notification bridge.
 6. Signal readiness. Only then load startup file arguments and begin playback.
 
 Steps 2 to 4 run on their workers while the window is being created, and the saved place of a file named at launch is looked up at the same time. The sound device starts after the first picture. See [ADR 0019](decisions/0019-faster-opening.md).
 
-M0 selects a small libloading-based adapter and the upstream libmpv-2.dll artifact in [ADR 0004](decisions/0004-m0-runtime-adapter.md). Its core remains explicitly non-Send/non-Sync and worker-owned. M1's internal shared surface references that retained core under the teardown protocol in [ADR 0005](decisions/0005-m1-playback-lifecycle.md). The callback creates the renderer before startup media is dispatched. Serialized asynchronous commands and native playlist-entry IDs map file events to generations; confirmed position/pause/decoder/audio properties are sampled on the worker at 4 Hz during playback. Stop and shutdown have independent atomic latches. The UI reads owned Rust snapshots.
+M0 selects a small libloading-based adapter and the upstream libmpv-2.dll artifact in [ADR 0004](decisions/0004-m0-runtime-adapter.md). Its core remains explicitly non-Send/non-Sync and worker-owned. M1's internal shared surface references that retained core under the teardown protocol in [ADR 0005](decisions/0005-m1-playback-lifecycle.md). The window's thread creates the renderer before startup media is dispatched. Serialized asynchronous commands and native playlist-entry IDs map file events to generations; confirmed position/pause/decoder/audio properties are sampled on the worker at 4 Hz during playback. Stop and shutdown have independent atomic latches. The UI reads owned Rust snapshots.
 
 ## Shutdown
 
 An ordinary close saves everything and then ends the process without the teardown below, unless a snapshot is still being written: see [ADR 0018](decisions/0018-closing-without-teardown.md). The teardown applies to developer checks, to that case, and to restarting the engine.
 
-Stop accepting new intents; preserve the latest eligible resume snapshot and queue draft. Stop playback through the worker and continue servicing required events and render work during shutdown. Detach native notifications and quiesce their users while retaining callback storage. Free the render context while its owning GL context is current and the engine still exists. Confirm render teardown before terminating/destroying the core and joining the engine worker. Release callback storage and the dynamic library only when native access has ended. Flush storage on its worker and close it last.
+Stop accepting new intents; preserve the latest eligible resume snapshot and queue draft. Stop playback through the worker and continue servicing required events and render work during shutdown. Detach native notifications and quiesce their users while retaining callback storage. Free the render context on the window's thread while the engine still exists. Confirm render teardown before terminating/destroying the core and joining the engine worker. Release callback storage and the dynamic library only when native access has ended. Flush storage on its worker and close it last.
 
 The implementation must establish a concrete happens-before relationship for each step. Test close during loading, playback, seeking, initialization failure, and device/context loss. Never solve a shutdown stall by freeing live userdata or detaching an owner thread. Report and diagnose bounded shutdown timeout; retain safety over an unsafe forced teardown.
 
@@ -118,4 +119,4 @@ Native decoder crashes can terminate this in-process design; it does not provide
 
 ## Portability and open questions
 
-Keep native paths and window/load abstractions behind `platform/`. Avoid Win32 identifiers in product state. macOS OpenGL lifecycle and distribution, Linux display servers, and platform decoder interop require separate prototypes before those platforms are advertised. Exact pinned versions, reference hardware, and license selection are tracked in the [documentation index](index.md).
+Keep native paths and window/load abstractions behind `platform/`. Avoid Win32 identifiers in product state. macOS rendering and distribution, Linux display servers, and platform decoder interop require separate prototypes before those platforms are advertised. Exact pinned versions, reference hardware, and license selection are tracked in the [documentation index](index.md).

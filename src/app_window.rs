@@ -41,18 +41,9 @@ pub(super) struct WindowState {
     pub awake: Awake,
 }
 impl WindowState {
-    pub fn new(context: &eframe::CreationContext<'_>) -> Self {
-        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-        let repaint = context.egui_ctx.clone();
-        let taskbar = context
-            .window_handle()
-            .ok()
-            .and_then(|handle| match handle.as_raw() {
-                RawWindowHandle::Win32(handle) => {
-                    Taskbar::attach(handle.hwnd.get(), move || repaint.request_repaint())
-                }
-                _ => None,
-            });
+    pub fn new(window: &Created) -> Self {
+        let repaint = window.ctx.clone();
+        let taskbar = Taskbar::attach(window.handle, move || repaint.request_repaint());
         Self {
             mini: false,
             full: None,
