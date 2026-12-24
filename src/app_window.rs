@@ -73,6 +73,10 @@ impl WindowState {
     pub fn tray_shown(&self) -> bool {
         self.tray.as_ref().is_some_and(Tray::shown)
     }
+    /// Take the icon next to the clock away. Windows keeps showing it when a program just ends.
+    pub fn remove_tray(&mut self) {
+        self.tray.take();
+    }
     pub fn taskbar_shown(&self) -> bool {
         self.taskbar.as_ref().is_some_and(Taskbar::shown)
     }

@@ -137,6 +137,8 @@ pub struct FoundationApp {
     subtitle_search: SubtitleSearch,
     effects: Effects,
     close_flushed: bool,
+    /// Writes the last log lines and ends the process. Developer checks close step by step.
+    finish: Option<Box<dyn FnOnce()>>,
 }
 impl FoundationApp {
     /// Move keyboard focus to the menu button or a part of the menu, once it is on screen.
@@ -234,6 +236,7 @@ impl FoundationApp {
         server: Option<media_player::engine::InstanceServer>,
         snapshots: Option<PathBuf>,
         access: Option<media_player::online::Access>,
+        finish: Box<dyn FnOnce()>,
     ) -> Result<Self, std::io::Error> {
         ui::configure(&context.egui_ctx);
         let resolver = context
@@ -251,6 +254,7 @@ impl FoundationApp {
         let persistence = Persistence::start(locations, move || repaint.request_repaint())
             .map_err(|_| tracing::warn!("storage_worker_start_failed"))
             .ok();
+        let ordinary = verify.is_none() && probe.is_none();
         let startup = if verify.is_some() {
             files.first().cloned().map(|path| vec![path])
         } else {
@@ -335,6 +339,7 @@ impl FoundationApp {
             subtitle_search: SubtitleSearch::new(subtitle_folder),
             effects: Effects::default(),
             close_flushed: false,
+            finish: ordinary.then_some(finish),
         })
     }
     /// Open one file as a new single-item queue.
@@ -718,6 +723,17 @@ impl eframe::App for FoundationApp {
         if !self.close_flushed {
             self.close_flushed = true;
             self.flush_on_close();
+        }
+        // The engine writes snapshots itself, so let it finish and close step by step.
+        let writing = self
+            .worker
+            .as_ref()
+            .is_some_and(EngineWorker::writes_snapshot);
+        if !writing && let Some(finish) = self.finish.take() {
+            self.window.remove_tray();
+            // Returns once every queued save is on disk.
+            self.library.persistence.take();
+            finish();
         }
         if let Some(worker) = &self.worker {
             worker.request_shutdown();

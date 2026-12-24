@@ -8,7 +8,7 @@ mod ui;
 use std::{
     path::PathBuf,
     process::ExitCode,
-    sync::{Arc, OnceLock},
+    sync::{Arc, Mutex, OnceLock},
 };
 
 use media_player::{
@@ -215,6 +215,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         },
         Err(_) => (None, Some("Your application-data directories could not be located. Local diagnostics are unavailable.".to_owned())),
     };
+    let log_guard = Arc::new(Mutex::new(log_guard));
     tracing::info!(
         app_version = env!("CARGO_PKG_VERSION"),
         milestone = "M5",
@@ -238,6 +239,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     } else {
+        let guard = log_guard.clone();
+        let finish = Box::new(move || {
+            end_log(&guard);
+            engine::end_process();
+        });
         let native = eframe::NativeOptions {
             renderer: eframe::Renderer::Glow,
             viewport: eframe::egui::ViewportBuilder::default()
@@ -275,6 +281,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     server,
                     snapshots,
                     access,
+                    finish,
                 )?))
             }),
         )
@@ -287,12 +294,16 @@ Details: {error}"
             ))) as Box<dyn std::error::Error>
         })
     };
-    if let Some(guard) = &log_guard {
+    end_log(&log_guard);
+    result
+}
+
+/// Write the last log lines and close the log.
+fn end_log(guard: &Mutex<Option<diagnostics::DiagnosticsGuard>>) {
+    if let Some(guard) = guard.lock().ok().and_then(|mut guard| guard.take()) {
         tracing::info!(
             dropped_log_records = guard.dropped_records(),
             "application_exit"
         );
     }
-    drop(log_guard);
-    result
 }

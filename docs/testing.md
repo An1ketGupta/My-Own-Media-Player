@@ -34,7 +34,7 @@ Prefer deterministic tests of consequential contracts. Do not mirror widget impl
 | T11 | Resume thresholds, completion, start-over, changed identity and stale generations | Unit + storage + engine | P06 |
 | T12 | Audio-only playback, metadata absence and device disconnect/retry | Engine + desktop | P07/P08 |
 | T13 | Missing DLL/symbol, initialization error and software fallback | Engine + clean-machine | P08/P12 |
-| T14 | Shutdown during load/seek/play, late callbacks and GL teardown order | Engine stress + desktop | P08 |
+| T14 | Shutdown during load/seek/play, late callbacks and GL teardown order; saved state after an ordinary close (`verify_closing.py`) | Engine stress + desktop | P08 |
 | T15 | Read-only/unavailable/corrupt storage, failed migration, future schema and conflict | Storage | P05/P06/P08 |
 | T16 | Keyboard-only core journeys, text-focus exclusions and screen-reader labels | Desktop | P09 |
 | T17 | 100/150/200% DPI, minimum window, fullscreen and monitor transition | Desktop + visual | P09 |

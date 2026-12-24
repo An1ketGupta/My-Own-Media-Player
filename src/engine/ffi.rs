@@ -17,6 +17,7 @@ mod com;
 pub(super) mod credentials;
 pub(super) mod dialog;
 pub(super) mod display;
+pub(super) mod exit;
 pub(super) mod hotkeys;
 pub(super) mod instance;
 pub(super) mod message;

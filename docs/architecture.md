@@ -99,6 +99,8 @@ M0 selects a small libloading-based adapter and the upstream libmpv-2.dll artifa
 
 ## Shutdown
 
+An ordinary close saves everything and then ends the process without the teardown below, unless a snapshot is still being written: see [ADR 0018](decisions/0018-closing-without-teardown.md). The teardown applies to developer checks, to that case, and to restarting the engine.
+
 Stop accepting new intents; preserve the latest eligible resume snapshot and queue draft. Stop playback through the worker and continue servicing required events and render work during shutdown. Detach native notifications and quiesce their users while retaining callback storage. Free the render context while its owning GL context is current and the engine still exists. Confirm render teardown before terminating/destroying the core and joining the engine worker. Release callback storage and the dynamic library only when native access has ended. Flush storage on its worker and close it last.
 
 The implementation must establish a concrete happens-before relationship for each step. Test close during loading, playback, seeking, initialization failure, and device/context loss. Never solve a shutdown stall by freeing live userdata or detaching an owner thread. Report and diagnose bounded shutdown timeout; retain safety over an unsafe forced teardown.

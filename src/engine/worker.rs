@@ -17,7 +17,7 @@ use std::{
     path::PathBuf,
     sync::{
         Arc, Mutex,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
         mpsc::{self, Receiver},
     },
     thread::{self, JoinHandle},
@@ -242,6 +242,11 @@ const GRAPH: &str = "lavfi-complex";
 const ARTWORK_FAILED: &str = "The cover picture could not be shown.";
 const VISUAL_FAILED: &str = "The visuals could not be shown for this file.";
 const TRACK_FAILED: &str = "That track could not be selected. Choose another track.";
+const SNAPSHOT: &str = "screenshot-to-file";
+/// One snapshot was written or given up.
+fn settle(snapshots: &AtomicUsize) {
+    let _ = snapshots.try_update(Ordering::AcqRel, Ordering::Acquire, |n| n.checked_sub(1));
+}
 struct Queue {
     items: VecDeque<Command>,
 }
@@ -252,6 +257,8 @@ pub struct EngineWorker {
     shutdown: Arc<AtomicBool>,
     stop_playback: Arc<AtomicBool>,
     retry: Arc<AtomicBool>,
+    /// Snapshots asked for and not yet written. The engine writes them itself.
+    snapshots: Arc<AtomicUsize>,
     thread: Option<JoinHandle<()>>,
 }
 impl EngineWorker {
@@ -266,6 +273,7 @@ impl EngineWorker {
         let shutdown = Arc::new(AtomicBool::new(false));
         let stop_playback = Arc::new(AtomicBool::new(false));
         let retry = Arc::new(AtomicBool::new(true));
+        let snapshots = Arc::new(AtomicUsize::new(0));
         let (sender, events) = mpsc::sync_channel(128);
         let notify: Arc<dyn Fn() + Send + Sync> = Arc::new(repaint);
         let queue = commands.clone();
@@ -273,6 +281,7 @@ impl EngineWorker {
         let closing = shutdown.clone();
         let stop = stop_playback.clone();
         let again = retry.clone();
+        let writing = snapshots.clone();
         let run = move || {
             let publish = |status| {
                 let ok = sender.send(status).is_ok();
@@ -368,6 +377,9 @@ impl EngineWorker {
                                 .is_some_and(|(id, _)| *id == event.request)
                                 && let Some((_, action)) = in_flight.take()
                             {
+                                if action.args.first().is_some_and(|a| a == SNAPSHOT) {
+                                    settle(&writing);
+                                }
                                 refresh |= action.tracks;
                                 if event.error >= 0 {
                                     if let [command, name, value] = action.args.as_slice()
@@ -951,13 +963,14 @@ impl EngineWorker {
                                     Some((path, name)) => {
                                         let mut action = Action::new(
                                             generation,
-                                            &["screenshot-to-file", &path, "subtitles"],
+                                            &[SNAPSHOT, &path, "subtitles"],
                                         );
                                         action.message = Some(SNAPSHOT_FAILED);
                                         action.done = Some(tr!("Snapshot saved: {}", name));
                                         actions.push_back(action);
                                     }
                                     None => {
+                                        settle(&writing);
                                         publish(EngineStatus::Failure(SNAPSHOT_FAILED.into()));
                                     }
                                 }
@@ -1406,6 +1419,7 @@ impl EngineWorker {
             shutdown,
             stop_playback,
             retry,
+            snapshots,
             thread: Some(thread),
         })
     }
@@ -1613,8 +1627,16 @@ impl EngineWorker {
             .is_some_and(|generation| self.push(Command::Step(generation, forward)))
     }
     pub fn snapshot_picture(&self, directory: PathBuf) -> bool {
-        self.open_generation(true)
-            .is_some_and(|generation| self.push(Command::Snapshot(generation, directory)))
+        let Some(generation) = self.open_generation(true) else {
+            return false;
+        };
+        // Counted first: the engine may answer before this returns.
+        self.snapshots.fetch_add(1, Ordering::AcqRel);
+        let sent = self.push(Command::Snapshot(generation, directory));
+        if !sent {
+            settle(&self.snapshots);
+        }
+        sent
     }
     pub fn set_subtitle_style(&self, style: SubtitleStyle) -> bool {
         let Ok(mut value) = self.snapshot.try_lock() else {
@@ -1779,6 +1801,10 @@ impl EngineWorker {
     pub fn request_shutdown(&self) {
         self.shutdown.store(true, Ordering::Release);
         self.wake();
+    }
+    /// A snapshot may still be on its way to disk. A lost reply only makes closing slower.
+    pub fn writes_snapshot(&self) -> bool {
+        self.snapshots.load(Ordering::Acquire) > 0
     }
     pub fn is_stopping(&self) -> bool {
         self.shutdown.load(Ordering::Acquire)
@@ -2260,8 +2286,42 @@ mod tests {
             shutdown: Arc::new(AtomicBool::new(false)),
             stop_playback: Arc::new(AtomicBool::new(false)),
             retry: Arc::new(AtomicBool::new(false)),
+            snapshots: Arc::new(AtomicUsize::new(0)),
             thread: None,
         }
+    }
+
+    #[test]
+    fn closing_waits_for_every_unwritten_snapshot() {
+        let worker = isolated_worker();
+        // Nothing is open, so there is no picture to save.
+        assert!(!worker.snapshot_picture("Pictures".into()));
+        assert!(!worker.writes_snapshot());
+        {
+            let mut value = worker.snapshot.lock().unwrap();
+            let generation = value.state.open("A.mp4".into()).unwrap();
+            value.state.apply(
+                generation,
+                PlaybackEvent::Loaded {
+                    duration: Some(60.0),
+                    seekable: true,
+                },
+            );
+            value.has_video = true;
+        }
+        assert!(worker.snapshot_picture("Pictures".into()));
+        assert!(worker.snapshot_picture("Pictures".into()));
+        settle(&worker.snapshots);
+        assert!(worker.writes_snapshot());
+        settle(&worker.snapshots);
+        assert!(!worker.writes_snapshot());
+        // An unexpected extra reply does not wrap around.
+        settle(&worker.snapshots);
+        assert!(!worker.writes_snapshot());
+        // A refused request is not waited for.
+        worker.request_shutdown();
+        assert!(!worker.snapshot_picture("Pictures".into()));
+        assert!(!worker.writes_snapshot());
     }
 
     #[test]

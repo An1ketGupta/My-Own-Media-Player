@@ -6,6 +6,7 @@ User-visible changes and significant repository milestones are recorded here. Pu
 
 ### Changed
 
+- **Closes about three times as fast.** Your place, queue and settings are saved first, then the app ends at once.
 - **The app is now called Velour.** It was Hushframe. The first start takes over your settings, history, playlists and
   saved OpenSubtitles account. If Hushframe is still open, Velour uses the same data and moves it at a later start.
   Setup offers to remove an installed Hushframe. A file type you set to open with Hushframe must be set again, and new

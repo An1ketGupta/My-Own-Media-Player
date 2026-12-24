@@ -1,0 +1,162 @@
+{
+  "status": "completed",
+  "checks": {
+    "place": {
+      "position_ms": 12000,
+      "saved_before_close_request_seconds": -0.01
+    },
+    "resumed_position_ms": 14033,
+    "whole_snapshots": 7,
+    "close_seconds": {
+      "playing": [
+        0.161,
+        0.171
+      ],
+      "median": 0.135,
+      "slowest": 0.431,
+      "snapshot": [
+        0.508,
+        0.714,
+        0.533,
+        0.719
+      ]
+    }
+  },
+  "sessions": [
+    {
+      "close_seconds": 0.161,
+      "code": 0,
+      "kind": "playing"
+    },
+    {
+      "close_seconds": 0.171,
+      "code": 0,
+      "kind": "resumed"
+    },
+    {
+      "close_seconds": 0.096,
+      "code": 0,
+      "kind": "no file"
+    },
+    {
+      "close_seconds": 0.508,
+      "code": 0,
+      "kind": "snapshot"
+    },
+    {
+      "close_seconds": 0.714,
+      "code": 0,
+      "kind": "snapshot"
+    },
+    {
+      "close_seconds": 0.533,
+      "code": 0,
+      "kind": "snapshot"
+    },
+    {
+      "close_seconds": 0.719,
+      "code": 0,
+      "kind": "snapshot"
+    },
+    {
+      "close_seconds": 0.141,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.066,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.1,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.136,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.137,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.165,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.13,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.056,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.111,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.129,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.431,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.176,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.119,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.053,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.109,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.147,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.135,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.161,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.135,
+      "code": 0,
+      "kind": "any moment"
+    },
+    {
+      "close_seconds": 0.07,
+      "code": 0,
+      "kind": "any moment"
+    }
+  ]
+}
