@@ -36,12 +36,42 @@ Medians of valid runs. Memory, processor and graphics use were sampled during st
 | Shared graphics memory, 1080p | 3 | 269 MiB | 232 MiB |
 | Shared graphics memory, 4K | 2 | 665 MiB | 702 MiB |
 
-## Reading it
+## Power
 
-- Velour copies decoded frames through main memory and draws them with OpenGL inside its own interface. That is a possible
-  reason for the 3D use, not a measured one. Scaling quality also differs between the players and was not compared.
-- The 3D figure is a share of time at whatever clock speed the chip chose. It is not a measure of power or battery life.
-- Not measured: seeking, dropped frames, energy, other formats, subtitles, or a second machine.
+The 3D percentage above is a share of time, and the chip was running very slowly. The processor's own energy meter shows
+what it costs. Averages over 9 seconds of steady playback, two runs each in alternating order, in watts:
+
+| Case | Whole processor chip | Graphics part of it |
+| --- | --- | --- |
+| Velour, 1080p | 6.4, 6.5 | 0.49, 0.50 |
+| VLC, 1080p | 7.5, 7.3 | 0.05, 0.05 |
+| Velour, 4K | 9.1, 9.3 | 1.68, 1.76 |
+| VLC, 4K | 7.4, 7.5 | 0.08, 0.08 |
+| No player open (one reading) | 4.7 | 0.01 |
+
+**At 1080p Velour used about 1 W less than VLC; at 4K about 1.8 W more.** This is the processor chip only, on AC power, not
+the whole laptop or its battery life. Why VLC's total is higher at 1080p was not examined.
+
+## Where Velour's graphics time goes
+
+Checked with a temporary build that could switch steps off; none of that code was kept.
+
+- Velour redraws once per video frame, about 30 times a second here. There are no wasted redraws to remove.
+- With decoding on the processor instead, 1080p fell from 37% to 27%. The rest is mainly sending pictures to the graphics
+  chip and scaling them. Waiting for the screen refresh, the rounded corners and the final copy made no clear difference.
+- The simplest drawing mode (`gpu-dumb-mode` with bilinear scaling) gave 25% at 1080p. At 4K it used 7.4 and 8.0 W against
+  9.3 and 9.5 W in the same series, and about 120 MiB less memory. It scales pictures down more roughly.
+- 10-bit intermediate pictures saved about 50 MiB at 4K, and little power. Also turning off linear and corrected
+  downscaling saved 0.5 to 1.5 W.
+- Copying through DXVA2 gave 26% at 1080p, no lower total power, and about 95 MiB more memory.
+
+No setting was changed: each saving lowers picture quality or adds memory. The simplest mode is a candidate for a later
+battery-saving option.
+
+## Limits
+
+- Scaling quality differs between the players and was not compared.
+- Not measured: seeking, dropped frames, whole-laptop energy, other formats, subtitles, or a second machine.
 
 ## Method
 
@@ -49,3 +79,4 @@ Medians of valid runs. Memory, processor and graphics use were sampled during st
 file locations and is kept as a record, not as a maintained tool. A run counts only if nobody touched the laptop, no
 meeting was open, and total processor load stayed under 20%. 8 of 46 runs failed that and were repeated; they remain
 in [the samples](samples.json) with `valid: false`. The first start of each player was a warm-up and is left out of the medians.
+[The power script](power-as-run.py) reused the same helpers; its readings were taken one after another by hand-started runs.

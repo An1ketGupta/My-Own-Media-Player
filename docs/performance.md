@@ -57,7 +57,7 @@ Record the VLC version and settings and test the same fixtures, display, output 
 
 Measure startup, first frame, seek latency, working/private memory, CPU/GPU use, dropped frames and, when appropriate tools are available, energy. GPU utilization is not a battery-life measurement. Claim a win only for the measured scenario; retain regressions in the report.
 
-The [first comparison](../benchmarks/results/2026-12-24-vlc-comparison/README.md) on 2026-12-24 found VLC lighter on memory and 3D graphics use and quicker to a first picture.
+The [first comparison](../benchmarks/results/2026-12-24-vlc-comparison/README.md) on 2026-12-24 found VLC lighter on memory and 3D graphics use and quicker to a first picture. Processor-chip power was lower with Velour at 1080p and lower with VLC at 4K.
 
 ## Reports and decisions
 
