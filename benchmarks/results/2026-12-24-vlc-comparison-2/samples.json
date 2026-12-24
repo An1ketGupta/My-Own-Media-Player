@@ -1,0 +1,693 @@
+{
+ "schema_version": 1,
+ "comparison": [
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.177,
+   "picture_s": 0.385,
+   "others_cpu_pct": 15.9,
+   "close_s": 0.06,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.201,
+   "picture_s": 0.437,
+   "others_cpu_pct": 22.7,
+   "close_s": 0.07,
+   "valid": false
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.187,
+   "picture_s": 0.429,
+   "others_cpu_pct": 13.9,
+   "close_s": 0.07,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.159,
+   "picture_s": 0.387,
+   "others_cpu_pct": 11.6,
+   "close_s": 0.06,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.172,
+   "picture_s": 0.363,
+   "others_cpu_pct": 15.1,
+   "close_s": 0.07,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.182,
+   "picture_s": 0.423,
+   "others_cpu_pct": 14.3,
+   "close_s": 0.06,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.21,
+   "picture_s": 0.47,
+   "others_cpu_pct": 15.2,
+   "close_s": 0.14,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.832,
+   "picture_s": 1.043,
+   "others_cpu_pct": 15.7,
+   "close_s": 0.07,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.189,
+   "picture_s": 0.349,
+   "others_cpu_pct": 18.4,
+   "close_s": 0.09,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.186,
+   "picture_s": 0.535,
+   "others_cpu_pct": 24.4,
+   "close_s": 0.14,
+   "valid": false
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.196,
+   "picture_s": 0.453,
+   "others_cpu_pct": 12.0,
+   "close_s": 0.31,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.189,
+   "picture_s": 0.729,
+   "others_cpu_pct": 22.6,
+   "close_s": 0.17,
+   "valid": false
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.212,
+   "picture_s": 0.446,
+   "others_cpu_pct": 15.3,
+   "close_s": 0.32,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.655,
+   "picture_s": 0.864,
+   "others_cpu_pct": 17.2,
+   "close_s": 0.13,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.166,
+   "picture_s": 0.373,
+   "others_cpu_pct": 19.6,
+   "close_s": 0.06,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.225,
+   "picture_s": 0.68,
+   "others_cpu_pct": 16.2,
+   "close_s": 0.13,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.185,
+   "picture_s": 0.469,
+   "others_cpu_pct": 21.7,
+   "close_s": 0.14,
+   "valid": false
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.185,
+   "picture_s": 0.459,
+   "others_cpu_pct": 13.9,
+   "close_s": 0.29,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.692,
+   "picture_s": 0.907,
+   "others_cpu_pct": 16.0,
+   "close_s": 0.09,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.184,
+   "picture_s": 0.422,
+   "others_cpu_pct": 21.5,
+   "close_s": 0.08,
+   "valid": false
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.17,
+   "picture_s": 0.348,
+   "others_cpu_pct": 8.9,
+   "close_s": 0.09,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.197,
+   "picture_s": 0.458,
+   "others_cpu_pct": 18.9,
+   "close_s": 0.21,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.175,
+   "picture_s": 0.824,
+   "others_cpu_pct": 18.6,
+   "close_s": 0.14,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.28,
+   "picture_s": 0.457,
+   "others_cpu_pct": 20.8,
+   "close_s": 0.06,
+   "valid": false
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.164,
+   "picture_s": 0.373,
+   "others_cpu_pct": 10.2,
+   "close_s": 0.07,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.186,
+   "picture_s": 0.427,
+   "others_cpu_pct": 11.7,
+   "close_s": 0.07,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.196,
+   "picture_s": 0.449,
+   "others_cpu_pct": 17.5,
+   "close_s": 0.22,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.18,
+   "picture_s": 0.859,
+   "others_cpu_pct": 19.1,
+   "close_s": 0.13,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.565,
+   "picture_s": 0.725,
+   "others_cpu_pct": 14.3,
+   "close_s": 0.09,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.261,
+   "picture_s": 0.485,
+   "others_cpu_pct": 22.4,
+   "close_s": 0.06,
+   "valid": false
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.169,
+   "picture_s": 0.348,
+   "others_cpu_pct": 16.2,
+   "close_s": 0.09,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.186,
+   "picture_s": 0.463,
+   "others_cpu_pct": 20.4,
+   "close_s": 0.19,
+   "valid": false
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.186,
+   "picture_s": 0.457,
+   "others_cpu_pct": 16.8,
+   "close_s": 0.28,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.5,
+   "picture_s": 0.832,
+   "others_cpu_pct": 16.4,
+   "close_s": 0.17,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.165,
+   "picture_s": 0.348,
+   "others_cpu_pct": 16.9,
+   "close_s": 0.06,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": null,
+   "window_s": 0.175,
+   "picture_s": null,
+   "working_set_mib": 36,
+   "private_mib": 12,
+   "cpu_pct_total": 0.0,
+   "others_cpu_pct": 2.2,
+   "close_s": 0.09,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.201,
+   "picture_s": 0.442,
+   "working_set_mib": 190,
+   "private_mib": 183,
+   "cpu_pct_total": 1.09,
+   "gpu_engines_pct": {
+    "3d": 4.9,
+    "videodecode": 6.5
+   },
+   "gpu_mem_mib": {
+    "dedicated": 0,
+    "shared": 226
+   },
+   "picture_at_end": 1.0,
+   "others_cpu_pct": 3.9,
+   "close_s": 0.14,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": null,
+   "window_s": 0.174,
+   "picture_s": null,
+   "working_set_mib": 123,
+   "private_mib": 87,
+   "cpu_pct_total": 0.015,
+   "others_cpu_pct": 1.9,
+   "close_s": 0.05,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.18,
+   "picture_s": 0.388,
+   "working_set_mib": 283,
+   "private_mib": 242,
+   "cpu_pct_total": 0.778,
+   "gpu_engines_pct": {
+    "3d": 24.2,
+    "videodecode": 4.6
+   },
+   "gpu_mem_mib": {
+    "dedicated": 0,
+    "shared": 269
+   },
+   "picture_at_end": 1.0,
+   "others_cpu_pct": 3.5,
+   "close_s": 0.14,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": null,
+   "window_s": 0.173,
+   "picture_s": null,
+   "working_set_mib": 123,
+   "private_mib": 87,
+   "cpu_pct_total": 0.235,
+   "others_cpu_pct": 3.3,
+   "close_s": null,
+   "valid": false
+  },
+  {
+   "app": "velour",
+   "media": null,
+   "window_s": 0.169,
+   "picture_s": null,
+   "working_set_mib": 124,
+   "private_mib": 88,
+   "cpu_pct_total": 0.023,
+   "others_cpu_pct": 2.0,
+   "close_s": 0.06,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.183,
+   "picture_s": 0.425,
+   "working_set_mib": 280,
+   "private_mib": 239,
+   "cpu_pct_total": 0.761,
+   "gpu_engines_pct": {
+    "3d": 36.1,
+    "videodecode": 6.4
+   },
+   "gpu_mem_mib": {
+    "dedicated": 0,
+    "shared": 269
+   },
+   "picture_at_end": 1.0,
+   "others_cpu_pct": 5.2,
+   "close_s": 0.13,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": null,
+   "window_s": 0.179,
+   "picture_s": null,
+   "working_set_mib": 37,
+   "private_mib": 13,
+   "cpu_pct_total": 0.003,
+   "others_cpu_pct": 3.6,
+   "close_s": 0.09,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.195,
+   "picture_s": 0.488,
+   "working_set_mib": 193,
+   "private_mib": 187,
+   "cpu_pct_total": 0.865,
+   "gpu_engines_pct": {
+    "3d": 4.7,
+    "videodecode": 6.5
+   },
+   "gpu_mem_mib": {
+    "dedicated": 0,
+    "shared": 229
+   },
+   "picture_at_end": 1.0,
+   "others_cpu_pct": 3.6,
+   "close_s": 0.14,
+   "valid": false
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.217,
+   "picture_s": 0.488,
+   "working_set_mib": 198,
+   "private_mib": 192,
+   "cpu_pct_total": 0.526,
+   "gpu_engines_pct": {
+    "3d": 5.1,
+    "videodecode": 6.6
+   },
+   "gpu_mem_mib": {
+    "dedicated": 0,
+    "shared": 235
+   },
+   "picture_at_end": 1.0,
+   "others_cpu_pct": 4.0,
+   "close_s": 0.16,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": null,
+   "window_s": 0.193,
+   "picture_s": null,
+   "working_set_mib": 37,
+   "private_mib": 13,
+   "cpu_pct_total": 0.0,
+   "others_cpu_pct": 2.2,
+   "close_s": 0.09,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.194,
+   "picture_s": 0.471,
+   "working_set_mib": 196,
+   "private_mib": 190,
+   "cpu_pct_total": 0.809,
+   "gpu_engines_pct": {
+    "3d": 4.8,
+    "videodecode": 6.6
+   },
+   "gpu_mem_mib": {
+    "dedicated": 0,
+    "shared": 232
+   },
+   "picture_at_end": 1.0,
+   "others_cpu_pct": 5.4,
+   "close_s": 0.15,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": null,
+   "window_s": 0.203,
+   "picture_s": null,
+   "working_set_mib": 124,
+   "private_mib": 87,
+   "cpu_pct_total": 0.008,
+   "others_cpu_pct": 4.9,
+   "close_s": 0.04,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "baseline 1080p.mp4",
+   "window_s": 0.204,
+   "picture_s": 0.44,
+   "working_set_mib": 283,
+   "private_mib": 242,
+   "cpu_pct_total": 0.494,
+   "gpu_engines_pct": {
+    "3d": 36.3,
+    "videodecode": 6.8
+   },
+   "gpu_mem_mib": {
+    "dedicated": 0,
+    "shared": 272
+   },
+   "picture_at_end": 1.0,
+   "others_cpu_pct": 9.9,
+   "close_s": 0.13,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "4k.mp4",
+   "window_s": 0.536,
+   "picture_s": 0.858,
+   "working_set_mib": 338,
+   "private_mib": 335,
+   "cpu_pct_total": 1.129,
+   "gpu_engines_pct": {
+    "3d": 4.9,
+    "videodecode": 16.7
+   },
+   "gpu_mem_mib": {
+    "dedicated": 0,
+    "shared": 684
+   },
+   "picture_at_end": 1.0,
+   "others_cpu_pct": 4.7,
+   "close_s": 0.17,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "4k.mp4",
+   "window_s": 1.074,
+   "picture_s": 2.533,
+   "working_set_mib": 348,
+   "private_mib": 294,
+   "cpu_pct_total": 1.207,
+   "gpu_engines_pct": {
+    "3d": 16.3,
+    "videodecode": 16.5
+   },
+   "gpu_mem_mib": {
+    "dedicated": 0,
+    "shared": 560
+   },
+   "picture_at_end": 1.0,
+   "others_cpu_pct": 4.6,
+   "close_s": 0.15,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "4k.mp4",
+   "window_s": 0.176,
+   "picture_s": 0.503,
+   "working_set_mib": 339,
+   "private_mib": 293,
+   "cpu_pct_total": 1.126,
+   "gpu_engines_pct": {
+    "3d": 16.5,
+    "videodecode": 17.2
+   },
+   "gpu_mem_mib": {
+    "dedicated": 0,
+    "shared": 565
+   },
+   "picture_at_end": 1.0,
+   "others_cpu_pct": 3.9,
+   "close_s": 0.17,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "4k.mp4",
+   "window_s": 0.196,
+   "picture_s": 0.485,
+   "working_set_mib": 359,
+   "private_mib": 355,
+   "cpu_pct_total": 0.815,
+   "gpu_engines_pct": {
+    "3d": 4.8,
+    "videodecode": 15.7
+   },
+   "gpu_mem_mib": {
+    "dedicated": 0,
+    "shared": 705
+   },
+   "picture_at_end": 1.0,
+   "others_cpu_pct": 4.3,
+   "close_s": 0.2,
+   "valid": true
+  },
+  {
+   "app": "vlc",
+   "media": "4k.mp4",
+   "window_s": 0.199,
+   "picture_s": 0.475,
+   "working_set_mib": 351,
+   "private_mib": 348,
+   "cpu_pct_total": 1.202,
+   "gpu_engines_pct": {
+    "3d": 5.1,
+    "videodecode": 16.5
+   },
+   "gpu_mem_mib": {
+    "dedicated": 0,
+    "shared": 698
+   },
+   "picture_at_end": 1.0,
+   "others_cpu_pct": 4.3,
+   "close_s": 0.16,
+   "valid": true
+  },
+  {
+   "app": "velour",
+   "media": "4k.mp4",
+   "window_s": 0.181,
+   "picture_s": 0.553,
+   "working_set_mib": 338,
+   "private_mib": 293,
+   "cpu_pct_total": 1.246,
+   "gpu_engines_pct": {
+    "3d": 16.4,
+    "videodecode": 17.0
+   },
+   "gpu_mem_mib": {
+    "dedicated": 0,
+    "shared": 561
+   },
+   "picture_at_end": 1.0,
+   "others_cpu_pct": 4.4,
+   "close_s": 0.16,
+   "valid": true
+  }
+ ],
+ "power_summary": {
+  "1080p": [
+   "vlc          chip 7.25 cores 1.16 gfx 0.05 own cpu 0.74 MiB 192 | (chip W, rest of PC %) [(7.31, 3.1), (7.22, 2.2), (7.25, 2.8), (7.52, 3.0), (7.21, 2.3)]",
+   "now          chip 7.05 cores 1.76 gfx 0.51 own cpu 0.71 MiB 291 | (chip W, rest of PC %) [(7.05, 2.9), (7.12, 3.9), (7.17, 3.2), (6.91, 2.8), (6.76, 2.9)]"
+  ],
+  "4k": [
+   "vlc          chip 7.53 cores 1.43 gfx 0.10 own cpu 0.90 MiB 358 | (chip W, rest of PC %) [(7.52, 2.8), (7.26, 2.6), (7.53, 3.5), (7.72, 2.6), (7.91, 3.2)]",
+   "now          chip 7.02 cores 2.21 gfx 0.30 own cpu 1.09 MiB 345 | (chip W, rest of PC %) [(7.07, 2.5), (6.71, 3.5), (6.97, 2.9), (7.02, 3.4), (7.67, 4.0)]"
+  ]
+ },
+ "closing_and_memory": [
+  "1080 velour close [0.122,0.124,0.13,0.134,0.135,0.138,0.141,0.143,0.146,0.146] MiB [284,288,288,288,288,289,291,291,292,292]",
+  "1080 vlc close [0.138,0.143,0.143,0.145,0.145,0.146,0.156,0.157,0.159,0.159] MiB [192,195,195,195,195,195,196,196,196,196]",
+  "4k velour close [0.142,0.152,0.155,0.16,0.162,0.17,0.176] MiB [323,323,323,324,324,344,350]",
+  "4k vlc close [0.16,0.169,0.176,0.178,0.18,0.182,0.185] MiB [345,359,360,366,366,366,366]"
+ ]
+}
