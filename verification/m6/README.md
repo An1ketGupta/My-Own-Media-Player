@@ -112,7 +112,30 @@ development machine, on the release build before packaging (`velour.exe` SHA-256
 | New icon, on a development build | Pass: Windows reads the generated pictures from the program, setup, uninstaller and installed program (16 to 256 pixels), and the shortcut uses the program's icon; the window and taskbar pictures were compared by eye. The icon beside the clock uses the program's small sizes and was not looked at live |
 | Setting personal data aside in the package and upgrade scripts | Pass on generated folders ([test](../../scripts/test_verify_upgrade.py)) |
 
-### Velour release candidate, not published (0.1.0-alpha.2, 2026-12-24)
+### Current Velour release candidate, not published (0.1.0-alpha.2, 2026-12-24, evening)
+
+Clean commit `f6db2ee`: the candidate below plus faster [closing](../../docs/decisions/0018-closing-without-teardown.md),
+faster [opening](../../docs/decisions/0019-faster-opening.md) and [4K drawing](../../docs/decisions/0020-direct3d-for-4k.md).
+It replaces every candidate below.
+
+| File | SHA-256 |
+| --- | --- |
+| Velour-0.1.0-alpha.2-x64.zip | `aee13e539df94d0838bec6d497bcf3f629854771323e3876299c65fdfb6f7cba` |
+| Velour-0.1.0-alpha.2-x64-setup.exe | `815d30b54a6ec6e8f4f83c0defc9bf1a1e4938a937ff0c4d305a057f4761873a` |
+
+- Pass, on the same program file: 148 unit tests, M1, M2, M3, M4, everyday features, effects, extras, privacy, damaged files,
+  opening, closing and drawing. M3 and M4 failed once while four suites ran at the same time and passed on their own: M3
+  needs an undisturbed pointer, and M4 recorded one of the 0.1 s loading moments of a repeating song.
+- Pass, from an ordinary terminal: package checks, and the silent upgrade from Hushframe 0.1.0-alpha.1
+  ([results](alpha2-install-checks-f6db2ee.json)). The owner's own copy was then replaced by this build; their data did not change.
+- Pass: all 34 format, 4K, subtitle and audio sessions with no dropped frames; a 60-minute playback with 226 actions and no
+  errors, private memory growing by 3 MiB; 20 starts with p95 launch 0.20 s, open 0.17 s and seek 0.13 s; idle 124 MiB; and
+  three 5-minute 1080p runs with 0 dropped frames ([measurements](alpha2-measurements-f6db2ee.json)).
+- [Comparison with VLC](../../benchmarks/results/2026-12-24-vlc-comparison-2/README.md): better in five of nine measures.
+- **Open:** a clean PC, AMD and NVIDIA graphics, the interactive installer pages, moving and snapping with a real mouse, and
+  taking over a real saved OpenSubtitles account.
+
+### Earlier Velour candidate, not published (0.1.0-alpha.2, 2026-12-24, morning)
 
 Clean commit `880d26c`, with the new interface, name, icon and rose accent, and the project's OpenSubtitles key
 (`online_subtitles: true`). It replaces every candidate below.

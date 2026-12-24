@@ -8,9 +8,9 @@ Status: **draft, not published.** Remove this section when publishing. Still to 
 - [x] Repeat the checks under "Verified on" with the release candidate ([results](../verification/m6/README.md#next-version-not-published-010-alpha2-2026-12-23)).
       A new build needs them again.
 - [x] Sign in to OpenSubtitles with a real account.
-- [x] Run the scripted install and upgrade on the current candidate ([results](../verification/m6/alpha2-install-checks-880d26c.json)).
+- [x] Run the scripted install and upgrade on the current candidate ([results](../verification/m6/alpha2-install-checks-f6db2ee.json)).
 - [ ] Move and snap the window with a real mouse; no script can check this.
-- [x] Run the 60-minute playback on the current candidate ([results](../verification/m6/alpha2-measurements-880d26c.json)).
+- [x] Run the 60-minute playback on the current candidate ([results](../verification/m6/alpha2-measurements-f6db2ee.json)).
 - [ ] Install by hand on a clean PC, then update the clean-PC limit below.
 
 Everything below links to the evidence it rests on; do not add claims without evidence.
@@ -29,6 +29,8 @@ telemetry and no online lookup unless you ask for one or turn it on. Licensed GP
   longer available. Settings, history and playlists are kept when you upgrade.
 - **A new look:** the picture fills the window and the controls float over it. A home screen shows recent files with
   pictures and how far you got, and the queue shows a picture for each file. The menus are behind one menu button.
+- **Faster and lighter:** videos open sooner, the app closes at once, and 4K takes less power and memory. In 4K, very fine
+  detail can look slightly rougher than before.
 - **Safer playlists:** an imported playlist can no longer make Windows contact another computer. Files on
   other computers are skipped with a message, unless the playlist is on the same network share.
 - **Online subtitles** no longer need your own API key. Sign-in details saved by 0.1.0-alpha.1 are not reused.
@@ -90,7 +92,9 @@ The [changelog](../CHANGELOG.md) has the full list.
   [manual checklist](../verification/manual-checks-m2-m4.md).
 - **Window frame:** the app draws its own. Windows 11 does not show its snap layouts when pointing at the maximize
   button; Win+Z and Win+arrow keys do not depend on that button. Moving and snapping were not checked by script.
-- **4K on Intel graphics** uses a little over half of the graphics chip, so it can still drop frames when another app needs most of it.
+- **4K drawing is new and was tested on one Intel graphics chip only.** If a 4K video shows a wrong picture, start Velour with
+  `--opengl`.
+- **The very first start** after installing can take a second or more; later starts are faster.
 - **Translations:** German, Spanish, French and Hindi were written by AI and not reviewed by native speakers.
 - **Network playlists:** files on other computers that a playlist lists must be opened by hand.
 - **Audio/video sync** is checked by the engine's own estimate, not with capture equipment.
@@ -105,8 +109,8 @@ Filled in at release from `SHA256SUMS.txt` produced by `scripts/package_windows.
 
 | File | SHA-256 |
 | --- | --- |
-| `Velour-0.1.0-alpha.2-x64.zip` | `94bbd55a2326c1eaebface3aa8b6100001171aa224b971ea11f9a6cb94cf8fe4` (candidate) |
-| `Velour-0.1.0-alpha.2-x64-setup.exe` | `d01b942350392c75b9705e8b249da6d15a09790856cd95874af5df05e4a0f93b` (candidate) |
+| `Velour-0.1.0-alpha.2-x64.zip` | `aee13e539df94d0838bec6d497bcf3f629854771323e3876299c65fdfb6f7cba` (candidate) |
+| `Velour-0.1.0-alpha.2-x64-setup.exe` | `815d30b54a6ec6e8f4f83c0defc9bf1a1e4938a937ff0c4d305a057f4761873a` (candidate) |
 
 Third-party notices and license texts ship in the `licenses` folder. The playback engine's
 components and their sources are in [components.json](../packaging/native/components.json).

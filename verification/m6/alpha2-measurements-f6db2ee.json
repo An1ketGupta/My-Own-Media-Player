@@ -1,0 +1,1716 @@
+{
+ "commit": "f6db2ee",
+ "date": "2026-12-24",
+ "format_matrix": {
+  "status": "completed",
+  "binary_sha256": "6f9f6357a6ff917f8f86b2dce2030a22b56d5706f22f8afc9ace893c29b99788",
+  "environment": {
+   "platform": "Windows-10-10.0.26300-SP0",
+   "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+   "logical_processors": 20
+  },
+  "window_seconds": [
+   8.0,
+   18.0
+  ],
+  "notes": [
+   "Frame counts use render submissions; drops use engine counters after warm-up.",
+   "avsync is the engine-reported audio/video difference, not an observed offset.",
+   "GPU memory is one Windows counter sample per session at mid-window."
+  ],
+  "fixtures": {
+   "av1-1080p30-opus.mkv": "5358fa9df56731705b596e202c307aa5a6db4b1534674f24e907ef67a1bd40a4",
+   "dense.srt": "4458bdaaef21b26da7d075e4c0f9b6b58684cad07613639e411bbeb8f0fcad19",
+   "h264-1080p30-aac.mp4": "158706a0219d602d45056746e0c421778093bee929e951c1155b9a76b9c8b60a",
+   "h264-1080p60-aac.mp4": "787f99282c719db6999f9f267eb15a26d60c36af4213e463b7502ceaa3dab0bb",
+   "h264-2160p30-aac.mp4": "a16aaa76cc491e277e916271ed995ce5853ad98d4e93f78936ada065a4e0d869",
+   "h264-720p24-ac3.ts": "acfeeb442e09d0086a4d2453b6372b95d96037a07fae147a70ec069e3992e85a",
+   "h264-720p25-pcm.mov": "f7fe3b7d521d79ed643a32486fbfeb8d478020cb9570569fd12bd4cfe048cde5",
+   "hevc-1080p30-aac.mkv": "40e19efa926739319d9c65eb1517fc0eeeffc27228d7d756b4777ce8f390fb5e",
+   "hevc-2160p30-aac.mkv": "25d184bebe05f86172e2c17c61c980c38d693521766a3f1b467cfac7c898f779",
+   "hevc10-1080p30-opus.mkv": "3c32606fc63fc8825265b67751243fd92ffe4037f6d45b66c4f972624383b0d3",
+   "mpeg2-720x576p25-mp2.mpg": "857e22b9f76d43c22948d76eb59c0a03f4080a9dde32a8b6f67c984bd809b037",
+   "mpeg4-640x480p30-mp3.avi": "4bb25c8a7af4c2eef543e92bf27bcd341b33281040109c25d8c559e8fd866485",
+   "styled.ass": "08ae6398821a338d4d69f2609b365ecc5675bb29f9b3f4e8d1fdc63abdc077bd",
+   "tone.flac": "e7b63f4cbdece20507d154341ee9b8654d36d8ff1d6fffc17c972b67f3989669",
+   "tone.m4a": "6f56ad91d4a732a451178dcae059712bdaba8fdb76e9640f24c836c121113824",
+   "tone.mp3": "2b4efd495464130cd2899f7afa732f99cf5526231fdd726b859d1453144164d6",
+   "tone.ogg": "e6f44a0eb6f4cabe545d7042532a5ce28b7ff9c1ddc8fef36dce21f4559dfc80",
+   "tone.opus": "21c5e2ec3076b253c335148acb3a2442c5c829ec0cdc526c55977fb65b9d5d94",
+   "tone.wav": "76b531b9411d32d2f8b9d1bdb9e838bba065af10921ad2bcb9bc1d3ce521cbba",
+   "vp9-1080p30-opus.webm": "7dd3d390b910f484561fd6851d664d39e89b2a61c7b113eab0e730e9a48ef9ae"
+  },
+  "rows": [
+   {
+    "fixture": "h264-1080p30-aac.mp4",
+    "mode": "software",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.633333333333333,
+     15.566666666666666
+    ],
+    "open_seconds": 0.0874015,
+    "new_frames_window": 299,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 5.9999999985071995e-06,
+     "max": 5.9999999985071995e-06,
+     "max_abs": 5.9999999985071995e-06
+    },
+    "working_set_mib_median": 316.4765625,
+    "private_mib_median": 278.248046875,
+    "cpu_percent_mean": 0.7283568552364044,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 128.66015625
+   },
+   {
+    "fixture": "h264-1080p30-aac.mp4",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "d3d11va-copy",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.533333333333333,
+     15.466666666666667
+    ],
+    "open_seconds": 0.1448382,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 5.299999996932758e-06,
+     "max": 5.299999996932758e-06,
+     "max_abs": 5.299999996932758e-06
+    },
+    "working_set_mib_median": 281.921875,
+    "private_mib_median": 240.75,
+    "cpu_percent_mean": 0.33660963953879197,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 269.01171875
+   },
+   {
+    "fixture": "hevc-1080p30-aac.mkv",
+    "mode": "software",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "H.265 / HEVC (High Efficiency Video Coding)",
+    "position_warm_end": [
+     5.633,
+     15.567
+    ],
+    "open_seconds": 0.0912073,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 8.260011678279389e-06,
+     "max": 8.260011678279389e-06,
+     "max_abs": 8.260011678279389e-06
+    },
+    "working_set_mib_median": 311.546875,
+    "private_mib_median": 269.201171875,
+    "cpu_percent_mean": 0.7209159291980222,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 128.66015625
+   },
+   {
+    "fixture": "hevc-1080p30-aac.mkv",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "d3d11va-copy",
+    "video_codec": "H.265 / HEVC (High Efficiency Video Coding)",
+    "position_warm_end": [
+     5.567,
+     15.6
+    ],
+    "open_seconds": 0.1406107,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 8.40798906123763e-06,
+     "max": 8.40798906123763e-06,
+     "max_abs": 8.40798906123763e-06
+    },
+    "working_set_mib_median": 319.716796875,
+    "private_mib_median": 280.97265625,
+    "cpu_percent_mean": 0.3280007564205065,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 311.7890625
+   },
+   {
+    "fixture": "hevc10-1080p30-opus.mkv",
+    "mode": "software",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "H.265 / HEVC (High Efficiency Video Coding)",
+    "position_warm_end": [
+     5.633,
+     15.567
+    ],
+    "open_seconds": 0.0958117,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 5.0078477674964095e-06,
+     "max": 5.0078477674964095e-06,
+     "max_abs": 5.0078477674964095e-06
+    },
+    "working_set_mib_median": 385.853515625,
+    "private_mib_median": 344.16015625,
+    "cpu_percent_mean": 0.7197515646529754,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 140.93359375
+   },
+   {
+    "fixture": "hevc10-1080p30-opus.mkv",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "d3d11va-copy",
+    "video_codec": "H.265 / HEVC (High Efficiency Video Coding)",
+    "position_warm_end": [
+     5.567,
+     15.7
+    ],
+    "open_seconds": 0.1377138,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 5.008681913609703e-06,
+     "max": 5.008681913609703e-06,
+     "max_abs": 5.008681913609703e-06
+    },
+    "working_set_mib_median": 542.82421875,
+    "private_mib_median": 505.96484375,
+    "cpu_percent_mean": 0.2867741066747647,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 421.98046875
+   },
+   {
+    "fixture": "vp9-1080p30-opus.webm",
+    "mode": "software",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "Google VP9",
+    "position_warm_end": [
+     5.633,
+     15.567
+    ],
+    "open_seconds": 0.0930777,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 5.907847763053642e-06,
+     "max": 5.907847763053642e-06,
+     "max_abs": 5.907847763053642e-06
+    },
+    "working_set_mib_median": 270.0859375,
+    "private_mib_median": 227.845703125,
+    "cpu_percent_mean": 0.6333174676145752,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 128.7578125
+   },
+   {
+    "fixture": "vp9-1080p30-opus.webm",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "d3d11va-copy",
+    "video_codec": "Google VP9",
+    "position_warm_end": [
+     5.467,
+     15.667
+    ],
+    "open_seconds": 0.126056,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 4.10835245587271e-06,
+     "max": 4.10835245587271e-06,
+     "max_abs": 4.10835245587271e-06
+    },
+    "working_set_mib_median": 259.71484375,
+    "private_mib_median": 220.79296875,
+    "cpu_percent_mean": 0.3906207899754524,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 238.953125
+   },
+   {
+    "fixture": "av1-1080p30-opus.mkv",
+    "mode": "software",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "Alliance for Open Media AV1",
+    "position_warm_end": [
+     5.633,
+     15.567
+    ],
+    "open_seconds": 0.1218652,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 5.110431510635394e-06,
+     "max": 5.110431510635394e-06,
+     "max_abs": 5.110431510635394e-06
+    },
+    "working_set_mib_median": 274.02734375,
+    "private_mib_median": 247.673828125,
+    "cpu_percent_mean": 0.8758436847851291,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 128.6640625
+   },
+   {
+    "fixture": "av1-1080p30-opus.mkv",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "d3d11va-copy",
+    "video_codec": "Alliance for Open Media AV1",
+    "position_warm_end": [
+     5.5329999999999995,
+     15.5
+    ],
+    "open_seconds": 0.1431158,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 4.910222432041866e-06,
+     "max": 4.910222432041866e-06,
+     "max_abs": 4.910222432041866e-06
+    },
+    "working_set_mib_median": 263.93359375,
+    "private_mib_median": 226.9140625,
+    "cpu_percent_mean": 0.3123048337687687,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 229.55859375
+   },
+   {
+    "fixture": "h264-1080p60-aac.mp4",
+    "mode": "software",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.616666666666666,
+     15.566666666666666
+    ],
+    "open_seconds": 0.1034972,
+    "new_frames_window": 600,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 1.0399999999466392e-05,
+     "max": 1.0399999999466392e-05,
+     "max_abs": 1.0399999999466392e-05
+    },
+    "working_set_mib_median": 311.99609375,
+    "private_mib_median": 273.205078125,
+    "cpu_percent_mean": 1.4045172314857475,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 126.02734375
+   },
+   {
+    "fixture": "h264-1080p60-aac.mp4",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "d3d11va-copy",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.583333333333333,
+     15.633333333333333
+    ],
+    "open_seconds": 0.1463566,
+    "new_frames_window": 600,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 3.1000000010050766e-06,
+     "max": 3.1000000010050766e-06,
+     "max_abs": 3.1000000010050766e-06
+    },
+    "working_set_mib_median": 280.900390625,
+    "private_mib_median": 240.103515625,
+    "cpu_percent_mean": 0.746315111140708,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 266.234375
+   },
+   {
+    "fixture": "h264-720p25-pcm.mov",
+    "mode": "software",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.6000000000000005,
+     15.6
+    ],
+    "open_seconds": 0.0797172,
+    "new_frames_window": 250,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 4.099999951434619e-06,
+     "max": 4.099999951434619e-06,
+     "max_abs": 4.099999951434619e-06
+    },
+    "working_set_mib_median": 232.8203125,
+    "private_mib_median": 192.447265625,
+    "cpu_percent_mean": 0.38295961933397155,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 107.66015625
+   },
+   {
+    "fixture": "h264-720p25-pcm.mov",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "d3d11va-copy",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.5200000000000005,
+     15.68
+    ],
+    "open_seconds": 0.1199672,
+    "new_frames_window": 250,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 4.999999919930165e-06,
+     "max": 4.999999919930165e-06,
+     "max_abs": 4.999999919930165e-06
+    },
+    "working_set_mib_median": 226.05078125,
+    "private_mib_median": 185.1015625,
+    "cpu_percent_mean": 0.2786138297751889,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 184.28515625
+   },
+   {
+    "fixture": "h264-720p24-ac3.ts",
+    "mode": "software",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.630333333333334,
+     15.547
+    ],
+    "open_seconds": 0.091878,
+    "new_frames_window": 240,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 4.899999849428127e-06,
+     "max": 4.899999849428127e-06,
+     "max_abs": 4.899999849428127e-06
+    },
+    "working_set_mib_median": 232.423828125,
+    "private_mib_median": 192.673828125,
+    "cpu_percent_mean": 1.0161632616773386,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 107.6640625
+   },
+   {
+    "fixture": "h264-720p24-ac3.ts",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "d3d11va-copy",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.505333333333334,
+     15.463666666666667
+    ],
+    "open_seconds": 0.1282438,
+    "new_frames_window": 240,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 4.399999714882474e-06,
+     "max": 4.399999714882474e-06,
+     "max_abs": 4.399999714882474e-06
+    },
+    "working_set_mib_median": 226.291015625,
+    "private_mib_median": 185.771484375,
+    "cpu_percent_mean": 0.17366773837211064,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 182.9140625
+   },
+   {
+    "fixture": "mpeg2-720x576p25-mp2.mpg",
+    "mode": "software",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "MPEG-2 video",
+    "position_warm_end": [
+     5.650022222222223,
+     15.610022222222224
+    ],
+    "open_seconds": 0.0773453,
+    "new_frames_window": 250,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 9.499999954226679e-06,
+     "max": 9.499999954226679e-06,
+     "max_abs": 9.499999954226679e-06
+    },
+    "working_set_mib_median": 164.935546875,
+    "private_mib_median": 121.162109375,
+    "cpu_percent_mean": 0.28630158639575715,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 97.15234375
+   },
+   {
+    "fixture": "mpeg2-720x576p25-mp2.mpg",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "MPEG-2 video",
+    "position_warm_end": [
+     5.650022222222223,
+     15.610022222222224
+    ],
+    "open_seconds": 0.0630929,
+    "new_frames_window": 250,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 9.199999953440896e-06,
+     "max": 9.199999953440896e-06,
+     "max_abs": 9.199999953440896e-06
+    },
+    "working_set_mib_median": 163.837890625,
+    "private_mib_median": 120.455078125,
+    "cpu_percent_mean": 0.6002120629604355,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 96.50390625
+   },
+   {
+    "fixture": "mpeg4-640x480p30-mp3.avi",
+    "mode": "software",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "MPEG-4 part 2",
+    "position_warm_end": [
+     5.633333333333333,
+     15.6
+    ],
+    "open_seconds": 0.0881713,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 1.0599999998694987e-05,
+     "max": 1.0599999998694987e-05,
+     "max_abs": 1.0599999998694987e-05
+    },
+    "working_set_mib_median": 177.92578125,
+    "private_mib_median": 134.529296875,
+    "cpu_percent_mean": 0.5957457610784866,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 93.7265625
+   },
+   {
+    "fixture": "mpeg4-640x480p30-mp3.avi",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "MPEG-4 part 2",
+    "position_warm_end": [
+     5.633333333333333,
+     15.6
+    ],
+    "open_seconds": 0.0896627,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 1.8799999998098116e-05,
+     "max": 1.8799999998098116e-05,
+     "max_abs": 1.8799999998098116e-05
+    },
+    "working_set_mib_median": 177.474609375,
+    "private_mib_median": 133.9140625,
+    "cpu_percent_mean": 0.658378938987808,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 93.85546875
+   },
+   {
+    "fixture": "hevc-2160p30-aac.mkv",
+    "mode": "software",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "H.265 / HEVC (High Efficiency Video Coding)",
+    "position_warm_end": [
+     4.867,
+     14.833
+    ],
+    "open_seconds": 0.3344925,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 1.2585222849609279e-05,
+     "max": 1.2585222849609279e-05,
+     "max_abs": 1.2585222849609279e-05
+    },
+    "working_set_mib_median": 716.576171875,
+    "private_mib_median": 669.474609375,
+    "cpu_percent_mean": 2.9470777690710075,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 137.1171875
+   },
+   {
+    "fixture": "hevc-2160p30-aac.mkv",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "d3d11va",
+    "video_codec": "H.265 / HEVC (High Efficiency Video Coding)",
+    "position_warm_end": [
+     5.3999999999999995,
+     15.366999999999999
+    ],
+    "open_seconds": 0.304533,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 1.9625360519109902e-05,
+     "max": 1.9625360519109902e-05,
+     "max_abs": 1.9625360519109902e-05
+    },
+    "working_set_mib_median": 376.810546875,
+    "private_mib_median": 334.529296875,
+    "cpu_percent_mean": 1.172633615775069,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 584.34765625
+   },
+   {
+    "fixture": "h264-2160p30-aac.mp4",
+    "mode": "software",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.366666666666666,
+     15.299999999999999
+    ],
+    "open_seconds": 0.3145675,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 8.899999995232166e-06,
+     "max": 8.899999995232166e-06,
+     "max_abs": 8.899999995232166e-06
+    },
+    "working_set_mib_median": 686.205078125,
+    "private_mib_median": 655.65234375,
+    "cpu_percent_mean": 1.9585218925780494,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 137.12109375
+   },
+   {
+    "fixture": "h264-2160p30-aac.mp4",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "d3d11va",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.366666666666666,
+     15.333333333333334
+    ],
+    "open_seconds": 0.2838329,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 1.239999999338992e-05,
+     "max": 1.239999999338992e-05,
+     "max_abs": 1.239999999338992e-05
+    },
+    "working_set_mib_median": 342.947265625,
+    "private_mib_median": 300.708984375,
+    "cpu_percent_mean": 1.0869485974107869,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 560.8671875
+   },
+   {
+    "fixture": "h264-1080p30-aac.mp4",
+    "mode": "software",
+    "subtitles": "dense.srt",
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.633333333333333,
+     15.6
+    ],
+    "open_seconds": 0.1009931,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 1.5799999995597114e-05,
+     "max": 1.5799999995597114e-05,
+     "max_abs": 1.5799999995597114e-05
+    },
+    "working_set_mib_median": 322.322265625,
+    "private_mib_median": 282.15234375,
+    "cpu_percent_mean": 1.4746691397612202,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 129.0078125
+   },
+   {
+    "fixture": "h264-1080p30-aac.mp4",
+    "mode": "auto",
+    "subtitles": "dense.srt",
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "d3d11va-copy",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.6,
+     15.6
+    ],
+    "open_seconds": 0.1555618,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 1.5099999997325586e-05,
+     "max": 1.5099999997325586e-05,
+     "max_abs": 1.5099999997325586e-05
+    },
+    "working_set_mib_median": 289.65234375,
+    "private_mib_median": 247.2578125,
+    "cpu_percent_mean": 0.8319179912547291,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 272.484375
+   },
+   {
+    "fixture": "h264-1080p30-aac.mp4",
+    "mode": "software",
+    "subtitles": "styled.ass",
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "no",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.4,
+     15.566666666666666
+    ],
+    "open_seconds": 0.1053402,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 1.79999999967706e-05,
+     "max": 1.79999999967706e-05,
+     "max_abs": 1.79999999967706e-05
+    },
+    "working_set_mib_median": 329.0234375,
+    "private_mib_median": 288.72265625,
+    "cpu_percent_mean": 1.4516546417885805,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 129.45703125
+   },
+   {
+    "fixture": "h264-1080p30-aac.mp4",
+    "mode": "auto",
+    "subtitles": "styled.ass",
+    "phase": "Ready",
+    "error": null,
+    "video": true,
+    "decoder": "d3d11va-copy",
+    "video_codec": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "position_warm_end": [
+     5.533333333333333,
+     15.566666666666666
+    ],
+    "open_seconds": 0.1455242,
+    "new_frames_window": 300,
+    "dropped_window": 0,
+    "decoder_dropped_window": 0,
+    "delayed_window": 0,
+    "dropped_percent": 0.0,
+    "avsync_seconds": {
+     "n": 1,
+     "min": 1.789999999834979e-05,
+     "max": 1.789999999834979e-05,
+     "max_abs": 1.789999999834979e-05
+    },
+    "working_set_mib_median": 295.060546875,
+    "private_mib_median": 252.609375,
+    "cpu_percent_mean": 0.7721587160630123,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 272.89453125
+   },
+   {
+    "fixture": "tone.mp3",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": false,
+    "decoder": "no",
+    "video_codec": "",
+    "position_warm_end": [
+     5.801501657943315,
+     15.731558357943277
+    ],
+    "open_seconds": null,
+    "working_set_mib_median": 138.94140625,
+    "private_mib_median": 88.791015625,
+    "cpu_percent_mean": 2.5597945231476658,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 74.31640625
+   },
+   {
+    "fixture": "tone.flac",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": false,
+    "decoder": "no",
+    "video_codec": "",
+    "position_warm_end": [
+     5.8075936333333535,
+     15.767862600333293
+    ],
+    "open_seconds": null,
+    "working_set_mib_median": 137.326171875,
+    "private_mib_median": 87.544921875,
+    "cpu_percent_mean": 2.4050203594531387,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 74.31640625
+   },
+   {
+    "fixture": "tone.wav",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": false,
+    "decoder": "no",
+    "video_codec": "",
+    "position_warm_end": [
+     5.840181733000004,
+     15.780672266999991
+    ],
+    "open_seconds": null,
+    "working_set_mib_median": 137.462890625,
+    "private_mib_median": 87.53515625,
+    "cpu_percent_mean": 2.3597662541035556,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 74.31640625
+   },
+   {
+    "fixture": "tone.m4a",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": false,
+    "decoder": "no",
+    "video_codec": "",
+    "position_warm_end": [
+     5.777586533333354,
+     15.72811973333329
+    ],
+    "open_seconds": null,
+    "working_set_mib_median": 137.96875,
+    "private_mib_median": 87.3984375,
+    "cpu_percent_mean": 2.362959065510746,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 74.3125
+   },
+   {
+    "fixture": "tone.ogg",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": false,
+    "decoder": "no",
+    "video_codec": "",
+    "position_warm_end": [
+     5.76820680000002,
+     15.738962999999957
+    ],
+    "open_seconds": null,
+    "working_set_mib_median": 137.478515625,
+    "private_mib_median": 87.271484375,
+    "cpu_percent_mean": 2.369821368431742,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 74.3125
+   },
+   {
+    "fixture": "tone.opus",
+    "mode": "auto",
+    "subtitles": null,
+    "phase": "Ready",
+    "error": null,
+    "video": false,
+    "decoder": "no",
+    "video_codec": "",
+    "position_warm_end": [
+     5.7877685999999775,
+     15.769207432999954
+    ],
+    "open_seconds": null,
+    "working_set_mib_median": 137.2734375,
+    "private_mib_median": 87.287109375,
+    "cpu_percent_mean": 2.2679209928136617,
+    "gpu_dedicated_mib": 0.0,
+    "gpu_shared_mib": 74.31640625
+   }
+  ]
+ },
+ "playback_60_minutes": {
+  "status": "completed",
+  "binary_sha256": "6f9f6357a6ff917f8f86b2dce2030a22b56d5706f22f8afc9ace893c29b99788",
+  "minutes": 60,
+  "actions": 226,
+  "windows": [
+   {
+    "minute": 0,
+    "working_set_mib": 282.857421875,
+    "private_mib": 241.2109375,
+    "handles": 705.5,
+    "gdi": 39,
+    "user": 36
+   },
+   {
+    "minute": 5,
+    "working_set_mib": 291.75390625,
+    "private_mib": 243.53515625,
+    "handles": 821.0,
+    "gdi": 39,
+    "user": 36
+   },
+   {
+    "minute": 10,
+    "working_set_mib": 290.107421875,
+    "private_mib": 241.859375,
+    "handles": 815.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 15,
+    "working_set_mib": 296.5078125,
+    "private_mib": 249.2109375,
+    "handles": 815.0,
+    "gdi": 40,
+    "user": 35
+   },
+   {
+    "minute": 20,
+    "working_set_mib": 292.75390625,
+    "private_mib": 245.892578125,
+    "handles": 815.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 25,
+    "working_set_mib": 295.30859375,
+    "private_mib": 247.181640625,
+    "handles": 815.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 30,
+    "working_set_mib": 294.669921875,
+    "private_mib": 248.064453125,
+    "handles": 815.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 35,
+    "working_set_mib": 295.453125,
+    "private_mib": 247.60546875,
+    "handles": 815.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 40,
+    "working_set_mib": 293.6796875,
+    "private_mib": 245.388671875,
+    "handles": 815.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 45,
+    "working_set_mib": 300.36328125,
+    "private_mib": 252.27734375,
+    "handles": 815.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 50,
+    "working_set_mib": 296.1015625,
+    "private_mib": 246.88671875,
+    "handles": 815.0,
+    "gdi": 39,
+    "user": 35
+   },
+   {
+    "minute": 55,
+    "working_set_mib": 295.228515625,
+    "private_mib": 246.72265625,
+    "handles": 815.0,
+    "gdi": 39,
+    "user": 35
+   }
+  ],
+  "ui_frames": 75656,
+  "close_seconds": 0.192498291015625,
+  "end": {
+   "phase": "Ready",
+   "decoder": "no",
+   "media": "tone.m4a",
+   "error": null,
+   "warning": null,
+   "frame_counters": null
+  },
+  "records": [
+   {
+    "name": "cycle-0",
+    "phase": "Ready",
+    "media": "tone.m4a",
+    "position": 0.7706981329999997,
+    "error": null
+   },
+   {
+    "name": "cycle-10",
+    "phase": "Ready",
+    "media": "baseline 1080p.mp4",
+    "position": 132.73333333333332,
+    "error": null
+   },
+   {
+    "name": "cycle-20",
+    "phase": "Ready",
+    "media": "baseline 1080p.mp4",
+    "position": 239.16666666666666,
+    "error": null
+   },
+   {
+    "name": "cycle-30",
+    "phase": "Ready",
+    "media": "baseline 1080p.mp4",
+    "position": 0.7666666666666666,
+    "error": null
+   },
+   {
+    "name": "cycle-40",
+    "phase": "Ready",
+    "media": "tone.m4a",
+    "position": 0.7518830329999996,
+    "error": null
+   },
+   {
+    "name": "cycle-50",
+    "phase": "Ready",
+    "media": "baseline 1080p.mp4",
+    "position": 123.2,
+    "error": null
+   },
+   {
+    "name": "cycle-60",
+    "phase": "Ready",
+    "media": "baseline 1080p.mp4",
+    "position": 228.43333333333334,
+    "error": null
+   },
+   {
+    "name": "cycle-70",
+    "phase": "Ready",
+    "media": "tone.m4a",
+    "position": 0.7716430999999997,
+    "error": null
+   },
+   {
+    "name": "cycle-80",
+    "phase": "Ready",
+    "media": "tone.m4a",
+    "position": 0.7505016329999996,
+    "error": null
+   },
+   {
+    "name": "cycle-90",
+    "phase": "Ready",
+    "media": "baseline 1080p.mp4",
+    "position": 202.26666666666665,
+    "error": null
+   },
+   {
+    "name": "cycle-100",
+    "phase": "Ready",
+    "media": "baseline 1080p.mp4",
+    "position": 308.56666666666666,
+    "error": null
+   },
+   {
+    "name": "cycle-110",
+    "phase": "Ready",
+    "media": "tone.m4a",
+    "position": 0.7705626999999997,
+    "error": null
+   },
+   {
+    "name": "cycle-120",
+    "phase": "Ready",
+    "media": "tone.m4a",
+    "position": 0.7705592669999997,
+    "error": null
+   },
+   {
+    "name": "cycle-130",
+    "phase": "Ready",
+    "media": "baseline 1080p.mp4",
+    "position": 298.8333333333333,
+    "error": null
+   },
+   {
+    "name": "cycle-140",
+    "phase": "Ready",
+    "media": "baseline 1080p.mp4",
+    "position": 53.4,
+    "error": null
+   },
+   {
+    "name": "cycle-150",
+    "phase": "Ready",
+    "media": "tone.m4a",
+    "position": 0.7715828329999996,
+    "error": null
+   },
+   {
+    "name": "cycle-160",
+    "phase": "Ready",
+    "media": "tone.m4a",
+    "position": 0.7708703999999997,
+    "error": null
+   },
+   {
+    "name": "cycle-170",
+    "phase": "Ready",
+    "media": "baseline 1080p.mp4",
+    "position": 35.2,
+    "error": null
+   },
+   {
+    "name": "cycle-180",
+    "phase": "Ready",
+    "media": "baseline 1080p.mp4",
+    "position": 141.53333333333333,
+    "error": null
+   },
+   {
+    "name": "cycle-190",
+    "phase": "Ready",
+    "media": "tone.m4a",
+    "position": 0.7709173329999996,
+    "error": null
+   },
+   {
+    "name": "cycle-200",
+    "phase": "Ready",
+    "media": "tone.m4a",
+    "position": 0.7706532329999997,
+    "error": null
+   },
+   {
+    "name": "end",
+    "phase": "Ready",
+    "media": "tone.m4a",
+    "position": 7.64167920000002,
+    "error": null
+   }
+  ],
+  "growth_after_first_window": {
+   "private_mib": 3.1875,
+   "handles": -6.0
+  }
+ },
+ "launch_seek_queue": {
+  "status": "completed",
+  "binary_sha256": "6f9f6357a6ff917f8f86b2dce2030a22b56d5706f22f8afc9ace893c29b99788",
+  "environment": {
+   "platform": "Windows-10-10.0.26300-SP0",
+   "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+   "logical_processors": 20,
+   "python": "3.10.0"
+  },
+  "fixture": {
+   "name": "baseline 1080p.mp4",
+   "sha256": "3b4e18ae0ec5cc0f912d07da1107c0183cb3aa3b38b0913bde0bf3c461980410",
+   "bytes": 367920770
+  },
+  "settings": {
+   "binary": "<project>\\.build\\package\\0.1.0-alpha.2\\Velour\\velour.exe",
+   "output_dir": "<project>\\.build\\m5-bench-ddddcd7b",
+   "ffmpeg": "ffmpeg",
+   "runs": 20,
+   "resource_runs": 3,
+   "idle_seconds": 60,
+   "playback_seconds": 300,
+   "warmup": 30,
+   "only": [
+    "launch",
+    "queue",
+    "seek"
+   ]
+  },
+  "notes": [
+   "Repeated launches run with warm OS file caches.",
+   "Open/seek use the render-submission time of the first new video frame; this is a proxy, not on-screen presentation.",
+   "Input feedback ends at the UI pass that painted the observed state; it excludes compositor and display latency."
+  ],
+  "launch": {
+   "failed_launches": 0,
+   "launch_seconds": {
+    "n": 20,
+    "median": 0.181549560546875,
+    "p95": 0.19957861328125,
+    "min": 0.16573095703125,
+    "max": 0.2010771484375
+   },
+   "open_seconds": {
+    "n": 20,
+    "median": 0.1470677,
+    "p95": 0.1723325,
+    "min": 0.1346897,
+    "max": 0.1740354
+   },
+   "open_timeouts": 0,
+   "close_seconds": {
+    "n": 20,
+    "median": 0.499365966796875,
+    "p95": 0.509621337890625,
+    "min": 0.47818115234375,
+    "max": 0.513606689453125
+   }
+  },
+  "seek": {
+   "seconds": {
+    "n": 20,
+    "median": 0.1100779,
+    "p95": 0.1254092,
+    "min": 0.0602005,
+    "max": 0.1274354
+   },
+   "timeouts": 0,
+   "unfinished": 0
+  },
+  "input": {
+   "pause_toggle_seconds": {
+    "n": 20,
+    "median": 0.05357905,
+    "p95": 0.0714851,
+    "min": 0.0198771,
+    "max": 0.0719587
+   },
+   "volume_key_seconds": {
+    "n": 20,
+    "median": 0.01795185,
+    "p95": 0.0206232,
+    "min": 0.0161886,
+    "max": 0.0206982
+   }
+  },
+  "queue_10k": {
+   "first": {
+    "timings": [
+     {
+      "label": "add 10k",
+      "measure": "painted",
+      "seconds": 0.0046858,
+      "step": 0
+     },
+     {
+      "label": "open queue panel",
+      "measure": "painted",
+      "seconds": 0.0051188,
+      "step": 1
+     },
+     {
+      "label": "volume key, 10k queue visible",
+      "measure": "volume",
+      "seconds": 0.0062968,
+      "step": 2
+     },
+     {
+      "label": "volume key, 10k queue visible",
+      "measure": "volume",
+      "seconds": 0.0046956,
+      "step": 3
+     },
+     {
+      "label": "volume key, 10k queue visible",
+      "measure": "volume",
+      "seconds": 0.0058338,
+      "step": 4
+     },
+     {
+      "label": "volume key, 10k queue visible",
+      "measure": "volume",
+      "seconds": 0.002728,
+      "step": 5
+     },
+     {
+      "label": "volume key, 10k queue visible",
+      "measure": "volume",
+      "seconds": 0.0075671,
+      "step": 6
+     },
+     {
+      "label": "volume key, 10k queue visible",
+      "measure": "volume",
+      "seconds": 0.0041422,
+      "step": 7
+     },
+     {
+      "label": "volume key, 10k queue visible",
+      "measure": "volume",
+      "seconds": 0.0073318,
+      "step": 8
+     },
+     {
+      "label": "volume key, 10k queue visible",
+      "measure": "volume",
+      "seconds": 0.0063837,
+      "step": 9
+     },
+     {
+      "label": "volume key, 10k queue visible",
+      "measure": "volume",
+      "seconds": 0.013822,
+      "step": 10
+     },
+     {
+      "label": "volume key, 10k queue visible",
+      "measure": "volume",
+      "seconds": 0.00542,
+      "step": 11
+     },
+     {
+      "label": "open last entry",
+      "measure": "ready",
+      "seconds": 0.0461723,
+      "step": 12
+     }
+    ],
+    "loaded": {
+     "phase": "Ready",
+     "repeat": "off"
+    },
+    "queue_length": 10000
+   },
+   "restore": {
+    "queue_length": 10000,
+    "phase": "Empty",
+    "working_set_mib_max": 164.73046875
+   }
+  }
+ },
+ "idle_and_playback": {
+  "status": "completed",
+  "binary_sha256": "6f9f6357a6ff917f8f86b2dce2030a22b56d5706f22f8afc9ace893c29b99788",
+  "environment": {
+   "platform": "Windows-10-10.0.26300-SP0",
+   "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+   "logical_processors": 20,
+   "python": "3.10.0"
+  },
+  "fixture": {
+   "name": "baseline 1080p.mp4",
+   "sha256": "3b4e18ae0ec5cc0f912d07da1107c0183cb3aa3b38b0913bde0bf3c461980410",
+   "bytes": 367920770
+  },
+  "settings": {
+   "binary": "<project>\\.build\\package\\0.1.0-alpha.2\\Velour\\velour.exe",
+   "output_dir": "<project>\\.build\\m5-bench-f0b48287",
+   "ffmpeg": "ffmpeg",
+   "runs": 20,
+   "resource_runs": 3,
+   "idle_seconds": 60,
+   "playback_seconds": 300,
+   "warmup": 30,
+   "only": [
+    "resources"
+   ]
+  },
+  "notes": [
+   "Repeated launches run with warm OS file caches.",
+   "Open/seek use the render-submission time of the first new video frame; this is a proxy, not on-screen presentation.",
+   "Input feedback ends at the UI pass that painted the observed state; it excludes compositor and display latency."
+  ],
+  "idle": {
+   "runs": [
+    {
+     "window_seconds": [
+      2.0284082000143826,
+      62.013865500019165
+     ],
+     "cpu_percent_mean": 0.01562878807960551,
+     "cpu_percent_median_interval": 0.0,
+     "working_set_mib_median": 123.76953125,
+     "private_mib_median": 87.63671875,
+     "working_set_mib_last": 123.69921875,
+     "handles_first_last": [
+      448,
+      441
+     ],
+     "gdi_user_last": [
+      39,
+      27
+     ],
+     "ui_frames": 7,
+     "working_set_mib_at_end": 123.69921875
+    },
+    {
+     "window_seconds": [
+      2.000717299990356,
+      62.011179599998286
+     ],
+     "cpu_percent_mean": 0.009112994285330273,
+     "cpu_percent_median_interval": 0.0,
+     "working_set_mib_median": 123.60546875,
+     "private_mib_median": 87.484375,
+     "working_set_mib_last": 123.53515625,
+     "handles_first_last": [
+      448,
+      443
+     ],
+     "gdi_user_last": [
+      39,
+      27
+     ],
+     "ui_frames": 7,
+     "working_set_mib_at_end": 123.53515625
+    },
+    {
+     "window_seconds": [
+      2.004990999994334,
+      62.03142149999621
+     ],
+     "cpu_percent_mean": 0.011713590065962325,
+     "cpu_percent_median_interval": 0.0,
+     "working_set_mib_median": 123.3359375,
+     "private_mib_median": 87.23046875,
+     "working_set_mib_last": 123.5234375,
+     "handles_first_last": [
+      448,
+      443
+     ],
+     "gdi_user_last": [
+      39,
+      27
+     ],
+     "ui_frames": 7,
+     "working_set_mib_at_end": 123.5234375
+    }
+   ],
+   "working_set_mib_median_of_runs": 123.53515625,
+   "cpu_percent_median_of_runs": 0.0
+  },
+  "playback": {
+   "runs": [
+    {
+     "window_seconds": [
+      32.026631000015186,
+      332.0146217000147
+     ],
+     "cpu_percent_mean": 0.7406546491462612,
+     "cpu_percent_median_interval": 0.7152220011980296,
+     "working_set_mib_median": 284.0078125,
+     "private_mib_median": 242.8828125,
+     "working_set_mib_last": 252.625,
+     "handles_first_last": [
+      706,
+      692
+     ],
+     "gdi_user_last": [
+      39,
+      33
+     ],
+     "gpu_dedicated_mib_mid": 0.0,
+     "gpu_shared_mib_mid": 208.453125,
+     "decoder": "d3d11va-copy",
+     "phase": "Ready",
+     "position": 329.3666666666667,
+     "frame_counters_warm": {
+      "decoder_dropped": 0,
+      "delayed": 0,
+      "dropped": 0
+     },
+     "frame_counters_end": {
+      "decoder_dropped": 0,
+      "delayed": 0,
+      "dropped": 0
+     },
+     "new_frames_window": 9000,
+     "window_restores": 0
+    },
+    {
+     "window_seconds": [
+      32.01738610002212,
+      332.0203251000203
+     ],
+     "cpu_percent_mean": 0.7721278523874775,
+     "cpu_percent_median_interval": 0.7804880586299421,
+     "working_set_mib_median": 284.12890625,
+     "private_mib_median": 243.08984375,
+     "working_set_mib_last": 284.671875,
+     "handles_first_last": [
+      706,
+      692
+     ],
+     "gdi_user_last": [
+      39,
+      33
+     ],
+     "gpu_dedicated_mib_mid": 0.0,
+     "gpu_shared_mib_mid": 269.13671875,
+     "decoder": "d3d11va-copy",
+     "phase": "Ready",
+     "position": 329.6666666666667,
+     "frame_counters_warm": {
+      "decoder_dropped": 0,
+      "delayed": 0,
+      "dropped": 0
+     },
+     "frame_counters_end": {
+      "decoder_dropped": 0,
+      "delayed": 0,
+      "dropped": 0
+     },
+     "new_frames_window": 9000,
+     "window_restores": 0
+    },
+    {
+     "window_seconds": [
+      32.0185172999918,
+      332.02492840000195
+     ],
+     "cpu_percent_mean": 0.78071248258065,
+     "cpu_percent_median_interval": 0.7813897169431032,
+     "working_set_mib_median": 286.98046875,
+     "private_mib_median": 245.62890625,
+     "working_set_mib_last": 287.32421875,
+     "handles_first_last": [
+      704,
+      696
+     ],
+     "gdi_user_last": [
+      39,
+      34
+     ],
+     "gpu_dedicated_mib_mid": 0.0,
+     "gpu_shared_mib_mid": 272.14453125,
+     "decoder": "d3d11va-copy",
+     "phase": "Ready",
+     "position": 329.6,
+     "frame_counters_warm": {
+      "decoder_dropped": 0,
+      "delayed": 0,
+      "dropped": 0
+     },
+     "frame_counters_end": {
+      "decoder_dropped": 0,
+      "delayed": 0,
+      "dropped": 0
+     },
+     "new_frames_window": 9000,
+     "window_restores": 0
+    }
+   ],
+   "working_set_mib_median_of_runs": 284.12890625,
+   "cpu_percent_median_of_runs": 0.7804880586299421,
+   "dropped_after_warmup": [
+    0,
+    0,
+    0
+   ],
+   "dropped_percent": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "runs_with_hidden_window": []
+  }
+ }
+}
