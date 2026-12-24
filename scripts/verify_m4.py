@@ -128,7 +128,7 @@ def main():
             s(17, 'record', name='ended'),
             s(17.2, 'select', index=1), s(19, 'record', name='selected'),
             s(19.2, 'key', key='PageDown'), s(21, 'record', name='next'),
-            s(21.2, 'repeat', mode='one'), s(25, 'record', name='repeat-one'),
+            s(21.2, 'repeat', mode='one'), s(24.5, 'record', name='repeat-one'),
             s(25.2, 'remove', index=2), s(25.5, 'record', name='removed'),
             s(25.7, 'repeat', mode='all'), s(31, 'record', name='wrapped'),
             s(31.2, 'remove', index=1), s(32.5, 'record', name='removed-active'),
