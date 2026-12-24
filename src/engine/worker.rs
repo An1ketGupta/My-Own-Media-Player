@@ -505,6 +505,7 @@ impl EngineWorker {
                 while let Some(event) = engine.event() {
                     match event.id {
                         25 => {
+                            engine.surface.rush(true);
                             if prepare(engine, &mut copyless) {
                                 waiting = Some(Instant::now());
                             } else {
@@ -764,6 +765,7 @@ impl EngineWorker {
                         }
                         // PLAYBACK_RESTART: the first picture is up.
                         21 => {
+                            engine.surface.rush(false);
                             if let Some(late) = late.as_mut()
                                 && native_generation == Some(late.generation)
                                 && let Stage::Picture(shown) = &mut late.stage
@@ -771,6 +773,8 @@ impl EngineWorker {
                                 *shown = true;
                             }
                         }
+                        // SEEK, also the engine's own ones.
+                        20 => engine.surface.rush(true),
                         24 => {
                             late = None;
                             loading = None;
@@ -1323,6 +1327,10 @@ impl EngineWorker {
                             break;
                         };
                         request = next;
+                        if action.args.first().is_some_and(|name| name == "seek") {
+                            // Its event comes after the engine has begun.
+                            engine.surface.rush(true);
+                        }
                         match engine.command(request, &action.args) {
                             Ok(()) => {
                                 if action.load {

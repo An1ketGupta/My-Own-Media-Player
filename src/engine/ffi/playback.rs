@@ -1,5 +1,6 @@
 //! Native M1 boundary. All client calls are worker-only; render calls belong to the window's thread.
 use super::layers::{Area, Layers};
+use super::pace::{Pace, Rush};
 use super::*;
 use std::{
     ffi::CString,
@@ -136,6 +137,7 @@ struct Graphics {
     owner: ThreadId,
     /// Keeps its own reference to the window's Direct3D device.
     context: NonNull<RenderContext>,
+    _pace: Option<Pace>,
 }
 pub struct VideoSurface {
     core: NonNull<MpvHandle>,
@@ -147,6 +149,7 @@ pub struct VideoSurface {
     initialized: AtomicBool,
     /// The engine's drawing has to start again, with its new settings.
     restart: AtomicBool,
+    rush: Arc<Rush>,
     error: Mutex<Option<String>>,
     /// Times the video was drawn.
     pub frames: AtomicU64,
@@ -364,7 +367,16 @@ impl VideoSurface {
             Ok(Graphics {
                 owner: thread::current().id(),
                 context,
+                _pace: Pace::new(layers.context(), self.rush.clone()),
             })
+        }
+    }
+    /// The engine hurries to a place in the file, or has arrived there.
+    pub(crate) fn rush(&self, on: bool) {
+        if on {
+            self.rush.begin();
+        } else {
+            self.rush.end();
         }
     }
     /// Let a frame count as shown without drawing it.
@@ -520,6 +532,7 @@ impl Backend {
             closed: AtomicBool::new(false),
             initialized: AtomicBool::new(false),
             restart: AtomicBool::new(false),
+            rush: Arc::default(),
             capture_requested: AtomicBool::new(false),
             capture: Mutex::new(None),
             error: Mutex::new(None),

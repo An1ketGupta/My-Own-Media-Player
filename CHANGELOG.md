@@ -10,6 +10,7 @@ User-visible changes and significant repository milestones are recorded here. Pu
 - **Video takes much less memory, graphics work and power.** The whole window is now drawn with Direct3D, and H.264 frames go
   from the decoder to the screen without a copy. Very fine detail above 720p can look slightly rougher in a window
   smaller than the video. The `--opengl` option is gone.
+- **Jumping around in a video raises memory use much less.** It used to stay high for the rest of the session.
 - **Controls react at once while a video plays.** They used to wait for the next video frame.
 - **Closes about three times as fast.** Your place, queue and settings are saved first, then the app ends at once.
 - **The app is now called Velour.** It was Hushframe. The first start takes over your settings, history, playlists and

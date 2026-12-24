@@ -36,6 +36,7 @@ flowchart LR
 | `controller/` | State reduction, commands, queue policy and load sequencing |
 | `engine/` | Safe libmpv adapter, native loading, commands and event translation |
 | `engine/ffi.rs`, `engine/ffi/playback.rs` | Implemented isolated unsafe bindings, client events, engine drawing and native lifetimes |
+| `engine/ffi/pace.rs` | Keeps the decoder from running far ahead of the graphics chip during jumps |
 | `engine/ffi/layers.rs` | Direct3D device, the window's three layers and the painter of the interface |
 | `render/` | Possible future extraction; rendering and its cleanup currently stay inside the engine FFI boundary |
 | `storage/` | SQLite repository, migration runner and TOML persistence |

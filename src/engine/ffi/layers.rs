@@ -245,6 +245,9 @@ impl Layers {
             })
         }
     }
+    pub(super) fn context(&self) -> &ID3D11DeviceContext {
+        &self.context
+    }
     /// The device for the engine, which takes its own reference.
     pub(super) fn device(&self) -> *mut c_void {
         self.device.as_raw()

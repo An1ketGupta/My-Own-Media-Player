@@ -22,6 +22,7 @@ pub(super) mod hotkeys;
 pub(super) mod instance;
 pub(super) mod layers;
 pub(super) mod message;
+mod pace;
 pub(super) mod playback;
 pub(super) mod taskbar;
 pub(super) mod thumbnails;

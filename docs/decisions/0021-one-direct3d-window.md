@@ -34,7 +34,11 @@ The [second comparison](../../benchmarks/results/2026-12-24-vlc-comparison-2/REA
    refer to 16 frames always left the direct way, and with three it sometimes did. Four were enough in every trial.
 7. The engine hands over each frame when it is due (`video-timing-offset=0`). Before, it blocked the window's thread for up to
    50 ms, so controls reacted only once per video frame.
-8. HDR brightness (`hdr-compute-peak=no`) and stored drawing programs (`Shaders`) stay as in ADR 0020.
+8. While the engine catches up after a jump or an opening, a thread of our own waits for the video part of the chip
+   (`Flush1`) after every few frames, holding the lock that the decoder needs (`engine/ffi/pace.rs`). The driver sets aside a
+   buffer for each frame that waits for the chip, 3 MB at 1080p and 12 MB at 4K, and never gives it back. A jump used to
+   add 70 MB at 1080p and 190 MB at 4K for the rest of the session. The thread sleeps during ordinary playback.
+9. HDR brightness (`hdr-compute-peak=no`) and stored drawing programs (`Shaders`) stay as in ADR 0020.
 
 ## Alternatives
 
@@ -42,12 +46,14 @@ The [second comparison](../../benchmarks/results/2026-12-24-vlc-comparison-2/REA
 - **The engine's newer renderer (`gpu-next`):** 57 MB more memory and more processor use.
 - **The engine's own window inside ours:** no controls over the picture without a second window.
 - **Direct drawing for every codec:** squeezed 1080p HEVC by up to 6%.
+- **Waiting for the chip after every single call to it:** jumps took 0.35 to 0.55 s in place of 0.09 s.
 - **Filters on the graphics chip (`d3d11vpp`) to cut the rows:** more memory and video-unit use.
 
 ## Consequences
 
 - One way of drawing instead of two. The project keeps its own event loop and has to follow winit and egui.
 - 1080p is a little coarser when the window is smaller than the video.
+- Jumps in 4K take about 0.05 s longer; at 1080p the difference is too small to notice.
 - HEVC, VP9 and AV1 still copy each frame and gain less.
 - Windows only, as before in practice. Another system needs its own `layers.rs`; `host.rs` is mostly portable.
 - 0.1.0-alpha.2, built but not published, draws 4K without cutting the added rows. That squeezes 4K HEVC and 3840×1608
