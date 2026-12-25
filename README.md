@@ -25,7 +25,7 @@ The interface comes in English, German, Spanish, French and Hindi. The translati
 
 ## Measured against VLC
 
-Medians while playing H.264 video on one laptop with Intel graphics, on 2026-12-25: Velour 0.1.0-alpha.3 and VLC 3.0.24.
+Medians while playing H.264 video on one laptop with Intel graphics, on 2026-12-25: Velour 0.1.0-alpha.3 and the 32-bit VLC 3.0.24.
 
 | | Velour | VLC |
 | --- | --- | --- |

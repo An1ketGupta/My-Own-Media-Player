@@ -1,7 +1,7 @@
 # Velour and VLC on one laptop, after drawing with Direct3D
 
 Date: 2026-12-25. Repeats the [second comparison](../2026-12-24-vlc-comparison-2/README.md) after the
-[new drawing](../../../docs/decisions/0021-one-direct3d-window.md). Same machine (i7-13650HX, Intel UHD graphics), VLC 3.0.24,
+[new drawing](../../../docs/decisions/0021-one-direct3d-window.md). Same machine (i7-13650HX, Intel UHD graphics), VLC 3.0.24 (32-bit),
 files, window size and mains power. It covers two H.264 files, 1080p and 4K, on this machine only.
 
 Velour was the packaged 0.1.0-alpha.3 build of commit `9a7a880`. Both players took turns. Values are medians, with the
