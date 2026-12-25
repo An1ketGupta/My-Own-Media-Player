@@ -27,6 +27,7 @@ pub(super) mod playback;
 pub(super) mod taskbar;
 pub(super) mod thumbnails;
 pub(super) mod tray;
+mod turn;
 pub(super) mod web;
 
 #[repr(C)]

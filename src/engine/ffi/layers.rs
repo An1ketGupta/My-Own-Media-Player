@@ -5,6 +5,7 @@
 //!
 //! While the interface shows nothing but the space around the video, its layer is let go: it is as
 //! large as the window. Windows then fills that space and rounds the video's corners.
+use super::turn::{Turn, Wake};
 use egui::epaint::{ClippedPrimitive, Primitive, textures::TextureFilter};
 use std::{collections::HashMap, ffi::c_void};
 use windows::{
@@ -24,7 +25,7 @@ use windows::{
             Dxgi::{Common::*, *},
         },
     },
-    core::{Error, Interface, Result, s},
+    core::{Error, Interface, Owned, Result, s},
 };
 
 const CORNERS: &[u8] = include_bytes!("shaders/corners.cso");
@@ -70,15 +71,33 @@ struct Layer {
     place: [i32; 2],
     /// Drawn since the buffers were made. Windows gets them only then, so nothing flashes.
     attached: bool,
+    /// For layers that are drawn often: asks for a new look once the display can take a picture.
+    wake: Option<Wake>,
+    turn: Option<Turn>,
 }
 impl Layer {
-    fn new(visual: IDCompositionVisual2) -> Self {
+    fn new(visual: IDCompositionVisual2, wake: Option<Wake>) -> Self {
         Self {
             visual,
+            wake,
+            turn: None,
             buffers: None,
             place: [0, 0],
             attached: false,
         }
+    }
+    /// Swap chains keep the flags they were made with.
+    fn flags(&self) -> DXGI_SWAP_CHAIN_FLAG {
+        if self.wake.is_some() {
+            DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT
+        } else {
+            DXGI_SWAP_CHAIN_FLAG(0)
+        }
+    }
+    /// Whether a picture can be presented without waiting for the display. If not, `wake` is
+    /// called once it can.
+    fn ready(&mut self) -> bool {
+        self.turn.as_mut().is_none_or(Turn::ready)
     }
     /// The texture to draw the next picture into.
     fn target(
@@ -88,20 +107,14 @@ impl Layer {
         size: [u32; 2],
         alpha: DXGI_ALPHA_MODE,
     ) -> Result<ID3D11Texture2D> {
+        let flags = self.flags();
         if let Some((chain, current)) = &mut self.buffers
             && *current != size
         {
             // SAFETY: No texture of these buffers is alive here: every caller drops it after
             // presenting. Should the engine still hold one, the call fails and changes nothing.
-            let resized = unsafe {
-                chain.ResizeBuffers(
-                    0,
-                    size[0],
-                    size[1],
-                    DXGI_FORMAT_UNKNOWN,
-                    DXGI_SWAP_CHAIN_FLAG(0),
-                )
-            };
+            let resized =
+                unsafe { chain.ResizeBuffers(0, size[0], size[1], DXGI_FORMAT_UNKNOWN, flags) };
             match resized {
                 Ok(()) => *current = size,
                 Err(error) if lost(&error) => return Err(error),
@@ -121,11 +134,24 @@ impl Layer {
                 BufferCount: 2,
                 SwapEffect: DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL,
                 AlphaMode: alpha,
+                Flags: flags.0 as u32,
                 ..Default::default()
             };
             // SAFETY: Live factory and device; the description outlives the call.
             let chain =
                 unsafe { factory.CreateSwapChainForComposition(device, &description, None) }?;
+            self.turn = None;
+            if let Some(wake) = &self.wake {
+                let paced: IDXGISwapChain2 = chain.cast()?;
+                // SAFETY: Live swap chain made with the flag for this. One waiting picture is
+                // enough; more would only delay what a click does. Each call returns a new handle
+                // that the caller has to close.
+                let free = unsafe {
+                    paced.SetMaximumFrameLatency(1)?;
+                    Owned::new(paced.GetFrameLatencyWaitableObject())
+                };
+                self.turn = Some(Turn::new(free, wake.clone()));
+            }
             self.buffers = Some((chain, size));
             self.attached = false;
         }
@@ -136,6 +162,9 @@ impl Layer {
     /// Hand the drawn picture to Windows. The texture must have been dropped.
     fn present(&mut self, interval: u32) -> Result<()> {
         if let Some((chain, _)) = &self.buffers {
+            if let Some(turn) = &mut self.turn {
+                turn.take();
+            }
             // SAFETY: Live swap chain on the thread that owns the device's context.
             unsafe { chain.Present(interval, DXGI_PRESENT(0)) }.ok()?;
             if !self.attached {
@@ -150,6 +179,7 @@ impl Layer {
         if self.buffers.take().is_none() {
             return Ok(false);
         }
+        self.turn = None;
         self.attached = false;
         // SAFETY: Live visual; no content means that nothing is shown.
         unsafe { self.visual.SetContent(None) }?;
@@ -200,16 +230,14 @@ pub struct Layers {
     _target: IDCompositionTarget,
 }
 impl Layers {
-    /// `window` is a live window of this thread that was made without a redirection bitmap.
-    pub fn new(window: isize) -> Result<Self> {
+    /// `window` is a live window of this thread that was made without a redirection bitmap. `wake`
+    /// is called when a layer that was not ready can take a picture.
+    pub fn new(window: isize, wake: Wake) -> Result<Self> {
         let (device, context) = device()?;
         // SAFETY: Live objects of this thread throughout. The window outlives `Layers`: the host
         // drops these before its window.
         unsafe {
-            let dxgi: IDXGIDevice1 = device.cast()?;
-            // The interface waits for the display, so that animations run once per refresh. One
-            // waiting picture is enough; more would only delay what a click does.
-            dxgi.SetMaximumFrameLatency(1)?;
+            let dxgi: IDXGIDevice = device.cast()?;
             let factory: IDXGIFactory2 = dxgi.GetAdapter()?.GetParent()?;
             // Without a device of its own: the layers only show swap chains.
             let composition: IDCompositionDesktopDevice = DCompositionCreateDevice2(None)?;
@@ -231,12 +259,12 @@ impl Layers {
                 context: context.cast()?,
                 factory,
                 composition,
-                plain: Layer::new(plain),
+                plain: Layer::new(plain, None),
                 plain_color: None,
                 plain_scale,
                 rounding,
-                video: Layer::new(video),
-                interface: Layer::new(interface),
+                video: Layer::new(video, Some(wake.clone())),
+                interface: Layer::new(interface, Some(wake)),
                 painter,
                 changed: true,
                 _root: root,
@@ -252,7 +280,15 @@ impl Layers {
     pub(super) fn device(&self) -> *mut c_void {
         self.device.as_raw()
     }
-    /// Draw the interface and wait until the display can take it.
+    /// Whether `paint` can draw now. The display takes one picture per refresh, so that animations
+    /// run at its pace.
+    pub fn interface_ready(&mut self) -> bool {
+        self.interface.ready()
+    }
+    pub(super) fn video_ready(&mut self) -> bool {
+        self.video.ready()
+    }
+    /// Draw the interface. Waits for the display only if `interface_ready` was not asked or false.
     pub fn paint(
         &mut self,
         size: [u32; 2],
@@ -373,7 +409,6 @@ impl Layers {
         let fresh = !self.video.attached;
         draw(self, &target)?;
         drop(target);
-        // The interface above sets the pace. A newer frame replaces one that was not shown yet.
         self.video.present(0).map_err(text)?;
         self.changed |= fresh;
         self.changed |= self.video.move_to([area.left, area.top]).map_err(text)?;
@@ -934,6 +969,14 @@ fn pixels(rect: egui::Rect, pixels_per_point: f32, size: [u32; 2]) -> RECT {
         right: pixel(rect.max.x, size[0]),
         bottom: pixel(rect.max.y, size[1]),
     }
+}
+
+/// Whether the mouse, a touchpad or the keyboard sent something that this thread did not take yet.
+/// Windows hands over messages between threads first, however long input has been waiting.
+pub fn input_waits() -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetQueueStatus, QS_INPUT};
+    // SAFETY: Only reads this thread's own message queue. The upper half tells what is in it.
+    unsafe { GetQueueStatus(QS_INPUT) >> 16 != 0 }
 }
 
 /// Run timers that are due. Windows delivers the glide of a touchpad flick through one, and only

@@ -26,6 +26,7 @@ Decision records capture context, alternatives, the selected direction and conse
 | [0019: Prepare playback before the window](0019-faster-opening.md) | Accepted; behaviour checks passed | 2026-12-24 |
 | [0020: Draw 4K with Direct3D](0020-direct3d-for-4k.md) | Superseded by 0021 | 2026-12-24 |
 | [0021: Draw the whole window with Direct3D](0021-one-direct3d-window.md) | Accepted; local checks passed, one graphics chip tested | 2026-12-25 |
+| [0022: Input before video frames](0022-input-before-frames.md) | Accepted; local checks passed, one graphics chip and 60 Hz tested | 2026-12-25 |
 
 Accepted means a selected direction, not a benchmark result or a completed implementation.
 

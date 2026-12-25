@@ -22,7 +22,7 @@ Use release builds with equivalent settings. Disable verbose engine logs during 
 | 1080p hardware-assisted CPU use | <= 10% of total machine CPU | Median during a stable 5 min section |
 | 4K hardware-assisted CPU use | <= 20% of total machine CPU | Conditional fixture/hardware, same stable measurement |
 | Dropped frames | <= 0.1% after warm-up on baseline fixtures | Engine counters and visible playback check |
-| Input to visual control feedback | p95 <= 100 ms | User-intent marker to corresponding painted feedback |
+| Input to visual control feedback | p95 <= 100 ms | Real mouse input in Windows to the change on the screen, during a 1080p video with 60 frames per second (`scripts/verify_input.py`). No click may go unanswered. The volume button may take 250 ms, since its bar fades in. Until 2026-12-25 only events handed straight to the interface were timed, at 30 frames per second, which hid [lost clicks](decisions/0022-input-before-frames.md) |
 | Stable A/V offset | Within +/-80 ms on the sync fixture | A/V test pattern and observation/capture evidence |
 | Orderly close | <= 2 s on healthy local playback | Close accepted to process exit; exclude and separately report simulated faults. Met. Until 2026-12-23 it was missed on this two-chip laptop once the app had run for about 15 s ([M6 evidence](../verification/m6/README.md#next-version-not-published-010-alpha2-2026-12-23)) |
 
@@ -33,7 +33,7 @@ Do not claim a present-to-screen measurement if only an engine FILE_LOADED event
 ## Scenarios
 
 1. Empty launch, with and without recent history.
-2. Baseline 1080p H.264/AAC video with no subtitles, SRT, then styled ASS.
+2. Baseline 1080p H.264/AAC video with no subtitles, SRT, then styled ASS. Also one with as many frames per second as the display shows.
 3. HEVC, VP9 and AV1 in software and Auto modes; note the actual decoder.
 4. Extended 4K sample on hardware capable of decoding its profile.
 5. Audio-only playback with queue visible and hidden.

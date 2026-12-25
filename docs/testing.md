@@ -44,6 +44,7 @@ Prefer deterministic tests of consequential contracts. Do not mirror widget impl
 | T21 | Picture shape and zoom, snapshot, jump, frame step, A–B loop, chapters, audio delay, shuffle, folder opening, subtitle appearance, shared window and shortcut editing (`scripts/verify_features.py`) | Unit + engine + desktop | P13 |
 | T22 | Sound and picture effects, deinterlacing, passthrough fallback and bookmarks (`scripts/verify_effects.py`) | Unit + engine + desktop | P15 |
 | T23 | Drawing with and without copied frames, line positions, the change between files, 4K effects and window sizes (`scripts/verify_drawing.py`) | Engine + visual | P02/P10 |
+| T24 | Real mouse clicks, quick taps and a drag during a video with as many frames as the display shows, timed on the screen (`scripts/verify_input.py`) | Desktop | P02/P10 |
 
 ## Fixture strategy
 

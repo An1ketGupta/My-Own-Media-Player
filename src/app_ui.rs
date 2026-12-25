@@ -1211,15 +1211,6 @@ impl FoundationApp {
             if seek.drag_stopped() || (seek.changed() && !seek.dragged()) {
                 self.enqueue(Action::Seek(position), &ctx);
                 self.seek_preview = None;
-            } else if seek.enabled() && self.seek_preview.is_none() {
-                // A press and release that arrive in the same frame (quick taps, touchpads)
-                // never move the slider; seek to where the pointer landed instead.
-                if let Some(tap) = same_frame_tap(ui).filter(|p| seek.rect.contains(*p)) {
-                    let inset = seek.rect.height() / 2.5;
-                    let span = (seek.rect.width() - 2.0 * inset).max(1.0);
-                    let fraction = ((tap.x - seek.rect.left() - inset) / span).clamp(0.0, 1.0);
-                    self.enqueue(Action::Seek(f64::from(fraction) * duration), &ctx);
-                }
             }
             self.seek_marks(ui, seek.rect, duration);
         } else {
@@ -1587,29 +1578,4 @@ fn tall_menu(ui: &mut egui::Ui, content: impl FnOnce(&mut egui::Ui)) {
     egui::ScrollArea::vertical()
         .max_height(height)
         .show(ui, content);
-}
-
-/// Where a primary-button press landed when its release arrived in the same frame.
-fn same_frame_tap(ui: &egui::Ui) -> Option<egui::Pos2> {
-    ui.input(|input| {
-        let mut pressed = None;
-        let mut released = false;
-        for event in &input.events {
-            if let egui::Event::PointerButton {
-                pos,
-                button: egui::PointerButton::Primary,
-                pressed: down,
-                ..
-            } = event
-            {
-                if *down {
-                    pressed = Some(*pos);
-                    released = false;
-                } else if pressed.is_some() {
-                    released = true;
-                }
-            }
-        }
-        pressed.filter(|_| released)
-    })
 }

@@ -85,6 +85,8 @@ One Direct3D 11 device serves the interface, the engine's renderer and the decod
 
 Drawing translates logical coordinates to pixels, respects clipping and preserves letterboxing. It must not assume unit pixel scale or an always-visible window. A new video frame draws only the video layer; the interface is painted again only when it changed. Paused/empty windows repaint only for actual state, input, or bounded timers. Audio-only progress can refresh at 4 Hz while visible.
 
+The window's thread must never wait for the display. It asks each layer whether the display can take a picture and otherwise goes on until a message says so. Waiting input goes before a video frame, for at most 8 ms. See [ADR 0022](decisions/0022-input-before-frames.md).
+
 The engine reads some drawing settings only when its render context starts. The worker sets them while the engine waits with an opened file, and asks the UI thread to start the context again when they changed. After a graphics driver restart the window gets a new device, and the video must be opened again.
 
 Rendering owns no file selection, queue logic, or persistence. Avoid CPU RGBA frame readback as the playback pipeline. Hardware decoding and rendering are separate capabilities: Direct3D rendering does not prove a zero-copy decoder path or hardware decoding. Confirm the active mode through engine diagnostics.

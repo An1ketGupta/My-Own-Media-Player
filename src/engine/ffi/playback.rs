@@ -222,29 +222,32 @@ impl VideoSurface {
     /// Bring the video layer up to date: draw a new frame, or the same one at a new size. Without
     /// an area no video is shown, and the engine's frames pass unseen.
     ///
-    /// Only for the window's thread, always with its current `Layers`.
-    pub fn show(&self, layers: &mut Layers, area: Option<Area>) {
+    /// Only for the window's thread, always with its current `Layers`. Returns whether a new frame
+    /// still waits for the display. The layers then say when to call this again.
+    pub fn show(&self, layers: &mut Layers, area: Option<Area>) -> bool {
         if self.closing.load(Ordering::Acquire) || self.closed.load(Ordering::Acquire) {
-            return;
+            return false;
         }
         let Ok(mut graphics) = self.graphics.try_lock() else {
-            return;
+            return false;
         };
         if self.closing.load(Ordering::Acquire) {
-            return;
+            return false;
         }
-        if let Err(error) = self.show_inner(layers, area, &mut graphics)
-            && let Ok(mut slot) = self.error.lock()
-        {
-            *slot = Some(error);
-        }
+        self.show_inner(layers, area, &mut graphics)
+            .unwrap_or_else(|error| {
+                if let Ok(mut slot) = self.error.lock() {
+                    *slot = Some(error);
+                }
+                false
+            })
     }
     fn show_inner(
         &self,
         layers: &mut Layers,
         area: Option<Area>,
         slot: &mut Option<Graphics>,
-    ) -> Result<(), String> {
+    ) -> Result<bool, String> {
         let graphics = match slot {
             Some(graphics) if graphics.owner != thread::current().id() => {
                 return Err("Wrong graphics thread".into());
@@ -263,14 +266,20 @@ impl VideoSurface {
         };
         let Some(area) = area else {
             self.skip(graphics);
-            return layers.hide_video().map_err(|error| error.to_string());
+            layers.hide_video().map_err(|error| error.to_string())?;
+            return Ok(false);
         };
         // SAFETY: Live render context on its owner thread.
         let flags = unsafe { (self.api.update)(graphics.context.as_ptr()) };
         let new = flags & UPDATE_FRAME != 0;
         let capture = self.capture_requested.load(Ordering::Acquire);
-        if !new && !capture && layers.video_size() == Some([area.width, area.height]) {
-            return layers.move_video(area).map_err(|error| error.to_string());
+        // At a new size the picture has to follow the window at once.
+        if !capture && layers.video_size() == Some([area.width, area.height]) {
+            let waits = new && !layers.video_ready();
+            if !new || waits {
+                layers.move_video(area).map_err(|error| error.to_string())?;
+                return Ok(waits);
+            }
         }
         layers.paint_video(area, |layers, target| {
             self.draw(graphics, target)?;
@@ -293,7 +302,7 @@ impl VideoSurface {
             }
         }
         self.frames.fetch_add(1, Ordering::Relaxed);
-        Ok(())
+        Ok(false)
     }
     /// Have the engine draw its current frame into a texture of the window's device.
     fn draw(&self, graphics: &Graphics, texture: &ID3D11Texture2D) -> Result<(), String> {

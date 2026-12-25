@@ -1,7 +1,7 @@
 //! The app's window: its events, when it is drawn, and how it closes.
 //!
 //! The interface is drawn when something about it changes, and a video frame only draws the video.
-use media_player::engine::{Area, Layers, VideoSurface, run_due_timers};
+use media_player::engine::{Area, Layers, VideoSurface, input_waits, run_due_timers};
 use std::{
     sync::{
         Arc, Mutex,
@@ -21,8 +21,10 @@ use winit::{
 /// Windows asks a hidden window for no picture, so its app logic runs this often instead.
 const HIDDEN_INTERVAL: Duration = Duration::from_millis(100);
 /// Draw without being asked after this long: Windows does not ask a window that others cover, even
-/// when those are see-through.
-const MISSED_PICTURE: Duration = Duration::from_millis(100);
+/// when those are see-through, nor one that is always busy with other messages.
+const MISSED_PICTURE: Duration = Duration::from_millis(30);
+/// The longest a video frame lets waiting input go first.
+const INPUT_FIRST: Duration = Duration::from_millis(8);
 /// Time between attempts to use the graphics chip again after its driver restarted.
 const GRAPHICS_RETRY: Duration = Duration::from_millis(500);
 /// The display paces the pictures that are drawn. After one that was not, wait about as long.
@@ -58,8 +60,13 @@ pub struct Created {
 }
 
 pub enum Message {
-    Repaint { when: Instant, pass: u64 },
+    Repaint {
+        when: Instant,
+        pass: u64,
+    },
     Frame,
+    /// The display can take a picture that had to wait for it.
+    Ready,
     Access(egui_winit::accesskit_winit::Event),
 }
 impl From<egui_winit::accesskit_winit::Event> for Message {
@@ -132,12 +139,16 @@ struct Open<P> {
     state: egui_winit::State,
     info: egui::ViewportInfo,
     requested: Vec<egui_winit::ActionRequested>,
-    /// Input that only the app logic has seen so far.
+    /// Input that the interface has not seen so far.
     input: egui::RawInput,
     /// Where the video is, in pixels.
     area: Option<Area>,
     /// Stands for the interface's picture on the screen, to draw only what differs from it.
     drawn: Option<u64>,
+    /// Since when the engine has a frame to draw.
+    frame: Option<Instant>,
+    /// That frame waits for the display.
+    frame_waits: bool,
     /// The last pass changed nothing on the screen.
     unchanged: bool,
     began: Instant,
@@ -228,6 +239,38 @@ fn fingerprint(primitives: &[egui::ClippedPrimitive], size: [u32; 2], scale: f32
     }
     hash.finish()
 }
+/// The layers of a window. They send a message once the display can take a picture that waits.
+fn layers(window: &Window, proxy: &EventLoopProxy<Message>) -> Result<Layers, Failure> {
+    let proxy = Mutex::new(proxy.clone());
+    let wake = move || {
+        if let Ok(proxy) = proxy.lock() {
+            let _ = proxy.send_event(Message::Ready);
+        }
+    };
+    Ok(Layers::new(handle(window)?, Arc::new(wake))?)
+}
+/// Take the events that belong to a later pass out of `events`.
+///
+/// A touchpad sends press and release together. A slider moves only while the button is down, so it
+/// would never notice such a tap. It also takes the pointer's last place in a pass for the one of
+/// the click, so nothing follows a release in the same pass.
+fn hold_later_events(events: &mut Vec<egui::Event>) -> Vec<egui::Event> {
+    let mut pressed_here = false;
+    for (at, event) in events.iter().enumerate() {
+        if let egui::Event::PointerButton {
+            button: egui::PointerButton::Primary,
+            pressed,
+            ..
+        } = event
+        {
+            if !pressed {
+                return events.split_off(if pressed_here { at } else { at + 1 });
+            }
+            pressed_here = true;
+        }
+    }
+    Vec::new()
+}
 fn hidden(window: &Window) -> bool {
     window.is_visible() == Some(false) || window.is_minimized() == Some(true)
 }
@@ -297,7 +340,7 @@ impl<P: Program> Open<P> {
                 });
             }
         });
-        let layers = Layers::new(handle(&window)?)?;
+        let layers = layers(&window, proxy)?;
         let program = create(&Created {
             ctx: ctx.clone(),
             handle: handle(&window)?,
@@ -312,6 +355,8 @@ impl<P: Program> Open<P> {
             input: egui::RawInput::default(),
             area: None,
             drawn: None,
+            frame: None,
+            frame_waits: false,
             unchanged: false,
             began: Instant::now(),
             shown: false,
@@ -355,6 +400,11 @@ impl<P: Program> Open<P> {
             }
             return;
         }
+        let later = hold_later_events(&mut input.events);
+        if !later.is_empty() {
+            self.input.events = later;
+            self.ctx.request_repaint();
+        }
         let output = self.ctx.run_ui(input, |root| {
             self.program.logic(root.ctx());
             self.program.ui(root);
@@ -396,7 +446,8 @@ impl<P: Program> Open<P> {
             textures.set.is_empty() && self.drawn == Some(picture) && self.requested.is_empty();
         if size[0] > 0 && size[1] > 0 {
             if let Some(surface) = video {
-                surface.show(layers, self.area);
+                // A frame that waited may be drawn here. Its message finds nothing new then.
+                self.frame_waits = surface.show(layers, self.area);
             }
             if !self.unchanged {
                 let plain = self
@@ -452,7 +503,7 @@ impl<P: Program> Open<P> {
         };
         let area = self.area.filter(|_| !hidden(&self.window));
         if let Some(layers) = &mut self.layers {
-            surface.show(layers, area);
+            self.frame_waits = surface.show(layers, area);
             if let Err(error) = layers.commit() {
                 tracing::warn!(code = error.code().0, "window_paint_failed");
             }
@@ -472,12 +523,16 @@ impl<P: Program> Open<P> {
             self.ctx.request_repaint_after(GRAPHICS_RETRY);
         }
     }
-    fn restore_graphics(&mut self) {
+    /// Whether the interface can be drawn without waiting for the display.
+    fn may_draw(&mut self) -> bool {
+        self.layers.as_mut().is_none_or(Layers::interface_ready)
+    }
+    fn restore_graphics(&mut self, proxy: &EventLoopProxy<Message>) {
         if self.layers.is_some() || self.layers_tried.elapsed() < GRAPHICS_RETRY {
             return;
         }
         self.layers_tried = Instant::now();
-        match handle(&self.window).and_then(|window| Ok(Layers::new(window)?)) {
+        match layers(&self.window, proxy) {
             Ok(mut layers) => {
                 // The glyphs drawn so far. New ones follow with each picture.
                 let glyphs = egui::ImageData::from(self.ctx.fonts(|fonts| fonts.image()));
@@ -517,7 +572,7 @@ impl<P: Program, C: FnOnce(&Created) -> Result<P, Failure>> Runner<P, C> {
     fn pass(&mut self, events: &ActiveEventLoop) {
         self.overdue = None;
         if let Some(open) = &mut self.open {
-            open.restore_graphics();
+            open.restore_graphics(&self.proxy);
             open.pass(events);
         }
         self.close_if_asked(events);
@@ -542,27 +597,46 @@ impl<P: Program, C: FnOnce(&Created) -> Result<P, Failure>> Runner<P, C> {
     /// Ask Windows for the pictures that are due, and say when to wake up again.
     fn schedule(&mut self, events: &ActiveEventLoop) {
         let now = Instant::now();
-        if self.next.is_some_and(|next| next <= now)
-            && let Some(open) = &self.open
+        if let Some(open) = &mut self.open
+            && let Some(since) = open.frame
+            && (since + INPUT_FIRST <= now || !input_waits())
         {
-            self.next = None;
+            open.frame = None;
+            open.frame();
+        }
+        // The display still shows the last picture. Its message comes when it can take another.
+        let mut waits = false;
+        if self.next.is_some_and(|next| next <= now)
+            && let Some(open) = &mut self.open
+        {
             if !open.requested.is_empty() {
                 // Such as a picture of the window, which has to show this moment.
+                self.next = None;
                 self.pass(events);
             } else if hidden(&open.window) {
+                self.next = None;
                 self.pass(events);
                 if let Some(next) = &mut self.next {
                     *next = (*next).max(now + HIDDEN_INTERVAL);
                 }
-            } else {
+            } else if open.may_draw() {
+                self.next = None;
                 open.window.request_redraw();
                 self.overdue.get_or_insert(now + MISSED_PICTURE);
+            } else {
+                waits = true;
             }
         }
         if self.overdue.is_some_and(|overdue| overdue <= now) {
             self.pass(events);
         }
-        let next = self.next.into_iter().chain(self.overdue).min();
+        let frame = self.open.as_ref().and_then(|open| open.frame);
+        let next = self.next.filter(|_| !waits);
+        let next = next
+            .into_iter()
+            .chain(self.overdue)
+            .chain(frame.map(|since| since + INPUT_FIRST))
+            .min();
         events.set_control_flow(next.map_or(ControlFlow::Wait, ControlFlow::WaitUntil));
     }
 }
@@ -594,7 +668,14 @@ impl<P: Program, C: FnOnce(&Created) -> Result<P, Failure>> ApplicationHandler<M
             Message::Frame => {
                 self.frame.store(false, Ordering::Release);
                 if let Some(open) = &mut self.open {
-                    open.frame();
+                    open.frame.get_or_insert_with(Instant::now);
+                }
+            }
+            Message::Ready => {
+                if let Some(open) = &mut self.open
+                    && std::mem::take(&mut open.frame_waits)
+                {
+                    open.frame.get_or_insert_with(Instant::now);
                 }
             }
             Message::Repaint { when, pass } => {
@@ -636,7 +717,11 @@ impl<P: Program, C: FnOnce(&Created) -> Result<P, Failure>> ApplicationHandler<M
     fn window_event(&mut self, events: &ActiveEventLoop, _: WindowId, event: WindowEvent) {
         if matches!(event, WindowEvent::RedrawRequested) {
             run_due_timers();
-            self.pass(events);
+            if self.open.as_mut().is_none_or(Open::may_draw) {
+                self.pass(events);
+            } else {
+                self.draw_at(Instant::now());
+            }
             self.schedule(events);
             return;
         }
@@ -726,5 +811,80 @@ mod tests {
         assert!(shows_only_video(|painter, _| {
             painter.rect_filled(spot, 0.0, Color32::TRANSPARENT);
         }));
+    }
+
+    /// One slider from 0 to 100 in a window; returns its value after each round of events.
+    fn slide(rounds: &[&[egui::Event]]) -> Vec<f64> {
+        let ctx = egui::Context::default();
+        let mut value = 0.0;
+        let mut held = Vec::new();
+        let mut frame = |events: &[egui::Event]| {
+            held.extend_from_slice(events);
+            let later = hold_later_events(&mut held);
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::Vec2::splat(400.0),
+                )),
+                events: std::mem::replace(&mut held, later),
+                ..Default::default()
+            };
+            let mut output = ctx.run_ui(input, |ui| {
+                ui.spacing_mut().slider_width = 200.0;
+                let area =
+                    egui::Rect::from_min_size(egui::Pos2::ZERO, egui::Vec2::new(220.0, 40.0));
+                ui.scope_builder(egui::UiBuilder::new().max_rect(area), |ui| {
+                    crate::ui::slim_slider(ui, &mut value, 100.0, true);
+                });
+            });
+            output.textures_delta.clear();
+            value
+        };
+        frame(&[]);
+        let shown: Vec<f64> = rounds.iter().map(|events| frame(events)).collect();
+        // What was held back follows by itself.
+        shown.into_iter().chain([frame(&[]), frame(&[])]).collect()
+    }
+    fn button(x: f32, pressed: bool) -> egui::Event {
+        egui::Event::PointerButton {
+            pos: pos2(x, 12.0),
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        }
+    }
+    #[test]
+    fn a_slider_follows_taps_however_fast_they_are() {
+        let there = egui::Event::PointerMoved(pos2(100.0, 12.0));
+        let away = egui::Event::PointerMoved(pos2(180.0, 12.0));
+        let (down, up) = (button(100.0, true), button(100.0, false));
+        let one = std::slice::from_ref;
+        let slow = slide(&[one(&there), one(&down), one(&up)]);
+        let expected = slow[1];
+        assert!((40.0..60.0).contains(&expected), "{slow:?}");
+        assert_eq!(slow.last(), Some(&expected));
+        // Touchpads send both at once, also when the pointer has only just arrived or moves on.
+        for tap in [
+            slide(&[one(&there), &[down.clone(), up.clone()]]),
+            slide(&[&[there.clone(), down.clone(), up.clone()]]),
+            slide(&[one(&there), &[down.clone(), up.clone(), away.clone()]]),
+        ] {
+            assert_eq!(tap.last(), Some(&expected), "{tap:?}");
+        }
+    }
+    #[test]
+    fn press_and_release_get_a_pass_of_their_own() {
+        let (down, up) = (button(1.0, true), button(1.0, false));
+        let split = |events: &[egui::Event]| {
+            let mut now = events.to_vec();
+            let later = hold_later_events(&mut now);
+            (now.len(), later.len())
+        };
+        assert_eq!(split(&[]), (0, 0));
+        assert_eq!(split(std::slice::from_ref(&up)), (1, 0));
+        assert_eq!(split(&[up.clone(), down.clone()]), (1, 1));
+        let taps = [down.clone(), up.clone(), down, up];
+        assert_eq!(split(&taps), (1, 3));
+        assert_eq!(split(&taps[1..]), (1, 2));
     }
 }

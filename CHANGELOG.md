@@ -4,6 +4,9 @@ User-visible changes and significant repository milestones are recorded here. Pu
 
 ## Unreleased
 
+- **Clicks count the first time while a video plays.** With 60 frames per second, buttons and the volume bar often needed
+  several clicks or answered late, because the app spent most of its time waiting for the display.
+- **Quick taps move every slider.** A fast tap on a touchpad was ignored by the volume bar.
 - **The project has a new address,** `An1ketGupta/Velour-Open_Source_Media_Player`. The update check, the download page and
   all links use it. Earlier versions keep working, because GitHub forwards the old address.
 
