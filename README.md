@@ -4,7 +4,7 @@
 
 A free and open source video and music player for Windows. The picture fills the window, and the controls step aside while you watch.
 
-**[Download the preview](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.3)** for Windows 11 x64, as an installer or a portable ZIP.
+**[Download the preview](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.3)** for Windows 11 x64, as an installer or a portable ZIP.
 
 ![Velour playing a film with subtitles](docs/images/playing.png)
 
@@ -39,9 +39,9 @@ These are Velour's clearest leads. VLC is ahead in some other tests; the [full r
 
 ## Download
 
-Get the installer or the portable ZIP from the [0.1.0-alpha.3 preview](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.3).
+Get the installer or the portable ZIP from the [0.1.0-alpha.3 preview](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.3).
 
-- **It is an early version,** tested on one laptop. The [release notes](docs/release-notes.md#known-limits) list its limits. If something goes wrong, please [open an issue](https://github.com/An1ketGupta/My-Own-Media-Player/issues).
+- **It is an early version,** tested on one laptop. The [release notes](docs/release-notes.md#known-limits) list its limits. If something goes wrong, please [open an issue](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/issues).
 - **It is not code-signed,** so Windows may warn about an unknown publisher.
 - **If you have 0.1.0-alpha.1,** published under the name Hushframe, please replace it. Its playback engine contained a component whose license cannot be combined with Velour's.
 
@@ -98,7 +98,7 @@ Windows build prerequisites are the Rust MSVC toolchain, Visual Studio C++ Build
 
 ## Releases and license
 
-Published builds are on the [releases page](https://github.com/An1ketGupta/My-Own-Media-Player/releases). `scripts/package_windows.py` builds an unsigned x64 portable ZIP and a per-user installer from one tested bundle; [M6 evidence](verification/m6/README.md) records what was checked. See [releasing](docs/releasing.md).
+Published builds are on the [releases page](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases). `scripts/package_windows.py` builds an unsigned x64 portable ZIP and a per-user installer from one tested bundle; [M6 evidence](verification/m6/README.md) records what was checked. See [releasing](docs/releasing.md).
 
 Velour is licensed under the [GNU General Public License v3.0 or later](LICENSE). The bundled playback engine (libmpv with an LGPL FFmpeg build) keeps its own LGPL license; packages include all notices. See [third-party dependencies](docs/third-party.md) and [ADR 0009](docs/decisions/0009-m6-release-identity.md).
 
