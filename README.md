@@ -1,42 +1,57 @@
+<img src="packaging/icon/velour-256.png" alt="" width="96">
+
 # Velour
 
-An open-source desktop media player built with Rust, egui, and libmpv. The product focuses on dependable local playback, a restrained interface, and measured resource usage.
+A free and open source video and music player for Windows. The picture fills the window, and the controls step aside while you watch.
 
-Project repository: [An1ketGupta/My-Own-Media-Player](https://github.com/An1ketGupta/My-Own-Media-Player). Follow the [incremental delivery workflow](docs/development.md#repository-and-incremental-delivery) to commit and push each coherent, checked change as work progresses.
+**[Download the preview](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.3)** for Windows 11 x64, as an installer or a portable ZIP.
 
-**Current status: M0, M1, M5 and M6 complete locally; M2–M4 implemented with manual checks outstanding.** Velour plays local video and audio with tracks, subtitles, a queue, saved playlists and resume. The [everyday controls](verification/everyday-features.md), [extras](verification/extras.md), [effects and bookmarks](verification/effects-and-bookmarks.md) and [new interface](verification/capsule-interface.md) added since are implemented with local evidence. Every performance budget passes on the reference machine ([M5 evidence](verification/m5/README.md)), and a portable ZIP and per-user installer pass local package checks ([M6 evidence](verification/m6/README.md)). [M2](verification/m2/README.md), [M3](verification/m3/README.md) and [M4](verification/m4/README.md) evidence list the remaining manual items: physical-device input, Narrator, 200% and cross-monitor DPI, real disc-ripped PGS subtitles and Explorer drop. The first preview, [0.1.0-alpha.1](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1), was published on 2026-12-22 and its downloads were withdrawn the same day.
+![Velour playing a film with subtitles](docs/images/playing.png)
 
-![Velour playing a video with subtitles](docs/images/playing.png)
-
-| Home screen with recent files | Music with its cover and the queue |
+| Pick up where you left off | Music with its cover and the queue |
 | --- | --- |
 | ![The home screen with recent files to continue](docs/images/home.png) | ![A song with its cover beside the queue](docs/images/queue.png) |
 
+## What it does
+
+- **Plays your files:** the common video and audio formats, up to 4K ([tested formats](docs/compatibility.md)).
+- **Remembers your place:** videos continue where you stopped, and the home screen shows how much is left.
+- **Subtitles:** inside the video, next to it, or found online when you ask. Change their size, font, color and timing.
+- **Music:** cover art, visuals that move with the sound, a queue and saved playlists.
+- **Fine control:** equalizer, playback speed, A–B loop, frame steps, bookmarks, snapshots and a mini view.
+- **Private:** no account, no ads and no tracking. It goes online only for the optional features you choose.
+
+The interface comes in English, German, Spanish, French and Hindi. The translations are AI-written and still need review by native speakers.
+
+## Measured against VLC
+
+Medians while playing H.264 video on one laptop with Intel graphics, on 2026-12-25: Velour 0.1.0-alpha.3 and VLC 3.0.24.
+
+| | Velour | VLC |
+| --- | --- | --- |
+| Memory, 4K | **150 MiB** | 359 MiB |
+| Memory, 1080p | **131 MiB** | 194 MiB |
+| Processor chip power, 4K | **6.0 W** | 7.6 W |
+| Processor chip power, 1080p | **5.6 W** | 7.3 W |
+| Closing after 1080p video | **0.07 s** | 0.16 s |
+
+These are Velour's clearest leads. VLC is ahead in some other tests; the [full report](benchmarks/results/2026-12-25-vlc-comparison-3/README.md) has every result, the ranges and the method.
+
 ## Download
 
-Get the installer or the portable ZIP for Windows 11 x64 from the [0.1.0-alpha.3 preview](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.3). It is an early version,
-tested on one laptop; the [release notes](docs/release-notes.md#known-limits) list its limits. You can also
-[build it yourself](#build-and-run).
+Get the installer or the portable ZIP from the [0.1.0-alpha.3 preview](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.3).
 
-The 0.1.0-alpha.1 files, published under the name Hushframe, were withdrawn because their playback engine contained a
-component whose license cannot be combined with Velour's. Please replace that version.
+- **It is an early version,** tested on one laptop. The [release notes](docs/release-notes.md#known-limits) list its limits. If something goes wrong, please [open an issue](https://github.com/An1ketGupta/My-Own-Media-Player/issues).
+- **It is not code-signed,** so Windows may warn about an unknown publisher.
+- **If you have 0.1.0-alpha.1,** published under the name Hushframe, please replace it. Its playback engine contained a component whose license cannot be combined with Velour's.
 
-Previews are not code-signed, so Windows may warn about an unknown publisher.
+You can also [build it yourself](#build-and-run).
 
-## First release
+## Project status
 
-- Windows desktop application; Linux and macOS follow in later milestones.
-- Local video and audio playback with seeking, volume, fullscreen, playback speed, frame steps, A–B loop and chapters.
-- Aspect ratio, crop, zoom, snapshots, audio delay and a choice of sound device.
-- Embedded and external subtitles, audio-track selection, and subtitle timing adjustment.
-- Equalizer, sound effects and pitch; picture colors, rotation, filters and deinterlacing.
-- Named bookmarks, a mini view, visuals for audio files, and an optional icon next to the clock.
-- Optional online subtitle search, cover art and update checks. Ordinary playback stays offline.
-- Interface in English, German, Spanish, French and Hindi. The translations are AI-written and still need review by native speakers.
-- An editable queue with shuffle and whole-folder opening, saved playlists, recent files, and resume playback.
-- An interface designed for mouse and keyboard use, with shortcuts you can change and controls that recede during viewing.
+Velour is built with Rust, egui and libmpv. The planned core, performance and packaging work is done and checked on the development laptop. Still open are checks with Narrator, 200% and mixed display scaling, real Blu-ray subtitles, other graphics chips and a second PC. The [roadmap](docs/roadmap.md) links the evidence for each part, and the [manual checklist](verification/manual-checks-m2-m4.md) lists what needs a person.
 
-Compatibility means a documented, tested set of containers, codecs, and subtitle types. Actual support depends on the bundled media engine and hardware. See [compatibility](docs/compatibility.md).
+Linux and macOS versions are planned for later, and other ideas are in the [backlog](docs/roadmap.md#deferred-backlog).
 
 ## Technical baseline
 
