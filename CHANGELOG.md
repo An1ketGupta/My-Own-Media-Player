@@ -4,6 +4,10 @@ User-visible changes and significant repository milestones are recorded here. Pu
 
 ## Unreleased
 
+## 0.1.0-alpha.4 (2026-12-25)
+
+The third public preview: an unsigned Windows x64 installer and portable ZIP. [Release](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.4)
+
 - **Clicks count the first time while a video plays.** With 60 frames per second, buttons and the volume bar often needed
   several clicks or answered late, because the app spent most of its time waiting for the display.
 - **Quick taps move every slider.** A fast tap on a touchpad was ignored by the volume bar.

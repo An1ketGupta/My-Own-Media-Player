@@ -1,6 +1,6 @@
-# Release notes: Velour 0.1.0-alpha.3 (preview)
+# Release notes: Velour 0.1.0-alpha.4 (preview)
 
-Text of the [published pre-release](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.3), 2026-12-25. For the next version, replace this text and follow the
+Text of the [published pre-release](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.4), 2026-12-25. For the next version, replace this text and follow the
 [release procedure](releasing.md#release-procedure). Every claim links to the evidence it rests on.
 
 ## What Velour is
@@ -8,25 +8,17 @@ Text of the [published pre-release](https://github.com/An1ketGupta/Velour-Open_S
 A focused, offline media player for local video and audio files on Windows. No account, no
 telemetry and no online lookup unless you ask for one or turn it on. Licensed GPL-3.0-or-later ([ADR 0009](decisions/0009-m6-release-identity.md)).
 
-## Changes since 0.1.0-alpha.1
+## Changes since 0.1.0-alpha.3
 
-- **A new name:** Hushframe is now Velour. It takes over your settings, history and playlists when it first starts,
-  and setup offers to remove Hushframe. Choose Velour again for file types you had set to open with Hushframe.
-- **Please replace 0.1.0-alpha.1.** Its playback engine contains a component whose license cannot be
-  combined with Velour's. This version uses a different engine build. Teletext subtitles in TV recordings are no
-  longer available. Settings, history and playlists are kept when you upgrade.
-- **A new look:** the picture fills the window and the controls float over it. A home screen shows recent files with
-  pictures and how far you got, and the queue shows a picture for each file. The menus are behind one menu button.
-- **Faster and lighter:** videos open sooner, the app closes at once, and video takes less power and much less memory. Above
-  720p, very fine detail can look slightly rougher than before when the window is smaller than the video.
-- **Safer playlists:** an imported playlist can no longer make Windows contact another computer. Files on
-  other computers are skipped with a message, unless the playlist is on the same network share.
-- **Online subtitles** no longer need your own API key. Sign-in details saved by 0.1.0-alpha.1 are not reused.
-- **Fixed:** the screen turning off during a video; 4K stuttering on integrated graphics; the picture freezing when going
-  fullscreen; slow closing on laptops with two graphics chips; a command window opening beside the app; files opened in the first moments after launch not playing; a freeze when a sound device refused surround passthrough; stepping past the last frame ending the
-  video; a warning about saved data from a newer version disappearing at startup; several small layout flaws.
+- **Clicks count the first time while a video plays.** In 0.1.0-alpha.3, buttons and the volume bar often ignored clicks or
+  answered late during videos with 60 frames per second. In our test it ignored 30 of 49 clicks; this version ignored none.
+- **Quick taps move every slider.** A fast tap on a touchpad was ignored by the volume bar.
 
-The [changelog](../CHANGELOG.md) has the full list.
+Your settings, history and playlists are kept when you upgrade: close Velour, then run the new setup. If you use the ZIP, extract
+the new one to a new folder. The [changelog](../CHANGELOG.md) has the full list.
+
+**If you still have 0.1.0-alpha.1** (published as Hushframe), please replace it. Its playback engine contains a component whose
+license cannot be combined with Velour's. The [notes of 0.1.0-alpha.3](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.3) say what else has changed since.
 
 ## Features in this preview
 
@@ -63,6 +55,7 @@ The [changelog](../CHANGELOG.md) has the full list.
 | Performance | Launch, seek, memory and 1080p budgets pass on the reference machine; 4K played without dropped frames | [M5 evidence](../verification/m5/README.md) |
 | Everyday controls | Picture, sound, loop, chapters, shuffle, folders, shared window and shortcuts | [Feature evidence](../verification/everyday-features.md) |
 | New look | Layouts in five languages, window sizes, fullscreen and maximize, 4K against the previous look | [Interface evidence](../verification/capsule-interface.md) |
+| Clicks during video | Every click answered during 1080p video with 60 frames per second on a 60 Hz display | [Measurements](../verification/input-2026-12-25.json) |
 | Extras | Queue search and sorting, mini view, visuals, online lookups and four more interface languages | [Extras evidence](../verification/extras.md) |
 | Packaging | ZIP and installer checks, silent upgrade from an earlier build | [M6 evidence](../verification/m6/README.md) |
 | Platform | Windows 11 x64, one laptop, with video drawn by its Intel UHD graphics | [M5 evidence](../verification/m5/README.md) |
@@ -82,6 +75,7 @@ The [changelog](../CHANGELOG.md) has the full list.
   button; Win+Z and Win+arrow keys do not depend on that button. Moving, snapping and resizing were tried by hand on one screen setup.
 - **The way the picture is drawn is new and was tested on one Intel graphics chip only.** If a video shows a wrong picture, try the
   Software decoding setting and please report it.
+- **Displays above 60 Hz and real touchpads** were not tested with the new click handling.
 - **The very first start** after installing can take a second or more; later starts are faster.
 - **Translations:** German, Spanish, French and Hindi were written by AI and not reviewed by native speakers.
 - **Network playlists:** files on other computers that a playlist lists must be opened by hand.
@@ -94,12 +88,12 @@ The [changelog](../CHANGELOG.md) has the full list.
 ## Download and verify
 
 Choose the `setup.exe` to install, or the `.zip` for a portable copy: extract the whole folder and run `velour.exe`.
-Both were built from commit `9a7a880`; the program source is the same in this version's tag.
+Both were built from commit `1757ebb`; the program source is the same in this version's tag.
 
 | File | SHA-256 |
 | --- | --- |
-| `Velour-0.1.0-alpha.3-x64.zip` | `e60f07b96f1a43f75e8647b85e3de7a7c1a33ed96a19541330730b19b1f8417a` |
-| `Velour-0.1.0-alpha.3-x64-setup.exe` | `da8fb9648bd7b44d93ad542e8b58819dfdc38fbd0bcc20c85d13269cacb646de` |
+| `Velour-0.1.0-alpha.4-x64.zip` | `4dfa1d9c64f64b319c384465917bd21363ab7acb9bc6fdc3dbcf5f40e6d29dc8` |
+| `Velour-0.1.0-alpha.4-x64-setup.exe` | `ca6490a5d9ec73251e3fb7f4954138ca1398a9fadb10e45a99d09ac9db519908` |
 
 Third-party notices and license texts ship in the `licenses` folder. The playback engine's
 components and their sources are in [components.json](../packaging/native/components.json).

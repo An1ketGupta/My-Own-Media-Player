@@ -4,7 +4,7 @@
 
 A free and open source video and music player for Windows. The picture fills the window, and the controls step aside while you watch.
 
-**[Download the preview](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.3)** for Windows 11 x64, as an installer or a portable ZIP.
+**[Download the preview](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.4)** for Windows 11 x64, as an installer or a portable ZIP.
 
 ![Velour playing a film with subtitles](docs/images/playing.png)
 
@@ -39,10 +39,11 @@ These are Velour's clearest leads. VLC is ahead in some other tests; the [full r
 
 ## Download
 
-Get the installer or the portable ZIP from the [0.1.0-alpha.3 preview](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.3).
+Get the installer or the portable ZIP from the [0.1.0-alpha.4 preview](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.4).
 
 - **It is an early version,** tested on one laptop. The [release notes](docs/release-notes.md#known-limits) list its limits. If something goes wrong, please [open an issue](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/issues).
 - **It is not code-signed,** so Windows may warn about an unknown publisher.
+- **If you have 0.1.0-alpha.3,** please update: buttons could ignore clicks while a video with 60 frames per second played.
 - **If you have 0.1.0-alpha.1,** published under the name Hushframe, please replace it. Its playback engine contained a component whose license cannot be combined with Velour's.
 
 You can also [build it yourself](#build-and-run).

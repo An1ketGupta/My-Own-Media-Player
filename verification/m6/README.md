@@ -112,6 +112,29 @@ development machine, on the release build before packaging (`velour.exe` SHA-256
 | New icon, on a development build | Pass: Windows reads the generated pictures from the program, setup, uninstaller and installed program (16 to 256 pixels), and the shortcut uses the program's icon; the window and taskbar pictures were compared by eye. The icon beside the clock uses the program's small sizes and was not looked at live |
 | Setting personal data aside in the package and upgrade scripts | Pass on generated folders ([test](../../scripts/test_verify_upgrade.py)) |
 
+### Velour 0.1.0-alpha.4, published 2026-12-25
+
+[Release](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.4). Clean commit `1757ebb`: 0.1.0-alpha.3 plus the fix for
+[lost clicks](../../docs/decisions/0022-input-before-frames.md). Apart from the program and its version texts, the package has the same files.
+
+| File | SHA-256 |
+| --- | --- |
+| Velour-0.1.0-alpha.4-x64.zip | `4dfa1d9c64f64b319c384465917bd21363ab7acb9bc6fdc3dbcf5f40e6d29dc8` |
+| Velour-0.1.0-alpha.4-x64-setup.exe | `ca6490a5d9ec73251e3fb7f4954138ca1398a9fadb10e45a99d09ac9db519908` |
+
+- Pass, on the same program file: 157 unit tests, M1, M2, M3, M4, everyday features, effects, extras, privacy, opening (twice),
+  closing, drawing, and all 49 clicks with the real mouse.
+- Pass: package checks on the ZIP without a normal start; silent upgrade from 0.1.0-alpha.3 and uninstall with installers built under
+  another product name, because Velour was in use on the machine. The owner then installed it over 0.1.0-alpha.3 and
+  reported that everything works.
+- Pass: 15 minutes of playback with 68 actions, no errors and level memory; 20 starts with p95 launch 0.18 s, open 0.20 s and seek
+  0.10 s ([measurements](alpha4-measurements-1757ebb.json)).
+- All 34 format, 4K, subtitle and audio sessions played. **Seven dropped 1 to 11 frames** and none did in a first repeat of five of these videos. In a second
+  repeat two sessions lost 38 and 40 while another program on the same desktop registered app bars, which freezes every window for a
+  moment. Both versions lose the same number of frames then. On a quiet desktop neither lost any in 12 runs each. The cause of the
+  first few drops was not recorded.
+- **Open:** the same as for 0.1.0-alpha.3, and displays above 60 Hz and real touchpads.
+
 ### Velour 0.1.0-alpha.3, published 2026-12-25
 
 [Release](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.3). Clean commit `9a7a880`: the candidate below with the whole window [drawn by Direct3D](../../docs/decisions/0021-one-direct3d-window.md).
