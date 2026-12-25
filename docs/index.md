@@ -1,6 +1,6 @@
 # Documentation index
 
-Status (2026-12-23): M0 to M6 are implemented and checked on one development machine. What has been checked and what is still open is listed in [testing](testing.md); what stands between the current build and a release is in the [release notes draft](release-notes-draft.md).
+Status (2026-12-25): M0 to M6 are implemented and checked on one development machine. What has been checked and what is still open is listed in [testing](testing.md); the limits of the latest preview are in the [release notes](release-notes.md).
 
 ## How to read this set
 
@@ -17,7 +17,7 @@ Status (2026-12-23): M0 to M6 are implemented and checked on one development mac
 | [Development](development.md) | Repository, incremental commit/push workflow, prerequisites, setup and commands |
 | [Data model](data-model.md) | Persistence schema, preferences, identity and migration rules |
 | [Releasing](releasing.md) | Packaging, provenance, versioning, upgrades, release checks |
-| [Release notes draft](release-notes-draft.md) | Unpublished notes for the next preview; finished at release |
+| [Release notes](release-notes.md) | Text of the latest published preview |
 | [Third-party](third-party.md) | Dependencies, licensing decisions, notices and provenance |
 | [Security and privacy](security-and-privacy.md) | Local data, untrusted media, loading and logging boundaries |
 | [References](references.md) | Primary technical sources and version caveats |

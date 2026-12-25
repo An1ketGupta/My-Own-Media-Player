@@ -14,9 +14,12 @@ Project repository: [An1ketGupta/My-Own-Media-Player](https://github.com/An1ketG
 
 ## Download
 
-There is no download at the moment. The 0.1.0-alpha.1 files were withdrawn because their playback engine contained
-a component whose license cannot be combined with Velour's. The next preview, with a different engine, will appear on the
-[releases page](https://github.com/An1ketGupta/My-Own-Media-Player/releases); until then you can [build it yourself](#build-and-run).
+Get the installer or the portable ZIP for Windows 11 x64 from the [0.1.0-alpha.3 preview](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.3). It is an early version,
+tested on one laptop; the [release notes](docs/release-notes.md#known-limits) list its limits. You can also
+[build it yourself](#build-and-run).
+
+The 0.1.0-alpha.1 files, published under the name Hushframe, were withdrawn because their playback engine contained a
+component whose license cannot be combined with Velour's. Please replace that version.
 
 Previews are not code-signed, so Windows may warn about an unknown publisher.
 

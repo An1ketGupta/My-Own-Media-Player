@@ -112,9 +112,9 @@ development machine, on the release build before packaging (`velour.exe` SHA-256
 | New icon, on a development build | Pass: Windows reads the generated pictures from the program, setup, uninstaller and installed program (16 to 256 pixels), and the shortcut uses the program's icon; the window and taskbar pictures were compared by eye. The icon beside the clock uses the program's small sizes and was not looked at live |
 | Setting personal data aside in the package and upgrade scripts | Pass on generated folders ([test](../../scripts/test_verify_upgrade.py)) |
 
-### Current Velour release candidate, not published (0.1.0-alpha.3, 2026-12-25)
+### Velour 0.1.0-alpha.3, published 2026-12-25
 
-Clean commit `9a7a880`: the candidate below with the whole window [drawn by Direct3D](../../docs/decisions/0021-one-direct3d-window.md).
+[Release](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.3). Clean commit `9a7a880`: the candidate below with the whole window [drawn by Direct3D](../../docs/decisions/0021-one-direct3d-window.md).
 It also fixes a fault of the candidate below, which squeezed 4K HEVC and 3840×1608 H.264 by 0.5 to 0.7%.
 
 | File | SHA-256 |

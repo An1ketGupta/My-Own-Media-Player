@@ -1,6 +1,6 @@
 # Windows release process
 
-Status: M6 implements local packaging. [package_windows.py](../scripts/package_windows.py) builds the bundle, portable ZIP and NSIS per-user installer, and [verify_m6_package.py](../scripts/verify_m6_package.py) checks them ([M6 evidence](../verification/m6/README.md)). The first preview is published on GitHub. No signing setup or CI publisher exists.
+Status: M6 implements local packaging. [package_windows.py](../scripts/package_windows.py) builds the bundle, portable ZIP and NSIS per-user installer, and [verify_m6_package.py](../scripts/verify_m6_package.py) checks them ([M6 evidence](../verification/m6/README.md)). Two previews were published on GitHub. No signing setup or CI publisher exists.
 
 ## Outputs
 
@@ -12,7 +12,7 @@ The installer accepts a new or empty directory for the first install. Reinstall 
 
 ## Version and identity
 
-The first preview version is `0.1.0-alpha.1`; semantic versioning follows. It was [published](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1) on 2026-12-22 as a pre-release; its installer and ZIP were withdrawn the same day ([ADR 0015](decisions/0015-engine-without-zvbi.md)). [ADR 0009](decisions/0009-m6-release-identity.md) and [ADR 0017](decisions/0017-velour-name.md) settle identity: product **Velour**, executable `velour.exe`, publisher text "Velour contributors", an application-owned icon and the GPL-3.0-or-later license. These are recorded in Cargo metadata, the executable's version resource, the installer and the notices. Release artifact URLs are assigned only when publishing is authorized.
+The first preview version is `0.1.0-alpha.1`; semantic versioning follows. It was [published](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1) on 2026-12-22 as a pre-release; its installer and ZIP were withdrawn the same day ([ADR 0015](decisions/0015-engine-without-zvbi.md)). 0.1.0-alpha.2 was built but not published. [0.1.0-alpha.3](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.3) was published on 2026-12-25, the first under the name Velour. [ADR 0009](decisions/0009-m6-release-identity.md) and [ADR 0017](decisions/0017-velour-name.md) settle identity: product **Velour**, executable `velour.exe`, publisher text "Velour contributors", an application-owned icon and the GPL-3.0-or-later license. These are recorded in Cargo metadata, the executable's version resource, the installer and the notices. Release artifact URLs are assigned only when publishing is authorized.
 
 ## Source and dependency provenance
 
@@ -43,7 +43,7 @@ The engine is copied only after each file matches its acquisition receipt. `lice
 5. Test the ZIP on a clean supported Windows machine from a directory with spaces/non-ASCII characters and with no globally installed mpv.
 6. Build and test the installer, installation into a normal user location, launch, upgrade, rollback considerations and uninstall. `python scripts/verify_upgrade.py --old <previous setup.exe> --new <new setup.exe>` automates the silent upgrade path.
 7. If signing is configured and authorized, sign through protected release credentials, then verify signature and final checksums. No signing identity exists yet.
-8. Assemble release notes with actual features, known limits, verified codecs/platforms and evidence links, starting from the [draft](release-notes-draft.md). Update the changelog.
+8. Assemble release notes with actual features, known limits, verified codecs/platforms and evidence links, starting from the [previous text](release-notes.md). Update the changelog.
 9. Publish only through the authorized repository/release workflow. Creating these docs does not publish or upload anything.
 
 The package and upgrade checks start the app normally, so they rename your own data folders first and put them back

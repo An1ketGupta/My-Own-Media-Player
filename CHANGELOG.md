@@ -4,6 +4,11 @@ User-visible changes and significant repository milestones are recorded here. Pu
 
 ## Unreleased
 
+## 0.1.0-alpha.3 (2026-12-25)
+
+The second public preview, and the first under the name Velour: an unsigned Windows x64 installer and portable ZIP.
+0.1.0-alpha.2 was not published. [Release](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.3)
+
 ### Changed
 
 - **Opens faster.** The first picture of a video appears about a third sooner, while the sound device is still starting.

@@ -1,19 +1,7 @@
-# Release notes draft: Velour 0.1.0-alpha.3 (second preview)
+# Release notes: Velour 0.1.0-alpha.3 (preview)
 
-Status: **draft, not published.** Remove this section when publishing. Still to fill in or decide at release, following the
-[release procedure](releasing.md#release-procedure):
-
-- [ ] Release date and the checksums at the end.
-- [x] Online subtitles: the release candidate includes the project's OpenSubtitles key (`online_subtitles: true`).
-- [x] Repeat the checks under "Verified on" with the release candidate ([results](../verification/m6/README.md#current-velour-release-candidate-not-published-010-alpha3-2026-12-25)).
-      A new build needs them again.
-- [x] Sign in to OpenSubtitles with a real account.
-- [x] Run the scripted install and upgrade on the current candidate ([results](../verification/m6/alpha3-install-checks-9a7a880.json)).
-- [x] Move, snap and resize the window with a real mouse: done by the owner on the installed candidate, 2026-12-25.
-- [x] Run the 60-minute playback on the current candidate ([results](../verification/m6/alpha3-measurements-9a7a880.json)).
-- [ ] Install by hand on a clean PC, then update the clean-PC limit below.
-
-Everything below links to the evidence it rests on; do not add claims without evidence.
+Text of the [published pre-release](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.3), 2026-12-25. For the next version, replace this text and follow the
+[release procedure](releasing.md#release-procedure). Every claim links to the evidence it rests on.
 
 ## What Velour is
 
@@ -77,7 +65,7 @@ The [changelog](../CHANGELOG.md) has the full list.
 | New look | Layouts in five languages, window sizes, fullscreen and maximize, 4K against the previous look | [Interface evidence](../verification/capsule-interface.md) |
 | Extras | Queue search and sorting, mini view, visuals, online lookups and four more interface languages | [Extras evidence](../verification/extras.md) |
 | Packaging | ZIP and installer checks, silent upgrade from an earlier build | [M6 evidence](../verification/m6/README.md) |
-| Platform | Windows 11 x64, one development machine (Intel UHD/NVIDIA RTX 4060 Laptop) | [M5 evidence](../verification/m5/README.md) |
+| Platform | Windows 11 x64, one laptop, with video drawn by its Intel UHD graphics | [M5 evidence](../verification/m5/README.md) |
 
 ## Known limits
 
@@ -105,12 +93,13 @@ The [changelog](../CHANGELOG.md) has the full list.
 
 ## Download and verify
 
-Filled in at release from `SHA256SUMS.txt` produced by `scripts/package_windows.py`:
+Choose the `setup.exe` to install, or the `.zip` for a portable copy: extract the whole folder and run `velour.exe`.
+Both were built from commit `9a7a880`; the program source is the same in this version's tag.
 
 | File | SHA-256 |
 | --- | --- |
-| `Velour-0.1.0-alpha.3-x64.zip` | `e60f07b96f1a43f75e8647b85e3de7a7c1a33ed96a19541330730b19b1f8417a` (candidate) |
-| `Velour-0.1.0-alpha.3-x64-setup.exe` | `da8fb9648bd7b44d93ad542e8b58819dfdc38fbd0bcc20c85d13269cacb646de` (candidate) |
+| `Velour-0.1.0-alpha.3-x64.zip` | `e60f07b96f1a43f75e8647b85e3de7a7c1a33ed96a19541330730b19b1f8417a` |
+| `Velour-0.1.0-alpha.3-x64-setup.exe` | `da8fb9648bd7b44d93ad542e8b58819dfdc38fbd0bcc20c85d13269cacb646de` |
 
 Third-party notices and license texts ship in the `licenses` folder. The playback engine's
 components and their sources are in [components.json](../packaging/native/components.json).
