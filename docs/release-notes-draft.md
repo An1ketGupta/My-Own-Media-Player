@@ -8,7 +8,7 @@ Status: **draft, not published.** Remove this section when publishing. Still to 
 - [x] Repeat the checks under "Verified on" with the release candidate ([results](../verification/m6/README.md#current-velour-release-candidate-not-published-010-alpha3-2026-12-25)).
       A new build needs them again.
 - [x] Sign in to OpenSubtitles with a real account.
-- [ ] Run the scripted install and upgrade on the current candidate. They passed on [0.1.0-alpha.2](../verification/m6/alpha2-install-checks-f6db2ee.json), which was not published.
+- [x] Run the scripted install and upgrade on the current candidate ([results](../verification/m6/alpha3-install-checks-9a7a880.json)).
 - [ ] Move and snap the window with a real mouse; no script can check this.
 - [x] Run the 60-minute playback on the current candidate ([results](../verification/m6/alpha3-measurements-9a7a880.json)).
 - [ ] Install by hand on a clean PC, then update the clean-PC limit below.

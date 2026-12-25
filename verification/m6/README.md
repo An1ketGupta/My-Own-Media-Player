@@ -123,7 +123,10 @@ It also fixes a fault of the candidate below, which squeezed 4K HEVC and 3840×1
 | Velour-0.1.0-alpha.3-x64-setup.exe | `da8fb9648bd7b44d93ad542e8b58819dfdc38fbd0bcc20c85d13269cacb646de` |
 
 - Pass, on the same program file: 152 unit tests, M1, M2, M3, M4, everyday features, effects, extras, privacy, opening, closing,
-  drawing, and the package check without installing or starting.
+  and drawing.
+- Pass, from an ordinary terminal: package checks with silent install, reinstall and uninstall, and the silent upgrades from
+  Hushframe 0.1.0-alpha.1 and from Velour 0.1.0-alpha.2 ([results](alpha3-install-checks-9a7a880.json)). The owner's own copy was then
+  replaced by this build; their data did not change.
 - M3, M4 and opening failed when two suites ran at the same time. Alone, M3 and M4 passed, and opening passed twice of three times. The
   opening failures came from the check's own timing: one pause was pressed just as the file became ready, and once no pause
   fell into the short moment it aims at. Every pause pressed once the file was ready worked.
@@ -131,7 +134,7 @@ It also fixes a fault of the candidate below, which squeezed 4K HEVC and 3840×1
   errors, private memory growing by 1.5 MiB; 20 starts with p95 launch 0.22 s, open 0.22 s and seek 0.12 s; idle 75 MiB; and
   three 5-minute 1080p runs with 0 dropped frames ([measurements](alpha3-measurements-9a7a880.json)).
 - [Comparison with VLC](../../benchmarks/results/2026-12-25-vlc-comparison-3/README.md): less memory while playing, less power, faster closing.
-- **Open:** installing and upgrading with this installer, a clean PC, Windows 10, AMD and NVIDIA graphics, the interactive installer
+- **Open:** a clean PC, Windows 10, AMD and NVIDIA graphics, the interactive installer
   pages, moving and snapping with a real mouse, and taking over a real saved OpenSubtitles account.
 
 ### Earlier Velour candidate, not published (0.1.0-alpha.2, 2026-12-24, evening)
