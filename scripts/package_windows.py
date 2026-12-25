@@ -263,7 +263,7 @@ def main():
     lines = [f'{PRODUCT} {version} third-party notices', '=' * 40, '',
              f'{PRODUCT} is free software under the GNU General Public License, version 3 or (at your option)',
              'any later version. See licenses/Velour-GPL-3.0-or-later.txt.',
-             f'Corresponding source: https://github.com/An1ketGupta/My-Own-Media-Player/tree/{commit}', '',
+             f'Corresponding source: https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/tree/{commit}', '',
              'Playback engine', '---------------',
              f'libmpv {mpv["version"]} ({receipt["library_relative_path"]}), unmodified upstream binary:',
              f'  {mpv["archive_url"]}', f'  archive SHA-256 {mpv["archive_sha256"]}',

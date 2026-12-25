@@ -65,4 +65,4 @@ Velour is free software under the GNU General Public License, version 3 or later
 (licenses\Velour-GPL-3.0-or-later.txt). The included playback engine (libmpv with FFmpeg) is
 LGPL-licensed; see THIRD_PARTY_NOTICES.txt and the licenses folder. BUILD_INFO.json names the exact
 source commit and component checksums for this build.
-Source: https://github.com/An1ketGupta/My-Own-Media-Player
+Source: https://github.com/An1ketGupta/Velour-Open_Source_Media_Player

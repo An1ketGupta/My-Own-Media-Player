@@ -2,7 +2,7 @@
 
 ## Report a problem privately
 
-Use [Report a vulnerability](https://github.com/An1ketGupta/My-Own-Media-Player/security/advisories/new) on
+Use [Report a vulnerability](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/security/advisories/new) on
 GitHub. Only the maintainers can see the report. Please do not open a public issue for a security problem.
 
 Include the Velour version (Settings shows it), your Windows version, what happens and how to repeat it. If a

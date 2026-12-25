@@ -92,7 +92,7 @@ minimum window size after a scale change, and same-frame seek clicks.
   `pwsh` steps with `exit $LASTEXITCODE`, so the expected exit code 1 failed the step. Fixed
   2026-12-03 (stderr captured with `Continue`, exit code checked, then cleared); the runtime
   download and engine check steps, which never ran on GitHub, pass locally. The first green hosted
-  run followed on 3f1aadb: [run 47160658400](https://github.com/An1ketGupta/My-Own-Media-Player/actions/runs/47160658400),
+  run followed on 3f1aadb: [run 47160658400](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/actions/runs/47160658400),
   every step of the `foundation` job passed, including the runtime download and engine check.
 
 This is local evidence, not release certification.

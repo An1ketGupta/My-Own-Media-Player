@@ -81,7 +81,7 @@ and the database survived silent uninstall. [Results](destination-check.json)
 
 ## Published preview (2026-12-22)
 
-[0.1.0-alpha.1](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1) was built from clean commit `154bbc9` and published as an unsigned GitHub
+[0.1.0-alpha.1](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.1) was built from clean commit `154bbc9` and published as an unsigned GitHub
 pre-release. Format, Clippy, tests and CI passed on that commit.
 
 | File | SHA-256 |
@@ -114,7 +114,7 @@ development machine, on the release build before packaging (`velour.exe` SHA-256
 
 ### Velour 0.1.0-alpha.3, published 2026-12-25
 
-[Release](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.3). Clean commit `9a7a880`: the candidate below with the whole window [drawn by Direct3D](../../docs/decisions/0021-one-direct3d-window.md).
+[Release](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.3). Clean commit `9a7a880`: the candidate below with the whole window [drawn by Direct3D](../../docs/decisions/0021-one-direct3d-window.md).
 It also fixes a fault of the candidate below, which squeezed 4K HEVC and 3840×1608 H.264 by 0.5 to 0.7%.
 
 | File | SHA-256 |

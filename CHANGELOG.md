@@ -1,13 +1,16 @@
 # Changelog
 
-User-visible changes and significant repository milestones are recorded here. Published builds are on the [releases page](https://github.com/An1ketGupta/My-Own-Media-Player/releases).
+User-visible changes and significant repository milestones are recorded here. Published builds are on the [releases page](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases).
 
 ## Unreleased
+
+- **The project has a new address,** `An1ketGupta/Velour-Open_Source_Media_Player`. The update check, the download page and
+  all links use it. Earlier versions keep working, because GitHub forwards the old address.
 
 ## 0.1.0-alpha.3 (2026-12-25)
 
 The second public preview, and the first under the name Velour: an unsigned Windows x64 installer and portable ZIP.
-0.1.0-alpha.2 was not published. [Release](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.3)
+0.1.0-alpha.2 was not published. [Release](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.3)
 
 ### Changed
 
@@ -64,7 +67,7 @@ The second public preview, and the first under the name Velour: an unsigned Wind
 ## 0.1.0-alpha.1 (2026-12-22)
 
 The first public preview: an unsigned Windows x64 installer and portable ZIP. Both files were withdrawn on
-2026-12-22 because of the engine license problem described above. [Release](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.1)
+2026-12-22 because of the engine license problem described above. [Release](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.1)
 
 ### Added
 

@@ -3,7 +3,7 @@
   "target": "x86_64-pc-windows-msvc",
   "version": "0.42.0-dev-gaf4a2cd74",
   "library_file": "libmpv-2.dll",
-  "archive_url": "https://github.com/An1ketGupta/My-Own-Media-Player/releases/download/engine-libmpv-gaf4a2cd74/libmpv-v0.42.0-dev-gaf4a2cd74-50751117642-x86_64-w64-mingw32-lgpl.zip",
+  "archive_url": "https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/download/engine-libmpv-gaf4a2cd74/libmpv-v0.42.0-dev-gaf4a2cd74-50751117642-x86_64-w64-mingw32-lgpl.zip",
   "archive_sha256": "48310097458c69cb83cd7eff55434db3ab5d72bebc0d5ef83e0458afa2fb87ad",
   "checksum_source": "Measured on 2026-12-22 from the archive downloaded over HTTPS from the upstream development release; upstream publishes no checksum for it.",
   "release_url": "https://github.com/mpv-player/mpv/releases/tag/git-release",

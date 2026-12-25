@@ -104,7 +104,7 @@ Velour is licensed under the [GNU General Public License v3.0 or later](LICENSE)
 
 ## Project conventions
 
-- The product name is Velour. It was called Hushframe until 2026-12-24 ([ADR 0017](docs/decisions/0017-velour-name.md)), and older evidence keeps that name; the repository keeps the first working name, `MediaPlayer`.
+- The product name is Velour. It was called Hushframe until 2026-12-24 ([ADR 0017](docs/decisions/0017-velour-name.md)), and older evidence keeps that name; the source folder may still carry the first working name, `MediaPlayer`. The GitHub repository was called `My-Own-Media-Player` until 2026-12-25; its old address forwards to the new one.
 - Documentation is the current specification, not proof that an application feature exists.
 - Performance claims require dated measurements on named hardware.
 - Source files, native runtime binaries, and media fixtures are separate dependencies with separate provenance.

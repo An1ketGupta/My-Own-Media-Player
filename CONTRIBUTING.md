@@ -1,6 +1,6 @@
 # Contributing
 
-Velour is a working Windows media player in public preview. Published builds are on the [releases page](https://github.com/An1ketGupta/My-Own-Media-Player/releases), and the [roadmap](docs/roadmap.md) shows what is verified and what is still open. Start with the [README](README.md) and [product scope](docs/product.md).
+Velour is a working Windows media player in public preview. Published builds are on the [releases page](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases), and the [roadmap](docs/roadmap.md) shows what is verified and what is still open. Start with the [README](README.md) and [product scope](docs/product.md).
 
 ## Project direction
 
@@ -35,7 +35,7 @@ The [development guide](docs/development.md) owns prerequisites, dependency boot
 
 A review description should explain the concrete behavior changed, relevant requirement IDs, checks actually run, and material limitations. Do not list a proposed test as passed. Include screenshots for visible changes and the environment for graphics or playback issues.
 
-A useful defect report contains the app/engine versions, OS and GPU/driver, reproduction steps, requested versus active decoder, expected/observed result, and a redistributable fixture or its technical metadata. Review diagnostic logs before sharing; do not post private media or personal paths. The project repository is identified in the [development guide](docs/development.md#repository-and-incremental-delivery); report defects with the [issue forms](https://github.com/An1ketGupta/My-Own-Media-Player/issues/new/choose) and security problems privately as described in [SECURITY.md](SECURITY.md).
+A useful defect report contains the app/engine versions, OS and GPU/driver, reproduction steps, requested versus active decoder, expected/observed result, and a redistributable fixture or its technical metadata. Review diagnostic logs before sharing; do not post private media or personal paths. The project repository is identified in the [development guide](docs/development.md#repository-and-incremental-delivery); report defects with the [issue forms](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/issues/new/choose) and security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## Documentation changes
 

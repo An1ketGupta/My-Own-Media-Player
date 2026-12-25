@@ -6,7 +6,7 @@ rust-version = "1.99.1"
 publish = false
 description = "Velour: a focused, offline local media player for Windows"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/An1ketGupta/My-Own-Media-Player"
+repository = "https://github.com/An1ketGupta/Velour-Open_Source_Media_Player"
 
 [[bin]]
 name = "velour"

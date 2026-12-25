@@ -356,7 +356,7 @@ class Checks:
 
     def check_updates(self):
         releases = [{'tag_name': 'v0.0.9'}, {'tag_name': 'v7.1.0', 'html_url': 'https://example.org/not-used'}]
-        with Services({'/api.github.com/repos/An1ketGupta/My-Own-Media-Player/releases': lambda query, headers, body: (200, releases)}) as web:
+        with Services({'/api.github.com/repos/An1ketGupta/Velour-Open_Source_Media_Player/releases': lambda query, headers, body: (200, releases)}) as web:
             r, _, _ = self.run('updates', [
                 record(2.3, 'start'), step(2.4, 'settings'), step(2.5, 'check_updates'), record(3.5, 'checked'), capture(3.6, 'checked'),
                 step(3.8, 'open_download_page'), step(3.9, 'automatic', updates=True), record(4.8, 'after'), step(5, 'close')],

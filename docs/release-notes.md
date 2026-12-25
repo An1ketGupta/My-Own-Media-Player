@@ -1,6 +1,6 @@
 # Release notes: Velour 0.1.0-alpha.3 (preview)
 
-Text of the [published pre-release](https://github.com/An1ketGupta/My-Own-Media-Player/releases/tag/v0.1.0-alpha.3), 2026-12-25. For the next version, replace this text and follow the
+Text of the [published pre-release](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player/releases/tag/v0.1.0-alpha.3), 2026-12-25. For the next version, replace this text and follow the
 [release procedure](releasing.md#release-procedure). Every claim links to the evidence it rests on.
 
 ## What Velour is

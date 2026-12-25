@@ -5,8 +5,8 @@ still open.
 
 ## Repository and incremental delivery
 
-The project repository is [An1ketGupta/My-Own-Media-Player](https://github.com/An1ketGupta/My-Own-Media-Player).
-Use `https://github.com/An1ketGupta/My-Own-Media-Player.git` as `origin`.
+The project repository is [An1ketGupta/Velour-Open_Source_Media_Player](https://github.com/An1ketGupta/Velour-Open_Source_Media_Player).
+Use `https://github.com/An1ketGupta/Velour-Open_Source_Media_Player.git` as `origin`.
 The owner authorizes routine commits and pushes of requested project work to this repository.
 Release publication, uploads of release artifacts, and changes to repository visibility or settings
 still require authorization covering those actions.
@@ -22,12 +22,12 @@ git branch -vv
 For a fresh checkout, clone into a new directory from its intended parent:
 
 ```powershell
-git clone https://github.com/An1ketGupta/My-Own-Media-Player.git
-Set-Location My-Own-Media-Player
+git clone https://github.com/An1ketGupta/Velour-Open_Source_Media_Player.git
+Set-Location Velour-Open_Source_Media_Player
 ```
 
 If an existing checkout has no `origin`, add it with
-`git remote add origin https://github.com/An1ketGupta/My-Own-Media-Player.git`.
+`git remote add origin https://github.com/An1ketGupta/Velour-Open_Source_Media_Player.git`.
 If `origin` points elsewhere, inspect the history and intended checkout before changing it.
 A source folder without `.git` has no commit history: preserve its files and reconcile them with
 the remote checkout before committing. Do not overwrite the folder or manufacture a replacement

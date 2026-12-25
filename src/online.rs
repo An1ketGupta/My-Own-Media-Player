@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 pub const DOWNLOAD_PAGE: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases");
 const RELEASES: &str =
-    "https://api.github.com/repos/An1ketGupta/My-Own-Media-Player/releases?per_page=20";
+    "https://api.github.com/repos/An1ketGupta/Velour-Open_Source_Media_Player/releases?per_page=20";
 /// Automatic update checks are at least this far apart.
 pub const UPDATE_INTERVAL: i64 = 24 * 60 * 60;
 const JSON_LIMIT: usize = 4 * 1024 * 1024;
