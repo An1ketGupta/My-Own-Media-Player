@@ -37,7 +37,10 @@ The [second comparison](../../benchmarks/results/2026-12-24-vlc-comparison-2/REA
 8. While the engine catches up after a jump or an opening, a thread of our own waits for the video part of the chip
    (`Flush1`) after every few frames, holding the lock that the decoder needs (`engine/ffi/pace.rs`). The driver sets aside a
    buffer for each frame that waits for the chip, 3 MB at 1080p and 12 MB at 4K, and never gives it back. A jump used to
-   add 70 MB at 1080p and 190 MB at 4K for the rest of the session. The thread sleeps during ordinary playback.
+   add 70 MB at 1080p and 190 MB at 4K for the rest of the session. The thread sleeps during ordinary playback. It has a
+   raised priority and does not give up the processor between rounds: the first version did, and when the screen was read
+   at the same time the decoder got ahead and memory rose as before in some sessions. This limits the growth but is no
+   guarantee, since the decoder can still win the lock.
 9. HDR brightness (`hdr-compute-peak=no`) and stored drawing programs (`Shaders`) stay as in ADR 0020.
 
 ## Alternatives
@@ -53,7 +56,8 @@ The [second comparison](../../benchmarks/results/2026-12-24-vlc-comparison-2/REA
 
 - One way of drawing instead of two. The project keeps its own event loop and has to follow winit and egui.
 - 1080p is a little coarser when the window is smaller than the video.
-- Jumps in 4K take about 0.05 s longer; at 1080p the difference is too small to notice.
+- Jumps take longer than without the wait: about 0.10 against 0.09 s at 1080p and 0.20 against 0.16 s at 4K, on the screen.
+- One processor core is busy during a jump and for 0.3 s after it.
 - HEVC, VP9 and AV1 still copy each frame and gain less.
 - Windows only, as before in practice. Another system needs its own `layers.rs`; `host.rs` is mostly portable.
 - 0.1.0-alpha.2, built but not published, draws 4K without cutting the added rows. That squeezes 4K HEVC and 3840×1608
@@ -66,7 +70,9 @@ The [second comparison](../../benchmarks/results/2026-12-24-vlc-comparison-2/REA
 at known heights in five sizes and two codecs, plays eight files of all kinds in one window, adjusts and resizes a 4K
 picture, starts a file in a minimized window and closes 30 sessions at different moments
 ([data](../../verification/drawing-2026-12-25.json)). The feature, effect, subtitle, queue, opening and closing checks passed too.
-18 plays with random jumps in videos with 16 reference frames (H.264) and in 10-bit HEVC kept decoding on the chip. 90 jumps in one session
-did not raise memory further. A temporary build that twice pretended to lose the graphics device came back both times and
-played again after the file was opened again. A screen reader interface lists the same home screen controls as before.
+18 plays with random jumps in videos with 16 reference frames (H.264) and in 10-bit HEVC kept decoding on the chip. After 90 jumps in one
+1080p session memory was 165 MB, against 239 MB before the wait. After ten paused jumps it was 153 to 182 MB in nine 1080p
+sessions, and 210 to 361 MB in nine 4K sessions, one of them above 304 MB.
+A temporary build that twice pretended to lose the graphics device came back both times and played again after the file was
+opened again. A screen reader interface lists the same home screen controls as before.
 Only Intel graphics were tested.

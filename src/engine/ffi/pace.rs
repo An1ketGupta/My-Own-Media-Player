@@ -19,14 +19,17 @@ use windows::{
     },
     core::{Interface, Owned},
 };
-use windows_sys::Win32::System::Threading::{CreateEventW, WaitForSingleObject};
+use windows_sys::Win32::System::Threading::{
+    CreateEventW, GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_HIGHEST, WaitForSingleObject,
+};
 
 /// Rounds that may still wait for the chip. Each covers the frames sent since the one before.
-const WAITING: usize = 2;
-/// Lets the decoder send the next frames. Too short for a sleep, which takes several times as long.
+const WAITING: usize = 1;
+/// Lets the decoder send the next frames. Too short for a sleep, which takes several times as long,
+/// or for giving up the processor: in 2 ms without this thread the decoder can send 20 frames.
 const GAP: Duration = Duration::from_micros(100);
-/// Longest wait for one round, for a chip that does not answer.
-const ROUND_MS: u32 = 50;
+/// Longest wait for one round, for a chip that does not answer. A busy one can take over 50 ms.
+const ROUND_MS: u32 = 200;
 /// The decoder goes on filling its queue after the first picture.
 const AFTER: Duration = Duration::from_millis(300);
 /// A jump that never reports its end stops counting after this.
@@ -142,6 +145,8 @@ struct Shared {
 unsafe impl Send for Shared {}
 impl Shared {
     fn run(self, rush: &Rush) {
+        // SAFETY: The pseudo handle of this very thread. Without success it is only less exact.
+        unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST) };
         let mut round = 0_usize;
         while rush.wait() {
             let mark = |round: usize| *self.marks[round % self.marks.len()];
@@ -160,7 +165,7 @@ impl Shared {
             round = round.wrapping_add(1);
             let left = Instant::now();
             while left.elapsed() < GAP {
-                thread::yield_now();
+                std::hint::spin_loop();
             }
         }
     }
