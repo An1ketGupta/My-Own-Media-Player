@@ -1,16 +1,16 @@
-# Release notes draft: Velour 0.1.0-alpha.2 (second preview)
+# Release notes draft: Velour 0.1.0-alpha.3 (second preview)
 
 Status: **draft, not published.** Remove this section when publishing. Still to fill in or decide at release, following the
 [release procedure](releasing.md#release-procedure):
 
 - [ ] Release date and the checksums at the end.
 - [x] Online subtitles: the release candidate includes the project's OpenSubtitles key (`online_subtitles: true`).
-- [x] Repeat the checks under "Verified on" with the release candidate ([results](../verification/m6/README.md#next-version-not-published-010-alpha2-2026-12-23)).
+- [x] Repeat the checks under "Verified on" with the release candidate ([results](../verification/m6/README.md#current-velour-release-candidate-not-published-010-alpha3-2026-12-25)).
       A new build needs them again.
 - [x] Sign in to OpenSubtitles with a real account.
-- [x] Run the scripted install and upgrade on the current candidate ([results](../verification/m6/alpha2-install-checks-f6db2ee.json)).
+- [ ] Run the scripted install and upgrade on the current candidate. They passed on [0.1.0-alpha.2](../verification/m6/alpha2-install-checks-f6db2ee.json), which was not published.
 - [ ] Move and snap the window with a real mouse; no script can check this.
-- [x] Run the 60-minute playback on the current candidate ([results](../verification/m6/alpha2-measurements-f6db2ee.json)).
+- [x] Run the 60-minute playback on the current candidate ([results](../verification/m6/alpha3-measurements-9a7a880.json)).
 - [ ] Install by hand on a clean PC, then update the clean-PC limit below.
 
 Everything below links to the evidence it rests on; do not add claims without evidence.
@@ -29,8 +29,8 @@ telemetry and no online lookup unless you ask for one or turn it on. Licensed GP
   longer available. Settings, history and playlists are kept when you upgrade.
 - **A new look:** the picture fills the window and the controls float over it. A home screen shows recent files with
   pictures and how far you got, and the queue shows a picture for each file. The menus are behind one menu button.
-- **Faster and lighter:** videos open sooner, the app closes at once, and 4K takes less power and memory. In 4K, very fine
-  detail can look slightly rougher than before.
+- **Faster and lighter:** videos open sooner, the app closes at once, and video takes less power and much less memory. Above
+  720p, very fine detail can look slightly rougher than before when the window is smaller than the video.
 - **Safer playlists:** an imported playlist can no longer make Windows contact another computer. Files on
   other computers are skipped with a message, unless the playlist is on the same network share.
 - **Online subtitles** no longer need your own API key. Sign-in details saved by 0.1.0-alpha.1 are not reused.
@@ -92,8 +92,8 @@ The [changelog](../CHANGELOG.md) has the full list.
   [manual checklist](../verification/manual-checks-m2-m4.md).
 - **Window frame:** the app draws its own. Windows 11 does not show its snap layouts when pointing at the maximize
   button; Win+Z and Win+arrow keys do not depend on that button. Moving and snapping were not checked by script.
-- **4K drawing is new and was tested on one Intel graphics chip only.** If a 4K video shows a wrong picture, start Velour with
-  `--opengl`.
+- **The way the picture is drawn is new and was tested on one Intel graphics chip only.** If a video shows a wrong picture, try the
+  Software decoding setting and please report it.
 - **The very first start** after installing can take a second or more; later starts are faster.
 - **Translations:** German, Spanish, French and Hindi were written by AI and not reviewed by native speakers.
 - **Network playlists:** files on other computers that a playlist lists must be opened by hand.
@@ -109,8 +109,8 @@ Filled in at release from `SHA256SUMS.txt` produced by `scripts/package_windows.
 
 | File | SHA-256 |
 | --- | --- |
-| `Velour-0.1.0-alpha.2-x64.zip` | `aee13e539df94d0838bec6d497bcf3f629854771323e3876299c65fdfb6f7cba` (candidate) |
-| `Velour-0.1.0-alpha.2-x64-setup.exe` | `815d30b54a6ec6e8f4f83c0defc9bf1a1e4938a937ff0c4d305a057f4761873a` (candidate) |
+| `Velour-0.1.0-alpha.3-x64.zip` | `e60f07b96f1a43f75e8647b85e3de7a7c1a33ed96a19541330730b19b1f8417a` (candidate) |
+| `Velour-0.1.0-alpha.3-x64-setup.exe` | `da8fb9648bd7b44d93ad542e8b58819dfdc38fbd0bcc20c85d13269cacb646de` (candidate) |
 
 Third-party notices and license texts ship in the `licenses` folder. The playback engine's
 components and their sources are in [components.json](../packaging/native/components.json).

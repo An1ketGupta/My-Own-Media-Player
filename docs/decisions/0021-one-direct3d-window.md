@@ -66,6 +66,9 @@ The [second comparison](../../benchmarks/results/2026-12-24-vlc-comparison-2/REA
 
 ## Verification
 
+The [third comparison](../../benchmarks/results/2026-12-25-vlc-comparison-3/README.md) with VLC measured 131 against 194 MB at 1080p,
+150 against 359 MB at 4K, and 4.5% against 5.0% graphics use at 1080p. At 4K graphics use showed no clear difference.
+
 [verify_drawing.py](../../scripts/verify_drawing.py) compares pictures with the same moment decoded by the processor, checks lines
 at known heights in five sizes and two codecs, plays eight files of all kinds in one window, adjusts and resizes a 4K
 picture, starts a file in a minimized window and closes 30 sessions at different moments

@@ -112,7 +112,29 @@ development machine, on the release build before packaging (`velour.exe` SHA-256
 | New icon, on a development build | Pass: Windows reads the generated pictures from the program, setup, uninstaller and installed program (16 to 256 pixels), and the shortcut uses the program's icon; the window and taskbar pictures were compared by eye. The icon beside the clock uses the program's small sizes and was not looked at live |
 | Setting personal data aside in the package and upgrade scripts | Pass on generated folders ([test](../../scripts/test_verify_upgrade.py)) |
 
-### Current Velour release candidate, not published (0.1.0-alpha.2, 2026-12-24, evening)
+### Current Velour release candidate, not published (0.1.0-alpha.3, 2026-12-25)
+
+Clean commit `9a7a880`: the candidate below with the whole window [drawn by Direct3D](../../docs/decisions/0021-one-direct3d-window.md).
+It also fixes a fault of the candidate below, which squeezed 4K HEVC and 3840×1608 H.264 by 0.5 to 0.7%.
+
+| File | SHA-256 |
+| --- | --- |
+| Velour-0.1.0-alpha.3-x64.zip | `e60f07b96f1a43f75e8647b85e3de7a7c1a33ed96a19541330730b19b1f8417a` |
+| Velour-0.1.0-alpha.3-x64-setup.exe | `da8fb9648bd7b44d93ad542e8b58819dfdc38fbd0bcc20c85d13269cacb646de` |
+
+- Pass, on the same program file: 152 unit tests, M1, M2, M3, M4, everyday features, effects, extras, privacy, opening, closing,
+  drawing, and the package check without installing or starting.
+- M3, M4 and opening failed when two suites ran at the same time. Alone, M3 and M4 passed, and opening passed twice of three times. The
+  opening failures came from the check's own timing: one pause was pressed just as the file became ready, and once no pause
+  fell into the short moment it aims at. Every pause pressed once the file was ready worked.
+- Pass: all 34 format, 4K, subtitle and audio sessions with no dropped frames; a 60-minute playback with 226 actions and no
+  errors, private memory growing by 1.5 MiB; 20 starts with p95 launch 0.22 s, open 0.22 s and seek 0.12 s; idle 75 MiB; and
+  three 5-minute 1080p runs with 0 dropped frames ([measurements](alpha3-measurements-9a7a880.json)).
+- [Comparison with VLC](../../benchmarks/results/2026-12-25-vlc-comparison-3/README.md): less memory while playing, less power, faster closing.
+- **Open:** installing and upgrading with this installer, a clean PC, Windows 10, AMD and NVIDIA graphics, the interactive installer
+  pages, moving and snapping with a real mouse, and taking over a real saved OpenSubtitles account.
+
+### Earlier Velour candidate, not published (0.1.0-alpha.2, 2026-12-24, evening)
 
 Clean commit `f6db2ee`: the candidate below plus faster [closing](../../docs/decisions/0018-closing-without-teardown.md),
 faster [opening](../../docs/decisions/0019-faster-opening.md) and [4K drawing](../../docs/decisions/0020-direct3d-for-4k.md).
