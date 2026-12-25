@@ -9,7 +9,7 @@ Status: **draft, not published.** Remove this section when publishing. Still to 
       A new build needs them again.
 - [x] Sign in to OpenSubtitles with a real account.
 - [x] Run the scripted install and upgrade on the current candidate ([results](../verification/m6/alpha3-install-checks-9a7a880.json)).
-- [ ] Move and snap the window with a real mouse; no script can check this.
+- [x] Move, snap and resize the window with a real mouse: done by the owner on the installed candidate, 2026-12-25.
 - [x] Run the 60-minute playback on the current candidate ([results](../verification/m6/alpha3-measurements-9a7a880.json)).
 - [ ] Install by hand on a clean PC, then update the clean-PC limit below.
 
@@ -91,7 +91,7 @@ The [changelog](../CHANGELOG.md) has the full list.
   real Blu-ray PGS tracks (only a generated one is tested). See the
   [manual checklist](../verification/manual-checks-m2-m4.md).
 - **Window frame:** the app draws its own. Windows 11 does not show its snap layouts when pointing at the maximize
-  button; Win+Z and Win+arrow keys do not depend on that button. Moving and snapping were not checked by script.
+  button; Win+Z and Win+arrow keys do not depend on that button. Moving, snapping and resizing were tried by hand on one screen setup.
 - **The way the picture is drawn is new and was tested on one Intel graphics chip only.** If a video shows a wrong picture, try the
   Software decoding setting and please report it.
 - **The very first start** after installing can take a second or more; later starts are faster.

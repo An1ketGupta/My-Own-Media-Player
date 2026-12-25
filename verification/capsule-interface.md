@@ -102,7 +102,7 @@ interface.
 | Double-click on the top strip | Pass: maximizes |
 | Drag on the top strip and on the picture | The app asks Windows to move the window, and does not for a drag on the controls. The move itself was **not** seen. A move request posted straight to the window did not start one either, so this kind of check cannot show it; it needs a real mouse |
 | Maximize, restore | Pass: the earlier size comes back |
-| Window styles that snapping depends on | Present; snapping itself was not tried |
+| Window styles that snapping depends on | Present; snapping was tried by hand later, see below |
 
 ## Thumbnails
 
@@ -123,7 +123,8 @@ The accent changed from blue to rose and errors to amber, on a release build wit
 
 ## Not covered
 
-- Moving, snapping and resizing with a real mouse or touch, and more than one monitor.
+- Moving, snapping and resizing by touch, and more than one monitor. With a real mouse, the owner tried them on the installed
+  0.1.0-alpha.3 on 2026-12-25 and reported that all worked.
 - Narrator with the new controls. Names are set for all of them, but were not listened to.
 - A hidden taskbar sliding in over the maximized window, and a taskbar that is always visible: only the window areas
   were measured.
