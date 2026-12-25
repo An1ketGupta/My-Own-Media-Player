@@ -167,7 +167,7 @@ def main():
             s(3, 'record', name='restored'), s(3.5, 'capture', name='restored'),
             s(4, 'import', path=str(media / 'lists' / 'list.m3u8')), s(5.5, 'record', name='imported'),
             s(5.7, 'drop', paths=[str(media / 'lists' / 'list.m3u8'), str(a)]), s(6, 'record', name='mixed-drop'),
-            s(6.2, 'load_playlist', name='Road trip'), s(9, 'record', name='loaded-playlist'),
+            s(6.2, 'load_playlist', name='Road trip'), s(8, 'record', name='loaded-playlist'),
             s(9.2, 'import', path=str(media / 'exported.m3u8')), s(10.5, 'record', name='reimported'), s(11, 'close')])
         restored = r['restored']
         assert restored['storage_started'] and restored['phase'] == 'Empty', ('Restore stopped, no autoplay', restored)
